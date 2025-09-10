@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>{% include "partials/_head.html" %}</head>
+  <body>
+    {% include "partials/_nav.html" %}
+    <main class="container py-3">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h5 class="card-title">Product Catalog</h5>
+
+          <div class="row g-2 mb-3">
+            <div class="col-md-6 d-flex gap-2">
+              <button id="addRow" class="btn btn-outline-secondary btn-sm">Add Row</button>
+              <button id="saveCat" class="btn btn-primary btn-sm">Save</button>
+              <button id="deleteAll" class="btn btn-outline-danger btn-sm ms-2">Delete All</button>
+              <span id="saveMsg" class="ms-2 small"></span>
+            </div>
+            <div class="col-md-6 d-flex gap-2 justify-content-md-end">
+              <input id="csvFile" class="form-control form-control-sm" type="file" accept=".csv">
+              <button id="uploadAppend" class="btn btn-sm btn-outline-primary">Upload (Append)</button>
+              <button id="uploadReplace" class="btn btn-sm btn-warning">Upload (Replace)</button>
+            </div>
+          </div>
+
+          <table class="table table-sm" id="catTable">
+            <thead class="table-light">
+              <tr><th>SKU</th><th>Name</th><th>Price</th><th>Description</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+    <script src="/static/js/catalog.js"></script>
+  </body>
+</html>

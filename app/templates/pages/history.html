@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>{% include "partials/_head.html" %}</head>
+  <body>
+    {% include "partials/_nav.html" %}
+    <main class="container py-3">
+      <div class="d-flex gap-2 mb-2">
+        <input class="form-control" id="filter" placeholder="Filter JSON text (SKU, payment, etc.)"/>
+        <button class="btn btn-outline-primary" id="apply">Apply</button>
+        <a class="btn btn-outline-secondary" href="/api/export.csv">Export CSV</a>
+        <a class="btn btn-outline-secondary" href="/api/export.json">Export JSON</a>
+      </div>
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <div class="table-responsive" style="max-height: 520px; overflow:auto;">
+            <table class="table table-sm" id="histTable">
+              <thead class="table-light"><tr><th>Time</th><th>Status</th><th>Bytes</th><th>Summary</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </main>
+    <script src="/static/js/history.js"></script>
+  </body>
+</html>

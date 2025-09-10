@@ -1,0 +1,16 @@
+{
+  "target_host": "192.168.1.53",
+  "target_port": 8654,
+  "protocol": "TCP",
+  "message_format": "TEXT",
+  "rate_tps": 5,
+  "line_timestamp": "EPOCH",
+  "history_retention": 5000,
+  "site_id": "1",
+  "terminal_id": "Register1",
+  "operator": "883",
+  "operator_name": "Brandon",
+  "profile_name": "",
+  "target_proto": "TCP",
+  "translator_compat": false
+}

@@ -1,0 +1,91 @@
+# app/main.py
+
+import json
+from pathlib import Path
+from fastapi import FastAPI, Request
+from fastapi.responses import HTMLResponse, PlainTextResponse
+from fastapi.staticfiles import StaticFiles
+from jinja2 import Environment, FileSystemLoader
+
+from app.utils.settings import settings, CONFIG_PATH, reload_settings_from_disk
+# ✅ include API routers
+from app.routers import config as cfg_router
+from app.routers import catalog as catalog_router
+from app.routers import transactions as tx_router
+from app.routers import history as history_router
+from app.routers import debug as debug_router
+from app.routers import live as live_router  # if present in your tree
+
+# ---------------- Jinja ----------------
+env = Environment(loader=FileSystemLoader("app/templates"))
+def render(name: str, **kwargs):
+    tpl = env.get_template(name)
+    return HTMLResponse(tpl.render(**kwargs))
+
+def _effective_cfg() -> dict:
+    persisted = {}
+    try:
+        if Path(CONFIG_PATH).exists():
+            persisted = json.loads(Path(CONFIG_PATH).read_text(encoding="utf-8"))
+    except Exception:
+        persisted = {}
+    snap = {k: v for k, v in settings.__dict__.items() if not k.startswith("_")}
+    snap.update(persisted)
+    return snap
+
+# ---------------- App ----------------
+app = FastAPI(title="POS-Sim-UI")
+
+# static
+app.mount("/static", StaticFiles(directory="app/static"), name="static")
+
+# ✅ include the routers so /api/* endpoints exist
+app.include_router(cfg_router.router)
+app.include_router(catalog_router.router)
+app.include_router(tx_router.router)
+app.include_router(history_router.router)
+app.include_router(debug_router.router)
+try:
+    app.include_router(live_router.router)  # optional
+except Exception:
+    pass
+
+# ---------------- Pages ----------------
+@app.get("/")
+def index_page(request: Request):
+    return render("pages/index.html", page="index", cfg=_effective_cfg())
+
+@app.get("/send")
+def send_page(request: Request):
+    return render("pages/send.html", page="send", cfg=_effective_cfg())
+
+@app.get("/settings")
+def settings_page(request: Request):
+    return render("pages/settings.html", page="settings", cfg=_effective_cfg())
+
+@app.get("/catalog")
+def catalog_page(request: Request):
+    return render("pages/catalog.html", page="catalog", cfg=_effective_cfg())
+
+@app.get("/history")
+def history_page(request: Request):
+    return render("pages/history.html", page="history", cfg=_effective_cfg())
+
+@app.get("/debug")
+def debug_page(request: Request):
+    return render("pages/debug.html", page="debug", cfg=_effective_cfg())
+
+# ✅ add dashboard page (your template exists in the repo)
+@app.get("/dashboard")
+def dashboard_page(request: Request):
+    return render("pages/dashboard.html", page="dashboard", cfg=_effective_cfg())
+
+# (optional) quiet the robots 404 noise
+@app.get("/robots.txt")
+def robots():
+    return PlainTextResponse("User-agent: *\nDisallow:\n", media_type="text/plain")
+
+# ---------------- Startup ----------------
+@app.on_event("startup")
+async def on_startup():
+    reload_settings_from_disk()

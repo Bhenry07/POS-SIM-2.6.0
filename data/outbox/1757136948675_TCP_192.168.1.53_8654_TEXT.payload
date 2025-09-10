@@ -1,0 +1,16 @@
+1757136948.676 -------------- SALE ---------------
+StartTime: 2025-09-06T05:35:48.000
+Store: 101
+Terminal: POSDataTest
+EmployeeName: Brandon
+EmployeeId: 1
+Id: 5
+
+1757136948.676 * Bread	 3 $2.49
+
+1757136948.676 SubTotal: $7.47
+Tax: $0.97
+Total: $8.44
+Discount: $0.00
+Cash: $8.44
+EndTime: 2025-09-06T05:35:48.000

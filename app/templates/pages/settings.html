@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+  <head>{% include "partials/_head.html" %}</head>
+  <body class="bg-body">
+    {% include "partials/_nav.html" %}
+
+    <main class="container py-3">
+      <form id="settingsForm" class="row g-3">
+
+        <!-- Left column -->
+        <div class="col-lg-6 d-flex flex-column gap-3">
+
+          <!-- Connection -->
+          <div class="card shadow-sm">
+            <div class="card-body">
+              <h5 class="card-title">Connection</h5>
+              <div class="row g-3">
+                <div class="col-md-7">
+                  <label for="target_host" class="form-label">Host/IP</label>
+                  <input id="target_host" name="target_host" class="form-control" type="text" placeholder="192.168.x.x" />
+                </div>
+                <div class="col-md-3">
+                  <label for="target_port" class="form-label">Port</label>
+                  <input id="target_port" name="target_port" class="form-control" type="number" min="1" max="65535" />
+                </div>
+                <div class="col-md-2">
+                  <label for="target_proto" class="form-label">Protocol</label>
+                  <select id="target_proto" name="target_proto" class="form-select">
+                    <option value="TCP">TCP</option>
+                    <option value="UDP">UDP</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- POS Identity -->
+          <div class="card shadow-sm">
+            <div class="card-body">
+              <h5 class="card-title">POS Identity</h5>
+              <div class="row g-3">
+                <div class="col-md-3">
+                  <label for="site_id" class="form-label">Site ID</label>
+                  <input id="site_id" name="site_id" class="form-control" type="text" placeholder="1" />
+                </div>
+                <div class="col-md-4">
+                  <label for="terminal_id" class="form-label">Terminal</label>
+                  <input id="terminal_id" name="terminal_id" class="form-control" type="text" placeholder="Register1" />
+                </div>
+                <div class="col-md-5">
+                  <label for="operator" class="form-label">Operator ID</label>
+                  <input id="operator" name="operator" class="form-control" type="text" placeholder="1000" />
+                </div>
+                <div class="col-md-12">
+                  <label for="operator_name" class="form-label">Operator Name</label>
+                  <input id="operator_name" name="operator_name" class="form-control" type="text" placeholder="Joe" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Behavior & Limits -->
+          <div class="card shadow-sm">
+            <div class="card-body">
+              <h5 class="card-title">Behavior & Limits</h5>
+              <div class="row g-3">
+                <div class="col-md-4">
+                  <label for="rate_tps" class="form-label">Rate (tx/sec)</label>
+                  <input id="rate_tps" name="rate_tps" class="form-control" type="number" min="1" />
+                </div>
+                <div class="col-md-4">
+                  <label for="history_retention" class="form-label">History Retention</label>
+                  <input id="history_retention" name="history_retention" class="form-control" type="number" min="0" />
+                </div>
+                <div class="col-md-4">
+                  <label for="log_level" class="form-label">Log Level</label>
+                  <select id="log_level" name="log_level" class="form-select">
+                    <option value="DEBUG">DEBUG</option>
+                    <option value="INFO">INFO</option>
+                    <option value="WARN">WARN</option>
+                    <option value="ERROR">ERROR</option>
+                  </select>
+                </div>
+                <div class="col-md-6">
+                  <label for="profile_name" class="form-label">Profile Name</label>
+                  <input id="profile_name" name="profile_name" class="form-control" type="text" placeholder="Default" />
+                </div>
+                <div class="col-md-6 d-flex align-items-end">
+                  <div class="form-check">
+                    <input id="debug_enabled" name="debug_enabled" class="form-check-input" type="checkbox" />
+                    <label class="form-check-label" for="debug_enabled">Enable Debug Mode</label>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Right column -->
+        <div class="col-lg-6 d-flex flex-column gap-3">
+
+          <!-- Message Formatting -->
+          <div class="card shadow-sm">
+            <div class="card-body">
+              <h5 class="card-title">Message Formatting</h5>
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <label for="message_format" class="form-label">Format</label>
+                  <select id="message_format" name="message_format" class="form-select">
+                    <option value="TEXT">TEXT</option>
+                    <option value="JSON">JSON</option>
+                    <option value="MNR_JSON">MNR_JSON</option>
+                  </select>
+                </div>
+                <div class="col-md-6">
+                  <label for="line_timestamp" class="form-label">Line Timestamp</label>
+                  <select id="line_timestamp" name="line_timestamp" class="form-select">
+                    <option value="EPOCH">EPOCH</option>
+                    <option value="ISO">ISO</option>
+                    <option value="NONE">NONE</option>
+                  </select>
+                </div>
+                <div class="col-md-12">
+                  <div class="form-check">
+                    <input id="translator_compat" name="translator_compat" class="form-check-input" type="checkbox" />
+                    <label class="form-check-label" for="translator_compat">
+                      Legacy Translator Compatibility
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Actions -->
+          <div class="card shadow-sm">
+            <div class="card-body">
+              <h5 class="card-title">Actions</h5>
+              <div class="d-flex flex-wrap gap-2">
+                <button id="btnSave" type="button" class="btn btn-primary">Save Settings</button>
+                <button id="btnNetcheck" type="button" class="btn btn-outline-secondary">Test Connection</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Effective Settings Snapshot -->
+          <div class="card shadow-sm">
+            <div class="card-body">
+              <h5 class="card-title">Effective Settings</h5>
+              <pre id="effective" class="bg-light p-2 border rounded small mb-0" style="min-height: 120px; white-space: pre-wrap;"></pre>
+            </div>
+          </div>
+
+        </div>
+      </form>
+    </main>
+
+    <script src="/static/js/settings.js"></script>
+  </body>
+</html>

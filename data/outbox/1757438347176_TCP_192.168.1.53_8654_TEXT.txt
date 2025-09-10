@@ -1,0 +1,13 @@
+1757438347.176 -------------- SALE ---------------
+StartTime: 2025-09-09T17:19:07.000
+Store: SITEID
+Terminal: TERMINALID
+EmployeeName: OPERATORNAME
+EmployeeId: OPERATORID
+Id: 1
+1757438347.176 SubTotal: $23.94
+Tax: $3.11
+Total: $27.05
+Discount: $0.00
+Cash: $27.05
+EndTime: 2025-09-09T17:19:07.000

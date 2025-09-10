@@ -1,0 +1,16 @@
+1757137007.509 -------------- SALE ---------------
+StartTime: 2025-09-06T05:36:47.000
+Store: 101
+Terminal: POSDataTest
+EmployeeName: Brandon
+EmployeeId: 1
+Id: 6
+
+1757137007.509 * Apples	 4 $0.79
+
+1757137007.509 SubTotal: $3.16
+Tax: $0.41
+Total: $3.57
+Discount: $0.00
+Cash: $3.57
+EndTime: 2025-09-06T05:36:47.000

@@ -1,0 +1,13 @@
+1757205741.517 -------------- SALE ---------------
+StartTime: 2025-09-07T00:42:21.000
+Store: SITEID
+Terminal: TERMINALID
+EmployeeName: OPERATORNAME
+EmployeeId: OPERATORID
+Id: 2
+1757205741.517 SubTotal: $21.45
+Tax: $2.79
+Total: $24.24
+Discount: $0.00
+Cash: $24.24
+EndTime: 2025-09-07T00:42:21.000

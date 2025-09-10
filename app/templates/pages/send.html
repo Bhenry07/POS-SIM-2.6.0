@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+  <head>{% include "partials/_head.html" %}</head>
+  <body class="bg-body">
+    {% include "partials/_nav.html" %}
+    <main class="container py-3">
+      <div class="row g-3">
+        <!-- Cart / Receipt -->
+        <div class="col-lg-6">
+          <div class="card shadow-sm">
+            <div class="card-body">
+              <h5 class="card-title">Payment and Receipt</h5>
+              <div class="table-responsive" style="max-height: 380px; overflow:auto;">
+                <table class="table table-sm align-middle" id="cartTable">
+                  <thead class="table-light">
+                    <tr>
+                      <th>Item</th>
+                      <th class="text-center">Qty</th>
+                      <th class="text-end">Price</th>
+                      <th class="text-end">Total</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+
+              <div class="d-flex justify-content-between align-items-center mt-2">
+                <div class="small">
+                  <div>Subtotal: <span id="subtotal">$0.00</span></div>
+                  <div>Tax: <span id="tax">$0.00</span></div>
+                  <div class="fw-bold">Total: <span id="grandTotal">$0.00</span></div>
+                </div>
+                <div class="d-flex gap-2">
+                  <button id="btnPayCash" class="btn btn-success">Pay Cash</button>
+                  <button id="btnPayCredit" class="btn btn-success">Pay Credit</button>
+                  <button id="btnNewTxn" class="btn btn-warning">New Transaction</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Catalog / Adders -->
+        <div class="col-lg-6">
+          <div class="card shadow-sm">
+            <div class="card-body">
+              <h5 class="card-title">Catalog</h5>
+              <div class="d-flex gap-2 mb-2">
+                <input id="catFilter" class="form-control" placeholder="Search SKU/Name">
+                <button id="refreshCat" class="btn btn-outline-secondary">Refresh</button>
+              </div>
+              <div class="table-responsive" style="max-height: 420px; overflow:auto;">
+                <table class="table table-sm align-middle" id="catTableSend">
+                  <thead class="table-light">
+                    <tr>
+                      <th>SKU</th>
+                      <th>Name</th>
+                      <th class="text-end">Price</th>
+                      <th class="text-center">Qty</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Advanced Manual JSON (optional advanced use) -->
+          <div class="card shadow-sm mt-3">
+            <div class="card-body">
+              <h6 class="card-title">Manual JSON (advanced)</h6>
+              <textarea id="txnJson" class="form-control" rows="8" placeholder='{"transaction_id":"TXN-..."}'></textarea>
+              <button id="sendJsonBtn" class="btn btn-primary mt-2">Send JSON</button>
+              <span id="sendResult" class="ms-2 small"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+    <script src="/static/js/send.js"></script>
+  </body>
+</html>

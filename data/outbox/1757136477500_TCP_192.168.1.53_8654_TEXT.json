@@ -1,0 +1,15 @@
+{
+  "dest": {
+    "host": "192.168.1.53",
+    "port": 8654,
+    "proto": "TCP"
+  },
+  "fmt": "TEXT",
+  "line_ts": "EPOCH",
+  "bytes": 301,
+  "txn_summary": {
+    "transaction_number": 4,
+    "total": 13.53,
+    "items": 1
+  }
+}

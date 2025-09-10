@@ -1,0 +1,20 @@
+# Sent at (UTC): 2025-09-06T03:04:01.834556Z
+# Dest: 192.168.1.53:8654 via TCP
+# Format: TEXT  line_timestamp=EPOCH
+# Site/Terminal/Operator: 101/POSDataTest/ (Brandon)
+# Bytes: 324
+----------------------------------------
+1757127841.835 -------------- SALE ---------------
+StartTime: 2025-09-06T03:04:01.833
+Store: 101
+Terminal: POSDataTest
+EmployeeName: Brandon
+EmployeeId: 
+Id: 2
+1757127842.235 * Milk	 4 $3.99
+1757127842.935 SubTotal: $15.96
+Tax: $2.07
+Total: $18.03
+Discount: $0.00
+Cash: $18.03
+EndTime: 2025-09-06T03:04:01.833

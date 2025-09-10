@@ -1,0 +1,16 @@
+1757174569.663 -------------- SALE ---------------
+StartTime: 2025-09-06T16:02:49.000
+Store: 101
+Terminal: POSDataTest
+EmployeeName: Brandon
+EmployeeId: 1
+Id: 4
+
+1757174569.663 * SKU-1001	 5 $3.99
+
+1757174569.663 SubTotal: $19.95
+Tax: $2.59
+Total: $22.54
+Discount: $0.00
+Cash: $22.54
+EndTime: 2025-09-06T16:02:49.000

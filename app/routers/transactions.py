@@ -1,0 +1,156 @@
+from fastapi import APIRouter, HTTPException, Query
+from typing import Dict, Any, List, Optional, Tuple
+from pathlib import Path
+from ..utils.settings import settings
+from ..models.state import state
+from ..services.sender import send_to_target
+import asyncio
+import time
+import json
+
+router = APIRouter(prefix="/api", tags=["transactions"])
+
+CATALOG_PATH = Path("data/catalog.json")
+TAX_RATE = 0.13  # match your examples
+
+# ------------------ helpers ------------------
+
+def _price_of(sku: str) -> float:
+    try:
+        data = json.loads(CATALOG_PATH.read_text(encoding="utf-8"))
+        for it in data:
+            if str(it.get("sku")).lower() == str(sku).lower():
+                return float(it.get("price", 0.0))
+    except Exception:
+        pass
+    return 0.0
+
+def _normalize_items(raw_items: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    out: List[Dict[str, Any]] = []
+    for it in raw_items or []:
+        sku = str(it.get("sku", it.get("SKU", "")))
+        qty = int(it.get("qty", it.get("quantity", 1)) or 1)
+        price = it.get("price", it.get("unit_price"))
+        if price is None:
+            price = _price_of(sku)
+        out.append({
+            "sku": sku,
+            "name": it.get("name", it.get("item", sku)),
+            "qty": qty,
+            "price": float(price or 0.0),
+        })
+    return out
+
+async def _next_txn_number() -> int:
+    state.txn_counter = (state.txn_counter or 0) + 1
+    return state.txn_counter
+
+def _now_iso_ms() -> str:
+    t = time.gmtime()
+    return (f"{t.tm_year:04d}-{t.tm_mon:02d}-{t.tm_mday:02d}T"
+            f"{t.tm_hour:02d}:{t.tm_min:02d}:{t.tm_sec:02d}.000")
+
+def _calc_totals(items: List[Dict[str, Any]]) -> Dict[str, float]:
+    subtotal = sum((it["qty"] * it["price"]) for it in items)
+    tax = round(subtotal * TAX_RATE, 2)
+    total = round(subtotal + tax, 2)
+    return {"subtotal": round(subtotal, 2), "tax": tax, "total": total}
+
+def _apply_identity_defaults(txn: Dict[str, Any]) -> None:
+    txn.setdefault("site_id", str(settings.site_id))
+    txn.setdefault("terminal_id", str(settings.terminal_id))
+    txn.setdefault("operator", str(settings.operator))
+    txn.setdefault("operator_name", str(settings.operator_name))
+
+def _build_txn_from_items(
+    items_in: List[Dict[str, Any]],
+    payment_method: str,
+    store: Optional[str] = None,
+    terminal: Optional[str] = None,
+    employee_id: Optional[str] = None,
+    employee_name: Optional[str] = None,
+    transaction_number: Optional[int] = None,
+) -> Dict[str, Any]:
+    items = _normalize_items(items_in)
+    totals = _calc_totals(items)
+    txn = {
+        "items": items,
+        "payment_label": payment_method or "Cash",
+        "start_time": _now_iso_ms(),
+        "end_time": _now_iso_ms(),
+        "transaction_number": transaction_number,
+        **totals,
+    }
+    # identity
+    txn["site_id"] = str(store) if store is not None else str(settings.site_id)
+    txn["terminal_id"] = str(terminal) if terminal is not None else str(settings.terminal_id)
+    txn["operator"] = str(employee_id) if employee_id is not None else str(settings.operator)
+    txn["operator_name"] = str(employee_name) if employee_name is not None else str(settings.operator_name)
+    return txn
+
+async def _send_and_record(txn: Dict[str, Any]) -> Dict[str, Any]:
+    host = settings.target_host
+    port = int(settings.target_port)
+    proto = settings.target_proto
+    fmt = settings.message_format
+    line_ts = settings.line_timestamp
+
+    ok, sent = await send_to_target(txn, host, port, proto, fmt, line_ts)
+    evt = {
+        "ts": int(time.time() * 1000),
+        "status": "OK" if ok else "FAILED",
+        "bytes": sent,
+        "dest": f"{host}:{port}/{proto}",
+        "summary": f"{txn.get('transaction_number','')}/{txn.get('total','')}",
+    }
+    state.history.append(evt)
+    return {"status": "OK" if ok else "FAILED", "bytes": sent}
+
+# ------------------ routes ------------------
+
+@router.post("/transactions/send")
+async def send_transaction(payload: Dict[str, Any]):
+    """
+    Accept a FULL transaction JSON and send it.
+    If items are present but totals/identity are missing, we fill them.
+    """
+    try:
+        txn = dict(payload or {})
+        # If items present and any of totals missing, compute them
+        items = txn.get("items") or []
+        if items and not all(k in txn for k in ("subtotal", "tax", "total")):
+            totals = _calc_totals(_normalize_items(items))
+            txn.update(totals)
+            txn.setdefault("payment_label", txn.get("payment_method", "Cash"))
+            txn.setdefault("start_time", _now_iso_ms())
+            txn.setdefault("end_time", _now_iso_ms())
+        # Ensure identity from settings if absent
+        _apply_identity_defaults(txn)
+        # Give a transaction_number if none provided
+        txn.setdefault("transaction_number", await _next_txn_number())
+        return await _send_and_record(txn)
+    except Exception as e:
+        raise HTTPException(400, f"Invalid transaction payload: {e}")
+
+@router.post("/transactions/from_items")
+async def send_from_items(payload: Dict[str, Any]):
+    """
+    Accepts { items:[{sku, qty}], payment_method?: "Cash" | "Credit", ... }
+    """
+    raw_items = payload.get("items") or []
+    if not raw_items:
+        raise HTTPException(400, "items[] required")
+
+    items = _normalize_items(raw_items)
+    txn_num = await _next_txn_number()
+
+    txn = _build_txn_from_items(
+        items_in=items,
+        payment_method=payload.get("payment_method", "Cash"),
+        store=payload.get("store"),
+        terminal=payload.get("terminal"),
+        employee_id=payload.get("employee_id"),
+        employee_name=payload.get("employee_name"),
+        transaction_number=txn_num,
+    )
+    return await _send_and_record(txn)

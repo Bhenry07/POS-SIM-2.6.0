@@ -1,0 +1,20 @@
+# Sent at (UTC): 2025-09-06T03:03:17.096520Z
+# Dest: 127.0.0.1:8654 via TCP
+# Format: TEXT  line_timestamp=EPOCH
+# Site/Terminal/Operator: 1/Register1/1000 (Joe)
+# Bytes: 321
+----------------------------------------
+1757127797.097 -------------- SALE ---------------
+StartTime: 2025-09-06T03:03:17.096
+Store: 1
+Terminal: Register1
+EmployeeName: Joe
+EmployeeId: 1000
+Id: 1
+1757127797.497 * Apples	 3 $0.79
+1757127798.197 SubTotal: $2.37
+Tax: $0.31
+Total: $2.68
+Discount: $0.00
+Credit: $2.68
+EndTime: 2025-09-06T03:03:17.096

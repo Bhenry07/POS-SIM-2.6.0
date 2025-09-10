@@ -1,0 +1,16 @@
+1757136751.802 -------------- SALE ---------------
+StartTime: 2025-09-06T05:32:31.000
+Store: 101
+Terminal: POSDataTest
+EmployeeName: Brandon
+EmployeeId: 1
+Id: 1
+
+1757136751.802 * Milk	 3 $3.99
+
+1757136751.802 SubTotal: $11.97
+Tax: $1.56
+Total: $13.53
+Discount: $0.00
+Cash: $13.53
+EndTime: 2025-09-06T05:32:31.000
