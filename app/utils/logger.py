@@ -15,5 +15,6 @@ def get_logger(name: str) -> logging.Logger:
         fmt = "[%(asctime)s] %(levelname)s %(name)s: %(message)s"
         handler.setFormatter(logging.Formatter(fmt))
         logger.addHandler(handler)
-    logger.setLevel(_LEVELS.get(settings.log_level.upper(), logging.INFO))
+    # Use INFO as the default log level
+    logger.setLevel(logging.INFO)
     return logger

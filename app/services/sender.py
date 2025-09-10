@@ -16,12 +16,13 @@ OUTBOX_DIR = Path("data/outbox")
 def _build_payload(txn: Dict[str, Any], fmt: str, line_ts: str) -> bytes:
     f = (fmt or "").upper()
 
+
     if f == "TEXT":
+        # Only output plain text, no legacy/translator compatibility
         text = to_text(
             txn,
             line_ts=line_ts or "EPOCH",
-            translator_compat=getattr(settings, "translator_compat", False),
-            add_blank_lines=True,  # <-- ensure blank lines like your sample
+            add_blank_lines=True,  # ensure blank lines like your sample
         )
         return text.encode("utf-8")
 
@@ -32,7 +33,6 @@ def _build_payload(txn: Dict[str, Any], fmt: str, line_ts: str) -> bytes:
     text = to_text(
         txn,
         line_ts=line_ts or "EPOCH",
-        translator_compat=getattr(settings, "translator_compat", False),
         add_blank_lines=True,
     )
     return text.encode("utf-8")
@@ -100,6 +100,15 @@ async def send_to_target(
     fmt: str,
     line_ts: str,
 ) -> Tuple[bool, int]:
+    log.info(f"Transaction data before formatting: {json.dumps(txn, indent=2)}")
+    # Write transaction JSON to a troubleshooting file in outbox
+    try:
+        OUTBOX_DIR.mkdir(parents=True, exist_ok=True)
+        ts_ms = int(time.time() * 1000)
+        base = f"{ts_ms}_TROUBLESHOOT"
+        (OUTBOX_DIR / f"{base}.json").write_text(json.dumps(txn, indent=2), encoding="utf-8")
+    except Exception as e:
+        log.warning(f"Troubleshoot log write failed: {e}")
     payload = _build_payload(txn, fmt, line_ts)
     _audit_write(txn, payload, fmt, line_ts, host, port, proto)
     if (proto or "").upper() == "UDP":

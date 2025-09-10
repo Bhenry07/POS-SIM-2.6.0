@@ -1,0 +1,22 @@
+{
+  "items": [
+    {
+      "name": "Candy",
+      "qty": 3,
+      "price": 1.49
+    }
+  ],
+  "payment_label": "Cash",
+  "start_time": "2025-09-10T11:40:48.000",
+  "end_time": "2025-09-10T11:40:48.000",
+  "internalStartUTC": 1757518848918,
+  "internalEndUTC": 1757518848918,
+  "transaction_number": 1,
+  "subtotal": 4.47,
+  "tax": 0.58,
+  "total": 5.05,
+  "site_id": "1",
+  "terminal_id": "POSDataTest",
+  "operator": "883",
+  "operator_name": "BrandonPOSSIM"
+}

@@ -1,0 +1,14 @@
+1757520126.193 -------------- SALE ---------------
+StartTime: 2025-09-10T12:02:06.000
+Store: 1
+Terminal: POSDataTest
+EmployeeName: BrandonPOSSIM
+EmployeeId: 883
+Id: 8
+1757520126.194 * Cappuccino	 4 $4.75
+1757520126.193 SubTotal: $19.00
+Tax: $2.47
+Total: $21.47
+Discount: $0.00
+Cash: $21.47
+EndTime: 2025-09-10T12:02:06.000

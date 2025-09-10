@@ -1,0 +1,19 @@
+1757521808.627 -------------- SALE ---------------
+StartTime: 2025-09-10T12:30:08.000
+Store: 1
+Terminal: POSDataTest
+EmployeeName: BrandonPOSSIM
+EmployeeId: 883
+Id: 2
+
+1757521808.628 * Bread	 1 $2.49
+
+1757521808.629 * Outerwear	 1 $10.21
+
+1757521808.627 SubTotal: $12.70
+
+Tax: $1.65
+Total: $14.35
+Discount: $0.00
+Cash: $14.35
+EndTime: 2025-09-10T12:30:08.000

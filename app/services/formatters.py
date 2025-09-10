@@ -1,5 +1,8 @@
 from typing import Dict, Any, List, Optional
+
 import time
+from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
 
 _ITEM_NAME_W = 12  # unused now, but left for compatibility
 
@@ -7,16 +10,34 @@ def _epoch_now():
     now = time.time()
     return f"{now:.3f}", str(int(now))
 
-def _iso_ms_noz(dt: Optional[str]) -> str:
+
+# Always use America/New_York timezone for transaction times
+NY_TZ = ZoneInfo("America/New_York")
+
+
+
+def _iso_ms_noz_from_epoch(epoch_ms: int) -> str:
+    """
+    Convert epoch ms (assumed UTC) to America/New_York local time ISO string with actual millis.
+    """
+    dt_utc = datetime.fromtimestamp(epoch_ms / 1000, tz=timezone.utc)
+    dt_ny = dt_utc.astimezone(NY_TZ)
+    ms = int(epoch_ms % 1000)
+    return dt_ny.strftime(f"%Y-%m-%dT%H:%M:%S.{ms:03d}")
+
+def _iso_ms_noz(dt: Optional[str], fallback_epoch_ms: int = None) -> str:
     """
     Normalize to 'YYYY-MM-DDTHH:MM:SS.mmm' (no trailing Z).
     Accepts strings with/without millis and optional 'Z'.
+    If dt is None/empty, use fallback_epoch_ms (converted to NY), else current NY time.
     """
     s = (dt or "").strip()
     if not s:
-        t = time.gmtime()
-        return (f"{t.tm_year:04d}-{t.tm_mon:02d}-{t.tm_mday:02d}T"
-                f"{t.tm_hour:02d}:{t.tm_min:02d}:{t.tm_sec:02d}.000")
+        if fallback_epoch_ms is not None:
+            return _iso_ms_noz_from_epoch(fallback_epoch_ms)
+        now = datetime.now(NY_TZ)
+        ms = int(now.microsecond / 1000)
+        return now.strftime(f"%Y-%m-%dT%H:%M:%S.{ms:03d}")
     if s.endswith("Z"):
         s = s[:-1]
     if "." not in s:
@@ -63,14 +84,27 @@ def to_text(txn: Dict[str, Any], *_, **__) -> str:
     - Epoch prefix on banner, each item line, and SubTotal line only.
     - No epoch prefix on Start/Store/Terminal/Employee/Id, nor on Tax/Total/Discount/Tender/EndTime.
     - Tabs between item name and quantity.
+    - All times reflect America/New_York local time.
     """
-    # Pull internal/external times (ms since epoch if provided)
-    internal_start_ms = int(_num(txn, "internalStartUTC", default=int(time.time() * 1000)) or 0)
-    internal_end_ms   = int(_num(txn, "internalEndUTC",   default=internal_start_ms) or internal_start_ms)
+    # Get NY local time for transaction
+    now_ny = datetime.now(NY_TZ)
+    internal_start_ms = int(now_ny.timestamp() * 1000)
+    internal_end_ms = internal_start_ms
 
-    # Convert to seconds with 3 decimals for prefixes
     def _sec3(ms: int) -> str:
         return f"{ms/1000:.3f}"
+
+    # If the transaction provides explicit Start/End UTC, use those (converted to NY), else use now
+    provided_start_utc = _num(txn, "internalStartUTC", default=None)
+    provided_end_utc = _num(txn, "internalEndUTC", default=None)
+    if provided_start_utc:
+        dt_utc = datetime.fromtimestamp(provided_start_utc / 1000, tz=timezone.utc)
+        dt_ny = dt_utc.astimezone(NY_TZ)
+        internal_start_ms = int(dt_ny.timestamp() * 1000)
+    if provided_end_utc:
+        dt_utc = datetime.fromtimestamp(provided_end_utc / 1000, tz=timezone.utc)
+        dt_ny = dt_utc.astimezone(NY_TZ)
+        internal_end_ms = int(dt_ny.timestamp() * 1000)
 
     # Header fields (your mapping first; POSSimulator fallbacks second)
     site_id  = _first(txn, "storeId", "site_id", "siteId", "store", "Store", default="1")
@@ -81,21 +115,21 @@ def to_text(txn: Dict[str, Any], *_, **__) -> str:
 
     txn_type = _first(txn, "transactionTypeCode", "transaction_type", default="SALE")
 
-    # Start/End times (ISO with millis, no Z)
+    # Start/End times (ISO with millis, no Z, always America/New_York, from internal UTC epoch if present)
     start_iso = _iso_ms_noz(_first(
         txn, "StartTime", "start_time", "externalStartISO",
         default=_first(txn, "externalStartISO")
-    ))
+    ), fallback_epoch_ms=internal_start_ms)
     end_iso = _iso_ms_noz(_first(
         txn, "EndTime", "end_time", "externalEndISO",
         default=_first(txn, "externalEndISO")
-    ))
+    ), fallback_epoch_ms=internal_end_ms)
 
-    # Items come from array; in your JSON, sale items: {text, quantity, amount} :contentReference[oaicite:2]{index=2}
+    # Items: always output each item in the items array, using name, qty, price
     items: List[Dict[str, Any]] = []
     for it in (txn.get("items") or []):
-        t = (it.get("type") or "").lower()
-        if t == "sale" or ("text" in it and "amount" in it):  # be lenient
+        # Accept any item with a name and price
+        if "name" in it and "price" in it:
             items.append(it)
 
     # Totals: SubTotal, Tax, Total, Discount, Tender (Credit/Cash/etc.) :contentReference[oaicite:3]{index=3}
@@ -150,19 +184,21 @@ def to_text(txn: Dict[str, Any], *_, **__) -> str:
     out.append(f"EmployeeName: {emp_name}")
     out.append(f"EmployeeId: {emp_id}")
     out.append(f"Id: {txn_no}")
+    out.append("")  # single blank line after header
 
     # Item lines (each with a small increasing epoch; start just after internalStartUTC)
     ts = internal_start_ms
     for it in items:
         ts += 1  # +1ms per item (any tiny increment is fine)
-        name  = _first(it, "text", "name", "item", "Item", default="Item")
-        qty   = _int(it, "quantity", "qty", default=1)
-        price = _num(it, "amount", "price", "unit_price", default=0.0) or 0.0
-        # "* {name}\t {qty} ${price}" with a TAB before qty
+        name  = it.get("name", "Item")
+        qty   = it.get("qty", 1)
+        price = it.get("price", 0.0)
         out.append(f"{_sec3(ts)} * {name}\t {qty} ${price:.2f}")
+        out.append("")  # single blank line after each item
 
     # SubTotal line with epoch prefix == internalEndUTC
     out.append(f"{_sec3(internal_end_ms)} SubTotal: ${subtotal:.2f}")
+    out.append("")  # single blank line after subtotal
 
     # Remaining totals WITHOUT epoch prefix, in fixed order
     out.append(f"Tax: ${tax:.2f}")
@@ -171,4 +207,5 @@ def to_text(txn: Dict[str, Any], *_, **__) -> str:
     out.append(f"{tender_label}: ${tender_amount:.2f}")
     out.append(f"EndTime: {end_iso}")
 
-    return "\n".join(out)
+    # Use only \n for newlines, matching the known-good sample, and add a final \n at the end
+    return "\n".join(out) + "\n"

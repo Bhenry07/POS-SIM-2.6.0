@@ -1,0 +1,13 @@
+1757518793.969 -------------- SALE ---------------
+StartTime: 2025-09-10T11:39:53.000
+Store: 1
+Terminal: POSDataTest
+EmployeeName: BrandonPOSSIM
+EmployeeId: 883
+Id: 1
+1757518793.969 SubTotal: $7.47
+Tax: $0.97
+Total: $8.44
+Discount: $0.00
+Cash: $8.44
+EndTime: 2025-09-10T11:39:53.000

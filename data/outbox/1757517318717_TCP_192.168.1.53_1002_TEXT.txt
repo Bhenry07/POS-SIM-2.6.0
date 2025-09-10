@@ -1,0 +1,13 @@
+1757517318.717 -------------- SALE ---------------
+StartTime: 2025-09-10T15:15:18.000
+Store: 1
+Terminal: Register1
+EmployeeName: Brandon
+EmployeeId: 883
+Id: 1
+1757517318.717 SubTotal: $40.84
+Tax: $5.31
+Total: $46.15
+Discount: $0.00
+Cash: $46.15
+EndTime: 2025-09-10T15:15:18.000

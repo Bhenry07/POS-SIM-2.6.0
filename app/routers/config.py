@@ -8,16 +8,12 @@ from app.utils.settings import settings, CONFIG_PATH, reload_settings_from_disk
 router = APIRouter(prefix="/api", tags=["config"])
 
 # Keys we allow to be persisted
+
+# Only allow required fields
 _ALLOWED_KEYS = {
-    # network / protocol / formatting
     "target_host", "target_port", "target_proto",
     "message_format", "line_timestamp",
-    # POS identity
     "site_id", "terminal_id", "operator", "operator_name",
-    # simulator
-    "history_retention", "rate_tps",
-    # legacy/translator mode
-    "translator_compat",
 }
 
 _OPTIONS = {

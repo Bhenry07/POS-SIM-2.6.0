@@ -1,0 +1,22 @@
+{
+  "items": [
+    {
+      "name": "Bread",
+      "qty": 3,
+      "price": 2.49
+    }
+  ],
+  "payment_label": "Cash",
+  "start_time": "2025-09-10T11:39:53.000",
+  "end_time": "2025-09-10T11:39:53.000",
+  "internalStartUTC": 1757518793969,
+  "internalEndUTC": 1757518793969,
+  "transaction_number": 1,
+  "subtotal": 7.47,
+  "tax": 0.97,
+  "total": 8.44,
+  "site_id": "1",
+  "terminal_id": "POSDataTest",
+  "operator": "883",
+  "operator_name": "BrandonPOSSIM"
+}

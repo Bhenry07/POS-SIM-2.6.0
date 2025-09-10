@@ -1,0 +1,26 @@
+1757521353.691 -------------- SALE ---------------
+
+StartTime: 2025-09-10T12:22:33.000
+Store: 1
+Terminal: POSDataTest
+EmployeeName: BrandonPOSSIM
+EmployeeId: 883
+Id: 4
+
+1757521353.692 * Outerwear	 1 $10.21
+
+1757521353.693 * Candy	 1 $1.49
+
+1757521353.694 * Apples	 1 $0.79
+
+1757521353.695 * Eggs	 1 $4.29
+
+1757521353.696 * Bread	 1 $2.49
+
+1757521353.691 SubTotal: $19.27
+
+Tax: $2.51
+Total: $21.78
+Discount: $0.00
+Cash: $21.78
+EndTime: 2025-09-10T12:22:33.000

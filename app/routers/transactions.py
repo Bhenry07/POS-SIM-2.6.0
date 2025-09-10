@@ -6,6 +6,8 @@ from ..models.state import state
 from ..services.sender import send_to_target
 import asyncio
 import time
+from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
 import json
 
 router = APIRouter(prefix="/api", tags=["transactions"])
@@ -28,14 +30,30 @@ def _price_of(sku: str) -> float:
 def _normalize_items(raw_items: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     out: List[Dict[str, Any]] = []
     for it in raw_items or []:
+        # Always resolve name and price from catalog if possible
         sku = str(it.get("sku", it.get("SKU", "")))
         qty = int(it.get("qty", it.get("quantity", 1)) or 1)
+        # Try to get name and price from catalog
+        name = it.get("name")
         price = it.get("price", it.get("unit_price"))
+        try:
+            data = json.loads(CATALOG_PATH.read_text(encoding="utf-8"))
+            for prod in data:
+                if str(prod.get("sku")).lower() == sku.lower():
+                    if not name:
+                        name = prod.get("name", sku)
+                    if price is None:
+                        price = prod.get("price", 0.0)
+                    break
+        except Exception:
+            pass
+        # Fallbacks
+        if not name:
+            name = sku
         if price is None:
             price = _price_of(sku)
         out.append({
-            "sku": sku,
-            "name": it.get("name", it.get("item", sku)),
+            "name": name,
             "qty": qty,
             "price": float(price or 0.0),
         })
@@ -45,10 +63,13 @@ async def _next_txn_number() -> int:
     state.txn_counter = (state.txn_counter or 0) + 1
     return state.txn_counter
 
-def _now_iso_ms() -> str:
-    t = time.gmtime()
-    return (f"{t.tm_year:04d}-{t.tm_mon:02d}-{t.tm_mday:02d}T"
-            f"{t.tm_hour:02d}:{t.tm_min:02d}:{t.tm_sec:02d}.000")
+
+NY_TZ = ZoneInfo("America/New_York")
+def _now_ny() -> Tuple[str, int]:
+    now_ny = datetime.now(NY_TZ)
+    iso = now_ny.strftime("%Y-%m-%dT%H:%M:%S.000")
+    epoch_ms = int(now_ny.timestamp() * 1000)
+    return iso, epoch_ms
 
 def _calc_totals(items: List[Dict[str, Any]]) -> Dict[str, float]:
     subtotal = sum((it["qty"] * it["price"]) for it in items)
@@ -73,11 +94,14 @@ def _build_txn_from_items(
 ) -> Dict[str, Any]:
     items = _normalize_items(items_in)
     totals = _calc_totals(items)
+    start_iso, start_epoch = _now_ny()
     txn = {
         "items": items,
         "payment_label": payment_method or "Cash",
-        "start_time": _now_iso_ms(),
-        "end_time": _now_iso_ms(),
+        "start_time": start_iso,
+        "end_time": start_iso,
+        "internalStartUTC": start_epoch,
+        "internalEndUTC": start_epoch,
         "transaction_number": transaction_number,
         **totals,
     }
@@ -122,8 +146,11 @@ async def send_transaction(payload: Dict[str, Any]):
             totals = _calc_totals(_normalize_items(items))
             txn.update(totals)
             txn.setdefault("payment_label", txn.get("payment_method", "Cash"))
-            txn.setdefault("start_time", _now_iso_ms())
-            txn.setdefault("end_time", _now_iso_ms())
+            start_iso, start_epoch = _now_ny()
+            txn.setdefault("start_time", start_iso)
+            txn.setdefault("end_time", start_iso)
+            txn.setdefault("internalStartUTC", start_epoch)
+            txn.setdefault("internalEndUTC", start_epoch)
         # Ensure identity from settings if absent
         _apply_identity_defaults(txn)
         # Give a transaction_number if none provided

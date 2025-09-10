@@ -1,0 +1,14 @@
+1757519032.687 -------------- SALE ---------------
+StartTime: 2025-09-10T11:43:52.000
+Store: 1
+Terminal: POSDataTest
+EmployeeName: BrandonPOSSIM
+EmployeeId: 883
+Id: 3
+1757519032.688 * Eggs	 2 $4.29
+1757519032.687 SubTotal: $8.58
+Tax: $1.12
+Total: $9.70
+Discount: $0.00
+Cash: $9.70
+EndTime: 2025-09-10T11:43:52.000

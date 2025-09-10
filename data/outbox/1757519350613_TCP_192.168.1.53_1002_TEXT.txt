@@ -1,0 +1,14 @@
+1757519350.612 -------------- SALE ---------------
+StartTime: 2025-09-10T11:49:10.000
+Store: 1
+Terminal: POSDataTest
+EmployeeName: BrandonPOSSIM
+EmployeeId: 883
+Id: 4
+1757519350.613 * Bread	 3 $2.49
+1757519350.612 SubTotal: $7.47
+Tax: $0.97
+Total: $8.44
+Discount: $0.00
+Cash: $8.44
+EndTime: 2025-09-10T11:49:10.000

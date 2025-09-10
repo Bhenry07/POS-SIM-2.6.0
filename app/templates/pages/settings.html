@@ -59,41 +59,7 @@
             </div>
           </div>
 
-          <!-- Behavior & Limits -->
-          <div class="card shadow-sm">
-            <div class="card-body">
-              <h5 class="card-title">Behavior & Limits</h5>
-              <div class="row g-3">
-                <div class="col-md-4">
-                  <label for="rate_tps" class="form-label">Rate (tx/sec)</label>
-                  <input id="rate_tps" name="rate_tps" class="form-control" type="number" min="1" />
-                </div>
-                <div class="col-md-4">
-                  <label for="history_retention" class="form-label">History Retention</label>
-                  <input id="history_retention" name="history_retention" class="form-control" type="number" min="0" />
-                </div>
-                <div class="col-md-4">
-                  <label for="log_level" class="form-label">Log Level</label>
-                  <select id="log_level" name="log_level" class="form-select">
-                    <option value="DEBUG">DEBUG</option>
-                    <option value="INFO">INFO</option>
-                    <option value="WARN">WARN</option>
-                    <option value="ERROR">ERROR</option>
-                  </select>
-                </div>
-                <div class="col-md-6">
-                  <label for="profile_name" class="form-label">Profile Name</label>
-                  <input id="profile_name" name="profile_name" class="form-control" type="text" placeholder="Default" />
-                </div>
-                <div class="col-md-6 d-flex align-items-end">
-                  <div class="form-check">
-                    <input id="debug_enabled" name="debug_enabled" class="form-check-input" type="checkbox" />
-                    <label class="form-check-label" for="debug_enabled">Enable Debug Mode</label>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
+
 
         </div>
 
@@ -121,14 +87,7 @@
                     <option value="NONE">NONE</option>
                   </select>
                 </div>
-                <div class="col-md-12">
-                  <div class="form-check">
-                    <input id="translator_compat" name="translator_compat" class="form-check-input" type="checkbox" />
-                    <label class="form-check-label" for="translator_compat">
-                      Legacy Translator Compatibility
-                    </label>
-                  </div>
-                </div>
+                <!-- Legacy Translator Compatibility removed -->
               </div>
             </div>
           </div>

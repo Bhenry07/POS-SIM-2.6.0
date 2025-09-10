@@ -1,15 +1,15 @@
 {
   "target_host": "192.168.1.53",
-  "target_port": 8654,
+  "target_port": 1002,
   "protocol": "TCP",
   "message_format": "TEXT",
   "rate_tps": 5,
   "line_timestamp": "EPOCH",
   "history_retention": 5000,
   "site_id": "1",
-  "terminal_id": "Register1",
+  "terminal_id": "POSDataTest",
   "operator": "883",
-  "operator_name": "Brandon",
+  "operator_name": "BrandonPOSSIM",
   "profile_name": "",
   "target_proto": "TCP",
   "translator_compat": false
