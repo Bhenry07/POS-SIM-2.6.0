@@ -15,6 +15,7 @@ from app.routers import transactions as tx_router
 from app.routers import history as history_router
 from app.routers import debug as debug_router
 from app.routers import live as live_router  # if present in your tree
+from app.routers import rtsp as rtsp_router
 
 # ---------------- Jinja ----------------
 env = Environment(loader=FileSystemLoader("app/templates"))
@@ -49,6 +50,7 @@ try:
     app.include_router(live_router.router)  # optional
 except Exception:
     pass
+app.include_router(rtsp_router.router)
 
 # ---------------- Pages ----------------
 @app.get("/")
@@ -75,10 +77,16 @@ def history_page(request: Request):
 def debug_page(request: Request):
     return render("pages/debug.html", page="debug", cfg=_effective_cfg())
 
+
 # ✅ add dashboard page (your template exists in the repo)
 @app.get("/dashboard")
 def dashboard_page(request: Request):
     return render("pages/dashboard.html", page="dashboard", cfg=_effective_cfg())
+
+# RTSP Stream Manager UI
+@app.get("/rtsp")
+def rtsp_page(request: Request):
+    return render("pages/rtsp.html", page="rtsp", cfg=_effective_cfg())
 
 # (optional) quiet the robots 404 noise
 @app.get("/robots.txt")

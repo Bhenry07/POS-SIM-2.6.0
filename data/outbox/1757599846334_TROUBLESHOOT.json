@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "name": "Milk",
+      "qty": 1,
+      "price": 3.99
+    },
+    {
+      "name": "Bread",
+      "qty": 4,
+      "price": 2.49
+    }
+  ],
+  "payment_label": "Cash",
+  "start_time": "2025-09-11T10:10:46.000",
+  "end_time": "2025-09-11T10:10:46.000",
+  "internalStartUTC": 1757599846333,
+  "internalEndUTC": 1757599846333,
+  "transaction_number": 4,
+  "subtotal": 13.95,
+  "tax": 1.81,
+  "total": 15.76,
+  "site_id": "1",
+  "terminal_id": "POSDataTest",
+  "operator": "883",
+  "operator_name": "BrandonPOSSIM",
+  "discount_amount": 0.0
+}

@@ -1,0 +1,33 @@
+{
+  "items": [
+    {
+      "name": "Apples",
+      "qty": 1,
+      "price": 0.79
+    },
+    {
+      "name": "Eggs",
+      "qty": 1,
+      "price": 4.29
+    },
+    {
+      "name": "Bread",
+      "qty": 1,
+      "price": 2.49
+    }
+  ],
+  "payment_label": "Credit",
+  "start_time": "2025-09-11T10:27:56.000",
+  "end_time": "2025-09-11T10:27:56.000",
+  "internalStartUTC": 1757600876901,
+  "internalEndUTC": 1757600876901,
+  "transaction_number": 1,
+  "subtotal": 7.57,
+  "tax": 0.98,
+  "total": 8.55,
+  "site_id": "1",
+  "terminal_id": "POSDataTest",
+  "operator": "883",
+  "operator_name": "BrandonPOSSIM",
+  "discount_amount": 0.0
+}

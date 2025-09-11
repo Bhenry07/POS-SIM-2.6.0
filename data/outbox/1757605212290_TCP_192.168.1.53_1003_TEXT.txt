@@ -1,0 +1,7 @@
+SubTotal: $11.75
+
+Tax: $1.53
+Total: $13.28
+Discount: $1.30
+Cash: $13.28
+EndTime: 2025-09-11T11:40:12.000

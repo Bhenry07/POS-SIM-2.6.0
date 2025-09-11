@@ -1,0 +1,16 @@
+1757599855.619 -------------- SALE ---------------
+StartTime: 2025-09-11T10:10:55.000
+Store: 1
+Terminal: POSDataTest
+EmployeeName: BrandonPOSSIM
+EmployeeId: 883
+Id: 6
+1757599855.620 * Eggs	 1 $4.29
+1757599855.621 * Apples	 1 (VOID) $0.79
+1757599855.622 * Candy	 1 (VOID) $1.49
+1757599855.619 SubTotal: $6.57
+Tax: $0.85
+Total: $7.42
+Discount: $0.00
+Cash: $7.42
+EndTime: 2025-09-11T10:10:55.000

@@ -1,0 +1,38 @@
+{
+  "items": [
+    {
+      "name": "Milk",
+      "qty": 1,
+      "price": 3.99
+    },
+    {
+      "name": "Bread",
+      "qty": 1,
+      "price": 2.49
+    },
+    {
+      "name": "Eggs",
+      "qty": 1,
+      "price": 4.29
+    },
+    {
+      "name": "Apples",
+      "qty": 1,
+      "price": 0.79
+    }
+  ],
+  "payment_label": "Cash",
+  "start_time": "2025-09-11T10:10:43.000",
+  "end_time": "2025-09-11T10:10:43.000",
+  "internalStartUTC": 1757599843987,
+  "internalEndUTC": 1757599843987,
+  "transaction_number": 3,
+  "subtotal": 10.98,
+  "tax": 1.43,
+  "total": 12.41,
+  "site_id": "1",
+  "terminal_id": "POSDataTest",
+  "operator": "883",
+  "operator_name": "BrandonPOSSIM",
+  "discount_amount": 0.58
+}

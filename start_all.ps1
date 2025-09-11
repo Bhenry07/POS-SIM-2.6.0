@@ -1,0 +1,11 @@
+# Start MediaMTX (rtsp-simple-server)
+Start-Process -WorkingDirectory "$PSScriptRoot\\app\\services\\bin\\RTSP Helpers" ".\\mediamtx.exe"
+
+# Activate Python virtual environment
+. .\\.venv\\Scripts\\Activate.ps1
+
+# Start FastAPI backend (Uvicorn)
+Start-Process -WorkingDirectory "$PSScriptRoot" ".\\.venv\\Scripts\\python.exe" "-m uvicorn app.main:app --host 0.0.0.0 --port 8088 --reload"
+
+# (Optional) Open the RTSP manager UI in your browser
+Start-Process "http://localhost:8088/rtsp"

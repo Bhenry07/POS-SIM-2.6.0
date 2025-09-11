@@ -1,0 +1,18 @@
+1757599851.298 -------------- SALE ---------------
+StartTime: 2025-09-11T10:10:51.000
+Store: 1
+Terminal: POSDataTest
+EmployeeName: BrandonPOSSIM
+EmployeeId: 883
+Id: 5
+1757599851.299 * Eggs	 1 $4.29
+1757599851.300 * Bread	 1 $2.49
+1757599851.301 * Milk	 1 $3.99
+1757599851.302 * Apples	 1 $0.79
+1757599851.298 SubTotal: $0.00
+TransactionCancelled
+Tax: $0.00
+Total: $0.00
+Discount: $0.00
+Cancel: $0.00
+EndTime: 2025-09-11T10:10:51.000

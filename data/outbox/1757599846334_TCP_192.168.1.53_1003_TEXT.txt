@@ -1,0 +1,15 @@
+1757599846.333 -------------- SALE ---------------
+StartTime: 2025-09-11T10:10:46.000
+Store: 1
+Terminal: POSDataTest
+EmployeeName: BrandonPOSSIM
+EmployeeId: 883
+Id: 4
+1757599846.334 * Milk	 1 $3.99
+1757599846.335 * Bread	 4 $2.49
+1757599846.333 SubTotal: $13.95
+Tax: $1.81
+Total: $15.76
+Discount: $0.00
+Cash: $15.76
+EndTime: 2025-09-11T10:10:46.000

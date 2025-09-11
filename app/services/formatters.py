@@ -1,5 +1,108 @@
 from typing import Dict, Any, List, Optional
 
+def to_text_sections(txn: Dict[str, Any]) -> list:
+    """
+    Returns a list of strings: [header, *item_lines, footer].
+    Header: banner line (with timestamp) and all header fields.
+    Each item line: one string per product.
+    Footer: SubTotal, Tax, Total, Discount, Tender, EndTime.
+    """
+    now_ny = datetime.now(NY_TZ)
+    internal_start_ms = int(now_ny.timestamp() * 1000)
+    internal_end_ms = internal_start_ms
+    def _sec3(ms: int) -> str:
+        return f"{ms/1000:.3f}"
+    provided_start_utc = _num(txn, "internalStartUTC", default=None)
+    provided_end_utc = _num(txn, "internalEndUTC", default=None)
+    if provided_start_utc:
+        dt_utc = datetime.fromtimestamp(provided_start_utc / 1000, tz=timezone.utc)
+        dt_ny = dt_utc.astimezone(NY_TZ)
+        internal_start_ms = int(dt_ny.timestamp() * 1000)
+    if provided_end_utc:
+        dt_utc = datetime.fromtimestamp(provided_end_utc / 1000, tz=timezone.utc)
+        dt_ny = dt_utc.astimezone(NY_TZ)
+        internal_end_ms = int(dt_ny.timestamp() * 1000)
+
+    site_id  = _first(txn, "storeId", "site_id", "siteId", "store", "Store", default="1")
+    term_id  = _first(txn, "terminalId", "terminal_id", "terminalId", "terminal", "Terminal", default="1")
+    emp_name = _first(txn, "name", "operator_name", "operatorName", "employee_name", "EmployeeName", default="Joe")
+    emp_id   = _first(txn, "id", "operator", "employee_id", "EmployeeId", default="1000")
+    txn_no   = _first(txn, "transactionNumber", "transaction_number", "Id", default="")
+    txn_type = _first(txn, "transactionTypeCode", "transaction_type", default="SALE")
+
+    start_iso = _iso_ms_noz(_first(
+        txn, "StartTime", "start_time", "externalStartISO",
+        default=_first(txn, "externalStartISO")
+    ), fallback_epoch_ms=internal_start_ms)
+    end_iso = _iso_ms_noz(_first(
+        txn, "EndTime", "end_time", "externalEndISO",
+        default=_first(txn, "externalEndISO")
+    ), fallback_epoch_ms=internal_end_ms)
+
+    items: List[Dict[str, Any]] = []
+    for it in (txn.get("items") or []):
+        if "name" in it and "price" in it:
+            items.append(it)
+
+    subtotal = _num(txn, "subtotal", default=None)
+    tax      = _num(txn, "tax", default=None)
+    total    = _num(txn, "total", "amount", default=None)
+    discount_total = _num(txn, "discount_amount", "discount_total", default=None)
+    tender_label = _first(txn, "payment_label", "tender_label", "extStr1", default="Cash")
+    tender_amount = _num(txn, "payment_amount", "tender_amount", default=None)
+
+    for it in (txn.get("items") or []):
+        t = (it.get("type") or "").lower()
+        if t == "total":
+            sub = (it.get("subType") or "").lower()
+            if sub == "subtotal" and subtotal is None:
+                subtotal = _num(it, "amount", default=0.0)
+            elif not sub and total is None:
+                total = _num(it, "amount", default=0.0)
+            elif sub == "total discount" and discount_total is None:
+                discount_total = _num(it, "amount", default=0.0)
+        elif t == "tax" and tax is None:
+            tax = _num(it, "amount", default=0.0)
+        elif t in ("credittendertotal", "creditdebittender") and tender_amount is None:
+            tender_amount = _num(it, "amount", default=0.0)
+            if tender_label == "Cash":
+                tl = _first(it, "subType", default=None)
+                if tl:
+                    tender_label = tl
+
+    subtotal = subtotal if subtotal is not None else 0.0
+    tax      = tax if tax is not None else 0.0
+    if total is None:
+        total = round((subtotal or 0.0) + (tax or 0.0), 2)
+    if discount_total is None:
+        discount_total = 0.0
+    if tender_amount is None:
+        tender_amount = total
+
+    # Header (banner without timestamp, then header fields)
+    header = f"-------------- {txn_type} ---------------\n"
+    header += f"StartTime: {start_iso}\nStore: {site_id}\nTerminal: {term_id}\nEmployeeName: {emp_name}\nEmployeeId: {emp_id}\nId: {txn_no}\n"
+
+    # Item lines (no timestamp)
+    item_lines = []
+    for it in items:
+        name  = it.get("name", "Item")
+        qty   = it.get("qty", 1)
+        price = it.get("price", 0.0)
+        voided = it.get("void", False)
+        if voided:
+            item_lines.append(f"* {name}\t {qty} (VOID) ${price:.2f}\n")
+        else:
+            item_lines.append(f"* {name}\t {qty} ${price:.2f}\n")
+    if discount_total and discount_total > 0:
+        item_lines.append(f"* Discount\t 1 -${discount_total:.2f}\n")
+
+    # Footer (SubTotal, Tax, Total, Discount, Tender, EndTime)
+    footer = f"SubTotal: ${subtotal:.2f}\n\nTax: ${tax:.2f}\nTotal: ${total:.2f}\nDiscount: ${discount_total:.2f}\n{tender_label}: ${tender_amount:.2f}\nEndTime: {end_iso}\n"
+
+    return [header] + item_lines + [footer]
+from typing import Dict, Any, List, Optional
+
 import time
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
@@ -174,8 +277,8 @@ def to_text(txn: Dict[str, Any], *_, **__) -> str:
 
     # Build output lines in the exact order/prefix pattern of your sample.
     out: List[str] = []
-    # Banner (with epoch prefix = internalStartUTC)
-    out.append(f"{_sec3(internal_start_ms)} -------------- {txn_type} ---------------")
+    # Banner (no epoch prefix)
+    out.append(f"-------------- {txn_type} ---------------")
 
     # Header block (no epoch prefix)
     out.append(f"StartTime: {start_iso}")
@@ -185,35 +288,32 @@ def to_text(txn: Dict[str, Any], *_, **__) -> str:
     out.append(f"EmployeeId: {emp_id}")
     out.append(f"Id: {txn_no}")
 
-    # Insert \n\r after header (after the blank line)
-    header = "\n".join(out) + "\n\r"
+    # Insert \n after header (after the blank line)
+    header = "\n".join(out) + "\n"
     out = []
 
-    # Item lines (each with a small increasing epoch; start just after internalStartUTC)
-    ts = internal_start_ms
+    # Item lines (no epoch prefix)
     item_lines = []
     for it in items:
-        ts += 1  # +1ms per item (any tiny increment is fine)
         name  = it.get("name", "Item")
         qty   = it.get("qty", 1)
         price = it.get("price", 0.0)
         voided = it.get("void", False)
         if voided:
-            item_lines.append(f"{_sec3(ts)} * {name}\t {qty} (VOID) ${price:.2f}")
+            item_lines.append(f"* {name}\t {qty} (VOID) ${price:.2f}\n")
         else:
-            item_lines.append(f"{_sec3(ts)} * {name}\t {qty} ${price:.2f}")
-    # No extra blank line after each item
+            item_lines.append(f"* {name}\t {qty} ${price:.2f}\n")
+    # Add a blank line after all items
 
     # Discount line (if discount present and > 0)
     if discount_total and discount_total > 0:
-        ts += 1
-        item_lines.append(f"{_sec3(ts)} * Discount\t 1 -${discount_total:.2f}")
+        item_lines.append(f"* Discount\t 1 -${discount_total:.2f}\n")
 
-    # SubTotal line with epoch prefix == internalEndUTC
-    item_lines.append(f"{_sec3(internal_end_ms)} SubTotal: ${subtotal:.2f}")
+    # SubTotal line (no epoch prefix), followed by a blank line
+    item_lines.append(f"SubTotal: ${subtotal:.2f}\n")
 
-    # Insert \n\r after the last product/discount/subtotal line
-    items_block = "\n".join(item_lines) + "\n\r"
+    # Insert \n after the last product/discount/subtotal line
+    items_block = "\n".join(item_lines) + "\n"
 
     # For TransactionCancelled, output TransactionCancelled and set all totals to 0
     if txn.get("transaction_cancelled") or tender_label.lower() == "cancel":
@@ -225,8 +325,8 @@ def to_text(txn: Dict[str, Any], *_, **__) -> str:
             f"{tender_label}: $0.00",
             f"EndTime: {end_iso}"
         ]
-        # Only one \n\r at the end for cancelled
-        return header + items_block + "\n".join(cancel_lines) + "\n\r"
+        # Only one \n at the end for cancelled
+        return header + items_block + "\n".join(cancel_lines) + "\n"
 
     # Remaining totals WITHOUT epoch prefix, in fixed order
     summary_lines = [
@@ -237,5 +337,5 @@ def to_text(txn: Dict[str, Any], *_, **__) -> str:
         f"EndTime: {end_iso}"
     ]
 
-    # Final output: header + items + summary, with \n\r only after header, after last product, and at the end
-    return header + items_block + "\n".join(summary_lines) + "\n\r"
+    # Final output: header + items + summary, with \n only after header, after last product, and at the end
+    return header + items_block + "\n".join(summary_lines) + "\n"

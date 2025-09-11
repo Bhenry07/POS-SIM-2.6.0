@@ -5,7 +5,7 @@ import time
 from typing import Dict, Any, Tuple
 from pathlib import Path
 
-from .formatters import to_text
+from .formatters import to_text, to_text_sections
 from ..utils.logger import get_logger
 from ..utils.settings import settings  # ensure settings is available
 
@@ -15,27 +15,13 @@ OUTBOX_DIR = Path("data/outbox")
 
 def _build_payload(txn: Dict[str, Any], fmt: str, line_ts: str) -> bytes:
     f = (fmt or "").upper()
-
-
     if f == "TEXT":
-        # Only output plain text, no legacy/translator compatibility
-        text = to_text(
-            txn,
-            line_ts=line_ts or "EPOCH",
-            add_blank_lines=True,  # ensure blank lines like your sample
-        )
-        return text.encode("utf-8")
-
+        # Return list of sections for TEXT
+        return to_text_sections(txn)
     if f == "JSON" or f == "MNR_JSON":
-        return (json.dumps(txn, ensure_ascii=False) + "\n").encode("utf-8")
-
+        return [(json.dumps(txn, ensure_ascii=False) + "\n")]
     log.warning(f"Unknown message format '{fmt}', falling back to TEXT")
-    text = to_text(
-        txn,
-        line_ts=line_ts or "EPOCH",
-        add_blank_lines=True,
-    )
-    return text.encode("utf-8")
+    return to_text_sections(txn)
 
 async def send_udp(host: str, port: int, payload: bytes) -> Tuple[bool, int]:
     loop = asyncio.get_running_loop()
@@ -109,8 +95,17 @@ async def send_to_target(
         (OUTBOX_DIR / f"{base}.json").write_text(json.dumps(txn, indent=2), encoding="utf-8")
     except Exception as e:
         log.warning(f"Troubleshoot log write failed: {e}")
-    payload = _build_payload(txn, fmt, line_ts)
-    _audit_write(txn, payload, fmt, line_ts, host, port, proto)
-    if (proto or "").upper() == "UDP":
-        return await send_udp(host, port, payload)
-    return await send_tcp(host, port, payload)
+    payload_sections = _build_payload(txn, fmt, line_ts)
+    total_sent = 0
+    last_ok = True
+    # For TEXT, payload_sections is a list of strings; for JSON, a list with one string
+    for section in payload_sections:
+        section_bytes = section.encode("utf-8")
+        _audit_write(txn, section_bytes, fmt, line_ts, host, port, proto)
+        if (proto or "").upper() == "UDP":
+            ok, sent = await send_udp(host, port, section_bytes)
+        else:
+            ok, sent = await send_tcp(host, port, section_bytes)
+        last_ok = last_ok and ok
+        total_sent += sent
+    return last_ok, total_sent

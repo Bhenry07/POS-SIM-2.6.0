@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<h2>RTSP Stream Manager</h2>
+<div>
+  <h3>Available Videos</h3>
+  <form id="upload-form" enctype="multipart/form-data" class="mb-3">
+    <input type="file" id="video-file" name="file" accept="video/*" required />
+    <button type="submit">Upload Video</button>
+    <span id="upload-status" class="ms-2"></span>
+  </form>
+  <ul id="video-list" class="list-group mb-3"></ul>
+</div>
+<hr>
+<div>
+  <h3>Manage Streams</h3>
+  <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+    {% for i in range(1, 7) %}
+    <div class="col">
+      <div class="card bg-dark text-light mb-3">
+        <div class="card-header">Stream {{ i }}</div>
+        <div class="card-body">
+          <div class="mb-2">
+            <label for="stream-video-{{i}}" class="form-label">Select Video</label>
+            <select class="form-select stream-video-select" id="stream-video-{{i}}">
+              <option value="">-- Select Video --</option>
+            </select>
+          </div>
+          <div class="mb-2">
+            <label for="stream-url-{{i}}" class="form-label">RTSP URL</label>
+            <input type="text" class="form-control stream-url-input" id="stream-url-{{i}}" value="rtsp://127.0.0.1:8554/stream{{i}}" />
+          </div>
+          <div class="mb-2">
+            <input type="text" class="form-control mb-1 stream-username-input" id="stream-username-{{i}}" placeholder="Username" autocomplete="username" />
+            <input type="password" class="form-control stream-password-input" id="stream-password-{{i}}" placeholder="Password" autocomplete="current-password" />
+          </div>
+          <div class="d-flex align-items-center">
+            <button class="btn btn-primary me-2 start-stream-btn" id="start-stream-btn-{{i}}">Start</button>
+            <button class="btn btn-danger me-2 stop-stream-btn" id="stop-stream-btn-{{i}}">Stop</button>
+            <span class="stream-status" id="stream-status-{{i}}">Stopped</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+<script src="/static/js/rtsp.js"></script>
+{% endblock %}
