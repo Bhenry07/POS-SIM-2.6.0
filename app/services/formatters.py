@@ -172,7 +172,7 @@ def to_text(txn: Dict[str, Any], *_, **__) -> str:
     if tender_amount is None:
         tender_amount = total
 
-    # Build output lines in the exact order/prefix pattern of your sample. :contentReference[oaicite:4]{index=4}
+    # Build output lines in the exact order/prefix pattern of your sample.
     out: List[str] = []
     # Banner (with epoch prefix = internalStartUTC)
     out.append(f"{_sec3(internal_start_ms)} -------------- {txn_type} ---------------")
@@ -184,28 +184,58 @@ def to_text(txn: Dict[str, Any], *_, **__) -> str:
     out.append(f"EmployeeName: {emp_name}")
     out.append(f"EmployeeId: {emp_id}")
     out.append(f"Id: {txn_no}")
-    out.append("")  # single blank line after header
+
+    # Insert \n\r after header (after the blank line)
+    header = "\n".join(out) + "\n\r"
+    out = []
 
     # Item lines (each with a small increasing epoch; start just after internalStartUTC)
     ts = internal_start_ms
+    item_lines = []
     for it in items:
         ts += 1  # +1ms per item (any tiny increment is fine)
         name  = it.get("name", "Item")
         qty   = it.get("qty", 1)
         price = it.get("price", 0.0)
-        out.append(f"{_sec3(ts)} * {name}\t {qty} ${price:.2f}")
-        out.append("")  # single blank line after each item
+        voided = it.get("void", False)
+        if voided:
+            item_lines.append(f"{_sec3(ts)} * {name}\t {qty} (VOID) ${price:.2f}")
+        else:
+            item_lines.append(f"{_sec3(ts)} * {name}\t {qty} ${price:.2f}")
+    # No extra blank line after each item
+
+    # Discount line (if discount present and > 0)
+    if discount_total and discount_total > 0:
+        ts += 1
+        item_lines.append(f"{_sec3(ts)} * Discount\t 1 -${discount_total:.2f}")
 
     # SubTotal line with epoch prefix == internalEndUTC
-    out.append(f"{_sec3(internal_end_ms)} SubTotal: ${subtotal:.2f}")
-    out.append("")  # single blank line after subtotal
+    item_lines.append(f"{_sec3(internal_end_ms)} SubTotal: ${subtotal:.2f}")
+
+    # Insert \n\r after the last product/discount/subtotal line
+    items_block = "\n".join(item_lines) + "\n\r"
+
+    # For TransactionCancelled, output TransactionCancelled and set all totals to 0
+    if txn.get("transaction_cancelled") or tender_label.lower() == "cancel":
+        cancel_lines = [
+            "TransactionCancelled",
+            f"Tax: $0.00",
+            f"Total: $0.00",
+            f"Discount: $0.00",
+            f"{tender_label}: $0.00",
+            f"EndTime: {end_iso}"
+        ]
+        # Only one \n\r at the end for cancelled
+        return header + items_block + "\n".join(cancel_lines) + "\n\r"
 
     # Remaining totals WITHOUT epoch prefix, in fixed order
-    out.append(f"Tax: ${tax:.2f}")
-    out.append(f"Total: ${total:.2f}")
-    out.append(f"Discount: ${discount_total:.2f}")
-    out.append(f"{tender_label}: ${tender_amount:.2f}")
-    out.append(f"EndTime: {end_iso}")
+    summary_lines = [
+        f"Tax: ${tax:.2f}",
+        f"Total: ${total:.2f}",
+        f"Discount: ${discount_total:.2f}",
+        f"{tender_label}: ${tender_amount:.2f}",
+        f"EndTime: {end_iso}"
+    ]
 
-    # Use only \n for newlines, matching the known-good sample, and add a final \n at the end
-    return "\n".join(out) + "\n"
+    # Final output: header + items + summary, with \n\r only after header, after last product, and at the end
+    return header + items_block + "\n".join(summary_lines) + "\n\r"

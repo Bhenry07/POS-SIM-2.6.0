@@ -28,13 +28,30 @@
               <div class="d-flex justify-content-between align-items-center mt-2">
                 <div class="small">
                   <div>Subtotal: <span id="subtotal">$0.00</span></div>
+                  <div id="discountSummary" class="text-primary small" style="min-height:1.5em"></div>
                   <div>Tax: <span id="tax">$0.00</span></div>
                   <div class="fw-bold">Total: <span id="grandTotal">$0.00</span></div>
                 </div>
-                <div class="d-flex gap-2">
-                  <button id="btnPayCash" class="btn btn-success">Pay Cash</button>
-                  <button id="btnPayCredit" class="btn btn-success">Pay Credit</button>
-                  <button id="btnNewTxn" class="btn btn-warning">New Transaction</button>
+                <div class="">
+                  <div class="d-flex gap-2 mb-2">
+                    <button id="btnPayCash" class="btn btn-success">Pay Cash</button>
+                    <button id="btnPayCredit" class="btn btn-success">Pay Credit</button>
+                    <button id="btnPayGift" class="btn btn-success">Pay Gift Card</button>
+                    <button id="btnNewTxn" class="btn btn-warning">New Transaction</button>
+                  </div>
+                  <div class="discount-btn-row d-flex flex-wrap gap-2 mb-2">
+                    <button type="button" class="btn btn-outline-primary btn-discount" data-discount="5">5% Off</button>
+                    <button type="button" class="btn btn-outline-primary btn-discount" data-discount="10">10% Off</button>
+                    <button type="button" class="btn btn-outline-primary btn-discount" data-discount="15">15% Off</button>
+                    <button type="button" class="btn btn-outline-primary btn-discount" data-discount="20">20% Off</button>
+                  </div>
+                  <style>
+                    .discount-btn-row .btn-discount.active {
+                      background: #0d6efd;
+                      color: #fff;
+                      border-color: #0d6efd;
+                    }
+                  </style>
                 </div>
               </div>
             </div>

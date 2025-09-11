@@ -2,6 +2,7 @@
 let catalog = [];
 let filtered = [];
 let cart = []; // [{sku,name,unit_price,qty}]
+let discountPercent = 0;
 
 const TAX_RATE = 0.065;
 
@@ -13,9 +14,14 @@ const refreshCatBtn = document.getElementById("refreshCat");
 const subtotalEl = document.getElementById("subtotal");
 const taxEl = document.getElementById("tax");
 const grandEl = document.getElementById("grandTotal");
+
+
 const btnCash = document.getElementById("btnPayCash");
 const btnCredit = document.getElementById("btnPayCredit");
+const btnGift = document.getElementById("btnPayGift");
 const btnNewTxn = document.getElementById("btnNewTxn");
+
+let discountBtns = [];
 
 const txnJson = document.getElementById("txnJson");
 const sendJsonBtn = document.getElementById("sendJsonBtn");
@@ -49,10 +55,10 @@ function renderCart(){
   let subtotal = 0;
   cart.forEach((it, idx)=>{
     const lineTotal = it.qty * it.unit_price;
-    subtotal += lineTotal;
+    if (!it.void) subtotal += lineTotal;
     const tr = document.createElement("tr");
     tr.innerHTML = `
-      <td>${it.name}</td>
+      <td${it.void ? ' style="text-decoration:line-through;color:#b00;"' : ''}>${it.name}</td>
       <td class="text-center">
         <div class="input-group input-group-sm" style="width:110px">
           <button class="btn btn-outline-secondary minus">-</button>
@@ -62,19 +68,50 @@ function renderCart(){
       </td>
       <td class="text-end">${money(it.unit_price)}</td>
       <td class="text-end">${money(lineTotal)}</td>
-      <td><button class="btn btn-sm btn-outline-danger del">x</button></td>
+      <td>
+        <button class="btn btn-sm btn-outline-danger del">x</button>
+        <button class="btn btn-sm btn-outline-warning void">${it.void ? 'Unvoid' : 'Void'}</button>
+      </td>
     `;
     tr.querySelector(".minus").onclick = ()=>{ it.qty = Math.max(1, it.qty-1); renderCart(); };
     tr.querySelector(".plus").onclick = ()=>{ it.qty += 1; renderCart(); };
     tr.querySelector(".qty").onchange = e=>{ it.qty = Math.max(1, Number(e.target.value||1)); renderCart(); };
     tr.querySelector(".del").onclick = ()=>{ cart.splice(idx,1); renderCart(); };
+    tr.querySelector(".void").onclick = ()=>{ it.void = !it.void; renderCart(); };
     cartTable.appendChild(tr);
   });
-  const tax = subtotal * TAX_RATE;
-  const total = subtotal + tax;
-  subtotalEl.textContent = money(subtotal);
+  // Apply discount if set
+  let discount = 0;
+  if (discountPercent > 0) {
+    discount = subtotal * (discountPercent / 100);
+  }
+  const tax = (subtotal - discount) * TAX_RATE;
+  const total = subtotal - discount + tax;
+  subtotalEl.textContent = money(subtotal - discount);
   taxEl.textContent = money(tax);
   grandEl.textContent = money(total);
+
+  // Show discount visually in the UI (fixed location)
+  let discountSummary = document.getElementById('discountSummary');
+  if (discountSummary) {
+    if (discountPercent > 0 && discount > 0) {
+      discountSummary.innerHTML = `Discount: <span style="color:#0d6efd;font-weight:bold;">-${money(discount)}</span> (${discountPercent}%)`;
+    } else {
+      discountSummary.innerHTML = '';
+    }
+  }
+
+  // Highlight the selected discount button
+  if (discountBtns && discountBtns.length) {
+    discountBtns.forEach(btn => {
+      const val = parseFloat(btn.getAttribute('data-discount'));
+      if (val === discountPercent) {
+        btn.classList.add('active');
+      } else {
+        btn.classList.remove('active');
+      }
+    });
+  }
 }
 
 function addToCart(item){
@@ -101,12 +138,18 @@ function applyFilter(){
 // Build a transaction from current cart, send to backend
 async function sendCart(paymentMethod){
   if (cart.length===0){ alert("Cart is empty"); return; }
-  const items = cart.map(it=>({sku: it.sku, qty: it.qty}));
+  const items = cart.map(it=>({sku: it.sku, qty: it.qty, void: !!it.void}));
   const body = {
     items,
     payment_method: paymentMethod,
-    // POS identity, store/terminal/operator/operator_name are pulled from server settings
   };
+  // Always send discount if present
+  let subtotal = cart.reduce((sum, it) => sum + it.qty * it.unit_price, 0);
+  if (discountPercent > 0) {
+    body.discount = (subtotal * (discountPercent / 100)).toFixed(2);
+  } else {
+    body.discount = 0;
+  }
   const r = await fetch('/api/transactions/from_items', {
     method:'POST',
     headers:{'Content-Type':'application/json'},
@@ -117,17 +160,109 @@ async function sendCart(paymentMethod){
     alert("Send failed: " + (data.detail || JSON.stringify(data)));
     return;
   }
-  // on success, clear cart
+  // on success, clear cart and discount
   cart = [];
+  discountPercent = 0;
+  // Remove highlight from discount buttons
+  if (discountBtns && discountBtns.length) discountBtns.forEach(b => b.classList.remove('active'));
   renderCart();
+}
+
+// --- discount events ---
+function setupDiscountButtons() {
+  discountBtns = Array.from(document.querySelectorAll('.btn-discount'));
+  discountBtns.forEach(btn => {
+    btn.addEventListener('click', function() {
+      const val = parseFloat(btn.getAttribute('data-discount'));
+      discountPercent = val;
+      // Highlight selected button
+      discountBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderCart();
+    });
+  });
+}
+
+// --- robust event binding for payment and discount buttons ---
+function setupPaymentAndDiscountButtons() {
+  // Payment buttons
+  const btnCash = document.getElementById("btnPayCash");
+  const btnCredit = document.getElementById("btnPayCredit");
+  const btnGift = document.getElementById("btnPayGift");
+  const btnNewTxn = document.getElementById("btnNewTxn");
+  if (btnCash) btnCash.onclick = ()=> { console.log('Pay Cash clicked'); sendCart("Cash"); };
+  if (btnCredit) btnCredit.onclick = ()=> { console.log('Pay Credit clicked'); sendCart("Credit"); };
+  if (btnGift) btnGift.onclick = ()=> { console.log('Pay Gift Card clicked'); sendCart("Gift Card"); };
+  if (btnNewTxn) btnNewTxn.onclick = async ()=> {
+    console.log('New Transaction (Cancel) clicked');
+    if (cart.length > 0) {
+      const items = cart.map(it=>({sku: it.sku, qty: it.qty}));
+      const body = {
+        items,
+        payment_method: "Cancel"
+      };
+      await fetch('/api/transactions/from_items', {
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify(body)
+      });
+    }
+    cart = [];
+    renderCart();
+  };
+  // Discount buttons
+  discountBtns = Array.from(document.querySelectorAll('.btn-discount'));
+  discountBtns.forEach(btn => {
+    btn.onclick = () => {
+      const val = parseFloat(btn.getAttribute('data-discount'));
+      discountPercent = val;
+      // Highlight selected button
+      discountBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      console.log('Discount button clicked:', val);
+      renderCart();
+    };
+  });
+}
+
+console.log("Script loaded");
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', function() {
+    console.log('DOM loaded');
+    setupPaymentAndDiscountButtons();
+  });
+} else {
+  console.log('DOM loaded (immediate)');
+  setupPaymentAndDiscountButtons();
 }
 
 // --- events ---
 filterInput.oninput = applyFilter;
 refreshCatBtn.onclick = loadCatalog;
+
 btnCash.onclick = ()=> sendCart("Cash");
 btnCredit.onclick = ()=> sendCart("Credit");
-btnNewTxn.onclick = ()=> { cart = []; renderCart(); };
+if (btnGift) btnGift.onclick = ()=> sendCart("Gift Card");
+
+// New Transaction: send cancellation event to backend, then clear cart
+btnNewTxn.onclick = async ()=> {
+  if (cart.length > 0) {
+    // Send cancellation event
+    const items = cart.map(it=>({sku: it.sku, qty: it.qty}));
+    const body = {
+      items,
+      payment_method: "Cancel"
+    };
+    await fetch('/api/transactions/from_items', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify(body)
+    });
+  }
+  cart = [];
+  renderCart();
+};
 
 sendJsonBtn.onclick = async ()=>{
   try {

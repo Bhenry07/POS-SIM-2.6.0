@@ -36,6 +36,7 @@ def _normalize_items(raw_items: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
         # Try to get name and price from catalog
         name = it.get("name")
         price = it.get("price", it.get("unit_price"))
+        voided = bool(it.get("void", False))
         try:
             data = json.loads(CATALOG_PATH.read_text(encoding="utf-8"))
             for prod in data:
@@ -52,11 +53,14 @@ def _normalize_items(raw_items: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
             name = sku
         if price is None:
             price = _price_of(sku)
-        out.append({
+        item = {
             "name": name,
             "qty": qty,
             "price": float(price or 0.0),
-        })
+        }
+        if voided:
+            item["void"] = True
+        out.append(item)
     return out
 
 async def _next_txn_number() -> int:
@@ -171,6 +175,16 @@ async def send_from_items(payload: Dict[str, Any]):
     items = _normalize_items(raw_items)
     txn_num = await _next_txn_number()
 
+    import logging
+    logging.basicConfig(level=logging.INFO)
+    print("[DEBUG] Incoming payload:", payload)
+    discount = payload.get("discount")
+    discount = float(discount) if discount is not None else 0.0
+    # Calculate subtotal
+    subtotal = sum(it["qty"] * it["price"] for it in items)
+    subtotal_after_discount = subtotal - discount
+    tax = round(subtotal_after_discount * TAX_RATE, 2)
+    total = round(subtotal_after_discount + tax, 2)
     txn = _build_txn_from_items(
         items_in=items,
         payment_method=payload.get("payment_method", "Cash"),
@@ -180,4 +194,25 @@ async def send_from_items(payload: Dict[str, Any]):
         employee_name=payload.get("employee_name"),
         transaction_number=txn_num,
     )
+    # Force recalculated values
+    txn["discount_amount"] = discount
+    is_cancel = payload.get("payment_method", "").lower() == "cancel"
+    if is_cancel:
+        # For TransactionCancelled, set all totals to 0
+        txn["subtotal"] = 0.0
+        txn["tax"] = 0.0
+        txn["total"] = 0.0
+        txn["discount_amount"] = 0.0
+        txn["payment_label"] = "Cancel"
+        txn["tender_label"] = "Cancel"
+        txn["tender_amount"] = 0.00
+        txn["transaction_cancelled"] = True
+    else:
+        txn["subtotal"] = round(subtotal_after_discount, 2)
+        txn["tax"] = tax
+        txn["total"] = total
+        # If payment_method is Gift Card, set payment_label to Gift Card
+        if payload.get("payment_method", "").lower() == "gift card":
+            txn["payment_label"] = "Gift Card"
+    print("[DEBUG] Outgoing transaction:", txn)
     return await _send_and_record(txn)
