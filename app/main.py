@@ -101,7 +101,41 @@ def automation_page(request: Request):
 def robots():
     return PlainTextResponse("User-agent: *\nDisallow:\n", media_type="text/plain")
 
+
 # ---------------- Startup ----------------
+from app.services.automation.scheduler import scheduler
+from app.routers.automation import tasks, schedules
+from app.services.automation.random_transaction import send_random_transaction
+from app.services.automation.stream_coordinator import start_stream_automation
+import asyncio
+
+def schedule_automation_tasks():
+    for task in tasks:
+        if not task.enabled:
+            continue
+        sched = next((s for s in schedules if s.id == task.schedule_id and s.enabled), None)
+        if not sched:
+            continue
+        # Build cron kwargs from schedule
+        cron_kwargs = {
+            'hour': sched.start_time.hour,
+            'minute': sched.start_time.minute,
+            'day_of_week': ','.join(str(d) for d in sched.days_of_week) if sched.days_of_week else '*',
+        }
+        async def run_task(task=task):
+            if task.type == 'transaction':
+                cfg = task.config
+                await send_random_transaction(cfg.get('terminals', []), cfg.get('min_items', 1), cfg.get('max_items', 5))
+            elif task.type == 'stream':
+                cfg = task.config
+                await start_stream_automation(cfg.get('video'), cfg.get('url'), cfg.get('duration_sec'))
+        # Wrap async in sync for APScheduler
+        def sync_run():
+            asyncio.run(run_task())
+        scheduler.add_cron_job(task.id, sync_run, cron_kwargs)
+
 @app.on_event("startup")
 async def on_startup():
     reload_settings_from_disk()
+    scheduler.start()
+    schedule_automation_tasks()
