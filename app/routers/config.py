@@ -34,13 +34,13 @@ def get_terminals():
 @router.put("/config/terminals")
 def put_terminals(terminals: TerminalsList = Body(...)):
     """Replace the list of terminal configs (max 6)."""
-    terminals_list = terminals.__root__
+    terminals_list = terminals.root
     print("[DEBUG] Received terminals payload:", terminals_list)
     if not isinstance(terminals_list, list) or len(terminals_list) > 6:
         raise HTTPException(400, "terminals must be a list of up to 6 configs")
     current = _safe_read(CONFIG_PATH)
     # Convert TerminalConfig objects to dicts
-    current["terminals"] = [t.dict() for t in terminals_list]
+    current["terminals"] = [t.model_dump() for t in terminals_list]
     CONFIG_PATH.parent.mkdir(parents=True, exist_ok=True)
     CONFIG_PATH.write_text(json.dumps(current, indent=2), encoding="utf-8")
     reload_settings_from_disk()

@@ -13,5 +13,18 @@
   "profile_name": "",
   "target_proto": "TCP",
   "translator_compat": false,
-  "terminals": []
+  "terminals": [
+    {
+      "terminal_id": "Terminal1",
+      "site_id": "105",
+      "operator": "600",
+      "operator_name": "Brandon"
+    },
+    {
+      "terminal_id": "Terminal2",
+      "site_id": "105",
+      "operator": "601",
+      "operator_name": "Brandon1"
+    }
+  ]
 }
