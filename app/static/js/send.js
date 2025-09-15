@@ -142,6 +142,7 @@ async function sendCart(paymentMethod){
   const body = {
     items,
     payment_method: paymentMethod,
+    terminal_id: terminalSelect ? terminalSelect.value : undefined
   };
   // Always send discount if present
   let subtotal = cart.reduce((sum, it) => sum + it.qty * it.unit_price, 0);

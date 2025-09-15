@@ -1,3 +1,135 @@
+document.addEventListener("DOMContentLoaded", function () {
+  // --- Terminals Management ---
+  const terminalsList = document.getElementById("terminalsList");
+  const addTerminalBtn = document.getElementById("addTerminalBtn");
+  const saveTerminalsBtn = document.getElementById("saveTerminalsBtn");
+  const saveTerminalsStatus = document.getElementById("saveTerminalsStatus");
+  let terminals = [];
+
+  function renderTerminals() {
+    if (!terminalsList) return;
+    terminalsList.innerHTML = "";
+    terminals.forEach((t, idx) => {
+      const div = document.createElement("div");
+      div.className = "border rounded p-2 mb-2";
+      div.innerHTML = `
+        <div class="row g-2 align-items-end">
+          <div class="col-md-3">
+            <label class="form-label">Terminal</label>
+            <input type="text" class="form-control form-control-sm" value="${
+              t.terminal_id || ""
+            }" data-field="terminal_id" data-idx="${idx}">
+          </div>
+          <div class="col-md-2">
+            <label class="form-label">Site ID</label>
+            <input type="text" class="form-control form-control-sm" value="${
+              t.site_id || ""
+            }" data-field="site_id" data-idx="${idx}">
+          </div>
+          <div class="col-md-2">
+            <label class="form-label">Operator ID</label>
+            <input type="text" class="form-control form-control-sm" value="${
+              t.operator || ""
+            }" data-field="operator" data-idx="${idx}">
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">Operator Name</label>
+            <input type="text" class="form-control form-control-sm" value="${
+              t.operator_name || ""
+            }" data-field="operator_name" data-idx="${idx}">
+          </div>
+          <div class="col-md-2 d-flex align-items-center justify-content-end" style="min-width:110px;">
+            <button class="btn btn-sm btn-danger removeTerminalBtn w-100" data-idx="${idx}" style="min-width:90px;">Remove</button>
+          </div>
+        </div>
+      `;
+      terminalsList.appendChild(div);
+    });
+    // Bind input events
+    terminalsList.querySelectorAll("input").forEach((input) => {
+      input.onchange = (e) => {
+        const idx = Number(input.getAttribute("data-idx"));
+        const field = input.getAttribute("data-field");
+        terminals[idx][field] = input.value;
+      };
+    });
+    // Bind remove buttons
+    terminalsList.querySelectorAll(".removeTerminalBtn").forEach((btn) => {
+      btn.onclick = () => {
+        const idx = Number(btn.getAttribute("data-idx"));
+        terminals.splice(idx, 1);
+        renderTerminals();
+      };
+    });
+    // Disable add button if 6 terminals
+    if (addTerminalBtn) addTerminalBtn.disabled = terminals.length >= 6;
+  }
+
+  async function fetchTerminals() {
+    try {
+      const r = await fetch("/api/config/terminals");
+      terminals = await r.json();
+      renderTerminals();
+    } catch (e) {
+      terminals = [];
+      renderTerminals();
+    }
+  }
+
+  async function saveTerminals(safeTerminals) {
+    const resp = await fetch("/api/config/terminals", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(safeTerminals),
+    });
+    if (!resp.ok) throw new Error("Failed to save terminals");
+  }
+
+  if (addTerminalBtn) {
+    addTerminalBtn.onclick = () => {
+      if (terminals.length >= 6) return;
+      terminals.push({
+        terminal_id: "",
+        site_id: "",
+        operator: "",
+        operator_name: "",
+      });
+      renderTerminals();
+    };
+  }
+
+  if (saveTerminalsBtn) {
+    saveTerminalsBtn.onclick = async () => {
+      saveTerminalsStatus.textContent = "";
+      // Ensure all required fields are present for each terminal and filter out empty rows
+      const safeTerminals = terminals
+        .map((t) => ({
+          terminal_id: t.terminal_id ?? "",
+          site_id: t.site_id ?? "",
+          operator: t.operator ?? "",
+          operator_name: t.operator_name ?? "",
+        }))
+        .filter(
+          (t) => t.terminal_id || t.site_id || t.operator || t.operator_name
+        );
+      try {
+        // For Pydantic v2 RootModel, send as { root: [...] }
+        await saveTerminals(safeTerminals);
+        saveTerminalsStatus.textContent = "Saved!";
+        saveTerminalsStatus.style.color = "limegreen";
+        setTimeout(() => {
+          saveTerminalsStatus.textContent = "";
+        }, 2000);
+        await refreshFormFromConfig();
+      } catch (e) {
+        saveTerminalsStatus.textContent = "Failed to save";
+        saveTerminalsStatus.style.color = "red";
+      }
+    };
+  }
+
+  fetchTerminals();
+});
 // app/static/js/settings.js
 
 function toInt(v, def = 0) {
@@ -44,7 +176,11 @@ async function refreshFormFromConfig() {
     const setVal = (name, val) => {
       const el = document.querySelector(`#settingsForm [name="${name}"]`);
       if (!el) return;
-      if (el.tagName === "SELECT" || el.type === "text" || el.type === "number") {
+      if (
+        el.tagName === "SELECT" ||
+        el.type === "text" ||
+        el.type === "number"
+      ) {
         el.value = val ?? "";
       } else if (el.type === "checkbox") {
         el.checked = !!val;
@@ -117,7 +253,9 @@ async function netcheck() {
     const r = await fetch("/api/debug/netcheck");
     const data = await r.json();
     const status = data.ok ? "OK" : "FAIL";
-    alert(`${status}: ${data.detail || ""}\nHost: ${data.host}\nPort: ${data.port}`);
+    alert(
+      `${status}: ${data.detail || ""}\nHost: ${data.host}\nPort: ${data.port}`
+    );
   } catch (e) {
     console.error(e);
     alert("Netcheck failed.");
@@ -128,6 +266,6 @@ document.getElementById("btnSave")?.addEventListener("click", saveSettings);
 document.getElementById("btnNetcheck")?.addEventListener("click", netcheck);
 
 (async () => {
-  await populateOptions();        // fill selects first
-  await refreshFormFromConfig();  // then set selected values
+  await populateOptions(); // fill selects first
+  await refreshFormFromConfig(); // then set selected values
 })();

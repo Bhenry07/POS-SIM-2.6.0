@@ -1,90 +1,90 @@
 
+
 body {
-	background: linear-gradient(135deg, #181c24 0%, #23272f 100%);
-	color: #f8fafc;
-	font-family: 'Inter', 'Segoe UI', 'Roboto', Arial, sans-serif;
+	background: #bfc2c6;
+	color: #1a2a3a;
+	font-family: 'Segoe UI', Arial, sans-serif;
 }
 
 .navbar, .navbar-dark.bg-dark {
-	background: #23272f !important;
-	border-bottom: 2px solid #3b82f6;
+	background: #1a396b !important;
+	border-bottom: 3px solid #bfc2c6;
 }
 
 .navbar-brand, .nav-link, .nav-link.active {
-	color: #f8fafc !important;
+	color: #fff !important;
 	font-weight: 600;
 }
 
 .nav-link.active, .nav-link:hover {
-	color: #3b82f6 !important;
-	text-shadow: 0 2px 8px #3b82f6aa;
+	color: #1a396b !important;
+	text-shadow: none;
 }
 
 .card, .list-group-item {
-	background: #23272f;
-	border-radius: 1rem;
-	border: 1px solid #2d323c;
-	box-shadow: 0 2px 12px 0 #181c2433;
-	color: #f8fafc;
+	background: #f4f6f8;
+	border-radius: 0.5rem;
+	border: 1px solid #bfc2c6;
+	box-shadow: none;
+	color: #1a2a3a;
 }
 
 .list-group-item a {
-	color: #3b82f6;
+	color: #1a396b;
 	font-weight: 500;
 	text-decoration: none;
 }
 .list-group-item a:hover {
-	color: #a78bfa;
+	color: #0d223a;
 }
 
 input, select, textarea {
-	background: #23272f;
-	color: #f8fafc;
-	border: 1px solid #3b82f6;
-	border-radius: 0.5rem;
+	background: #fff;
+	color: #1a2a3a;
+	border: 1px solid #bfc2c6;
+	border-radius: 0.25rem;
 	padding: 0.5rem 1rem;
 }
 input:focus, select:focus, textarea:focus {
 	outline: none;
-	border-color: #a78bfa;
-	box-shadow: 0 0 0 2px #a78bfa55;
+	border-color: #1a396b;
+	box-shadow: 0 0 0 2px #1a396b33;
 }
 
 button, .btn {
-	background: linear-gradient(90deg, #3b82f6 0%, #14b8a6 100%);
-	color: #f8fafc;
+	background: #1a396b;
+	color: #fff;
 	border: none;
-	border-radius: 0.5rem;
+	border-radius: 0.25rem;
 	font-weight: 600;
 	padding: 0.5rem 1.5rem;
-	box-shadow: 0 2px 8px 0 #3b82f655;
-	transition: background 0.2s, box-shadow 0.2s;
+	box-shadow: none;
+	transition: background 0.2s;
 }
 button:hover, .btn:hover {
-	background: linear-gradient(90deg, #a78bfa 0%, #3b82f6 100%);
+	background: #0d223a;
 	color: #fff;
-	box-shadow: 0 4px 16px 0 #a78bfa55;
 }
 
 .container, main.container {
-	background: #23272fbb;
-	border-radius: 1.5rem;
-	box-shadow: 0 4px 32px 0 #181c2422;
+	background: #e6e8ea;
+	border-radius: 0.5rem;
+	box-shadow: none;
 	padding: 2rem 2.5rem;
 	margin-top: 2rem;
 }
 
 h1, h2, h3, h4, h5 {
-	color: #a78bfa;
+	color: #1a396b;
 	font-weight: 700;
 	letter-spacing: 0.01em;
 }
 
 .lead {
-	color: #f472b6;
+	color: #1a396b;
 	font-size: 1.25rem;
 }
 
 .bg-body {
-	background: linear-gradient(135deg, #181c24 0%, #23272f 100%) !important;
+	background: #bfc2c6 !important;
 }

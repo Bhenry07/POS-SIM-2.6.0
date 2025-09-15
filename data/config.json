@@ -12,5 +12,6 @@
   "operator_name": "BrandonPOSSIM",
   "profile_name": "",
   "target_proto": "TCP",
-  "translator_compat": false
+  "translator_compat": false,
+  "terminals": []
 }

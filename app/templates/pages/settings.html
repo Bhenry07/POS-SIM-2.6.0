@@ -34,28 +34,16 @@
             </div>
           </div>
 
-          <!-- POS Identity -->
+          <!-- Terminals Management -->
           <div class="card shadow-sm">
             <div class="card-body">
-              <h5 class="card-title">POS Identity</h5>
-              <div class="row g-3">
-                <div class="col-md-3">
-                  <label for="site_id" class="form-label">Site ID</label>
-                  <input id="site_id" name="site_id" class="form-control" type="text" placeholder="1" />
+              <h5 class="card-title">Terminals (up to 6)</h5>
+                <div id="terminalsList"></div>
+                <div class="d-flex gap-2 mt-2">
+                  <button id="addTerminalBtn" type="button" class="btn btn-sm btn-outline-primary">Add Terminal</button>
+                  <button id="saveTerminalsBtn" type="button" class="btn btn-sm btn-success">Save Terminals</button>
+                  <span id="saveTerminalsStatus" class="ms-2 small"></span>
                 </div>
-                <div class="col-md-4">
-                  <label for="terminal_id" class="form-label">Terminal</label>
-                  <input id="terminal_id" name="terminal_id" class="form-control" type="text" placeholder="Register1" />
-                </div>
-                <div class="col-md-5">
-                  <label for="operator" class="form-label">Operator ID</label>
-                  <input id="operator" name="operator" class="form-control" type="text" placeholder="1000" />
-                </div>
-                <div class="col-md-12">
-                  <label for="operator_name" class="form-label">Operator Name</label>
-                  <input id="operator_name" name="operator_name" class="form-control" type="text" placeholder="Joe" />
-                </div>
-              </div>
             </div>
           </div>
 
@@ -107,7 +95,7 @@
           <div class="card shadow-sm">
             <div class="card-body">
               <h5 class="card-title">Effective Settings</h5>
-              <pre id="effective" class="bg-light p-2 border rounded small mb-0" style="min-height: 120px; white-space: pre-wrap;"></pre>
+              <pre id="effective" class="bg-light p-2 border rounded small mb-0" style="min-height: 120px; white-space: pre-wrap; color: #222;"></pre>
             </div>
           </div>
 

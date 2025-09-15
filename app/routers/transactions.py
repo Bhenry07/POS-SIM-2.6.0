@@ -117,12 +117,34 @@ def _build_txn_from_items(
     return txn
 
 async def _send_and_record(txn: Dict[str, Any]) -> Dict[str, Any]:
+    # If terminal_id is present, try to use its config from config.json terminals
+    import json
+    from app.routers.config import CONFIG_PATH
+    persisted = {}
+    try:
+        persisted = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
+    except Exception:
+        pass
+    terminals = persisted.get("terminals", [])
+    term_id = txn.get("terminal_id")
+    term_cfg = None
+    if term_id:
+        for t in terminals:
+            if t.get("terminal_id") == term_id:
+                term_cfg = t
+                break
+    # Use terminal config if found, else fallback to global settings
     host = settings.target_host
     port = int(settings.target_port)
     proto = settings.target_proto
     fmt = settings.message_format
     line_ts = settings.line_timestamp
-
+    if term_cfg:
+        # Optionally allow per-terminal host/port/proto in the future
+        txn["site_id"] = term_cfg.get("site_id", txn.get("site_id"))
+        txn["operator"] = term_cfg.get("operator", txn.get("operator"))
+        txn["operator_name"] = term_cfg.get("operator_name", txn.get("operator_name"))
+        # terminal_id already set
     ok, sent = await send_to_target(txn, host, port, proto, fmt, line_ts)
     evt = {
         "ts": int(time.time() * 1000),
