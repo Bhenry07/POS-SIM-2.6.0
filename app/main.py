@@ -16,6 +16,7 @@ from app.routers import history as history_router
 from app.routers import debug as debug_router
 from app.routers import live as live_router  # if present in your tree
 from app.routers import rtsp as rtsp_router
+from app.routers import automation as automation_router
 
 # ---------------- Jinja ----------------
 env = Environment(loader=FileSystemLoader("app/templates"))
@@ -51,6 +52,7 @@ try:
 except Exception:
     pass
 app.include_router(rtsp_router.router)
+app.include_router(automation_router.router)
 
 # ---------------- Pages ----------------
 @app.get("/")
@@ -83,10 +85,16 @@ def debug_page(request: Request):
 def dashboard_page(request: Request):
     return render("pages/dashboard.html", page="dashboard", cfg=_effective_cfg())
 
+
 # RTSP Stream Manager UI
 @app.get("/rtsp")
 def rtsp_page(request: Request):
     return render("pages/rtsp.html", page="rtsp", cfg=_effective_cfg())
+
+# Automation Scheduler UI
+@app.get("/automation")
+def automation_page(request: Request):
+    return render("pages/automation.html", page="automation", cfg=_effective_cfg())
 
 # (optional) quiet the robots 404 noise
 @app.get("/robots.txt")
