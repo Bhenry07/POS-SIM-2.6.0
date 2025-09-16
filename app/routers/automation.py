@@ -69,6 +69,60 @@ def add_task(task: AutomationTask):
     schedule_single_task(task)
     return task
 
+@router.put("/schedules/{schedule_id}", response_model=Schedule)
+def update_schedule(schedule_id: str, updated_schedule: Schedule):
+    for i, schedule in enumerate(schedules):
+        if schedule.id == schedule_id:
+            schedules[i] = updated_schedule
+            save_schedules(schedules)
+            # Reschedule all tasks to pick up updated schedule
+            from app.main import reschedule_all_tasks
+            reschedule_all_tasks()
+            return updated_schedule
+    raise HTTPException(status_code=404, detail="Schedule not found")
+
+@router.delete("/schedules/{schedule_id}")
+def delete_schedule(schedule_id: str):
+    global schedules, tasks
+    # Remove the schedule
+    schedules = [s for s in schedules if s.id != schedule_id]
+    save_schedules(schedules)
+    
+    # Remove all tasks associated with this schedule
+    tasks = [t for t in tasks if t.schedule_id != schedule_id]
+    save_tasks(tasks)
+    
+    # Reschedule all remaining tasks
+    from app.main import reschedule_all_tasks
+    reschedule_all_tasks()
+    
+    return {"message": "Schedule and associated tasks deleted"}
+
+@router.put("/tasks/{task_id}", response_model=AutomationTask)
+def update_task(task_id: str, updated_task: AutomationTask):
+    for i, task in enumerate(tasks):
+        if task.id == task_id:
+            tasks[i] = updated_task
+            save_tasks(tasks)
+            # Reschedule this specific task
+            from app.main import schedule_single_task
+            schedule_single_task(updated_task)
+            return updated_task
+    raise HTTPException(status_code=404, detail="Task not found")
+
+@router.delete("/tasks/{task_id}")
+def delete_task(task_id: str):
+    global tasks
+    # Remove the task
+    tasks = [t for t in tasks if t.id != task_id]
+    save_tasks(tasks)
+    
+    # Remove this task from scheduler
+    from app.services.automation.scheduler import scheduler
+    scheduler.remove_job(task_id)
+    
+    return {"message": "Task deleted"}
+
 @router.get("/status")
 def get_automation_status():
     """Get status of all scheduled automation jobs"""

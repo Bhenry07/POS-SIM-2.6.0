@@ -25,5 +25,27 @@
     },
     "enabled": true,
     "last_run": null
+  },
+  {
+    "id": "task_1758033574820",
+    "type": "transaction",
+    "schedule_id": "sched_1758030478520",
+    "config": {
+      "terminals": [
+        "Register1",
+        "Register2"
+      ],
+      "min_items": 1,
+      "max_items": 5,
+      "products": [
+        "SKU-1001",
+        "SKU-1002",
+        "SKU-1003",
+        "SKU-1004",
+        "SKU-1005"
+      ]
+    },
+    "enabled": true,
+    "last_run": null
   }
 ]

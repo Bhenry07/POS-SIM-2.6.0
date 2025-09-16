@@ -1,4 +1,7 @@
 // Basic JS for Automation UI (demo only)
+let currentEditSchedule = null;
+let currentEditTask = null;
+
 async function fetchSchedules() {
   const r = await fetch("/api/automation/schedules");
   return await r.json();
@@ -15,24 +18,28 @@ async function fetchStatus() {
 async function renderStatus() {
   try {
     const status = await fetchStatus();
-    document.getElementById("totalSchedules").textContent = status.total_schedules;
+    document.getElementById("totalSchedules").textContent =
+      status.total_schedules;
     document.getElementById("totalTasks").textContent = status.total_tasks;
     document.getElementById("activeJobs").textContent = status.active_jobs;
-    
+
     // Render job status table
     const tbody = document.getElementById("jobStatusTable");
     tbody.innerHTML = "";
-    
+
     if (status.job_statuses.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted">No scheduled jobs</td></tr>';
+      tbody.innerHTML =
+        '<tr><td colspan="6" class="text-center text-muted">No scheduled jobs</td></tr>';
     } else {
-      status.job_statuses.forEach(job => {
+      status.job_statuses.forEach((job) => {
         const tr = document.createElement("tr");
-        const nextRun = job.next_run_time ? new Date(job.next_run_time).toLocaleString() : 'Not scheduled';
-        const statusBadge = job.next_run_time ? 
-          '<span class="badge bg-success">Scheduled</span>' : 
-          '<span class="badge bg-danger">Error</span>';
-        
+        const nextRun = job.next_run_time
+          ? new Date(job.next_run_time).toLocaleString()
+          : "Not scheduled";
+        const statusBadge = job.next_run_time
+          ? '<span class="badge bg-success">Scheduled</span>'
+          : '<span class="badge bg-danger">Error</span>';
+
         tr.innerHTML = `
           <td>${job.task_name}</td>
           <td><span class="badge bg-info">${job.task_type}</span></td>
@@ -49,36 +56,200 @@ async function renderStatus() {
   }
 }
 async function renderSchedules() {
-  const list = document.getElementById("schedule-list");
+  const container = document.getElementById("schedule-list");
   const schedules = await fetchSchedules();
-  list.innerHTML = "";
-  schedules.forEach((s) => {
-    const li = document.createElement("li");
-    li.className = "list-group-item";
-    li.textContent = `${s.name} (${s.start_time} - ${s.end_time}) [${
-      s.enabled ? "Enabled" : "Disabled"
-    }]`;
-    list.appendChild(li);
-  });
+  
+  if (schedules.length === 0) {
+    container.innerHTML = '<div class="text-muted">No schedules yet. Click "Add Schedule" to create one.</div>';
+    return;
+  }
+  
+  container.innerHTML = schedules.map(s => `
+    <div class="card mb-2">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <h6 class="card-title mb-1">${s.name}</h6>
+            <small class="text-muted">
+              ${s.start_time} - ${s.end_time}<br>
+              ${s.recurrence} | ${s.enabled ? '<span class="badge bg-success">Enabled</span>' : '<span class="badge bg-secondary">Disabled</span>'}
+            </small>
+          </div>
+          <div class="btn-group-vertical btn-group-sm">
+            <button class="btn btn-outline-primary btn-sm" onclick="editSchedule('${s.id}')">
+              <i class="bi bi-pencil"></i> Edit
+            </button>
+            <button class="btn btn-outline-danger btn-sm" onclick="deleteSchedule('${s.id}', '${s.name}')">
+              <i class="bi bi-trash"></i> Delete
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  `).join('');
 }
+
 async function renderTasks() {
-  const list = document.getElementById("task-list");
+  const container = document.getElementById("task-list");
   const tasks = await fetchTasks();
-  list.innerHTML = "";
-  tasks.forEach((t) => {
-    const li = document.createElement("li");
-    li.className = "list-group-item";
-    li.textContent = `${t.type} (Schedule: ${t.schedule_id}) [${
-      t.enabled ? "Enabled" : "Disabled"
-    }]`;
-    list.appendChild(li);
-  });
+  const schedules = await fetchSchedules();
+  
+  if (tasks.length === 0) {
+    container.innerHTML = '<div class="text-muted">No tasks yet. Click "Add Task" to create one.</div>';
+    return;
+  }
+  
+  container.innerHTML = tasks.map(t => {
+    const schedule = schedules.find(s => s.id === t.schedule_id);
+    const scheduleName = schedule ? schedule.name : 'Unknown Schedule';
+    
+    return `
+      <div class="card mb-2">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-start">
+            <div>
+              <h6 class="card-title mb-1">
+                <span class="badge bg-info">${t.type}</span> Task
+              </h6>
+              <small class="text-muted">
+                Schedule: ${scheduleName}<br>
+                ${t.enabled ? '<span class="badge bg-success">Enabled</span>' : '<span class="badge bg-secondary">Disabled</span>'}
+              </small>
+            </div>
+            <div class="btn-group-vertical btn-group-sm">
+              <button class="btn btn-outline-primary btn-sm" onclick="editTask('${t.id}')">
+                <i class="bi bi-pencil"></i> Edit
+              </button>
+              <button class="btn btn-outline-danger btn-sm" onclick="deleteTask('${t.id}', '${t.type}')">
+                <i class="bi bi-trash"></i> Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
 }
 
 // Modal helpers
 function showModal(id) {
   const modal = new bootstrap.Modal(document.getElementById(id));
   modal.show();
+}
+
+// Edit/Delete functions
+async function editSchedule(scheduleId) {
+  const schedules = await fetchSchedules();
+  const schedule = schedules.find(s => s.id === scheduleId);
+  if (!schedule) return;
+  
+  currentEditSchedule = schedule;
+  
+  // Populate form
+  document.getElementById("schedName").value = schedule.name;
+  document.getElementById("schedStart").value = schedule.start_time;
+  document.getElementById("schedEnd").value = schedule.end_time;
+  document.getElementById("schedRecurrence").value = schedule.recurrence;
+  document.getElementById("schedEnabled").checked = schedule.enabled;
+  
+  // Set selected days
+  const daysSelect = document.getElementById("schedDays");
+  Array.from(daysSelect.options).forEach(option => {
+    option.selected = schedule.days_of_week.includes(parseInt(option.value));
+  });
+  
+  // Update modal title and show
+  document.getElementById("scheduleModalTitle").textContent = "Edit Schedule";
+  showModal("scheduleModal");
+}
+
+async function deleteSchedule(scheduleId, scheduleName) {
+  document.getElementById("deleteMessage").textContent = 
+    `Are you sure you want to delete the schedule "${scheduleName}"? This will also delete all associated tasks.`;
+  
+  document.getElementById("confirmDeleteBtn").onclick = async () => {
+    await fetch(`/api/automation/schedules/${scheduleId}`, { method: "DELETE" });
+    bootstrap.Modal.getInstance(document.getElementById("deleteModal")).hide();
+    renderSchedules();
+    renderTasks();
+    renderStatus();
+  };
+  
+  showModal("deleteModal");
+}
+
+async function editTask(taskId) {
+  const tasks = await fetchTasks();
+  const task = tasks.find(t => t.id === taskId);
+  if (!task) return;
+  
+  currentEditTask = task;
+  
+  // Populate schedule dropdown first
+  const schedSel = document.getElementById("taskSchedule");
+  const schedules = await fetchSchedules();
+  schedSel.innerHTML = "";
+  schedules.forEach((s) => {
+    const opt = document.createElement("option");
+    opt.value = s.id;
+    opt.textContent = s.name;
+    opt.selected = s.id === task.schedule_id;
+    schedSel.appendChild(opt);
+  });
+  
+  // Set task type and enabled status
+  document.getElementById("taskType").value = task.type;
+  document.getElementById("taskEnabled").checked = task.enabled;
+  
+  // Render config fields and populate them
+  await renderTaskConfigFields(task.type);
+  
+  // Populate config fields based on task type
+  if (task.type === "transaction") {
+    if (task.config.terminals) {
+      document.getElementById("taskTerminals").value = task.config.terminals.join(", ");
+    }
+    if (task.config.min_items) {
+      document.getElementById("taskMinItems").value = task.config.min_items;
+    }
+    if (task.config.max_items) {
+      document.getElementById("taskMaxItems").value = task.config.max_items;
+    }
+    if (task.config.products && task.config.products.length > 0) {
+      const productsSel = document.getElementById("taskProducts");
+      Array.from(productsSel.options).forEach(option => {
+        option.selected = task.config.products.includes(option.value);
+      });
+    }
+  } else if (task.type === "stream") {
+    if (task.config.video) {
+      document.getElementById("taskVideo").value = task.config.video;
+    }
+    if (task.config.url) {
+      document.getElementById("taskUrl").value = task.config.url;
+    }
+    if (task.config.duration_sec) {
+      document.getElementById("taskDuration").value = task.config.duration_sec;
+    }
+  }
+  
+  // Update modal title and show
+  document.getElementById("taskModalTitle").textContent = "Edit Task";
+  showModal("taskModal");
+}
+
+async function deleteTask(taskId, taskType) {
+  document.getElementById("deleteMessage").textContent = 
+    `Are you sure you want to delete the ${taskType} task?`;
+  
+  document.getElementById("confirmDeleteBtn").onclick = async () => {
+    await fetch(`/api/automation/tasks/${taskId}`, { method: "DELETE" });
+    bootstrap.Modal.getInstance(document.getElementById("deleteModal")).hide();
+    renderTasks();
+    renderStatus();
+  };
+  
+  showModal("deleteModal");
 }
 
 // Add Schedule
@@ -95,7 +266,9 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   document.getElementById("add-schedule-btn").onclick = () => {
+    currentEditSchedule = null;
     document.getElementById("scheduleForm").reset();
+    document.getElementById("scheduleModalTitle").textContent = "Add Schedule";
     showModal("scheduleModal");
   };
   document.getElementById("saveScheduleBtn").onclick = async () => {
@@ -107,9 +280,9 @@ document.addEventListener("DOMContentLoaded", () => {
     ).map((o) => parseInt(o.value));
     const recurrence = document.getElementById("schedRecurrence").value;
     const enabled = document.getElementById("schedEnabled").checked;
-    const id = `sched_${Date.now()}`;
+    
     const payload = {
-      id,
+      id: currentEditSchedule ? currentEditSchedule.id : `sched_${Date.now()}`,
       name,
       enabled,
       start_time: start,
@@ -117,21 +290,30 @@ document.addEventListener("DOMContentLoaded", () => {
       days_of_week: days,
       recurrence,
     };
-    await fetch("/api/automation/schedules", {
-      method: "POST",
+    
+    const method = currentEditSchedule ? "PUT" : "POST";
+    const url = currentEditSchedule 
+      ? `/api/automation/schedules/${currentEditSchedule.id}`
+      : "/api/automation/schedules";
+    
+    await fetch(url, {
+      method,
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
     });
+    
     bootstrap.Modal.getInstance(
       document.getElementById("scheduleModal")
     ).hide();
     renderSchedules();
     renderTasks();
-    renderStatus(); // Refresh status after adding schedule
+    renderStatus(); // Refresh status after saving schedule
   };
 
   // Add Task
   document.getElementById("add-task-btn").onclick = async () => {
+    currentEditTask = null;
+    
     // Populate schedule dropdown
     const schedSel = document.getElementById("taskSchedule");
     const schedules = await fetchSchedules();
@@ -145,6 +327,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // Reset form
     document.getElementById("taskForm").reset();
     document.getElementById("taskConfigFields").innerHTML = "";
+    document.getElementById("taskModalTitle").textContent = "Add Task";
     showModal("taskModal");
   };
 
@@ -202,7 +385,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const type = document.getElementById("taskType").value;
     const schedule_id = document.getElementById("taskSchedule").value;
     const enabled = document.getElementById("taskEnabled").checked;
-    const id = `task_${Date.now()}`;
+    
     let config = {};
     if (type === "transaction") {
       config.terminals = document
@@ -227,14 +410,28 @@ document.addEventListener("DOMContentLoaded", () => {
       config.duration_sec =
         parseInt(document.getElementById("taskDuration").value) || undefined;
     }
-    const payload = { id, type, schedule_id, config, enabled };
-    await fetch("/api/automation/tasks", {
-      method: "POST",
+    
+    const payload = { 
+      id: currentEditTask ? currentEditTask.id : `task_${Date.now()}`,
+      type, 
+      schedule_id, 
+      config, 
+      enabled 
+    };
+    
+    const method = currentEditTask ? "PUT" : "POST";
+    const url = currentEditTask 
+      ? `/api/automation/tasks/${currentEditTask.id}`
+      : "/api/automation/tasks";
+    
+    await fetch(url, {
+      method,
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
     });
+    
     bootstrap.Modal.getInstance(document.getElementById("taskModal")).hide();
     renderTasks();
-    renderStatus(); // Refresh status after adding task
+    renderStatus(); // Refresh status after saving task
   };
 });
