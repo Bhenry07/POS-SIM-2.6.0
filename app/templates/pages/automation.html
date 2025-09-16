@@ -122,7 +122,20 @@
               <option value="once">Once</option>
               <option value="daily">Daily</option>
               <option value="weekly">Weekly</option>
+              <option value="interval">Interval (within time frame)</option>
             </select>
+          </div>
+          <div class="mb-2" id="intervalField" style="display: none;">
+            <label class="form-label">Interval (minutes)</label>
+            <select class="form-select" id="schedInterval">
+              <option value="5">Every 5 minutes</option>
+              <option value="10">Every 10 minutes</option>
+              <option value="15">Every 15 minutes</option>
+              <option value="20">Every 20 minutes</option>
+              <option value="30">Every 30 minutes</option>
+              <option value="60">Every hour</option>
+            </select>
+            <small class="text-muted">Tasks will run at this interval between start and end times</small>
           </div>
           <div class="form-check mb-2">
             <input

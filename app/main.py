@@ -120,17 +120,7 @@ def schedule_single_task(task):
         print(f"No enabled schedule found for task {task.id}")
         return
     
-    # Build cron kwargs from schedule
-    cron_kwargs = {
-        'hour': sched.start_time.hour,
-        'minute': sched.start_time.minute,
-    }
-    
-    # Add day of week if specified
-    if sched.days_of_week:
-        cron_kwargs['day_of_week'] = ','.join(str(d) for d in sched.days_of_week)
-    
-    print(f"Scheduling task {task.id} with cron: {cron_kwargs}")
+    print(f"Scheduling task {task.id} with recurrence: {sched.recurrence}")
     
     async def run_task():
         print(f"Running automation task {task.id} of type {task.type}")
@@ -151,12 +141,52 @@ def schedule_single_task(task):
         except Exception as e:
             print(f"Error running task {task.id}: {e}")
     
-    # Wrap async in sync for APScheduler
-    def sync_run():
-        asyncio.run(run_task())
+    # Check if task should run based on time window (for interval scheduling)
+    def should_run_now():
+        from datetime import datetime, time as dt_time
+        now = datetime.now().time()
+        return sched.start_time <= now <= sched.end_time
+    
+    # Wrapper that checks time window for interval tasks
+    def conditional_run():
+        if sched.recurrence == 'interval':
+            if should_run_now():
+                asyncio.run(run_task())
+            else:
+                print(f"Task {task.id} skipped - outside time window ({sched.start_time} - {sched.end_time})")
+        else:
+            asyncio.run(run_task())
     
     try:
-        scheduler.add_cron_job(task.id, sync_run, cron_kwargs)
+        if sched.recurrence == 'interval' and sched.interval_minutes:
+            # For interval scheduling, run every N minutes and check time window
+            print(f"Setting up interval scheduling: every {sched.interval_minutes} minutes between {sched.start_time} and {sched.end_time}")
+            
+            cron_kwargs = {
+                'minute': f'*/{sched.interval_minutes}',  # Every N minutes
+            }
+            
+            # Add day of week if specified
+            if sched.days_of_week:
+                cron_kwargs['day_of_week'] = ','.join(str(d) for d in sched.days_of_week)
+            
+            print(f"Interval cron kwargs: {cron_kwargs}")
+            scheduler.add_cron_job(task.id, conditional_run, cron_kwargs)
+            
+        else:
+            # Regular scheduling (once, daily, weekly)
+            cron_kwargs = {
+                'hour': sched.start_time.hour,
+                'minute': sched.start_time.minute,
+            }
+            
+            # Add day of week if specified
+            if sched.days_of_week:
+                cron_kwargs['day_of_week'] = ','.join(str(d) for d in sched.days_of_week)
+            
+            print(f"Regular cron kwargs: {cron_kwargs}")
+            scheduler.add_cron_job(task.id, conditional_run, cron_kwargs)
+            
         print(f"Successfully scheduled task {task.id}")
     except Exception as e:
         print(f"Error scheduling task {task.id}: {e}")

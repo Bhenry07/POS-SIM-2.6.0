@@ -9,7 +9,8 @@ class Schedule(BaseModel):
     start_time: time
     end_time: time
     days_of_week: List[int] = Field(default_factory=list)  # 0=Monday
-    recurrence: Optional[Literal['once', 'daily', 'weekly']] = 'once'
+    recurrence: Optional[Literal['once', 'daily', 'weekly', 'interval']] = 'once'
+    interval_minutes: Optional[int] = None  # For interval-based scheduling (5, 10, 15, etc.)
 
 class StreamTaskConfig(BaseModel):
     video: str
