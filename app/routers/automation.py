@@ -84,19 +84,34 @@ def update_schedule(schedule_id: str, updated_schedule: Schedule):
 @router.delete("/schedules/{schedule_id}")
 def delete_schedule(schedule_id: str):
     global schedules, tasks
+    # Collect task IDs tied to this schedule BEFORE mutating list
+    task_ids_to_remove = [t.id for t in tasks if t.schedule_id == schedule_id]
+
+    # Remove scheduled jobs for those tasks immediately
+    try:
+        from app.services.automation.scheduler import scheduler
+        for tid in task_ids_to_remove:
+            try:
+                scheduler.remove_job(tid)
+            except Exception:
+                pass
+    except Exception:
+        # Scheduler not available; continue with deletion
+        pass
+
     # Remove the schedule
     schedules = [s for s in schedules if s.id != schedule_id]
     save_schedules(schedules)
-    
+
     # Remove all tasks associated with this schedule
     tasks = [t for t in tasks if t.schedule_id != schedule_id]
     save_tasks(tasks)
-    
+
     # Reschedule all remaining tasks
     from app.main import reschedule_all_tasks
     reschedule_all_tasks()
-    
-    return {"message": "Schedule and associated tasks deleted"}
+
+    return {"message": "Schedule and associated tasks deleted", "removed_jobs": task_ids_to_remove}
 
 @router.put("/tasks/{task_id}", response_model=AutomationTask)
 def update_task(task_id: str, updated_task: AutomationTask):
@@ -123,6 +138,26 @@ def delete_task(task_id: str):
     
     return {"message": "Task deleted"}
 
+@router.delete("/jobs/{task_id}")
+def cancel_job(task_id: str, disable: bool = True):
+    """Cancel a scheduled job by task_id. Optionally disable the task."""
+    from app.services.automation.scheduler import scheduler
+    try:
+        scheduler.remove_job(task_id)
+        removed = True
+    except Exception:
+        removed = False
+
+    # Optionally disable the task so it won't be rescheduled later
+    if disable:
+        for i, t in enumerate(tasks):
+            if t.id == task_id:
+                tasks[i].enabled = False
+                break
+        save_tasks(tasks)
+
+    return {"message": "Job cancelled", "task_id": task_id, "removed": removed, "disabled": disable}
+
 @router.get("/status")
 def get_automation_status():
     """Get status of all scheduled automation jobs"""
@@ -144,7 +179,8 @@ def get_automation_status():
             'task_type': task.type if task else "unknown",
             'schedule_name': schedule.name if schedule else "Unknown",
             'task_enabled': task.enabled if task else False,
-            'schedule_enabled': schedule.enabled if schedule else False
+            'schedule_enabled': schedule.enabled if schedule else False,
+            'last_run_time': (task.last_run.isoformat() if task and getattr(task, 'last_run', None) else None)
         }
         enhanced_statuses.append(enhanced_status)
     

@@ -138,6 +138,18 @@ def schedule_single_task(task):
                 cfg = task.config
                 await start_stream_automation(cfg.get('video'), cfg.get('url'), cfg.get('duration_sec'))
                 print(f"Stream task {task.id} completed successfully")
+
+            # Update last_run timestamp for this task and persist
+            from datetime import datetime
+            try:
+                from app.routers.automation import tasks as all_tasks, save_tasks as _save_tasks
+                for i, t in enumerate(all_tasks):
+                    if t.id == task.id:
+                        all_tasks[i].last_run = datetime.now()
+                        break
+                _save_tasks(all_tasks)
+            except Exception as persist_err:
+                print(f"Warning: failed to persist last_run for task {task.id}: {persist_err}")
         except Exception as e:
             print(f"Error running task {task.id}: {e}")
     

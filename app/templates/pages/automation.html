@@ -51,9 +51,11 @@
                   <th>Task</th>
                   <th>Type</th>
                   <th>Schedule</th>
+                  <th>Last Run</th>
                   <th>Next Run</th>
                   <th>Trigger</th>
                   <th>Status</th>
+                  <th>Actions</th>
                 </tr>
               </thead>
               <tbody id="jobStatusTable"></tbody>
@@ -125,7 +127,7 @@
               <option value="interval">Interval (within time frame)</option>
             </select>
           </div>
-          <div class="mb-2" id="intervalField" style="display: none;">
+          <div class="mb-2" id="intervalField" style="display: none">
             <label class="form-label">Interval (minutes)</label>
             <select class="form-select" id="schedInterval">
               <option value="5">Every 5 minutes</option>
@@ -135,7 +137,10 @@
               <option value="30">Every 30 minutes</option>
               <option value="60">Every hour</option>
             </select>
-            <small class="text-muted">Tasks will run at this interval between start and end times</small>
+            <small class="text-muted"
+              >Tasks will run at this interval between start and end
+              times</small
+            >
           </div>
           <div class="form-check mb-2">
             <input

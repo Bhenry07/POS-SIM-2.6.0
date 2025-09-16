@@ -29,13 +29,16 @@ async function renderStatus() {
 
     if (status.job_statuses.length === 0) {
       tbody.innerHTML =
-        '<tr><td colspan="6" class="text-center text-muted">No scheduled jobs</td></tr>';
+        '<tr><td colspan="8" class="text-center text-muted">No scheduled jobs</td></tr>';
     } else {
       status.job_statuses.forEach((job) => {
         const tr = document.createElement("tr");
         const nextRun = job.next_run_time
           ? new Date(job.next_run_time).toLocaleString()
           : "Not scheduled";
+        const lastRun = job.last_run_time
+          ? new Date(job.last_run_time).toLocaleString()
+          : "—";
         const statusBadge = job.next_run_time
           ? '<span class="badge bg-success">Scheduled</span>'
           : '<span class="badge bg-danger">Error</span>';
@@ -44,9 +47,17 @@ async function renderStatus() {
           <td>${job.task_name}</td>
           <td><span class="badge bg-info">${job.task_type}</span></td>
           <td>${job.schedule_name}</td>
+          <td>${lastRun}</td>
           <td>${nextRun}</td>
           <td><small>${job.trigger}</small></td>
           <td>${statusBadge}</td>
+          <td>
+            <button class="btn btn-sm btn-outline-danger" ${
+              job.next_run_time ? "" : "disabled"
+            } onclick="cancelJob('${job.task_id}')">
+              <i class="bi bi-x-circle"></i> Cancel
+            </button>
+          </td>
         `;
         tbody.appendChild(tr);
       });
@@ -75,7 +86,11 @@ async function renderSchedules() {
             <h6 class="card-title mb-1">${s.name}</h6>
             <small class="text-muted">
               ${s.start_time} - ${s.end_time}<br>
-              ${s.recurrence === 'interval' ? `${s.recurrence} (${s.interval_minutes} min)` : s.recurrence} | ${
+              ${
+                s.recurrence === "interval"
+                  ? `${s.recurrence} (${s.interval_minutes} min)`
+                  : s.recurrence
+              } | ${
         s.enabled
           ? '<span class="badge bg-success">Enabled</span>'
           : '<span class="badge bg-secondary">Disabled</span>'
@@ -161,6 +176,17 @@ function showModal(id) {
   modal.show();
 }
 
+async function cancelJob(taskId) {
+  try {
+    await fetch(`/api/automation/jobs/${taskId}`, { method: "DELETE" });
+    // After cancelling the job, refresh UI
+    renderStatus();
+    renderTasks();
+  } catch (e) {
+    console.error("Failed to cancel job", e);
+  }
+}
+
 // Edit/Delete functions
 async function editSchedule(scheduleId) {
   const schedules = await fetchSchedules();
@@ -181,7 +207,8 @@ async function editSchedule(scheduleId) {
   if (schedule.recurrence === "interval") {
     intervalField.style.display = "block";
     if (schedule.interval_minutes) {
-      document.getElementById("schedInterval").value = schedule.interval_minutes;
+      document.getElementById("schedInterval").value =
+        schedule.interval_minutes;
     }
   } else {
     intervalField.style.display = "none";
@@ -315,7 +342,7 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   // Handle recurrence change to show/hide interval field
-  document.getElementById("schedRecurrence").onchange = function() {
+  document.getElementById("schedRecurrence").onchange = function () {
     const intervalField = document.getElementById("intervalField");
     if (this.value === "interval") {
       intervalField.style.display = "block";
@@ -345,7 +372,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Add interval if recurrence is interval
     if (recurrence === "interval") {
-      payload.interval_minutes = parseInt(document.getElementById("schedInterval").value);
+      payload.interval_minutes = parseInt(
+        document.getElementById("schedInterval").value
+      );
     }
 
     const method = currentEditSchedule ? "PUT" : "POST";
