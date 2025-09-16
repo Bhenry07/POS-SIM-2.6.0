@@ -1,12 +1,47 @@
 from fastapi import APIRouter, HTTPException
 from app.models.automation import Schedule, AutomationTask
 from typing import List
+from pathlib import Path
+import json
 
 router = APIRouter(prefix="/api/automation", tags=["automation"])
 
-# In-memory store for demo (replace with DB or file persistence)
-schedules: List[Schedule] = []
-tasks: List[AutomationTask] = []
+# File-based persistence
+AUTOMATION_DIR = Path("data/automation")
+SCHEDULES_FILE = AUTOMATION_DIR / "schedules.json"
+TASKS_FILE = AUTOMATION_DIR / "tasks.json"
+
+AUTOMATION_DIR.mkdir(exist_ok=True)
+
+def load_schedules() -> List[Schedule]:
+    if SCHEDULES_FILE.exists():
+        try:
+            data = json.loads(SCHEDULES_FILE.read_text(encoding="utf-8"))
+            return [Schedule(**s) for s in data]
+        except Exception:
+            return []
+    return []
+
+def save_schedules(schedules: List[Schedule]):
+    data = [s.model_dump() for s in schedules]
+    SCHEDULES_FILE.write_text(json.dumps(data, indent=2, default=str), encoding="utf-8")
+
+def load_tasks() -> List[AutomationTask]:
+    if TASKS_FILE.exists():
+        try:
+            data = json.loads(TASKS_FILE.read_text(encoding="utf-8"))
+            return [AutomationTask(**t) for t in data]
+        except Exception:
+            return []
+    return []
+
+def save_tasks(tasks: List[AutomationTask]):
+    data = [t.model_dump() for t in tasks]
+    TASKS_FILE.write_text(json.dumps(data, indent=2, default=str), encoding="utf-8")
+
+# Load from disk on module import
+schedules = load_schedules()
+tasks = load_tasks()
 
 @router.get("/schedules", response_model=List[Schedule])
 def list_schedules():
@@ -15,6 +50,10 @@ def list_schedules():
 @router.post("/schedules", response_model=Schedule)
 def add_schedule(schedule: Schedule):
     schedules.append(schedule)
+    save_schedules(schedules)
+    # Reschedule all tasks to pick up new schedule
+    from app.main import reschedule_all_tasks
+    reschedule_all_tasks()
     return schedule
 
 @router.get("/tasks", response_model=List[AutomationTask])
@@ -24,4 +63,8 @@ def list_tasks():
 @router.post("/tasks", response_model=AutomationTask)
 def add_task(task: AutomationTask):
     tasks.append(task)
+    save_tasks(tasks)
+    # Schedule this specific task if enabled
+    from app.main import schedule_single_task
+    schedule_single_task(task)
     return task
