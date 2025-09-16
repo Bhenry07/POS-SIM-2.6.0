@@ -1,0 +1,43 @@
+{
+  "items": [
+    {
+      "name": "Milk",
+      "qty": 1,
+      "price": 3.99
+    },
+    {
+      "name": "Bread",
+      "qty": 1,
+      "price": 2.49
+    },
+    {
+      "name": "Eggs",
+      "qty": 1,
+      "price": 4.29
+    },
+    {
+      "name": "Apples",
+      "qty": 1,
+      "price": 0.79
+    },
+    {
+      "name": "Candy",
+      "qty": 1,
+      "price": 1.49
+    }
+  ],
+  "payment_label": "Credit",
+  "start_time": "2025-09-15T09:04:34.000",
+  "end_time": "2025-09-15T09:04:34.000",
+  "internalStartUTC": 1757941474857,
+  "internalEndUTC": 1757941474857,
+  "transaction_number": 1,
+  "subtotal": 13.05,
+  "tax": 1.7,
+  "total": 14.75,
+  "site_id": "105",
+  "terminal_id": "Terminal1",
+  "operator": "600",
+  "operator_name": "Brandon",
+  "discount_amount": 0.0
+}

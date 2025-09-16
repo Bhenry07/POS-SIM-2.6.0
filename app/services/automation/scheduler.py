@@ -1,6 +1,6 @@
 from apscheduler.schedulers.background import BackgroundScheduler
 from apscheduler.triggers.cron import CronTrigger
-from typing import Callable, Dict
+from typing import Callable, Dict, List
 import threading
 
 class AutomationScheduler:
@@ -25,5 +25,31 @@ class AutomationScheduler:
             if task_id in self.jobs:
                 self.scheduler.remove_job(self.jobs[task_id])
                 del self.jobs[task_id]
+
+    def get_job_status(self) -> List[Dict]:
+        """Get status of all scheduled jobs"""
+        with self.lock:
+            job_statuses = []
+            for task_id, job_id in self.jobs.items():
+                try:
+                    job = self.scheduler.get_job(job_id)
+                    if job:
+                        job_statuses.append({
+                            'task_id': task_id,
+                            'job_id': job_id,
+                            'next_run_time': job.next_run_time.isoformat() if job.next_run_time else None,
+                            'trigger': str(job.trigger),
+                            'func_name': job.func.__name__ if hasattr(job.func, '__name__') else 'unknown'
+                        })
+                except Exception as e:
+                    job_statuses.append({
+                        'task_id': task_id,
+                        'job_id': job_id,
+                        'error': str(e),
+                        'next_run_time': None,
+                        'trigger': 'error',
+                        'func_name': 'error'
+                    })
+            return job_statuses
 
 scheduler = AutomationScheduler()

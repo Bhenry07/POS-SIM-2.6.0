@@ -1,0 +1,13 @@
+[
+  {
+    "id": "sched_1758030478520",
+    "name": "Schedule Test",
+    "enabled": true,
+    "start_time": "09:50:00",
+    "end_time": "10:00:00",
+    "days_of_week": [
+      1
+    ],
+    "recurrence": "once"
+  }
+]

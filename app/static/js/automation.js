@@ -7,6 +7,47 @@ async function fetchTasks() {
   const r = await fetch("/api/automation/tasks");
   return await r.json();
 }
+async function fetchStatus() {
+  const r = await fetch("/api/automation/status");
+  return await r.json();
+}
+
+async function renderStatus() {
+  try {
+    const status = await fetchStatus();
+    document.getElementById("totalSchedules").textContent = status.total_schedules;
+    document.getElementById("totalTasks").textContent = status.total_tasks;
+    document.getElementById("activeJobs").textContent = status.active_jobs;
+    
+    // Render job status table
+    const tbody = document.getElementById("jobStatusTable");
+    tbody.innerHTML = "";
+    
+    if (status.job_statuses.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted">No scheduled jobs</td></tr>';
+    } else {
+      status.job_statuses.forEach(job => {
+        const tr = document.createElement("tr");
+        const nextRun = job.next_run_time ? new Date(job.next_run_time).toLocaleString() : 'Not scheduled';
+        const statusBadge = job.next_run_time ? 
+          '<span class="badge bg-success">Scheduled</span>' : 
+          '<span class="badge bg-danger">Error</span>';
+        
+        tr.innerHTML = `
+          <td>${job.task_name}</td>
+          <td><span class="badge bg-info">${job.task_type}</span></td>
+          <td>${job.schedule_name}</td>
+          <td>${nextRun}</td>
+          <td><small>${job.trigger}</small></td>
+          <td>${statusBadge}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+  } catch (e) {
+    console.error("Error fetching status:", e);
+  }
+}
 async function renderSchedules() {
   const list = document.getElementById("schedule-list");
   const schedules = await fetchSchedules();
@@ -44,6 +85,14 @@ function showModal(id) {
 document.addEventListener("DOMContentLoaded", () => {
   renderSchedules();
   renderTasks();
+  renderStatus();
+
+  // Auto-refresh status every 30 seconds
+  setInterval(renderStatus, 30000);
+
+  document.getElementById("refreshStatusBtn").onclick = () => {
+    renderStatus();
+  };
 
   document.getElementById("add-schedule-btn").onclick = () => {
     document.getElementById("scheduleForm").reset();
@@ -78,6 +127,7 @@ document.addEventListener("DOMContentLoaded", () => {
     ).hide();
     renderSchedules();
     renderTasks();
+    renderStatus(); // Refresh status after adding schedule
   };
 
   // Add Task
@@ -185,5 +235,6 @@ document.addEventListener("DOMContentLoaded", () => {
     });
     bootstrap.Modal.getInstance(document.getElementById("taskModal")).hide();
     renderTasks();
+    renderStatus(); // Refresh status after adding task
   };
 });

@@ -25,6 +25,18 @@
       "site_id": "105",
       "operator": "601",
       "operator_name": "Brandon1"
+    },
+    {
+      "terminal_id": "Register3",
+      "site_id": "105",
+      "operator": "602",
+      "operator_name": "Chris"
+    },
+    {
+      "terminal_id": "Register4",
+      "site_id": "105",
+      "operator": "603",
+      "operator_name": "Jason"
     }
   ]
 }

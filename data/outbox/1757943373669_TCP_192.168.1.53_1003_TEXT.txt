@@ -1,0 +1,7 @@
+-------------- SALE ---------------
+StartTime: 2025-09-15T09:36:13.000
+Store: 1
+Terminal: POSDataTest
+EmployeeName: BrandonPOSSIM
+EmployeeId: 883
+Id: 1

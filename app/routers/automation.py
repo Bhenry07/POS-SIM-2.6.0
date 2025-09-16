@@ -68,3 +68,35 @@ def add_task(task: AutomationTask):
     from app.main import schedule_single_task
     schedule_single_task(task)
     return task
+
+@router.get("/status")
+def get_automation_status():
+    """Get status of all scheduled automation jobs"""
+    from app.services.automation.scheduler import scheduler
+    job_statuses = scheduler.get_job_status()
+    
+    # Enhance with task/schedule info
+    enhanced_statuses = []
+    for job_status in job_statuses:
+        task_id = job_status['task_id']
+        task = next((t for t in tasks if t.id == task_id), None)
+        schedule = None
+        if task:
+            schedule = next((s for s in schedules if s.id == task.schedule_id), None)
+        
+        enhanced_status = {
+            **job_status,
+            'task_name': f"{task.type} task" if task else "Unknown",
+            'task_type': task.type if task else "unknown",
+            'schedule_name': schedule.name if schedule else "Unknown",
+            'task_enabled': task.enabled if task else False,
+            'schedule_enabled': schedule.enabled if schedule else False
+        }
+        enhanced_statuses.append(enhanced_status)
+    
+    return {
+        'total_schedules': len(schedules),
+        'total_tasks': len(tasks),
+        'active_jobs': len([s for s in enhanced_statuses if s.get('next_run_time')]),
+        'job_statuses': enhanced_statuses
+    }

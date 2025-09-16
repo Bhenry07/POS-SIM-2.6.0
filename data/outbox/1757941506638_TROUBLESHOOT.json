@@ -1,0 +1,23 @@
+{
+  "items": [
+    {
+      "name": "Milk",
+      "qty": 1,
+      "price": 3.99
+    }
+  ],
+  "payment_label": "Cash",
+  "start_time": "2025-09-15T09:05:06.000",
+  "end_time": "2025-09-15T09:05:06.000",
+  "internalStartUTC": 1757941506636,
+  "internalEndUTC": 1757941506636,
+  "transaction_number": 3,
+  "subtotal": 3.99,
+  "tax": 0.52,
+  "total": 4.51,
+  "site_id": "105",
+  "terminal_id": "Terminal1",
+  "operator": "600",
+  "operator_name": "Brandon",
+  "discount_amount": 0.0
+}

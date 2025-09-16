@@ -1,0 +1,37 @@
+{
+  "items": [
+    {
+      "name": "Bread",
+      "qty": 1,
+      "price": 2.49
+    },
+    {
+      "name": "Bread",
+      "qty": 1,
+      "price": 2.49
+    },
+    {
+      "name": "Candy",
+      "qty": 3,
+      "price": 1.49
+    },
+    {
+      "name": "Headphones",
+      "qty": 1,
+      "price": 39.99
+    }
+  ],
+  "payment_label": "Cash",
+  "start_time": "2025-09-16T09:50:00.000",
+  "end_time": "2025-09-16T09:50:00.000",
+  "internalStartUTC": 1758030600003,
+  "internalEndUTC": 1758030600003,
+  "transaction_number": null,
+  "subtotal": 49.44,
+  "tax": 6.43,
+  "total": 55.87,
+  "site_id": "1",
+  "terminal_id": "Register2",
+  "operator": "883",
+  "operator_name": "BrandonPOSSIM"
+}
