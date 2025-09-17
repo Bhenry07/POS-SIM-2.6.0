@@ -1,7 +1,0 @@
-SubTotal: $13.05
-
-Tax: $1.70
-Total: $14.75
-Discount: $0.00
-Credit: $14.75
-EndTime: 2025-09-15T09:04:34.000

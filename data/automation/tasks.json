@@ -1,8 +1,8 @@
 [
   {
-    "id": "task_1758038187365",
+    "id": "task_1758066192441",
     "type": "transaction",
-    "schedule_id": "sched_1758038166302",
+    "schedule_id": "sched_1758073942029",
     "config": {
       "terminals": [
         "Register1",
@@ -34,6 +34,17 @@
       ]
     },
     "enabled": true,
-    "last_run": null
+    "last_run": "2025-09-17 01:04:45.275729"
+  },
+  {
+    "id": "task_1758084418025",
+    "type": "stream",
+    "schedule_id": "sched_1758073942029",
+    "config": {
+      "video": "131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037.mp4",
+      "url": "rtsp://localhost:8554/131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037.mp4"
+    },
+    "enabled": true,
+    "last_run": "2025-09-17 00:54:27.882135"
   }
 ]

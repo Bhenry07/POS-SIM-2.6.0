@@ -15,6 +15,120 @@ async function fetchStatus() {
   return await r.json();
 }
 
+// Dynamic config fields for Task Modal (top-level for reuse)
+async function renderTaskConfigFields(type) {
+  const cfg = document.getElementById("taskConfigFields");
+  if (type === "transaction") {
+    // Fetch catalog for product picker
+    let catalog = [];
+    try {
+      const r = await fetch("/api/catalog");
+      catalog = await r.json();
+    } catch {}
+    cfg.innerHTML = `
+      <div class='mb-2'><label>Terminals (comma separated)</label><input class='form-control' id='taskTerminals'></div>
+      <div class='mb-2'><label>Min Items</label><input type='number' class='form-control' id='taskMinItems' value='1'></div>
+      <div class='mb-2'><label>Max Items</label><input type='number' class='form-control' id='taskMaxItems' value='5'></div>
+      <div class='mb-2'><label>Products to Include</label>
+        <select class='form-select' id='taskProducts' multiple size='6'>
+          ${catalog
+            .map(
+              (p) => `<option value="${p.sku}">${p.name} (${p.sku})</option>`
+            )
+            .join("")}
+        </select>
+        <small class='text-muted'>Hold Ctrl/Cmd to select multiple. Leave empty for random.</small>
+      </div>
+    `;
+  } else if (type === "stream") {
+    // Fetch available videos and RTSP URLs
+    let videos = [];
+    let rtspUrls = [];
+    try {
+      const vRes = await fetch("/api/rtsp/videos");
+      videos = (await vRes.json()).videos || [];
+    } catch {}
+    try {
+      const uRes = await fetch("/api/rtsp/rtsp_urls");
+      rtspUrls = (await uRes.json()).rtsp_urls || [];
+    } catch {}
+    cfg.innerHTML = `
+      <div class='mb-2'><label>Video Filename</label>
+        <select class='form-select' id='taskVideo'>
+          <option value=''>Select a video...</option>
+          ${videos.map((v) => `<option value="${v}">${v}</option>`).join("")}
+        </select>
+      </div>
+      <div class='mb-2'><label>RTSP URL</label>
+        <select class='form-select' id='taskUrlDropdown'>
+          <option value=''>Select or auto-populate...</option>
+          ${rtspUrls.map((u) => `<option value="${u}">${u}</option>`).join("")}
+        </select>
+        <input class='form-control mt-1' id='taskUrl' placeholder='Or enter manually'>
+      </div>
+      <div class='mb-2'><label>Duration (seconds, optional)</label><input type='number' class='form-control' id='taskDuration'></div>
+    `;
+    // Wire up auto-populate: when video changes, set RTSP URL
+    setTimeout(() => {
+      const videoSel = document.getElementById("taskVideo");
+      const urlInput = document.getElementById("taskUrl");
+      const urlDropdown = document.getElementById("taskUrlDropdown");
+      if (videoSel && urlInput) {
+        videoSel.onchange = function () {
+          if (videoSel.value) {
+            urlInput.value = `rtsp://localhost:8554/${videoSel.value}`;
+            // Also select matching dropdown if present
+            if (urlDropdown) {
+              for (let i = 0; i < urlDropdown.options.length; i++) {
+                if (urlDropdown.options[i].value === urlInput.value) {
+                  urlDropdown.selectedIndex = i;
+                  break;
+                }
+              }
+            }
+          } else {
+            urlInput.value = "";
+            if (urlDropdown) urlDropdown.selectedIndex = 0;
+          }
+        };
+      }
+      if (urlDropdown && urlInput) {
+        urlDropdown.onchange = function () {
+          urlInput.value = urlDropdown.value;
+        };
+      }
+    }, 100);
+  } else {
+    cfg.innerHTML = "";
+  }
+}
+
+// Quick-create: open Task modal pre-selecting a schedule
+async function newTaskForSchedule(scheduleId) {
+  currentEditTask = null;
+
+  // Populate schedule dropdown
+  const schedSel = document.getElementById("taskSchedule");
+  const schedules = await fetchSchedules();
+  schedSel.innerHTML = "";
+  schedules.forEach((s) => {
+    const opt = document.createElement("option");
+    opt.value = s.id;
+    opt.textContent = s.name;
+    opt.selected = s.id === scheduleId;
+    schedSel.appendChild(opt);
+  });
+
+  // Reset and set defaults
+  document.getElementById("taskForm").reset();
+  document.getElementById("taskConfigFields").innerHTML = "";
+  document.getElementById("taskType").value = "transaction";
+  document.getElementById("taskEnabled").checked = true;
+  await renderTaskConfigFields("transaction");
+  document.getElementById("taskModalTitle").textContent = "Add Task";
+  showModal("taskModal");
+}
+
 async function renderStatus() {
   try {
     const status = await fetchStatus();
@@ -56,6 +170,13 @@ async function renderStatus() {
               job.next_run_time ? "" : "disabled"
             } onclick="cancelJob('${job.task_id}')">
               <i class="bi bi-x-circle"></i> Cancel
+            </button>
+          </td>
+          <td>
+            <button class="btn btn-sm btn-outline-success" onclick="testTask('${
+              job.task_id
+            }', this)">
+              <i class="bi bi-play-circle"></i> Test
             </button>
           </td>
         `;
@@ -108,6 +229,16 @@ async function renderSchedules() {
             }', '${s.name}')">
               <i class="bi bi-trash"></i> Delete
             </button>
+            <button class="btn btn-outline-success btn-sm ms-1" onclick="testSchedule('${
+              s.id
+            }', this)">
+              <i class="bi bi-play-circle"></i> Test
+            </button>
+            <button class="btn btn-outline-secondary btn-sm ms-1" onclick="newTaskForSchedule('${
+              s.id
+            }')">
+              <i class="bi bi-plus-circle"></i> New Task
+            </button>
           </div>
         </div>
       </div>
@@ -132,6 +263,7 @@ async function renderTasks() {
     .map((t) => {
       const schedule = schedules.find((s) => s.id === t.schedule_id);
       const scheduleName = schedule ? schedule.name : "Unknown Schedule";
+      const needsSchedule = !schedule;
 
       return `
       <div class="card mb-2">
@@ -161,6 +293,18 @@ async function renderTasks() {
               }', '${t.type}')">
                 <i class="bi bi-trash"></i> Delete
               </button>
+              <button class="btn btn-outline-success btn-sm ms-1" onclick="testTask('${
+                t.id
+              }', this)">
+                <i class="bi bi-play-circle"></i> Test
+              </button>
+              ${
+                needsSchedule
+                  ? `<button class="btn btn-outline-secondary btn-sm ms-1" onclick="editTask('${t.id}')">
+                      <i class="bi bi-link-45deg"></i> Set Schedule
+                    </button>`
+                  : ""
+              }
             </div>
           </div>
         </div>
@@ -184,6 +328,43 @@ async function cancelJob(taskId) {
     renderTasks();
   } catch (e) {
     console.error("Failed to cancel job", e);
+  }
+}
+
+async function testTask(taskId, btn) {
+  try {
+    if (btn) btn.disabled = true;
+    const r = await fetch(`/api/automation/tasks/${taskId}/test`, {
+      method: "POST",
+    });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  } catch (e) {
+    console.error("Failed to start test for task", taskId, e);
+  } finally {
+    if (btn) btn.disabled = false;
+    // Refresh status to reflect potential last_run update soon after
+    setTimeout(() => {
+      renderStatus();
+      renderTasks();
+    }, 1000);
+  }
+}
+
+async function testSchedule(scheduleId, btn) {
+  try {
+    if (btn) btn.disabled = true;
+    const r = await fetch(`/api/automation/schedules/${scheduleId}/test`, {
+      method: "POST",
+    });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  } catch (e) {
+    console.error("Failed to start test for schedule", scheduleId, e);
+  } finally {
+    if (btn) btn.disabled = false;
+    setTimeout(() => {
+      renderStatus();
+      renderTasks();
+    }, 1000);
   }
 }
 
@@ -417,42 +598,7 @@ document.addEventListener("DOMContentLoaded", () => {
     showModal("taskModal");
   };
 
-  // Dynamic config fields
-
-  async function renderTaskConfigFields(type) {
-    const cfg = document.getElementById("taskConfigFields");
-    if (type === "transaction") {
-      // Fetch catalog for product picker
-      let catalog = [];
-      try {
-        const r = await fetch("/api/catalog");
-        catalog = await r.json();
-      } catch {}
-      cfg.innerHTML = `
-        <div class='mb-2'><label>Terminals (comma separated)</label><input class='form-control' id='taskTerminals'></div>
-        <div class='mb-2'><label>Min Items</label><input type='number' class='form-control' id='taskMinItems' value='1'></div>
-        <div class='mb-2'><label>Max Items</label><input type='number' class='form-control' id='taskMaxItems' value='5'></div>
-        <div class='mb-2'><label>Products to Include</label>
-          <select class='form-select' id='taskProducts' multiple size='6'>
-            ${catalog
-              .map(
-                (p) => `<option value="${p.sku}">${p.name} (${p.sku})</option>`
-              )
-              .join("")}
-          </select>
-          <small class='text-muted'>Hold Ctrl/Cmd to select multiple. Leave empty for random.</small>
-        </div>
-      `;
-    } else if (type === "stream") {
-      cfg.innerHTML = `
-        <div class='mb-2'><label>Video Filename</label><input class='form-control' id='taskVideo'></div>
-        <div class='mb-2'><label>RTSP URL</label><input class='form-control' id='taskUrl'></div>
-        <div class='mb-2'><label>Duration (seconds, optional)</label><input type='number' class='form-control' id='taskDuration'></div>
-      `;
-    } else {
-      cfg.innerHTML = "";
-    }
-  }
+  // Dynamic config fields moved to top level
 
   // Show config fields immediately on modal open
   document

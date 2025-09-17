@@ -2,7 +2,7 @@
 import asyncio
 import json
 import time
-from typing import Dict, Any, Tuple
+from typing import Dict, Any, Tuple, List
 from pathlib import Path
 
 from .formatters import to_text, to_text_sections
@@ -12,6 +12,9 @@ from ..utils.settings import settings  # ensure settings is available
 log = get_logger("sender")
 
 OUTBOX_DIR = Path("data/outbox")
+
+# Global lock to ensure transactions are sent sequentially
+_transaction_lock = asyncio.Lock()
 
 def _build_payload(txn: Dict[str, Any], fmt: str, line_ts: str) -> bytes:
     f = (fmt or "").upper()
@@ -58,6 +61,29 @@ async def send_tcp(host: str, port: int, payload: bytes) -> Tuple[bool, int]:
         log.error(f"TCP send error to {host}:{port}: {e}", exc_info=True)
         return False, 0
 
+async def send_tcp_sections(host: str, port: int, sections: List[bytes]) -> Tuple[bool, int]:
+    """Open one TCP connection and write all sections sequentially.
+    Returns (ok, total_bytes_sent)."""
+    try:
+        t0 = time.monotonic_ns()
+        reader, writer = await asyncio.open_connection(host, port)
+        total_sent = 0
+        for chunk in sections:
+            writer.write(chunk)
+            await writer.drain()
+            total_sent += len(chunk)
+        writer.close()
+        try:
+            await writer.wait_closed()
+        except Exception:
+            pass
+        dur_ms = (time.monotonic_ns() - t0) / 1e6
+        log.debug(f"TCP multi-send -> {host}:{port} bytes={total_sent} dur_ms={dur_ms:.2f}")
+        return True, total_sent
+    except Exception as e:
+        log.error(f"TCP multi-send error to {host}:{port}: {e}", exc_info=True)
+        return False, 0
+
 def _audit_write(
     txn: Dict[str, Any],
     payload: bytes,
@@ -78,6 +104,7 @@ def _audit_write(
         (OUTBOX_DIR / f"{base}.txt").write_text(text_out, encoding="utf-8")
     except Exception as e:
         log.warning(f"Audit write failed: {e}")
+
 async def send_to_target(
     txn: Dict[str, Any],
     host: str,
@@ -86,26 +113,77 @@ async def send_to_target(
     fmt: str,
     line_ts: str,
 ) -> Tuple[bool, int]:
-    log.info(f"Transaction data before formatting: {json.dumps(txn, indent=2)}")
-    # Write transaction JSON to a troubleshooting file in outbox
-    try:
-        OUTBOX_DIR.mkdir(parents=True, exist_ok=True)
-        ts_ms = int(time.time() * 1000)
-        base = f"{ts_ms}_TROUBLESHOOT"
-        (OUTBOX_DIR / f"{base}.json").write_text(json.dumps(txn, indent=2), encoding="utf-8")
-    except Exception as e:
-        log.warning(f"Troubleshoot log write failed: {e}")
-    payload_sections = _build_payload(txn, fmt, line_ts)
-    total_sent = 0
-    last_ok = True
-    # For TEXT, payload_sections is a list of strings; for JSON, a list with one string
-    for section in payload_sections:
-        section_bytes = section.encode("utf-8")
-        _audit_write(txn, section_bytes, fmt, line_ts, host, port, proto)
-        if (proto or "").upper() == "UDP":
-            ok, sent = await send_udp(host, port, section_bytes)
+    # Use the global lock to ensure transactions are sent sequentially
+    async with _transaction_lock:
+        log.info(f"Transaction data before formatting: {json.dumps(txn, indent=2)}")
+        # Optionally write transaction JSON to a troubleshooting file in outbox
+        if getattr(settings, "write_troubleshoot_json", False):
+            try:
+                OUTBOX_DIR.mkdir(parents=True, exist_ok=True)
+                ts_ms = int(time.time() * 1000)
+                base = f"{ts_ms}_TROUBLESHOOT"
+                (OUTBOX_DIR / f"{base}.json").write_text(
+                    json.dumps(txn, indent=2), encoding="utf-8"
+                )
+            except Exception as e:
+                log.warning(f"Troubleshoot log write failed: {e}")
+        
+        f = (fmt or "").upper()
+        if f == "TEXT":
+            # For TEXT format, send as individual packets (header, items, footer)
+            # Ensure the WHOLE TRANSACTION goes over a single TCP connection to avoid
+            # interleaving on the receiver. UDP remains per-packet.
+            payload_sections = to_text_sections(txn)
+            log.info(f"Sending {len(payload_sections)} sections for TEXT transaction")
+
+            # Prepare bytes and audit per-section prior to network send
+            section_bytes_list: List[bytes] = []
+            for i, section in enumerate(payload_sections):
+                b = section.encode("utf-8")
+                section_bytes_list.append(b)
+                _audit_write(txn, b, fmt, line_ts, host, port, proto)
+
+            if (proto or "").upper() == "UDP":
+                total_sent = 0
+                last_ok = True
+                for i, section_bytes in enumerate(section_bytes_list):
+                    ok, sent = await send_udp(host, port, section_bytes)
+                    log.debug(f"UDP sent section {i+1}/{len(section_bytes_list)}: {sent} bytes, success={ok}")
+                    last_ok = last_ok and ok
+                    total_sent += sent
+                    await asyncio.sleep(0.005)  # tiny pacing
+                # Gentle gap after a completed transaction to let receiver flush
+                await asyncio.sleep(0.03)
+                return last_ok, total_sent
+            else:
+                # TCP: open a fresh connection PER SECTION, but keep the global
+                # transaction lock across the entire loop so the next transaction
+                # cannot start until this footer is sent. This preserves receiver
+                # separation while preventing interleaving between transactions.
+                total_sent = 0
+                last_ok = True
+                for i, section_bytes in enumerate(section_bytes_list):
+                    ok, sent = await send_tcp(host, port, section_bytes)
+                    log.debug(f"TCP sent section {i+1}/{len(section_bytes_list)}: {sent} bytes, success={ok}")
+                    last_ok = last_ok and ok
+                    total_sent += sent
+                    await asyncio.sleep(0.005)  # tiny pacing between sections
+                # Small gap after a completed transaction
+                await asyncio.sleep(0.03)
+                return last_ok, total_sent
         else:
-            ok, sent = await send_tcp(host, port, section_bytes)
-        last_ok = last_ok and ok
-        total_sent += sent
-    return last_ok, total_sent
+            # For JSON and other formats, use the original section-based approach
+            payload_sections = _build_payload(txn, fmt, line_ts)
+            total_sent = 0
+            last_ok = True
+            # For JSON, payload_sections is a list with one string
+            for section in payload_sections:
+                section_bytes = section.encode("utf-8")
+                _audit_write(txn, section_bytes, fmt, line_ts, host, port, proto)
+                if (proto or "").upper() == "UDP":
+                    ok, sent = await send_udp(host, port, section_bytes)
+                else:
+                    ok, sent = await send_tcp(host, port, section_bytes)
+                last_ok = last_ok and ok
+                total_sent += sent
+            return last_ok, total_sent

@@ -43,7 +43,7 @@ class RTSPStreamManager:
             ffmpeg_cmd = [
                 FFMPEG_PATH, '-stream_loop', '-1', '-re', '-i', video_path,
                 '-c', 'copy', '-f', 'rtsp', '-rtsp_flags', 'listen', url
-            ]
+            ]  # '-stream_loop -1' means repeat forever
             proc = subprocess.Popen(ffmpeg_cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
             # Print ffmpeg stderr in real time
             import threading

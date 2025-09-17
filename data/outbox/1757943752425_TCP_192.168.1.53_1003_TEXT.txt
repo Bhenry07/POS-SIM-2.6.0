@@ -1,7 +1,0 @@
--------------- SALE ---------------
-StartTime: 2025-09-15T09:42:32.000
-Store: 105
-Terminal: Terminal1
-EmployeeName: Brandon
-EmployeeId: 600
-Id: 2

@@ -181,7 +181,7 @@ def _int(d: Dict[str, Any], *keys: str, default: int = 1) -> int:
     except Exception:
         return 1
 
-def to_text(txn: Dict[str, Any], *_, **__) -> str:
+def to_text(txn: Dict[str, Any], line_ts: str = "", **__) -> str:
     """
     EXACT recorder-style formatting to match your working sample:
     - Epoch prefix on banner, each item line, and SubTotal line only.

@@ -14,6 +14,15 @@ def list_videos():
 def list_streams():
     return JSONResponse({"streams": rtsp_manager.list_streams()})
 
+
+# New: List RTSP URLs auto-generated from video filenames
+@router.get("/rtsp_urls")
+def list_rtsp_urls():
+    videos = rtsp_manager.list_videos()
+    # Example: rtsp://localhost:8554/{video_name}
+    urls = [f"rtsp://localhost:8554/{v}" for v in videos]
+    return JSONResponse({"rtsp_urls": urls})
+
 @router.post("/streams/start")
 def start_stream(video: str = Query(...), url: str = Query(...)):
     result = rtsp_manager.start_stream(video, url)

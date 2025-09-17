@@ -133,6 +133,14 @@ async def _send_and_record(txn: Dict[str, Any]) -> Dict[str, Any]:
             if t.get("terminal_id") == term_id:
                 term_cfg = t
                 break
+    # Ensure transaction_number is present so 'Id' is never blank in TEXT output
+    if not txn.get("transaction_number"):
+        try:
+            txn["transaction_number"] = await _next_txn_number()
+        except Exception:
+            # fallback to a timestamp-based id if counter fails
+            txn["transaction_number"] = int(time.time() * 1000)
+
     # Use terminal config if found, else fallback to global settings
     host = settings.target_host
     port = int(settings.target_port)

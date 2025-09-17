@@ -3,6 +3,8 @@ from app.models.automation import Schedule, AutomationTask
 from typing import List
 from pathlib import Path
 import json
+import asyncio
+from datetime import datetime
 
 router = APIRouter(prefix="/api/automation", tags=["automation"])
 
@@ -190,3 +192,58 @@ def get_automation_status():
         'active_jobs': len([s for s in enhanced_statuses if s.get('next_run_time')]),
         'job_statuses': enhanced_statuses
     }
+
+
+# -------- Run/Test endpoints --------
+async def _run_task_once(task: AutomationTask):
+    """Run a single task once and update last_run on completion."""
+    try:
+        if task.type == 'transaction':
+            from app.services.automation.random_transaction import send_random_transaction
+            cfg = task.config or {}
+            await send_random_transaction(
+                cfg.get('terminals', []),
+                cfg.get('min_items', 1),
+                cfg.get('max_items', 5),
+                cfg.get('products', [])
+            )
+        elif task.type == 'stream':
+            from app.services.automation.stream_coordinator import start_stream_automation
+            cfg = task.config or {}
+            await start_stream_automation(
+                cfg.get('video'), cfg.get('url'), cfg.get('duration_sec')
+            )
+        # Update last_run and persist
+        for i, t in enumerate(tasks):
+            if t.id == task.id:
+                tasks[i].last_run = datetime.now()
+                break
+        save_tasks(tasks)
+    except Exception as e:
+        # Do not raise in background task
+        print(f"Error running task {task.id} via test endpoint: {e}")
+
+
+@router.post("/tasks/{task_id}/test")
+async def test_task(task_id: str):
+    """Trigger an immediate single run of a specific task in the background."""
+    task = next((t for t in tasks if t.id == task_id), None)
+    if not task:
+        raise HTTPException(status_code=404, detail="Task not found")
+    # Run in background so the API returns quickly
+    asyncio.create_task(_run_task_once(task))
+    return {"message": "Task test started", "task_id": task_id}
+
+
+@router.post("/schedules/{schedule_id}/test")
+async def test_schedule(schedule_id: str):
+    """Trigger an immediate single run of all enabled tasks under a schedule (background)."""
+    schedule = next((s for s in schedules if s.id == schedule_id), None)
+    if not schedule:
+        raise HTTPException(status_code=404, detail="Schedule not found")
+    related = [t for t in tasks if t.schedule_id == schedule_id and t.enabled]
+    if not related:
+        return {"message": "No enabled tasks for this schedule", "schedule_id": schedule_id, "started": 0}
+    for t in related:
+        asyncio.create_task(_run_task_once(t))
+    return {"message": "Schedule test started", "schedule_id": schedule_id, "started": len(related)}
