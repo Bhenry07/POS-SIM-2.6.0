@@ -7,3 +7,6 @@ orjson==3.10.7
 
 # Automation
 apscheduler==3.10.4
+
+# Packaging
+pyinstaller==6.1.0
