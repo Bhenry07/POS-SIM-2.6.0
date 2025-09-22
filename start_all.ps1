@@ -1,3 +1,21 @@
+# Check execution policy
+param([switch]$Bypass)
+
+if (-not $Bypass) {
+    # Re-run the script with bypass if not already doing so
+    try {
+        PowerShell -ExecutionPolicy Bypass -File $MyInvocation.MyCommand.Path -Bypass
+        exit $LASTEXITCODE
+    }
+    catch {
+        Write-Host "Error: Failed to bypass execution policy. Try running PowerShell as Administrator and use:"
+        Write-Host "Set-ExecutionPolicy RemoteSigned"
+        exit 1
+    }
+}
+
+Write-Host "Starting POS-Sim-UI services..."
+
 # Start MediaMTX (rtsp-simple-server)
 Start-Process -WorkingDirectory "$PSScriptRoot\\app\\services\\bin\\RTSP Helpers" ".\\mediamtx.exe"
 

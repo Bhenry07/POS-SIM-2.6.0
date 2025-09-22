@@ -1,6 +1,24 @@
 # Initialize workspace for POS-Sim-UI
 # This script creates necessary directories and default configuration files
 
+# Check if running with bypass
+param([switch]$Bypass)
+
+if (-not $Bypass) {
+    # Re-run the script with bypass if not already doing so
+    try {
+        PowerShell -ExecutionPolicy Bypass -File $MyInvocation.MyCommand.Path -Bypass
+        exit $LASTEXITCODE
+    }
+    catch {
+        Write-Host "Error: Failed to bypass execution policy. Try running PowerShell as Administrator and use:"
+        Write-Host "Set-ExecutionPolicy RemoteSigned"
+        exit 1
+    }
+}
+
+Write-Host "Initializing workspace..."
+
 # Create required directories
 $dirs = @(
     "data/outbox",
