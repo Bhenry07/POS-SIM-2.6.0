@@ -52,6 +52,23 @@ def ensure_config_files():
 }'''
         config_path.write_text(default_config)
     
+    # Default catalog.json
+    catalog_path = base / 'data' / 'catalog.json'
+    if not catalog_path.exists():
+        default_catalog = '''[
+  {"sku":"SKU-1001","name":"Milk","price":3.99,"description":"1 Gallon","category":"Grocery"},
+  {"sku":"SKU-1002","name":"Bread","price":2.49,"description":"Whole Wheat","category":"Grocery"},
+  {"sku":"SKU-1003","name":"Eggs","price":4.29,"description":"Dozen","category":"Grocery"},
+  {"sku":"SKU-1004","name":"Apples","price":0.79,"description":"Per unit","category":"Grocery"},
+  {"sku":"SKU-1005","name":"Candy","price":1.49,"description":"Chocolate bar","category":"Snacks"},
+  {"sku":"SKU-1006","name":"Outerwear","price":10.21,"description":"Light jacket","category":"Apparel"},
+  {"sku":"SKU-1007","name":"Cappuccino","price":4.75,"description":"12oz hot","category":"Drinks"},
+  {"sku":"SKU-1008","name":"Phone Case","price":14.99,"description":"Universal","category":"Electronics"},
+  {"sku":"SKU-1009","name":"USB-C Cable","price":9.99,"description":"1m braided","category":"Electronics"},
+  {"sku":"SKU-1010","name":"Wireless Mouse","price":24.99,"description":"Ergonomic","category":"Electronics"}
+]'''
+        catalog_path.write_text(default_catalog)
+    
     # Empty automation files
     schedules_path = base / 'data' / 'automation' / 'schedules.json'
     if not schedules_path.exists():
@@ -72,6 +89,15 @@ def start_mediamtx():
 def main():
     print("Starting POS-Sim-UI...")
     
+    base_dir = os.getcwd()
+    # Add the current directory to Python path
+    if getattr(sys, 'frozen', False):
+        sys.path.insert(0, base_dir)
+        # Set environment variable for static/template paths
+        os.environ['APP_BASE_PATH'] = os.path.join(sys._MEIPASS)
+    else:
+        os.environ['APP_BASE_PATH'] = base_dir
+    
     # Setup workspace
     ensure_directories()
     ensure_config_files()
@@ -81,16 +107,18 @@ def main():
     
     # Start FastAPI server using uvicorn
     import uvicorn
+    import app.main
     
     # Use a separate thread for the server
     import threading
     server_thread = threading.Thread(
         target=uvicorn.run,
-        args=("app.main:app",),
+        args=(app.main.app,),
         kwargs={
             "host": "0.0.0.0",
             "port": 8000,
-            "reload": False
+            "reload": False,
+            "log_level": "info"
         },
         daemon=True
     )

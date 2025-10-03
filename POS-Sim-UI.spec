@@ -4,7 +4,7 @@ block_cipher = None
 
 a = Analysis(
     ['launcher.py'],
-    pathex=[],
+    pathex=['.'],
     binaries=[
         ('app/services/bin/RTSP Helpers/mediamtx.exe', 'app/services/bin/RTSP Helpers'),
         ('app/services/bin/RTSP Helpers/ffmpeg.exe', 'app/services/bin/RTSP Helpers'),
@@ -12,6 +12,8 @@ a = Analysis(
     datas=[
         ('app/templates', 'app/templates'),
         ('app/static', 'app/static'),
+        ('app', 'app'),
+        ('data', 'data'),
     ],
     hiddenimports=[
         'uvicorn.logging',

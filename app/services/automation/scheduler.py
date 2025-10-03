@@ -4,6 +4,12 @@ from typing import Callable, Dict, List
 import threading
 
 class AutomationScheduler:
+    def add_interval_job(self, task_id: str, func: Callable, minutes: int, start_date=None, end_date=None):
+        from apscheduler.triggers.interval import IntervalTrigger
+        with self.lock:
+            trigger = IntervalTrigger(minutes=minutes, start_date=start_date, end_date=end_date)
+            job = self.scheduler.add_job(func, trigger, id=task_id, replace_existing=True)
+            self.jobs[task_id] = job.id
     def __init__(self):
         self.scheduler = BackgroundScheduler()
         self.lock = threading.Lock()

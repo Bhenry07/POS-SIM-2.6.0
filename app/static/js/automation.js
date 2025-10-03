@@ -19,84 +19,85 @@ async function fetchStatus() {
 async function renderTaskConfigFields(type) {
   const cfg = document.getElementById("taskConfigFields");
   if (type === "transaction") {
-    // Fetch catalog for product picker
-    let catalog = [];
-    try {
-      const r = await fetch("/api/catalog");
-      catalog = await r.json();
-    } catch {}
-    cfg.innerHTML = `
-      <div class='mb-2'><label>Terminals (comma separated)</label><input class='form-control' id='taskTerminals'></div>
-      <div class='mb-2'><label>Min Items</label><input type='number' class='form-control' id='taskMinItems' value='1'></div>
-      <div class='mb-2'><label>Max Items</label><input type='number' class='form-control' id='taskMaxItems' value='5'></div>
-      <div class='mb-2'><label>Products to Include</label>
-        <select class='form-select' id='taskProducts' multiple size='6'>
-          ${catalog
-            .map(
-              (p) => `<option value="${p.sku}">${p.name} (${p.sku})</option>`
-            )
-            .join("")}
-        </select>
-        <small class='text-muted'>Hold Ctrl/Cmd to select multiple. Leave empty for random.</small>
-      </div>
-    `;
+    // ...existing code...
   } else if (type === "stream") {
-    // Fetch available videos and RTSP URLs
+    // Fetch configured streams (Stream 1-6) and their status
     let videos = [];
-    let rtspUrls = [];
+    let configuredStreams = [];
     try {
       const vRes = await fetch("/api/rtsp/videos");
       videos = (await vRes.json()).videos || [];
     } catch {}
     try {
-      const uRes = await fetch("/api/rtsp/rtsp_urls");
-      rtspUrls = (await uRes.json()).rtsp_urls || [];
+      const cRes = await fetch("/api/rtsp/streams/configured");
+      configuredStreams = (await cRes.json()).configured_streams || [];
     } catch {}
+
     cfg.innerHTML = `
-      <div class='mb-2'><label>Video Filename</label>
-        <select class='form-select' id='taskVideo'>
-          <option value=''>Select a video...</option>
-          ${videos.map((v) => `<option value="${v}">${v}</option>`).join("")}
-        </select>
-      </div>
-      <div class='mb-2'><label>RTSP URL</label>
-        <select class='form-select' id='taskUrlDropdown'>
-          <option value=''>Select or auto-populate...</option>
-          ${rtspUrls.map((u) => `<option value="${u}">${u}</option>`).join("")}
-        </select>
-        <input class='form-control mt-1' id='taskUrl' placeholder='Or enter manually'>
+      <div class='mb-2'>
+        <label>RTSP Stream Selection</label>
+        <div class='d-flex flex-wrap gap-2' id='streamCardContainer'>
+          ${configuredStreams.map((stream) => {
+            const statusIcon = stream.is_active ? " 🔴" : " ⚫";
+            const statusText = stream.is_active
+              ? ` (ACTIVE - ${stream.current_video || "Unknown Video"})`
+              : " (Available)";
+            return `
+              <div class='card p-2 flex-grow-1' style='min-width:220px;max-width:260px;'>
+                <div class='form-check'>
+                  <input class='form-check-input stream-card-checkbox' type='checkbox' value='${stream.url}' id='streamCard_${stream.url}'>
+                  <label class='form-check-label' for='streamCard_${stream.url}'>
+                    <b>${stream.stream_name}</b> ${statusIcon}<br><small>${statusText}</small>
+                  </label>
+                </div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+        <div class='mt-2'>
+          <label>Or enter custom RTSP URL(s):</label>
+          <input class='form-control' id='taskUrl' placeholder='rtsp://hostname:port/path (comma separated for multiple)'>
+        </div>
+        <div id='streamVideoMapFields'></div>
+        <div class='mt-2'>
+          <small class='text-muted'>
+            <a href='/rtsp' target='_blank'>📹 Open RTSP Streams Manager</a> to start/stop streams
+          </small>
+        </div>
       </div>
       <div class='mb-2'><label>Duration (seconds, optional)</label><input type='number' class='form-control' id='taskDuration'></div>
+      <style>
+        #streamCardContainer { max-height: 180px; overflow-y: auto; }
+        .modal-footer.sticky-footer { position: sticky; bottom: 0; background: #fff; z-index: 10; }
+      </style>
     `;
-    // Wire up auto-populate: when video changes, set RTSP URL
     setTimeout(() => {
-      const videoSel = document.getElementById("taskVideo");
+      // Card-based selection logic
+      const cardCheckboxes = document.querySelectorAll('.stream-card-checkbox');
       const urlInput = document.getElementById("taskUrl");
-      const urlDropdown = document.getElementById("taskUrlDropdown");
-      if (videoSel && urlInput) {
-        videoSel.onchange = function () {
-          if (videoSel.value) {
-            urlInput.value = `rtsp://localhost:8554/${videoSel.value}`;
-            // Also select matching dropdown if present
-            if (urlDropdown) {
-              for (let i = 0; i < urlDropdown.options.length; i++) {
-                if (urlDropdown.options[i].value === urlInput.value) {
-                  urlDropdown.selectedIndex = i;
-                  break;
-                }
-              }
-            }
-          } else {
-            urlInput.value = "";
-            if (urlDropdown) urlDropdown.selectedIndex = 0;
-          }
-        };
+      const videoMapFields = document.getElementById("streamVideoMapFields");
+      function getSelectedUrls() {
+        let urls = Array.from(cardCheckboxes).filter(cb => cb.checked).map(cb => cb.value);
+        if (urlInput && urlInput.value) {
+          urls = urls.concat(urlInput.value.split(",").map(u => u.trim()).filter(Boolean));
+        }
+        return [...new Set(urls)];
       }
-      if (urlDropdown && urlInput) {
-        urlDropdown.onchange = function () {
-          urlInput.value = urlDropdown.value;
-        };
+      function renderVideoMapFields() {
+        const urls = getSelectedUrls();
+        videoMapFields.innerHTML = urls.map((url) => `
+          <div class='mb-2 d-flex align-items-center'>
+            <span class='me-2' style='min-width:180px;word-break:break-all;'>${url}</span>
+            <select class='form-select stream-video-map' data-url='${url}' style='max-width:300px;'>
+              <option value=''>Select a video...</option>
+              ${videos.map((v) => `<option value="${v}">${v}</option>`).join("")}
+            </select>
+          </div>
+        `).join("");
       }
+      cardCheckboxes.forEach(cb => cb.onchange = renderVideoMapFields);
+      if (urlInput) urlInput.oninput = renderVideoMapFields;
+      renderVideoMapFields();
     }, 100);
   } else {
     cfg.innerHTML = "";
@@ -132,56 +133,83 @@ async function newTaskForSchedule(scheduleId) {
 async function renderStatus() {
   try {
     const status = await fetchStatus();
-    document.getElementById("totalSchedules").textContent =
-      status.total_schedules;
+    document.getElementById("totalSchedules").textContent = status.total_schedules;
     document.getElementById("totalTasks").textContent = status.total_tasks;
     document.getElementById("activeJobs").textContent = status.active_jobs;
 
     // Render job status table
     const tbody = document.getElementById("jobStatusTable");
     tbody.innerHTML = "";
-
-    if (status.job_statuses.length === 0) {
-      tbody.innerHTML =
-        '<tr><td colspan="8" class="text-center text-muted">No scheduled jobs</td></tr>';
-    } else {
+    if (status.job_statuses && status.job_statuses.length > 0) {
       status.job_statuses.forEach((job) => {
         const tr = document.createElement("tr");
-        const nextRun = job.next_run_time
-          ? new Date(job.next_run_time).toLocaleString()
-          : "Not scheduled";
-        const lastRun = job.last_run_time
-          ? new Date(job.last_run_time).toLocaleString()
-          : "—";
-        const statusBadge = job.next_run_time
-          ? '<span class="badge bg-success">Scheduled</span>'
-          : '<span class="badge bg-danger">Error</span>';
+        // Task name/type
+        const taskCell = document.createElement("td");
+        taskCell.textContent = job.task_name || job.task_id || "Unknown";
+        tr.appendChild(taskCell);
 
-        tr.innerHTML = `
-          <td>${job.task_name}</td>
-          <td><span class="badge bg-info">${job.task_type}</span></td>
-          <td>${job.schedule_name}</td>
-          <td>${lastRun}</td>
-          <td>${nextRun}</td>
-          <td><small>${job.trigger}</small></td>
-          <td>${statusBadge}</td>
-          <td>
-            <button class="btn btn-sm btn-outline-danger" ${
-              job.next_run_time ? "" : "disabled"
-            } onclick="cancelJob('${job.task_id}')">
-              <i class="bi bi-x-circle"></i> Cancel
-            </button>
-          </td>
-          <td>
-            <button class="btn btn-sm btn-outline-success" onclick="testTask('${
-              job.task_id
-            }', this)">
-              <i class="bi bi-play-circle"></i> Test
-            </button>
-          </td>
-        `;
+        const typeCell = document.createElement("td");
+        typeCell.textContent = job.task_type || "unknown";
+        tr.appendChild(typeCell);
+
+        // Schedule name
+        const schedCell = document.createElement("td");
+        schedCell.textContent = job.schedule_name || "Unknown";
+        tr.appendChild(schedCell);
+
+        // Last Run
+        const lastRunCell = document.createElement("td");
+        lastRunCell.textContent = job.last_run_time ? job.last_run_time.replace("T", " ").slice(0, 19) : "-";
+        tr.appendChild(lastRunCell);
+
+        // Next Run
+        const nextRunCell = document.createElement("td");
+        nextRunCell.textContent = job.next_run_time ? job.next_run_time.replace("T", " ").slice(0, 19) : "-";
+        tr.appendChild(nextRunCell);
+
+        // Trigger
+        const triggerCell = document.createElement("td");
+        triggerCell.textContent = job.trigger || "-";
+        tr.appendChild(triggerCell);
+
+        // Status
+        const statusCell = document.createElement("td");
+        if (job.next_run_time) {
+          statusCell.innerHTML = '<span class="badge bg-success">Scheduled</span>';
+        } else if (job.error) {
+          statusCell.innerHTML = `<span class='badge bg-danger'>Error</span> <span title='${job.error}'>!</span>`;
+        } else {
+          statusCell.innerHTML = '<span class="badge bg-secondary">Inactive</span>';
+        }
+        tr.appendChild(statusCell);
+
+        // Actions
+        const actionsCell = document.createElement("td");
+        if (job.next_run_time) {
+          const cancelBtn = document.createElement("button");
+          cancelBtn.className = "btn btn-sm btn-danger";
+          cancelBtn.textContent = "Cancel";
+          cancelBtn.onclick = async () => {
+            cancelBtn.disabled = true;
+            await cancelJob(job.task_id);
+            renderStatus();
+          };
+          actionsCell.appendChild(cancelBtn);
+        } else {
+          actionsCell.innerHTML = "-";
+        }
+        tr.appendChild(actionsCell);
+
         tbody.appendChild(tr);
       });
+    } else {
+      const tr = document.createElement("tr");
+      const td = document.createElement("td");
+      td.colSpan = 8;
+      td.className = "text-muted text-center";
+      td.textContent = "No jobs scheduled.";
+      tr.appendChild(td);
+      tbody.appendChild(tr);
     }
   } catch (e) {
     console.error("Error fetching status:", e);
@@ -453,8 +481,7 @@ async function editTask(taskId) {
   // Populate config fields based on task type
   if (task.type === "transaction") {
     if (task.config.terminals) {
-      document.getElementById("taskTerminals").value =
-        task.config.terminals.join(", ");
+      document.getElementById("taskTerminals").value = task.config.terminals.join(", ");
     }
     if (task.config.min_items) {
       document.getElementById("taskMinItems").value = task.config.min_items;
@@ -468,12 +495,37 @@ async function editTask(taskId) {
         option.selected = task.config.products.includes(option.value);
       });
     }
-  } else if (task.type === "stream") {
-    if (task.config.video) {
-      document.getElementById("taskVideo").value = task.config.video;
+    if (task.config.duration_sec) {
+      document.getElementById("taskDuration").value = task.config.duration_sec;
     }
-    if (task.config.url) {
-      document.getElementById("taskUrl").value = task.config.url;
+  } else if (task.type === "stream") {
+    // Set selected streams and videos
+    const urlDropdown = document.getElementById("taskUrlDropdown");
+    const urlInput = document.getElementById("taskUrl");
+    const videoMapFields = document.getElementById("streamVideoMapFields");
+    if (task.config.stream_map && Array.isArray(task.config.stream_map)) {
+      // Set selected streams in dropdown and input
+      const urls = task.config.stream_map.map(sm => sm.url);
+      if (urlDropdown) {
+        Array.from(urlDropdown.options).forEach(opt => {
+          opt.selected = urls.includes(opt.value);
+        });
+      }
+      if (urlInput) {
+        // Set custom URLs (those not in dropdown)
+        const dropdownUrls = urlDropdown ? Array.from(urlDropdown.options).map(opt => opt.value) : [];
+        const customUrls = urls.filter(u => !dropdownUrls.includes(u));
+        urlInput.value = customUrls.join(", ");
+      }
+      // Wait for video map fields to render, then set video selections
+      setTimeout(() => {
+        if (videoMapFields) {
+          task.config.stream_map.forEach(sm => {
+            const sel = videoMapFields.querySelector(`select[data-url='${sm.url}']`);
+            if (sel) sel.value = sm.video;
+          });
+        }
+      }, 200);
     }
     if (task.config.duration_sec) {
       document.getElementById("taskDuration").value = task.config.duration_sec;
@@ -500,170 +552,202 @@ async function deleteTask(taskId, taskType) {
   showModal("deleteModal");
 }
 
-// Add Schedule
-document.addEventListener("DOMContentLoaded", () => {
-  renderSchedules();
-  renderTasks();
-  renderStatus();
-
-  // Auto-refresh status every 30 seconds
-  setInterval(renderStatus, 30000);
-
-  document.getElementById("refreshStatusBtn").onclick = () => {
-    renderStatus();
-  };
-
-  document.getElementById("add-schedule-btn").onclick = () => {
-    currentEditSchedule = null;
-    document.getElementById("scheduleForm").reset();
-    document.getElementById("scheduleModalTitle").textContent = "Add Schedule";
-    // Hide interval field by default
-    document.getElementById("intervalField").style.display = "none";
-    showModal("scheduleModal");
-  };
-
-  // Handle recurrence change to show/hide interval field
-  document.getElementById("schedRecurrence").onchange = function () {
-    const intervalField = document.getElementById("intervalField");
-    if (this.value === "interval") {
-      intervalField.style.display = "block";
-    } else {
-      intervalField.style.display = "none";
-    }
-  };
-  document.getElementById("saveScheduleBtn").onclick = async () => {
-    const name = document.getElementById("schedName").value;
-    const start = document.getElementById("schedStart").value;
-    const end = document.getElementById("schedEnd").value;
-    const days = Array.from(
-      document.getElementById("schedDays").selectedOptions
-    ).map((o) => parseInt(o.value));
-    const recurrence = document.getElementById("schedRecurrence").value;
-    const enabled = document.getElementById("schedEnabled").checked;
-
-    const payload = {
-      id: currentEditSchedule ? currentEditSchedule.id : `sched_${Date.now()}`,
-      name,
-      enabled,
-      start_time: start,
-      end_time: end,
-      days_of_week: days,
-      recurrence,
-    };
-
-    // Add interval if recurrence is interval
-    if (recurrence === "interval") {
-      payload.interval_minutes = parseInt(
-        document.getElementById("schedInterval").value
-      );
-    }
-
-    const method = currentEditSchedule ? "PUT" : "POST";
-    const url = currentEditSchedule
-      ? `/api/automation/schedules/${currentEditSchedule.id}`
-      : "/api/automation/schedules";
-
-    await fetch(url, {
-      method,
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
-
-    bootstrap.Modal.getInstance(
-      document.getElementById("scheduleModal")
-    ).hide();
+// Robust DOMContentLoaded/init logic
+(function initAutomationUI() {
+  function safeInit() {
     renderSchedules();
     renderTasks();
-    renderStatus(); // Refresh status after saving schedule
-  };
+    renderStatus();
 
-  // Add Task
-  document.getElementById("add-task-btn").onclick = async () => {
-    currentEditTask = null;
+    // Auto-refresh status every 30 seconds
+    setInterval(renderStatus, 30000);
 
-    // Populate schedule dropdown
-    const schedSel = document.getElementById("taskSchedule");
-    const schedules = await fetchSchedules();
-    schedSel.innerHTML = "";
-    schedules.forEach((s) => {
-      const opt = document.createElement("option");
-      opt.value = s.id;
-      opt.textContent = s.name;
-      schedSel.appendChild(opt);
-    });
-    // Reset form
-    document.getElementById("taskForm").reset();
-    document.getElementById("taskConfigFields").innerHTML = "";
-    document.getElementById("taskModalTitle").textContent = "Add Task";
-    showModal("taskModal");
-  };
+    const refreshBtn = document.getElementById("refreshStatusBtn");
+    if (refreshBtn) refreshBtn.onclick = () => { renderStatus(); };
 
-  // Dynamic config fields moved to top level
+    const addScheduleBtn = document.getElementById("add-schedule-btn");
+    if (addScheduleBtn) addScheduleBtn.onclick = () => {
+      currentEditSchedule = null;
+      document.getElementById("scheduleForm").reset();
+      document.getElementById("scheduleModalTitle").textContent = "Add Schedule";
+      // Hide interval field by default
+      document.getElementById("intervalField").style.display = "none";
+      showModal("scheduleModal");
+    };
 
-  // Show config fields immediately on modal open
-  document
-    .getElementById("add-task-btn")
-    .addEventListener("click", async () => {
+    const schedRecurrence = document.getElementById("schedRecurrence");
+    if (schedRecurrence) schedRecurrence.onchange = function () {
+      const intervalField = document.getElementById("intervalField");
+      if (this.value === "interval") {
+        intervalField.style.display = "block";
+      } else {
+        intervalField.style.display = "none";
+      }
+    };
+
+    const saveScheduleBtn = document.getElementById("saveScheduleBtn");
+    if (saveScheduleBtn) saveScheduleBtn.onclick = async () => {
+      const name = document.getElementById("schedName").value;
+      const start = document.getElementById("schedStart").value;
+      const end = document.getElementById("schedEnd").value;
+      const days = Array.from(
+        document.getElementById("schedDays").selectedOptions
+      ).map((o) => parseInt(o.value));
+      const recurrence = document.getElementById("schedRecurrence").value;
+      const enabled = document.getElementById("schedEnabled").checked;
+
+      const payload = {
+        id: currentEditSchedule ? currentEditSchedule.id : `sched_${Date.now()}`,
+        name,
+        enabled,
+        start_time: start,
+        end_time: end,
+        days_of_week: days,
+        recurrence,
+      };
+
+      // Add interval if recurrence is interval
+      if (recurrence === "interval") {
+        payload.interval_minutes = parseInt(
+          document.getElementById("schedInterval").value
+        );
+      }
+
+      const method = currentEditSchedule ? "PUT" : "POST";
+      const url = currentEditSchedule
+        ? `/api/automation/schedules/${currentEditSchedule.id}`
+        : "/api/automation/schedules";
+
+      await fetch(url, {
+        method,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+
+      bootstrap.Modal.getInstance(
+        document.getElementById("scheduleModal")
+      ).hide();
+      renderSchedules();
+      renderTasks();
+      renderStatus(); // Refresh status after saving schedule
+    };
+
+    const addTaskBtn = document.getElementById("add-task-btn");
+    if (addTaskBtn) addTaskBtn.onclick = async () => {
+      currentEditTask = null;
+
+      // Populate schedule dropdown
+      const schedSel = document.getElementById("taskSchedule");
+      const schedules = await fetchSchedules();
+      schedSel.innerHTML = "";
+      schedules.forEach((s) => {
+        const opt = document.createElement("option");
+        opt.value = s.id;
+        opt.textContent = s.name;
+        schedSel.appendChild(opt);
+      });
+      // Reset form
+      document.getElementById("taskForm").reset();
+      document.getElementById("taskConfigFields").innerHTML = "";
+      document.getElementById("taskModalTitle").textContent = "Add Task";
+      showModal("taskModal");
+    };
+
+    // Show config fields immediately on modal open
+    if (addTaskBtn) addTaskBtn.addEventListener("click", async () => {
       await renderTaskConfigFields(document.getElementById("taskType").value);
     });
 
-  // Update config fields on type change
-  document.getElementById("taskType").onchange = function () {
-    renderTaskConfigFields(this.value);
-  };
-
-  // Save Task
-  document.getElementById("saveTaskBtn").onclick = async () => {
-    const type = document.getElementById("taskType").value;
-    const schedule_id = document.getElementById("taskSchedule").value;
-    const enabled = document.getElementById("taskEnabled").checked;
-
-    let config = {};
-    if (type === "transaction") {
-      config.terminals = document
-        .getElementById("taskTerminals")
-        .value.split(",")
-        .map((s) => s.trim())
-        .filter(Boolean);
-      config.min_items = parseInt(
-        document.getElementById("taskMinItems").value
-      );
-      config.max_items = parseInt(
-        document.getElementById("taskMaxItems").value
-      );
-      // Get selected products
-      const productsSel = document.getElementById("taskProducts");
-      config.products = Array.from(productsSel.selectedOptions).map(
-        (o) => o.value
-      );
-    } else if (type === "stream") {
-      config.video = document.getElementById("taskVideo").value;
-      config.url = document.getElementById("taskUrl").value;
-      config.duration_sec =
-        parseInt(document.getElementById("taskDuration").value) || undefined;
-    }
-
-    const payload = {
-      id: currentEditTask ? currentEditTask.id : `task_${Date.now()}`,
-      type,
-      schedule_id,
-      config,
-      enabled,
+    // Update config fields on type change
+    const taskTypeSel = document.getElementById("taskType");
+    if (taskTypeSel) taskTypeSel.onchange = function () {
+      renderTaskConfigFields(this.value);
     };
 
-    const method = currentEditTask ? "PUT" : "POST";
-    const url = currentEditTask
-      ? `/api/automation/tasks/${currentEditTask.id}`
-      : "/api/automation/tasks";
+    // Save Task
+    const saveTaskBtn = document.getElementById("saveTaskBtn");
+    if (saveTaskBtn) saveTaskBtn.onclick = async () => {
+      const type = document.getElementById("taskType").value;
+      const schedule_id = document.getElementById("taskSchedule").value;
+      const enabled = document.getElementById("taskEnabled").checked;
 
-    await fetch(url, {
-      method,
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
+      let config = {};
+      if (type === "transaction") {
+        config.terminals = document
+          .getElementById("taskTerminals")
+          .value.split(",")
+          .map((s) => s.trim())
+          .filter(Boolean);
+        config.min_items = parseInt(
+          document.getElementById("taskMinItems").value
+        );
+        config.max_items = parseInt(
+          document.getElementById("taskMaxItems").value
+        );
+        // Get selected products
+        const productsSel = document.getElementById("taskProducts");
+        config.products = Array.from(productsSel.selectedOptions).map(
+          (o) => o.value
+        );
+        config.duration_sec =
+          parseInt(document.getElementById("taskDuration").value) || undefined;
+      } else if (type === "stream") {
+        // Get URLs from multi-select and/or manual input
+        const urlDropdown = document.getElementById("taskUrlDropdown");
+        const urlInput = document.getElementById("taskUrl");
+        let urls = [];
+        if (urlDropdown) {
+          urls = Array.from(urlDropdown.selectedOptions).map((o) => o.value).filter(Boolean);
+        }
+        if (urlInput && urlInput.value) {
+          urls = urls.concat(urlInput.value.split(",").map(u => u.trim()).filter(Boolean));
+        }
+        urls = [...new Set(urls)];
+        // For each url, get selected video
+        const videoMapFields = document.querySelectorAll('.stream-video-map');
+        const stream_map = [];
+        videoMapFields.forEach(sel => {
+          const url = sel.getAttribute('data-url');
+          const video = sel.value;
+          if (url && video) {
+            stream_map.push({ url, video });
+          }
+        });
+        config.stream_map = stream_map;
+        config.duration_sec =
+          parseInt(document.getElementById("taskDuration").value) || undefined;
+      }
 
-    bootstrap.Modal.getInstance(document.getElementById("taskModal")).hide();
-    renderTasks();
-    renderStatus(); // Refresh status after saving task
-  };
-});
+      const payload = {
+        id: currentEditTask ? currentEditTask.id : `task_${Date.now()}`,
+        type,
+        schedule_id,
+        enabled,
+        config,
+      };
+
+      const method = currentEditTask ? "PUT" : "POST";
+      const url = currentEditTask
+        ? `/api/automation/tasks/${currentEditTask.id}`
+        : "/api/automation/tasks";
+
+      await fetch(url, {
+        method,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+
+      bootstrap.Modal.getInstance(
+        document.getElementById("taskModal")
+      ).hide();
+      renderTasks();
+      renderStatus();
+    };
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", safeInit);
+  } else {
+    safeInit();
+  }
+})();

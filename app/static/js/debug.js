@@ -1,3 +1,38 @@
+async function fetchAuditEnabled() {
+  const r = await fetch("/api/debug/audit_enabled");
+  const data = await r.json();
+  return data.audit_enabled;
+}
+
+async function setAuditEnabled(val) {
+  await fetch("/api/debug/audit_enabled", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ audit_enabled: val })
+  });
+}
+
+function updateAuditToggleUI(enabled) {
+  const toggle = document.getElementById("auditEnabledToggle");
+  const status = document.getElementById("auditEnabledStatus");
+  if (toggle) toggle.checked = !!enabled;
+  if (status) status.textContent = enabled ? "ON" : "OFF";
+  status.className = enabled ? "fw-bold text-success" : "fw-bold text-danger";
+}
+
+document.addEventListener("DOMContentLoaded", async () => {
+  // ...existing code...
+  // Audit toggle
+  const toggle = document.getElementById("auditEnabledToggle");
+  if (toggle) {
+    toggle.onchange = async function() {
+      await setAuditEnabled(this.checked);
+      updateAuditToggleUI(this.checked);
+    };
+    const enabled = await fetchAuditEnabled();
+    updateAuditToggleUI(enabled);
+  }
+});
 const outQuick = document.getElementById("outQuick");
 const outProbe = document.getElementById("outProbe");
 

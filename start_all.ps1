@@ -16,14 +16,20 @@ if (-not $Bypass) {
 
 Write-Host "Starting POS-Sim-UI services..."
 
-# Start MediaMTX (rtsp-simple-server)
-Start-Process -WorkingDirectory "$PSScriptRoot\\app\\services\\bin\\RTSP Helpers" ".\\mediamtx.exe"
+# Start MediaMTX (rtsp-simple-server) in a new window
+Write-Host "Starting MediaMTX RTSP server..."
+Start-Process powershell -ArgumentList "-NoExit", "-Command", "cd '$PSScriptRoot\app\services\bin\RTSP Helpers'; if (Test-Path '.\mediamtx.exe') { .\mediamtx.exe } else { Write-Host 'MediaMTX not found at expected location'; pause }"
 
-# Activate Python virtual environment
-. .\\.venv\\Scripts\\Activate.ps1
+# Wait a moment for MediaMTX to start
+Start-Sleep -Seconds 2
 
-# Start FastAPI backend (Uvicorn)
-Start-Process -WorkingDirectory "$PSScriptRoot" ".\\.venv\\Scripts\\python.exe" "-m uvicorn app.main:app --host 0.0.0.0 --port 8088 --reload"
+# Start FastAPI backend (Uvicorn) in a new window
+Write-Host "Starting FastAPI application..."
+Start-Process powershell -ArgumentList "-NoExit", "-Command", "cd '$PSScriptRoot'; if (Test-Path '.\.venv\Scripts\Activate.ps1') { .\.venv\Scripts\Activate.ps1; python -m uvicorn app.main:app --host 0.0.0.0 --port 8090 --reload } else { Write-Host 'Virtual environment not found'; pause }"
+
+# Wait a moment for the web server to start
+Write-Host "Waiting for services to start..."
+Start-Sleep -Seconds 3
 
 # (Optional) Open the RTSP manager UI in your browser
-Start-Process "http://localhost:8088/rtsp"
+Start-Process "http://localhost:8090/rtsp"

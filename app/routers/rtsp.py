@@ -14,13 +14,42 @@ def list_videos():
 def list_streams():
     return JSONResponse({"streams": rtsp_manager.list_streams()})
 
+@router.get("/streams/active")
+def list_active_streams():
+    """Get currently active/running streams with status"""
+    active_streams = rtsp_manager.list_streams()
+    return JSONResponse({"active_streams": active_streams})
 
-# New: List RTSP URLs auto-generated from video filenames
+@router.get("/streams/configured")
+def list_configured_streams():
+    """Get all 6 configured stream slots with their current status"""
+    active_streams = rtsp_manager.list_streams()
+    active_urls = {stream['url'] for stream in active_streams}
+    
+    configured_streams = []
+    for i in range(1, 7):
+        stream_url = f"rtsp://127.0.0.1:8554/stream{i}"
+        is_active = stream_url in active_urls
+        
+        # Find the active stream info if it exists
+        active_info = None
+        if is_active:
+            active_info = next((s for s in active_streams if s['url'] == stream_url), None)
+        
+        configured_streams.append({
+            "stream_id": f"stream{i}",
+            "stream_name": f"Stream {i}",
+            "url": stream_url,
+            "is_active": is_active,
+            "current_video": active_info['video'] if active_info else None
+        })
+    
+    return JSONResponse({"configured_streams": configured_streams})
+
 @router.get("/rtsp_urls")
 def list_rtsp_urls():
     videos = rtsp_manager.list_videos()
-    # Example: rtsp://localhost:8554/{video_name}
-    urls = [f"rtsp://localhost:8554/{v}" for v in videos]
+    urls = [f"rtsp://127.0.0.1:8554/{v}" for v in videos]
     return JSONResponse({"rtsp_urls": urls})
 
 @router.post("/streams/start")
@@ -33,7 +62,6 @@ def stop_stream(url: str = Query(...)):
     result = rtsp_manager.stop_stream(url)
     return JSONResponse(result)
 
-# New: Upload video endpoint
 @router.post("/videos/upload")
 def upload_video(file: UploadFile = File(...)):
     dest_path = os.path.join(VIDEO_DIR, file.filename)

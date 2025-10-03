@@ -1,10 +1,18 @@
+import os, sys
 from pydantic_settings import BaseSettings
 from pydantic import Field
 from pathlib import Path
 from typing import List, Dict, Any
 import json
 
-CONFIG_PATH = Path("data/config.json")
+def get_base_dir():
+    """Get the base directory for the application"""
+    if getattr(sys, 'frozen', False):
+        return Path(os.getcwd())
+    else:
+        return Path(__file__).parent.parent.parent
+
+CONFIG_PATH = get_base_dir() / "data" / "config.json"
 
 class Settings(BaseSettings):
     target_host: str = Field("192.168.1.53")
@@ -19,6 +27,7 @@ class Settings(BaseSettings):
     terminals: List[Dict[str, Any]] = Field(default_factory=list)  # Array of terminal configurations
     # Diagnostics/Audit
     write_troubleshoot_json: bool = Field(False, description="If true, write TROUBLESHOOT.json audit files per transaction")
+    audit_enabled: bool = True  # Controls transaction file storing
 
     class Config:
         env_file = ".env"

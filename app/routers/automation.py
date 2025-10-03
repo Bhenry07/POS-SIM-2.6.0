@@ -9,11 +9,19 @@ from datetime import datetime
 router = APIRouter(prefix="/api/automation", tags=["automation"])
 
 # File-based persistence
-AUTOMATION_DIR = Path("data/automation")
+def get_base_dir():
+    """Get the base directory for the application"""
+    import os, sys
+    if getattr(sys, 'frozen', False):
+        return Path(os.getcwd())
+    else:
+        return Path(__file__).parent.parent.parent
+
+AUTOMATION_DIR = get_base_dir() / "data" / "automation"
 SCHEDULES_FILE = AUTOMATION_DIR / "schedules.json"
 TASKS_FILE = AUTOMATION_DIR / "tasks.json"
 
-AUTOMATION_DIR.mkdir(exist_ok=True)
+AUTOMATION_DIR.mkdir(parents=True, exist_ok=True)
 
 def load_schedules() -> List[Schedule]:
     if SCHEDULES_FILE.exists():
@@ -175,6 +183,8 @@ def get_automation_status():
         if task:
             schedule = next((s for s in schedules if s.id == task.schedule_id), None)
         
+        last_run_val = getattr(task, 'last_run', None)
+        last_run_time = last_run_val.isoformat() if last_run_val else None
         enhanced_status = {
             **job_status,
             'task_name': f"{task.type} task" if task else "Unknown",
@@ -182,7 +192,7 @@ def get_automation_status():
             'schedule_name': schedule.name if schedule else "Unknown",
             'task_enabled': task.enabled if task else False,
             'schedule_enabled': schedule.enabled if schedule else False,
-            'last_run_time': (task.last_run.isoformat() if task and getattr(task, 'last_run', None) else None)
+            'last_run_time': last_run_time
         }
         enhanced_statuses.append(enhanced_status)
     
@@ -208,11 +218,25 @@ async def _run_task_once(task: AutomationTask):
                 cfg.get('products', [])
             )
         elif task.type == 'stream':
-            from app.services.automation.stream_coordinator import start_stream_automation
+            from app.services.automation.stream_coordinator import start_stream_map_automation, start_stream_automation, start_multiple_streams_automation
             cfg = task.config or {}
-            await start_stream_automation(
-                cfg.get('video'), cfg.get('url'), cfg.get('duration_sec')
-            )
+            print(f"Test running stream task {task.id} with config: {cfg}")
+            duration_sec = cfg.get('duration_sec')
+            stream_map = cfg.get('stream_map') if 'stream_map' in cfg else None
+            if stream_map and isinstance(stream_map, list):
+                await start_stream_map_automation(stream_map, duration_sec)
+            else:
+                # Fallback to old logic: single or multiple urls, one video
+                video = cfg.get('video') if 'video' in cfg else ''
+                urls = cfg.get('urls') if 'urls' in cfg else None
+                url = cfg.get('url') if 'url' in cfg else None
+                url_list = []
+                if urls and isinstance(urls, list):
+                    url_list = urls
+                elif url:
+                    url_list = [url]
+                print(f"Stream parameters: video='{video}', urls={url_list}, duration={duration_sec}")
+                await start_multiple_streams_automation(str(video), url_list, duration_sec)
         # Update last_run and persist
         for i, t in enumerate(tasks):
             if t.id == task.id:

@@ -1,9 +1,9 @@
 @echo off
-echo Installing packaging requirements...
+echo Installing PyInstaller if needed...
 pip install pyinstaller
 
-echo Creating executable...
-python packaging/create_exe.py
+echo Building POS-Trigger-Monitor.exe using spec file...
+pyinstaller --noconfirm --clean pos_app.spec
 
-echo Done!
+echo Build complete! Executable is at: dist\POS-Trigger-Monitor.exe
 pause

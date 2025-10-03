@@ -156,4 +156,34 @@ document.addEventListener('DOMContentLoaded', () => {
   fetchVideos();
   fetchStreams();
   setInterval(fetchStreams, 5000);
+
+  // Multi-select Start/Stop logic
+  const startSelectedBtn = document.getElementById('start-selected-streams');
+  const stopSelectedBtn = document.getElementById('stop-selected-streams');
+  function getSelectedStreamIndices() {
+    const indices = [];
+    for (let i = 1; i <= streamCount; i++) {
+      const cb = document.getElementById(`stream-select-${i}`);
+      if (cb && cb.checked) indices.push(i);
+    }
+    return indices;
+  }
+  if (startSelectedBtn) {
+    startSelectedBtn.onclick = function () {
+      const indices = getSelectedStreamIndices();
+      indices.forEach(i => {
+        const startBtn = document.getElementById(`start-stream-btn-${i}`);
+        if (startBtn && !startBtn.disabled) startBtn.click();
+      });
+    };
+  }
+  if (stopSelectedBtn) {
+    stopSelectedBtn.onclick = function () {
+      const indices = getSelectedStreamIndices();
+      indices.forEach(i => {
+        const stopBtn = document.getElementById(`stop-stream-btn-${i}`);
+        if (stopBtn && !stopBtn.disabled) stopBtn.click();
+      });
+    };
+  }
 });

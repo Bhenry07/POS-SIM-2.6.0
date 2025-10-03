@@ -6,7 +6,18 @@ import io
 import json
 
 router = APIRouter(prefix="/api", tags=["catalog"])
-CATALOG_PATH = Path("data/catalog.json")
+
+def get_base_dir():
+    """Get the base directory for the application"""
+    import os, sys
+    if getattr(sys, 'frozen', False):
+        # Running as compiled executable
+        return Path(os.getcwd())
+    else:
+        # Running as script
+        return Path(__file__).parent.parent.parent
+
+CATALOG_PATH = get_base_dir() / "data" / "catalog.json"
 
 
 def _read_catalog() -> List[Dict[str, Any]]:

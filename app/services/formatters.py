@@ -94,11 +94,16 @@ def to_text_sections(txn: Dict[str, Any]) -> list:
             item_lines.append(f"* {name}\t {qty} (VOID) ${price:.2f}\n")
         else:
             item_lines.append(f"* {name}\t {qty} ${price:.2f}\n")
-    if discount_total and discount_total > 0:
+    if discount_total is not None and discount_total > 0:
         item_lines.append(f"* Discount\t 1 -${discount_total:.2f}\n")
 
     # Footer (SubTotal, Tax, Total, Discount, Tender, EndTime)
-    footer = f"SubTotal: ${subtotal:.2f}\n\nTax: ${tax:.2f}\nTotal: ${total:.2f}\nDiscount: ${discount_total:.2f}\n{tender_label}: ${tender_amount:.2f}\nEndTime: {end_iso}\n"
+    # Only include Discount in footer if discount_total > 0
+    if discount_total is not None and discount_total > 0:
+        discount_line = f"Discount: ${discount_total:.2f}\n"
+    else:
+        discount_line = ""
+    footer = f"SubTotal: ${subtotal:.2f}\n\nTax: ${tax:.2f}\nTotal: ${total:.2f}\n{discount_line}{tender_label}: ${tender_amount:.2f}\nEndTime: {end_iso}\n"
 
     return [header] + item_lines + [footer]
 from typing import Dict, Any, List, Optional
@@ -128,7 +133,7 @@ def _iso_ms_noz_from_epoch(epoch_ms: int) -> str:
     ms = int(epoch_ms % 1000)
     return dt_ny.strftime(f"%Y-%m-%dT%H:%M:%S.{ms:03d}")
 
-def _iso_ms_noz(dt: Optional[str], fallback_epoch_ms: int = None) -> str:
+def _iso_ms_noz(dt: Optional[str], fallback_epoch_ms: Optional[int] = None) -> str:
     """
     Normalize to 'YYYY-MM-DDTHH:MM:SS.mmm' (no trailing Z).
     Accepts strings with/without millis and optional 'Z'.

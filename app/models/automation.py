@@ -13,8 +13,10 @@ class Schedule(BaseModel):
     interval_minutes: Optional[int] = None  # For interval-based scheduling (5, 10, 15, etc.)
 
 class StreamTaskConfig(BaseModel):
-    video: str
-    url: str
+    video: Optional[str] = None  # For backward compatibility
+    url: Optional[str] = None   # For backward compatibility
+    urls: Optional[List[str]] = None  # New: support multiple URLs
+    stream_map: Optional[List[dict]] = None  # New: [{url, video}]
     duration_sec: Optional[int] = None
 
 class TransactionTaskConfig(BaseModel):

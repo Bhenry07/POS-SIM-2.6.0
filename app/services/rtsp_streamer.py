@@ -1,11 +1,26 @@
 import os
 import subprocess
-from typing import Dict, Optional, List
+from typing import Dict, List
 from threading import Lock
 
 
-FFMPEG_PATH = os.path.abspath(os.path.join(os.path.dirname(__file__), 'bin/RTSP Helpers/ffmpeg.exe'))
-VIDEO_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), '../../videos'))
+def get_base_dir():
+    """Get the base directory for the application"""
+    import sys
+    if getattr(sys, 'frozen', False):
+        # Running as compiled executable
+        base = os.getcwd()
+        if '_internal' in os.listdir():
+            # PyInstaller puts files under _internal
+            return os.path.join(base, '_internal')
+        return base
+    else:
+        # Running as script
+        return os.path.abspath(os.path.join(os.path.dirname(__file__), '../..',))
+
+# Use internal path for bundled ffmpeg.exe
+FFMPEG_PATH = os.path.join(get_base_dir(), 'app/services/bin/RTSP Helpers/ffmpeg.exe')
+VIDEO_DIR = os.path.join(get_base_dir(), 'videos')
 
 # Ensure video directory exists
 os.makedirs(VIDEO_DIR, exist_ok=True)
@@ -20,14 +35,29 @@ class RTSPStreamManager:
 
     def list_streams(self) -> List[Dict]:
         with self.lock:
-            return [
-                {
-                    'url': url,
-                    'video': info['video'],
-                    'running': info['process'].poll() is None
-                }
-                for url, info in self.streams.items()
-            ]
+            # Create a copy of items to avoid modification during iteration
+            streams_items = list(self.streams.items())
+            streams = []
+            dead_streams = []
+            
+            # First pass: check all streams
+            for url, info in streams_items:
+                running = info['process'].poll() is None
+                if not running:
+                    dead_streams.append(url)
+                else:
+                    streams.append({
+                        'url': url,
+                        'video': info['video'],
+                        'running': True
+                    })
+            
+            # Second pass: clean up dead streams
+            for url in dead_streams:
+                if url in self.streams:
+                    del self.streams[url]
+                    
+            return streams
 
     def start_stream(self, video: str, url: str) -> Dict:
         with self.lock:
@@ -39,11 +69,21 @@ class RTSPStreamManager:
             # Debug: print ffmpeg path and existence
             print("FFMPEG_PATH:", FFMPEG_PATH)
             print("Exists:", os.path.isfile(FFMPEG_PATH))
-            # Use bundled ffmpeg.exe
+            
+            # Use provided URL as-is - can be localhost or machine IP
+            publish_url = url
+            
+            # Simple copy of streams without re-encoding
             ffmpeg_cmd = [
-                FFMPEG_PATH, '-stream_loop', '-1', '-re', '-i', video_path,
-                '-c', 'copy', '-f', 'rtsp', '-rtsp_flags', 'listen', url
-            ]  # '-stream_loop -1' means repeat forever
+                FFMPEG_PATH,
+                '-re',  # Read input at native frame rate
+                '-stream_loop', '-1',  # Loop forever
+                '-i', video_path,
+                '-c', 'copy',  # Copy both video and audio without re-encoding
+                '-f', 'rtsp',
+                '-rtsp_transport', 'tcp',
+                publish_url
+            ]  # Re-encode for better RTSP compatibility
             proc = subprocess.Popen(ffmpeg_cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
             # Print ffmpeg stderr in real time
             import threading

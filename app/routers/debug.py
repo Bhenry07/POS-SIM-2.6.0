@@ -7,6 +7,28 @@ import time
 import asyncio
 
 router = APIRouter(prefix="/api/debug", tags=["debug"])
+from app.utils.settings import settings, reload_settings_from_disk
+@router.get("/audit_enabled")
+def get_audit_enabled():
+    return {"audit_enabled": getattr(settings, "audit_enabled", True)}
+
+@router.post("/audit_enabled")
+def set_audit_enabled(payload: Dict[str, Any]):
+    val = bool(payload.get("audit_enabled", True))
+    settings.audit_enabled = val
+    # Persist to config.json
+    from app.utils.settings import CONFIG_PATH
+    import json
+    current = {}
+    try:
+        if CONFIG_PATH.exists():
+            current = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
+    except Exception:
+        pass
+    current["audit_enabled"] = val
+    CONFIG_PATH.write_text(json.dumps(current, indent=2), encoding="utf-8")
+    reload_settings_from_disk()
+    return {"audit_enabled": val}
 log = get_logger("debug")
 
 

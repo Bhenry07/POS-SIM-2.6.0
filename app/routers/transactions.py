@@ -1,7 +1,7 @@
 from fastapi import APIRouter, HTTPException, Query
 from typing import Dict, Any, List, Optional, Tuple
 from pathlib import Path
-from ..utils.settings import settings
+from ..utils.settings import settings, get_base_dir
 from ..models.state import state
 from ..services.sender import send_to_target
 import asyncio
@@ -12,7 +12,7 @@ import json
 
 router = APIRouter(prefix="/api", tags=["transactions"])
 
-CATALOG_PATH = Path("data/catalog.json")
+CATALOG_PATH = get_base_dir() / "data" / "catalog.json"
 TAX_RATE = 0.13  # match your examples
 
 # ------------------ helpers ------------------
@@ -224,8 +224,11 @@ async def send_from_items(payload: Dict[str, Any]):
         employee_name=payload.get("employee_name"),
         transaction_number=txn_num,
     )
-    # Force recalculated values
-    txn["discount_amount"] = discount
+    # Only set discount_amount if discount > 0, otherwise remove it
+    if discount > 0:
+        txn["discount_amount"] = discount
+    else:
+        txn.pop("discount_amount", None)
     is_cancel = payload.get("payment_method", "").lower() == "cancel"
     if is_cancel:
         # For TransactionCancelled, set all totals to 0

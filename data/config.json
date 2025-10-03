@@ -1,5 +1,5 @@
 {
-  "target_host": "192.168.1.53",
+  "target_host": "10.51.63.85",
   "target_port": 1003,
   "protocol": "TCP",
   "message_format": "TEXT",
@@ -38,5 +38,6 @@
       "operator": "603",
       "operator_name": "Jason"
     }
-  ]
+  ],
+  "audit_enabled": false
 }

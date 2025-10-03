@@ -1,15 +1,14 @@
 import random
+import json
 from app.routers.transactions import _build_txn_from_items, _send_and_record
-from app.utils.settings import settings
+from app.utils.settings import settings, get_base_dir
 from app.models.state import state
 from typing import List
+from pathlib import Path
 
 # This function generates and sends a random transaction
 async def send_random_transaction(terminals: List[str], min_items=1, max_items=5, products: list = None):
-    from pathlib import Path
-    import json
-    
-    CATALOG_PATH = Path("data/catalog.json")
+    CATALOG_PATH = get_base_dir() / "data" / "catalog.json"
     data = json.loads(CATALOG_PATH.read_text(encoding="utf-8"))
     
     # Filter catalog if products specified

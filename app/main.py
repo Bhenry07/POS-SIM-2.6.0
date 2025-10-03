@@ -1,5 +1,6 @@
 # app/main.py
 
+import os
 import json
 from pathlib import Path
 from fastapi import FastAPI, Request
@@ -19,7 +20,17 @@ from app.routers import rtsp as rtsp_router
 from app.routers import automation as automation_router
 
 # ---------------- Jinja ----------------
-env = Environment(loader=FileSystemLoader("app/templates"))
+def get_app_base_path():
+    import os
+    import sys
+    if getattr(sys, 'frozen', False):
+        # Running as compiled executable - use PyInstaller's temp directory
+        return getattr(sys, '_MEIPASS', os.getcwd())
+    else:
+        # Running as script - use environment override or parent directory
+        return os.getenv('APP_BASE_PATH', os.path.dirname(os.path.dirname(__file__)))
+
+env = Environment(loader=FileSystemLoader(os.path.join(get_app_base_path(), "app/templates")))
 def render(name: str, **kwargs):
     tpl = env.get_template(name)
     return HTMLResponse(tpl.render(**kwargs))
@@ -39,7 +50,7 @@ def _effective_cfg() -> dict:
 app = FastAPI(title="POS-Sim-UI")
 
 # static
-app.mount("/static", StaticFiles(directory="app/static"), name="static")
+app.mount("/static", StaticFiles(directory=os.path.join(get_app_base_path(), "app/static")), name="static")
 
 # ✅ include the routers so /api/* endpoints exist
 app.include_router(cfg_router.router)
@@ -136,7 +147,26 @@ def schedule_single_task(task):
                 print(f"Transaction task {task.id} completed successfully")
             elif task.type == 'stream':
                 cfg = task.config
-                await start_stream_automation(cfg.get('video'), cfg.get('url'), cfg.get('duration_sec'))
+                print(f"Stream task config: {cfg}")
+                duration_sec = cfg.get('duration_sec') if cfg else None
+                stream_map = cfg.get('stream_map') if cfg and 'stream_map' in cfg else None
+                # If stream_map is present and is a list of {url, video}, use it
+                if stream_map and isinstance(stream_map, list):
+                    from app.services.automation.stream_coordinator import start_stream_map_automation
+                    await start_stream_map_automation(stream_map, duration_sec)
+                else:
+                    # Fallback to old logic: single or multiple urls, one video
+                    video = cfg.get('video') if cfg else ''
+                    urls = cfg.get('urls') if cfg and 'urls' in cfg else None
+                    url = cfg.get('url') if cfg and 'url' in cfg else None
+                    url_list = []
+                    if urls and isinstance(urls, list):
+                        url_list = urls
+                    elif url:
+                        url_list = [url]
+                    print(f"Stream task parameters: video='{video}', urls={url_list}, duration={duration_sec}")
+                    from app.services.automation.stream_coordinator import start_multiple_streams_automation
+                    await start_multiple_streams_automation(str(video), url_list, duration_sec)
                 print(f"Stream task {task.id} completed successfully")
 
             # Update last_run timestamp for this task and persist
@@ -171,19 +201,29 @@ def schedule_single_task(task):
     
     try:
         if sched.recurrence == 'interval' and sched.interval_minutes:
-            # For interval scheduling, run every N minutes and check time window
-            print(f"Setting up interval scheduling: every {sched.interval_minutes} minutes between {sched.start_time} and {sched.end_time}")
-            
-            cron_kwargs = {
-                'minute': f'*/{sched.interval_minutes}',  # Every N minutes
-            }
-            
-            # Add day of week if specified
-            if sched.days_of_week:
-                cron_kwargs['day_of_week'] = ','.join(str(d) for d in sched.days_of_week)
-            
-            print(f"Interval cron kwargs: {cron_kwargs}")
-            scheduler.add_cron_job(task.id, conditional_run, cron_kwargs)
+            # Use IntervalTrigger for true interval scheduling
+            print(f"Setting up interval scheduling: every {sched.interval_minutes} minutes (IntervalTrigger)")
+            from datetime import datetime, time as dt_time
+            now = datetime.now()
+            # Optionally, use sched.start_time as the first allowed time (today), else start now
+            start_dt = None
+            if sched.start_time:
+                today = now.date()
+                start_dt = datetime.combine(today, sched.start_time)
+                if start_dt < now:
+                    # If start time is earlier than now, start immediately
+                    start_dt = now
+            else:
+                start_dt = now
+            # Optionally, use sched.end_time as end_date (today)
+            end_dt = None
+            if sched.end_time:
+                today = now.date()
+                end_dt = datetime.combine(today, sched.end_time)
+                if end_dt <= start_dt:
+                    end_dt = None  # Don't set end if before start
+            print(f"IntervalTrigger: minutes={sched.interval_minutes}, start_date={start_dt}, end_date={end_dt}")
+            scheduler.add_interval_job(task.id, conditional_run, sched.interval_minutes, start_date=start_dt, end_date=end_dt)
             
         else:
             # Regular scheduling (once, daily, weekly)
@@ -194,7 +234,7 @@ def schedule_single_task(task):
             
             # Add day of week if specified
             if sched.days_of_week:
-                cron_kwargs['day_of_week'] = ','.join(str(d) for d in sched.days_of_week)
+                cron_kwargs["day_of_week"] = ",".join(str(int(d)) for d in sched.days_of_week)
             
             print(f"Regular cron kwargs: {cron_kwargs}")
             scheduler.add_cron_job(task.id, conditional_run, cron_kwargs)

@@ -1,5 +1,4 @@
-{% extends 'base.html' %}
-{% block content %}
+{% extends 'base.html' %} {% block content %}
 
 <h2>RTSP Stream Manager</h2>
 <div>
@@ -11,14 +10,21 @@
   </form>
   <ul id="video-list" class="list-group mb-3"></ul>
 </div>
-<hr>
+<hr />
 <div>
   <h3>Manage Streams</h3>
+  <div class="mb-3">
+    <button class="btn btn-success me-2" id="start-selected-streams">Start Selected</button>
+    <button class="btn btn-danger" id="stop-selected-streams">Stop Selected</button>
+  </div>
   <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
     {% for i in range(1, 7) %}
     <div class="col">
       <div class="card bg-dark text-light mb-3">
-        <div class="card-header">Stream {{ i }}</div>
+        <div class="card-header">
+          <input type="checkbox" class="form-check-input stream-select-checkbox" id="stream-select-{{i}}" style="margin-right:8px;">
+          Stream {{ i }}
+        </div>
         <div class="card-body">
           <div class="mb-2">
             <label for="stream-video-{{i}}" class="form-label">Select Video</label>

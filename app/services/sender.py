@@ -7,11 +7,11 @@ from pathlib import Path
 
 from .formatters import to_text, to_text_sections
 from ..utils.logger import get_logger
-from ..utils.settings import settings  # ensure settings is available
+from ..utils.settings import settings, get_base_dir  # ensure settings is available
 
 log = get_logger("sender")
 
-OUTBOX_DIR = Path("data/outbox")
+OUTBOX_DIR = get_base_dir() / "data" / "outbox"
 
 # Global lock to ensure transactions are sent sequentially
 _transaction_lock = asyncio.Lock()
@@ -93,6 +93,9 @@ def _audit_write(
     port: int,
     proto: str,
 ) -> None:
+    from ..utils.settings import settings
+    if not getattr(settings, "audit_enabled", True):
+        return
     try:
         OUTBOX_DIR.mkdir(parents=True, exist_ok=True)
         ts_ms = int(time.time() * 1000)
