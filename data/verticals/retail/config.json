@@ -1,0 +1,164 @@
+{
+  "vertical_type": "retail",
+  "chain_name": "FootLocker",
+  "base_rtsp_port": 8556,
+  "sites": [
+    {
+      "site_id": "FL001",
+      "site_name": "Downtown Mall Store",
+      "address": "123 Mall Drive, Downtown",
+      "terminals": [
+        {
+          "terminal_id": "FL001_Register1",
+          "terminal_name": "Main Register",
+          "camera_id": "cam_fl001_reg1",
+          "rtsp_url": "rtsp://127.0.0.1:8556/retail/fl001_reg1",
+          "rtsp_port": 8556,
+          "operator_id": "101",
+          "operator_name": "Ashley Chen"
+        },
+        {
+          "terminal_id": "FL001_Register2",
+          "terminal_name": "Express Register",
+          "camera_id": "cam_fl001_reg2",
+          "rtsp_url": "rtsp://127.0.0.1:8556/retail/fl001_reg2",
+          "rtsp_port": 8556,
+          "operator_id": "102",
+          "operator_name": "Marcus Johnson"
+        }
+      ],
+      "timezone": "America/New_York"
+    },
+    {
+      "site_id": "FL002",
+      "site_name": "Outlet Store",
+      "address": "456 Outlet Blvd, Shopping District",
+      "terminals": [
+        {
+          "terminal_id": "FL002_Register1",
+          "terminal_name": "Main Register",
+          "camera_id": "cam_fl002_reg1",
+          "rtsp_url": "rtsp://127.0.0.1:8556/retail/fl002_reg1",
+          "rtsp_port": 8556,
+          "operator_id": "201",
+          "operator_name": "Jennifer Lopez"
+        },
+        {
+          "terminal_id": "FL002_Register2",
+          "terminal_name": "Customer Service",
+          "camera_id": "cam_fl002_reg2",
+          "rtsp_url": "rtsp://127.0.0.1:8556/retail/fl002_reg2",
+          "rtsp_port": 8556,
+          "operator_id": "202",
+          "operator_name": "David Kim"
+        }
+      ],
+      "timezone": "America/New_York"
+    },
+    {
+      "site_id": "FL003",
+      "site_name": "Airport Store",
+      "address": "789 Airport Terminal C",
+      "terminals": [
+        {
+          "terminal_id": "FL003_Register1",
+          "terminal_name": "Airport Register 1",
+          "camera_id": "cam_fl003_reg1",
+          "rtsp_url": "rtsp://127.0.0.1:8556/retail/fl003_reg1",
+          "rtsp_port": 8556,
+          "operator_id": "301",
+          "operator_name": "Sofia Rodriguez"
+        },
+        {
+          "terminal_id": "FL003_Register2",
+          "terminal_name": "Airport Register 2",
+          "camera_id": "cam_fl003_reg2",
+          "rtsp_url": "rtsp://127.0.0.1:8556/retail/fl003_reg2",
+          "rtsp_port": 8556,
+          "operator_id": "302",
+          "operator_name": "Tyler Brown"
+        }
+      ],
+      "timezone": "America/New_York"
+    }
+  ],
+  "transaction_patterns": {
+    "single_item": 0.3,
+    "multiple_items": 0.4,
+    "return_exchange": 0.15,
+    "employee_purchase": 0.1,
+    "loyalty_redemption": 0.05
+  },
+  "payment_methods": [
+    "cash",
+    "credit_card",
+    "debit_card",
+    "mobile_pay",
+    "gift_card",
+    "store_credit"
+  ],
+  "item_categories": [
+    "athletic_shoes",
+    "casual_shoes",
+    "apparel",
+    "accessories",
+    "socks"
+  ],
+  "average_transaction_value": 89.99,
+  "peak_hours": [
+    [12, 14],
+    [17, 20]
+  ],
+  "customer_flow_multiplier": 1.0,
+  "supports_returns": true,
+  "supports_exchanges": true,
+  "supports_employee_discount": true,
+  "employee_discount_percent": 15.0,
+  "supports_loyalty": true,
+  "retail_transaction_types": {
+    "return_to_gift_card": {
+      "enabled": true,
+      "requires_original_receipt": false,
+      "minimum_amount": 10.0,
+      "maximum_amount": 500.0,
+      "expiration_days": 365,
+      "fee": 0.0
+    },
+    "return_without_receipt": {
+      "enabled": true,
+      "requires_id": true,
+      "daily_limit": 3,
+      "monthly_limit": 10,
+      "maximum_amount": 50.0,
+      "requires_manager_approval": true,
+      "return_method": "store_credit_only"
+    },
+    "split_payment": {
+      "enabled": true,
+      "maximum_payment_methods": 4,
+      "supported_combinations": [
+        ["cash", "credit_card"],
+        ["gift_card", "credit_card"],
+        ["store_credit", "cash"],
+        ["gift_card", "cash", "credit_card"]
+      ],
+      "minimum_per_payment": 1.0
+    },
+    "layaway": {
+      "enabled": true,
+      "minimum_deposit_percent": 20,
+      "maximum_hold_days": 90,
+      "service_fee": 5.0,
+      "requires_deposit": true
+    }
+  },
+  "automation_settings": {
+    "transaction_frequency_seconds": 60,
+    "video_file": "131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037.mp4",
+    "fallback_video": "BK12355-POS-1-BK12355-20250911.100112-20250911.100205.mp4",
+    "min_items_per_transaction": 1,
+    "max_items_per_transaction": 4,
+    "peak_hours": [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20],
+    "peak_frequency_multiplier": 1.8
+  }
+}

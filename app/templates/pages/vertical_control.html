@@ -1,0 +1,382 @@
+{% extends "base.html" %} {% block title %}Vertical Control Center{% endblock %}
+{% block extra_css %}
+<style>
+  .vertical-card {
+    border: 2px solid #dee2e6;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    transition: all 0.3s ease;
+  }
+
+  .vertical-card.active {
+    border-color: #28a745;
+    box-shadow: 0 4px 15px rgba(40, 167, 69, 0.2);
+  }
+
+  .vertical-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 15px 20px;
+    border-radius: 10px 10px 0 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .stream-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 15px;
+    padding: 20px;
+  }
+
+  .stream-card {
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 15px;
+    background: #f8f9fa;
+  }
+
+  .stream-status {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    display: inline-block;
+    margin-right: 8px;
+  }
+
+  .status-stopped {
+    background-color: #dc3545;
+  }
+  .status-running {
+    background-color: #28a745;
+  }
+  .status-loading {
+    background-color: #ffc107;
+    animation: pulse 1s infinite;
+  }
+
+  @keyframes pulse {
+    0% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.5;
+    }
+    100% {
+      opacity: 1;
+    }
+  }
+
+  .video-selector {
+    width: 100%;
+    margin-top: 10px;
+  }
+
+  .control-panel {
+    background: #f8f9fa;
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+
+  .master-controls {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 15px;
+    margin-top: 20px;
+  }
+
+  .stat-card {
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 15px;
+    text-align: center;
+  }
+
+  .upload-zone {
+    border: 2px dashed #ccc;
+    border-radius: 8px;
+    padding: 20px;
+    text-align: center;
+    margin: 15px 0;
+    transition: border-color 0.3s ease;
+  }
+
+  .upload-zone:hover {
+    border-color: #007bff;
+    background-color: #f8f9fa;
+  }
+</style>
+{% endblock %} {% block content %}
+<div class="container-fluid">
+  <div class="row">
+    <div class="col-12">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="bi bi-grid-3x3-gap"></i> Vertical Control Center</h2>
+        <div class="btn-group">
+          <button class="btn btn-success" onclick="startAllVerticals()">
+            <i class="bi bi-play-fill"></i> Start All
+          </button>
+          <button class="btn btn-danger" onclick="stopAllVerticals()">
+            <i class="bi bi-stop-fill"></i> Stop All
+          </button>
+          <button class="btn btn-info" onclick="refreshStatus()">
+            <i class="bi bi-arrow-clockwise"></i> Refresh
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Banking Vertical -->
+  <div class="vertical-card" id="banking-card">
+    <div
+      class="vertical-header"
+      style="background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%)"
+    >
+      <div>
+        <h4><i class="bi bi-bank"></i> Banking Vertical</h4>
+        <small>Teller Transactions & ATM Operations</small>
+      </div>
+      <div class="master-controls">
+        <button class="btn btn-light btn-sm" onclick="startVertical('banking')">
+          <i class="bi bi-play-fill"></i> Start All Streams
+        </button>
+        <button
+          class="btn btn-outline-light btn-sm"
+          onclick="stopVertical('banking')"
+        >
+          <i class="bi bi-stop-fill"></i> Stop All
+        </button>
+      </div>
+    </div>
+    <div class="stream-grid" id="banking-streams">
+      <!-- Banking streams will be populated here -->
+    </div>
+    <div class="control-panel">
+      <h6>Banking Configuration</h6>
+      <div class="row">
+        <div class="col-md-4">
+          <label>Transaction Frequency</label>
+          <select class="form-select" id="banking-frequency">
+            <option value="15">Every 15 seconds</option>
+            <option value="30" selected>Every 30 seconds</option>
+            <option value="60">Every minute</option>
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label>Products per Transaction</label>
+          <input
+            type="range"
+            class="form-range"
+            min="1"
+            max="8"
+            value="3"
+            id="banking-items"
+          />
+          <small class="form-text">1-8 items</small>
+        </div>
+        <div class="col-md-4">
+          <label>Video Upload</label>
+          <div class="upload-zone" onclick="uploadVerticalVideo('banking')">
+            <i class="bi bi-cloud-upload"></i> Upload Banking Videos
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- QSR Vertical -->
+  <div class="vertical-card" id="qsr-card">
+    <div
+      class="vertical-header"
+      style="background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%)"
+    >
+      <div>
+        <h4><i class="bi bi-shop"></i> QSR (Quick Service Restaurant)</h4>
+        <small>Drive-Thru, Counter & Kitchen Operations</small>
+      </div>
+      <div class="master-controls">
+        <button class="btn btn-light btn-sm" onclick="startVertical('qsr')">
+          <i class="bi bi-play-fill"></i> Start All Streams
+        </button>
+        <button
+          class="btn btn-outline-light btn-sm"
+          onclick="stopVertical('qsr')"
+        >
+          <i class="bi bi-stop-fill"></i> Stop All
+        </button>
+      </div>
+    </div>
+    <div class="stream-grid" id="qsr-streams">
+      <!-- QSR streams will be populated here -->
+    </div>
+    <div class="control-panel">
+      <h6>QSR Configuration</h6>
+      <div class="row">
+        <div class="col-md-4">
+          <label>Transaction Frequency</label>
+          <select class="form-select" id="qsr-frequency">
+            <option value="10">Every 10 seconds</option>
+            <option value="15" selected>Every 15 seconds</option>
+            <option value="30">Every 30 seconds</option>
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label>Items per Order</label>
+          <input
+            type="range"
+            class="form-range"
+            min="1"
+            max="12"
+            value="5"
+            id="qsr-items"
+          />
+          <small class="form-text">1-12 items</small>
+        </div>
+        <div class="col-md-4">
+          <label>Video Upload</label>
+          <div class="upload-zone" onclick="uploadVerticalVideo('qsr')">
+            <i class="bi bi-cloud-upload"></i> Upload QSR Videos
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Retail Vertical -->
+  <div class="vertical-card" id="retail-card">
+    <div
+      class="vertical-header"
+      style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%)"
+    >
+      <div>
+        <h4><i class="bi bi-cart"></i> Retail</h4>
+        <small>Checkout Lines & Customer Service</small>
+      </div>
+      <div class="master-controls">
+        <button class="btn btn-light btn-sm" onclick="startVertical('retail')">
+          <i class="bi bi-play-fill"></i> Start All Streams
+        </button>
+        <button
+          class="btn btn-outline-light btn-sm"
+          onclick="stopVertical('retail')"
+        >
+          <i class="bi bi-stop-fill"></i> Stop All
+        </button>
+      </div>
+    </div>
+    <div class="stream-grid" id="retail-streams">
+      <!-- Retail streams will be populated here -->
+    </div>
+    <div class="control-panel">
+      <h6>Retail Configuration</h6>
+      <div class="row">
+        <div class="col-md-4">
+          <label>Transaction Frequency</label>
+          <select class="form-select" id="retail-frequency">
+            <option value="20">Every 20 seconds</option>
+            <option value="30" selected>Every 30 seconds</option>
+            <option value="45">Every 45 seconds</option>
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label>Items per Purchase</label>
+          <input
+            type="range"
+            class="form-range"
+            min="1"
+            max="15"
+            value="6"
+            id="retail-items"
+          />
+          <small class="form-text">1-15 items</small>
+        </div>
+        <div class="col-md-4">
+          <label>Video Upload</label>
+          <div class="upload-zone" onclick="uploadVerticalVideo('retail')">
+            <i class="bi bi-cloud-upload"></i> Upload Retail Videos
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Overall Stats -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <h5 id="total-streams">0</h5>
+      <small>Active Streams</small>
+    </div>
+    <div class="stat-card">
+      <h5 id="total-transactions">0</h5>
+      <small>Transactions Today</small>
+    </div>
+    <div class="stat-card">
+      <h5 id="total-verticals">0</h5>
+      <small>Running Verticals</small>
+    </div>
+    <div class="stat-card">
+      <h5 id="uptime">00:00:00</h5>
+      <small>System Uptime</small>
+    </div>
+  </div>
+</div>
+
+<!-- Video Upload Modal -->
+<div class="modal fade" id="videoUploadModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">
+          Upload Videos for <span id="upload-vertical"></span>
+        </h5>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="modal"
+        ></button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-3">
+          <label for="videoFile" class="form-label">Select Video Files</label>
+          <input
+            class="form-control"
+            type="file"
+            id="videoFile"
+            multiple
+            accept="video/*"
+          />
+        </div>
+        <div class="upload-progress" style="display: none">
+          <div class="progress">
+            <div
+              class="progress-bar"
+              role="progressbar"
+              style="width: 0%"
+            ></div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+          Cancel
+        </button>
+        <button type="button" class="btn btn-primary" onclick="uploadVideos()">
+          Upload
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="/static/js/vertical-control.js"></script>
+{% endblock %}

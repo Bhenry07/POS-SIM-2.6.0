@@ -1,0 +1,133 @@
+{
+  "vertical_type": "banking",
+  "chain_name": "FirstNational Bank",
+  "base_rtsp_port": 8554,
+  "sites": [
+    {
+      "site_id": "FNB001",
+      "site_name": "Main Branch",
+      "address": "100 Financial District, Downtown",
+      "terminals": [
+        {
+          "terminal_id": "FNB001_Teller1",
+          "terminal_name": "Teller Window 1",
+          "camera_id": "cam_fnb001_tel1",
+          "rtsp_url": "rtsp://127.0.0.1:8554/fnb001_tel1",
+          "rtsp_port": 8554,
+          "operator_id": "T001",
+          "operator_name": "Maria Gonzalez",
+          "terminal_type": "Teller"
+        },
+        {
+          "terminal_id": "FNB001_Teller2",
+          "terminal_name": "Teller Window 2",
+          "camera_id": "cam_fnb001_tel2",
+          "rtsp_url": "rtsp://127.0.0.1:8554/fnb001_tel2",
+          "rtsp_port": 8554,
+          "operator_id": "T002",
+          "operator_name": "Robert Chen",
+          "terminal_type": "Teller"
+        },
+        {
+          "terminal_id": "FNB001_ATM1",
+          "terminal_name": "Lobby ATM",
+          "camera_id": "cam_fnb001_atm1",
+          "rtsp_url": "rtsp://127.0.0.1:8554/fnb001_atm1",
+          "rtsp_port": 8554,
+          "operator_id": "ATM001",
+          "operator_name": "Automated System",
+          "terminal_type": "ATM"
+        }
+      ],
+      "timezone": "America/New_York",
+      "terminal_naming_template": "Register"
+    },
+    {
+      "site_id": "FNB002",
+      "site_name": "Westside Branch",
+      "address": "456 Commerce Ave, Westside",
+      "terminals": [
+        {
+          "terminal_id": "FNB002_Teller1",
+          "terminal_name": "Teller Window 1",
+          "camera_id": "cam_fnb002_tel1",
+          "rtsp_url": "rtsp://127.0.0.1:8554/fnb002_tel1",
+          "rtsp_port": 8554,
+          "operator_id": "T003",
+          "operator_name": "Jennifer Smith",
+          "terminal_type": "Teller"
+        },
+        {
+          "terminal_id": "FNB002_Teller2",
+          "terminal_name": "Business Teller",
+          "camera_id": "cam_fnb002_tel2",
+          "rtsp_url": "rtsp://127.0.0.1:8555/fnb002_tel2",
+          "rtsp_port": 8555,
+          "operator_id": "T004",
+          "operator_name": "David Johnson",
+          "terminal_type": "Teller"
+        },
+        {
+          "terminal_id": "FNB002_ATM1",
+          "terminal_name": "Drive-Through ATM",
+          "camera_id": "cam_fnb002_atm1",
+          "rtsp_url": "rtsp://127.0.0.1:8554/fnb002_atm1",
+          "rtsp_port": 8554,
+          "operator_id": "ATM002",
+          "operator_name": "Automated System",
+          "terminal_type": "ATM"
+        }
+      ],
+      "timezone": "America/New_York",
+      "terminal_naming_template": "Register"
+    }
+  ],
+  "transaction_patterns": {
+    "deposits": 0.35,
+    "withdrawals": 0.3,
+    "transfers": 0.2,
+    "balance_inquiries": 0.15
+  },
+  "payment_methods": [
+    "cash",
+    "check",
+    "debit_card",
+    "credit_card"
+  ],
+  "item_categories": [
+    "account_fees",
+    "transfer_fees",
+    "transaction_fees",
+    "penalty_fees",
+    "banking_services",
+    "safe_deposit",
+    "currency_services",
+    "credit_services"
+  ],
+  "average_transaction_value": 850,
+  "peak_hours": [
+    [
+      9,
+      11
+    ],
+    [
+      12,
+      14
+    ],
+    [
+      16,
+      17
+    ]
+  ],
+  "customer_flow_multiplier": 0.8,
+  "supports_returns": false,
+  "supports_exchanges": false,
+  "supports_employee_discount": false,
+  "employee_discount_percent": 0,
+  "supports_loyalty": false,
+  "target_host": "192.168.1.58",
+  "target_port": 1003,
+  "target_proto": "TCP",
+  "message_format": "TEXT",
+  "line_timestamp": "EPOCH"
+}

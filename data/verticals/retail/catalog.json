@@ -1,0 +1,163 @@
+{
+  "vertical_type": "retail",
+  "chain_name": "FootLocker",
+  "items": [
+    {
+      "sku": "NIKE-001-9",
+      "name": "Nike Air Max 90 - Size 9",
+      "price": 119.99,
+      "category": "athletic_shoes",
+      "description": "Classic Air Max comfort",
+      "cost": 65.0,
+      "returnable": true,
+      "exchangeable": true,
+      "age_restricted": false,
+      "loyalty_points": 120
+    },
+    {
+      "sku": "NIKE-001-10",
+      "name": "Nike Air Max 90 - Size 10",
+      "price": 119.99,
+      "category": "athletic_shoes",
+      "description": "Classic Air Max comfort",
+      "cost": 65.0,
+      "returnable": true,
+      "exchangeable": true,
+      "age_restricted": false,
+      "loyalty_points": 120
+    },
+    {
+      "sku": "NIKE-001-11",
+      "name": "Nike Air Max 90 - Size 11",
+      "price": 119.99,
+      "category": "athletic_shoes",
+      "description": "Classic Air Max comfort",
+      "cost": 65.0,
+      "returnable": true,
+      "exchangeable": true,
+      "age_restricted": false,
+      "loyalty_points": 120
+    },
+    {
+      "sku": "ADIDAS-002-9",
+      "name": "Adidas Ultraboost 22 - Size 9",
+      "price": 189.99,
+      "category": "athletic_shoes",
+      "description": "Ultimate running comfort",
+      "cost": 95.0,
+      "returnable": true,
+      "exchangeable": true,
+      "age_restricted": false,
+      "loyalty_points": 190
+    },
+    {
+      "sku": "ADIDAS-002-10",
+      "name": "Adidas Ultraboost 22 - Size 10",
+      "price": 189.99,
+      "category": "athletic_shoes",
+      "description": "Ultimate running comfort",
+      "cost": 95.0,
+      "returnable": true,
+      "exchangeable": true,
+      "age_restricted": false,
+      "loyalty_points": 190
+    },
+    {
+      "sku": "CONVERSE-003-8",
+      "name": "Converse Chuck Taylor - Size 8",
+      "price": 59.99,
+      "category": "casual_shoes",
+      "description": "Classic canvas high-top",
+      "cost": 25.0,
+      "returnable": true,
+      "exchangeable": true,
+      "age_restricted": false,
+      "loyalty_points": 60
+    },
+    {
+      "sku": "CONVERSE-003-9",
+      "name": "Converse Chuck Taylor - Size 9",
+      "price": 59.99,
+      "category": "casual_shoes",
+      "description": "Classic canvas high-top",
+      "cost": 25.0,
+      "returnable": true,
+      "exchangeable": true,
+      "age_restricted": false,
+      "loyalty_points": 60
+    },
+    {
+      "sku": "NIKE-SHIRT-M",
+      "name": "Nike Dri-FIT Shirt - Medium",
+      "price": 34.99,
+      "category": "apparel",
+      "description": "Moisture-wicking athletic shirt",
+      "cost": 12.0,
+      "returnable": true,
+      "exchangeable": true,
+      "age_restricted": false,
+      "loyalty_points": 35
+    },
+    {
+      "sku": "NIKE-SHIRT-L",
+      "name": "Nike Dri-FIT Shirt - Large",
+      "price": 34.99,
+      "category": "apparel",
+      "description": "Moisture-wicking athletic shirt",
+      "cost": 12.0,
+      "returnable": true,
+      "exchangeable": true,
+      "age_restricted": false,
+      "loyalty_points": 35
+    },
+    {
+      "sku": "NIKE-SOCKS-L",
+      "name": "Nike Elite Basketball Socks",
+      "price": 18.99,
+      "category": "socks",
+      "description": "Performance basketball socks",
+      "cost": 6.0,
+      "returnable": true,
+      "exchangeable": true,
+      "age_restricted": false,
+      "loyalty_points": 19
+    },
+    {
+      "sku": "FL-GIFTCARD-25",
+      "name": "FootLocker Gift Card - $25",
+      "price": 25.0,
+      "category": "accessories",
+      "description": "Store gift card",
+      "cost": 0.0,
+      "returnable": false,
+      "exchangeable": false,
+      "age_restricted": false,
+      "loyalty_points": 0
+    },
+    {
+      "sku": "FL-GIFTCARD-50",
+      "name": "FootLocker Gift Card - $50",
+      "price": 50.0,
+      "category": "accessories",
+      "description": "Store gift card",
+      "cost": 0.0,
+      "returnable": false,
+      "exchangeable": false,
+      "age_restricted": false,
+      "loyalty_points": 0
+    }
+  ],
+  "transaction_patterns": {
+    "single_shoe_purchase": 0.4,
+    "shoe_and_accessories": 0.3,
+    "multiple_items": 0.15,
+    "return_exchange": 0.1,
+    "gift_card_only": 0.05
+  },
+  "seasonal_multipliers": {
+    "back_to_school": 1.5,
+    "holiday": 1.4,
+    "spring": 1.1,
+    "summer": 1.2
+  }
+}
