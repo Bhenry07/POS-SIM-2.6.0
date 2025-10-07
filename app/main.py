@@ -18,6 +18,9 @@ from app.routers import debug as debug_router
 from app.routers import live as live_router  # if present in your tree
 from app.routers import rtsp as rtsp_router
 from app.routers import automation as automation_router
+from app.routers import verticals as verticals_router
+from app.routers import vertical_feeds as vertical_feeds_router
+from app.routers import vertical_control as vertical_control_router
 
 # ---------------- Jinja ----------------
 def get_app_base_path():
@@ -64,6 +67,9 @@ except Exception:
     pass
 app.include_router(rtsp_router.router)
 app.include_router(automation_router.router)
+app.include_router(verticals_router.router)
+app.include_router(vertical_feeds_router.router)
+app.include_router(vertical_control_router.router)
 
 # ---------------- Pages ----------------
 @app.get("/")
@@ -107,6 +113,31 @@ def rtsp_page(request: Request):
 def automation_page(request: Request):
     return render("pages/automation.html", page="automation", cfg=_effective_cfg())
 
+# Multi-Vertical Management UI
+@app.get("/multi-vertical-management")
+def multi_vertical_management_page(request: Request):
+    return render("pages/multi-vertical-management.html", page="multi-vertical-management", cfg=_effective_cfg())
+
+# Legacy verticals route (redirect to new name)
+@app.get("/verticals")
+def verticals_page_redirect(request: Request):
+    return render("pages/multi-vertical-management.html", page="multi-vertical-management", cfg=_effective_cfg())
+
+# Vertical Catalog Editor
+@app.get("/verticals/{vertical_type}/catalog")
+def vertical_catalog_editor(request: Request, vertical_type: str):
+    return render("pages/catalog-editor.html", page="catalog-editor", vertical_type=vertical_type, cfg=_effective_cfg())
+
+# Vertical Configuration Editor
+@app.get("/verticals/{vertical_type}/edit")
+def vertical_config_editor(request: Request, vertical_type: str):
+    return render("pages/vertical-config-editor.html", page="vertical-config-editor", vertical_type=vertical_type, cfg=_effective_cfg())
+
+# Vertical Control Center - Advanced Stream & Transaction Management
+@app.get("/vertical-control")
+def vertical_control_center(request: Request):
+    return render("pages/vertical_control.html", page="vertical-control", cfg=_effective_cfg())
+
 # (optional) quiet the robots 404 noise
 @app.get("/robots.txt")
 def robots():
@@ -116,6 +147,7 @@ def robots():
 # ---------------- Startup ----------------
 from app.services.automation.scheduler import scheduler
 from app.services.automation.random_transaction import send_random_transaction
+from app.services.automation.transaction_coordinator import start_transaction_automation
 from app.services.automation.stream_coordinator import start_stream_automation
 import asyncio
 
@@ -138,11 +170,13 @@ def schedule_single_task(task):
         try:
             if task.type == 'transaction':
                 cfg = task.config
-                await send_random_transaction(
+                await start_transaction_automation(
                     cfg.get('terminals', []),
                     cfg.get('min_items', 1),
                     cfg.get('max_items', 5),
-                    cfg.get('products', [])
+                    cfg.get('products', []),
+                    cfg.get('duration_sec'),
+                    cfg.get('vertical_type')  # Pass vertical type
                 )
                 print(f"Transaction task {task.id} completed successfully")
             elif task.type == 'stream':

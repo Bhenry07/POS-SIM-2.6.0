@@ -47,9 +47,9 @@ Start-Process powershell -ArgumentList "-NoExit", "-Command", "cd '$PSScriptRoot
 # Wait for MediaMTX to start and listen on port 8554
 Write-Host "       Waiting for RTSP server to be ready (port 8554)..." -ForegroundColor Gray
 if (Test-Port -Port 8554 -TimeoutSeconds 10) {
-    Write-Host "       ✓ RTSP server is ready" -ForegroundColor Green
+    Write-Host "       [OK] RTSP server is ready" -ForegroundColor Green
 } else {
-    Write-Host "       ⚠ Warning: RTSP server may not have started properly" -ForegroundColor Yellow
+    Write-Host "       [WARNING] RTSP server may not have started properly" -ForegroundColor Yellow
     Write-Host "       Continuing anyway..." -ForegroundColor Gray
 }
 
@@ -62,14 +62,22 @@ Start-Process powershell -ArgumentList "-NoExit", "-Command", "cd '$PSScriptRoot
 # Wait for web server to start and listen on port 8090
 Write-Host "       Waiting for web server to be ready (port 8090)..." -ForegroundColor Gray
 if (Test-Port -Port 8090 -TimeoutSeconds 15) {
-    Write-Host "       ✓ Web server is ready" -ForegroundColor Green
+    Write-Host "       [OK] Web server is ready" -ForegroundColor Green
 } else {
-    Write-Host "       ⚠ Warning: Web server may not have started properly" -ForegroundColor Yellow
+    Write-Host "       [WARNING] Web server may not have started properly" -ForegroundColor Yellow
 }
 
 Write-Host ""
 Write-Host "All services started successfully!" -ForegroundColor Green
 Write-Host "Opening web interface..." -ForegroundColor Cyan
+
+Write-Host ""
+Write-Host "🚀 Services started!" -ForegroundColor Green
+Write-Host "📱 Main Application: http://localhost:8090" -ForegroundColor Cyan
+Write-Host "🏢 Verticals Page: http://localhost:8090/verticals" -ForegroundColor Cyan
+Write-Host "🤖 Automation Page: http://localhost:8090/automation" -ForegroundColor Cyan
+Write-Host "📹 RTSP Streams: http://localhost:8090/rtsp" -ForegroundColor Cyan
+Write-Host ""
 
 # (Optional) Open the RTSP manager UI in your browser
 Start-Sleep -Seconds 1

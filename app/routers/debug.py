@@ -1,10 +1,13 @@
 from fastapi import APIRouter, HTTPException
-from typing import Dict, Any, Optional
+from typing import Dict, Any, Optional, List
 from ..utils.settings import settings
 from ..utils.logger import get_logger
 import socket
 import time
 import asyncio
+import json
+from datetime import datetime
+from pathlib import Path
 
 router = APIRouter(prefix="/api/debug", tags=["debug"])
 from app.utils.settings import settings, reload_settings_from_disk
@@ -157,3 +160,67 @@ async def probe(payload: Dict[str, Any]) -> Dict[str, Any]:
     dur_ms = (time.monotonic_ns() - t0) / 1e6
     log.debug(f"probe {pr} {h}:{p} sent={sent} ok={ok} dur_ms={dur_ms:.2f} err={error}")
     return {"host": h, "port": p, "proto": pr, "ok": ok, "bytes": sent, "dur_ms": round(dur_ms, 2), "error": error}
+
+
+@router.post("/logs")
+async def save_debug_logs(payload: Dict[str, Any]) -> Dict[str, Any]:
+    """
+    Save debug logs to file.
+    body:
+      {
+        "logs": [
+          {
+            "timestamp": "2024-01-01T12:00:00.000Z",
+            "level": "info",
+            "component": "transactions",
+            "message": "Transaction completed",
+            "sessionId": "abc123",
+            "userAgent": "...",
+            "url": "/transactions"
+          },
+          ...
+        ]
+      }
+    """
+    try:
+        logs = payload.get("logs", [])
+        if not logs:
+            return {"success": True, "message": "No logs to save"}
+        
+        # Create debug logs directory
+        debug_dir = Path("data/debug")
+        debug_dir.mkdir(parents=True, exist_ok=True)
+        
+        # Generate filename with current date
+        current_date = datetime.now().strftime("%Y%m%d")
+        log_file = debug_dir / f"debug_{current_date}.log"
+        
+        # Format and append logs
+        log_entries = []
+        for log_entry in logs:
+            formatted_entry = {
+                "timestamp": log_entry.get("timestamp"),
+                "level": log_entry.get("level", "info"),
+                "component": log_entry.get("component", "unknown"),
+                "message": log_entry.get("message", ""),
+                "sessionId": log_entry.get("sessionId"),
+                "userAgent": log_entry.get("userAgent"),
+                "url": log_entry.get("url")
+            }
+            log_entries.append(json.dumps(formatted_entry))
+        
+        # Write to file
+        with open(log_file, "a", encoding="utf-8") as f:
+            for entry in log_entries:
+                f.write(entry + "\n")
+        
+        log.debug(f"Saved {len(logs)} debug log entries to {log_file}")
+        return {
+            "success": True, 
+            "message": f"Saved {len(logs)} log entries",
+            "file": str(log_file)
+        }
+        
+    except Exception as e:
+        log.error(f"Error saving debug logs: {e}")
+        raise HTTPException(500, f"Error saving debug logs: {str(e)}")

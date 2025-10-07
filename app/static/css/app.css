@@ -102,3 +102,28 @@ h5 {
 .bg-body {
   background: #bfc2c6 !important;
 }
+
+/* Stream Control Panel Styles */
+.btn-xs {
+  padding: 0.125rem 0.25rem;
+  font-size: 0.7rem;
+  line-height: 1.2;
+  border-radius: 0.2rem;
+}
+
+.stream-control-panel {
+  font-size: 0.85rem;
+}
+
+.stream-grid .card {
+  min-height: 60px;
+  font-size: 0.7rem;
+}
+
+.collapse.show {
+  display: block !important;
+}
+
+.bg-light {
+  background-color: #f8f9fa !important;
+}

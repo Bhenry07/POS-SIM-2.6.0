@@ -1,0 +1,184 @@
+{
+  "vertical_type": "banking",
+  "chain_name": "FirstNational Bank",
+  "last_updated": "2025-10-03",
+  "transaction_patterns": {
+    "account_fees": 0.25,
+    "transfer_fees": 0.2,
+    "transaction_fees": 0.15,
+    "penalty_fees": 0.1,
+    "banking_services": 0.2,
+    "safe_deposit": 0.05,
+    "currency_services": 0.03,
+    "credit_services": 0.02
+  },
+  "items": [
+    {
+      "sku": "BNK-001",
+      "name": "Checking Account Monthly Fee",
+      "price": 12.0,
+      "category": "account_fees",
+      "description": "Monthly maintenance fee for checking account",
+      "returnable": false,
+      "exchangeable": false,
+      "loyalty_points": 0,
+      "account_type": "checking"
+    },
+    {
+      "sku": "BNK-002",
+      "name": "Savings Account Monthly Fee",
+      "price": 5.0,
+      "category": "account_fees",
+      "description": "Monthly maintenance fee for savings account",
+      "returnable": false,
+      "exchangeable": false,
+      "loyalty_points": 0,
+      "account_type": "savings"
+    },
+    {
+      "sku": "BNK-003",
+      "name": "Wire Transfer - Domestic",
+      "price": 25.0,
+      "category": "transfer_fees",
+      "description": "Domestic wire transfer service fee",
+      "returnable": false,
+      "exchangeable": false,
+      "loyalty_points": 0,
+      "processing_time": "same_day"
+    },
+    {
+      "sku": "BNK-004",
+      "name": "Wire Transfer - International",
+      "price": 45.0,
+      "category": "transfer_fees",
+      "description": "International wire transfer service fee",
+      "returnable": false,
+      "exchangeable": false,
+      "loyalty_points": 0,
+      "processing_time": "1-3_business_days"
+    },
+    {
+      "sku": "BNK-005",
+      "name": "Non-Customer ATM Withdrawal Fee",
+      "price": 3.0,
+      "category": "transaction_fees",
+      "description": "Fee for non-customer ATM withdrawals",
+      "returnable": false,
+      "exchangeable": false,
+      "loyalty_points": 0,
+      "applies_to": "non_customers"
+    },
+    {
+      "sku": "BNK-006",
+      "name": "Overdraft Fee",
+      "price": 35.0,
+      "category": "penalty_fees",
+      "description": "Fee charged for overdraft protection use",
+      "returnable": false,
+      "exchangeable": false,
+      "loyalty_points": 0,
+      "daily_limit": 6
+    },
+    {
+      "sku": "BNK-007",
+      "name": "Cashier's Check",
+      "price": 8.0,
+      "category": "banking_services",
+      "description": "Official bank check service fee",
+      "returnable": false,
+      "exchangeable": false,
+      "loyalty_points": 0,
+      "requires_id": true
+    },
+    {
+      "sku": "BNK-008",
+      "name": "Money Order",
+      "price": 5.0,
+      "category": "banking_services",
+      "description": "Money order service fee",
+      "returnable": false,
+      "exchangeable": false,
+      "loyalty_points": 0,
+      "maximum_amount": 1000.0
+    },
+    {
+      "sku": "BNK-009",
+      "name": "Stop Payment Fee",
+      "price": 30.0,
+      "category": "banking_services",
+      "description": "Fee to stop payment on a check",
+      "returnable": false,
+      "exchangeable": false,
+      "loyalty_points": 0,
+      "effective_period": "6_months"
+    },
+    {
+      "sku": "BNK-010",
+      "name": "Account Research Fee",
+      "price": 25.0,
+      "category": "banking_services",
+      "description": "Fee for account research and statement copies",
+      "returnable": false,
+      "exchangeable": false,
+      "loyalty_points": 0,
+      "per_hour": true
+    },
+    {
+      "sku": "BNK-011",
+      "name": "Safe Deposit Box - Small",
+      "price": 40.0,
+      "category": "safe_deposit",
+      "description": "Annual fee for small safe deposit box",
+      "returnable": false,
+      "exchangeable": false,
+      "loyalty_points": 0,
+      "billing_cycle": "annual",
+      "size": "3x5"
+    },
+    {
+      "sku": "BNK-012",
+      "name": "Safe Deposit Box - Large",
+      "price": 75.0,
+      "category": "safe_deposit",
+      "description": "Annual fee for large safe deposit box",
+      "returnable": false,
+      "exchangeable": false,
+      "loyalty_points": 0,
+      "billing_cycle": "annual",
+      "size": "5x10"
+    },
+    {
+      "sku": "BNK-013",
+      "name": "Notary Service",
+      "price": 10.0,
+      "category": "banking_services",
+      "description": "Notary public service fee",
+      "returnable": false,
+      "exchangeable": false,
+      "loyalty_points": 0,
+      "per_signature": true
+    },
+    {
+      "sku": "BNK-014",
+      "name": "Foreign Currency Exchange",
+      "price": 5.0,
+      "category": "currency_services",
+      "description": "Foreign currency exchange service fee",
+      "returnable": false,
+      "exchangeable": false,
+      "loyalty_points": 0,
+      "plus_exchange_rate": true
+    },
+    {
+      "sku": "BNK-015",
+      "name": "Credit Report Fee",
+      "price": 15.0,
+      "category": "credit_services",
+      "description": "Credit report request service fee",
+      "returnable": false,
+      "exchangeable": false,
+      "loyalty_points": 0,
+      "processing_time": "instant"
+    }
+  ]
+}

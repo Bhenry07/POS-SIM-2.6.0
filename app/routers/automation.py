@@ -209,13 +209,15 @@ async def _run_task_once(task: AutomationTask):
     """Run a single task once and update last_run on completion."""
     try:
         if task.type == 'transaction':
-            from app.services.automation.random_transaction import send_random_transaction
+            from app.services.automation.transaction_coordinator import start_transaction_automation
             cfg = task.config or {}
-            await send_random_transaction(
+            await start_transaction_automation(
                 cfg.get('terminals', []),
                 cfg.get('min_items', 1),
                 cfg.get('max_items', 5),
-                cfg.get('products', [])
+                cfg.get('products', []),
+                cfg.get('duration_sec'),
+                cfg.get('vertical_type')  # Pass vertical type
             )
         elif task.type == 'stream':
             from app.services.automation.stream_coordinator import start_stream_map_automation, start_stream_automation, start_multiple_streams_automation
@@ -271,3 +273,51 @@ async def test_schedule(schedule_id: str):
     for t in related:
         asyncio.create_task(_run_task_once(t))
     return {"message": "Schedule test started", "schedule_id": schedule_id, "started": len(related)}
+
+@router.post("/reschedule")
+def reschedule_all():
+    """Force reschedule all automation tasks"""
+    from app.main import reschedule_all_tasks
+    reschedule_all_tasks()
+    return {"message": "All automation tasks rescheduled"}
+
+@router.post("/schedules/{schedule_id}/start")
+def start_schedule(schedule_id: str):
+    """Start/activate all tasks for a specific schedule"""
+    schedule = next((s for s in schedules if s.id == schedule_id), None)
+    if not schedule:
+        raise HTTPException(status_code=404, detail="Schedule not found")
+    
+    # Enable the schedule if not already enabled
+    if not schedule.enabled:
+        for i, s in enumerate(schedules):
+            if s.id == schedule_id:
+                schedules[i].enabled = True
+                break
+        save_schedules(schedules)
+    
+    # Enable and schedule all tasks for this schedule
+    related_tasks = [t for t in tasks if t.schedule_id == schedule_id]
+    scheduled_count = 0
+    
+    for task in related_tasks:
+        if not task.enabled:
+            # Enable the task
+            for i, t in enumerate(tasks):
+                if t.id == task.id:
+                    tasks[i].enabled = True
+                    break
+        
+        # Schedule the task
+        from app.main import schedule_single_task
+        schedule_single_task(task)
+        scheduled_count += 1
+    
+    if scheduled_count > 0:
+        save_tasks(tasks)
+    
+    return {
+        "message": f"Started schedule {schedule_id}",
+        "tasks_scheduled": scheduled_count,
+        "schedule_enabled": True
+    }

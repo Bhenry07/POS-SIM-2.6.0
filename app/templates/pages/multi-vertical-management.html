@@ -1,0 +1,394 @@
+{% extends 'base.html' %} {% block content %}
+<div class="container-fluid">
+  <div class="row">
+    <div class="col-12">
+      <h2>Multi-Vertical Management</h2>
+      <p class="text-muted">
+        Manage different business verticals (QSR, Retail, Banking, etc.) with
+        unique terminal configurations and product catalogs.
+      </p>
+    </div>
+  </div>
+
+  <!-- Quick Actions -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="btn-group" role="group">
+        <button
+          type="button"
+          class="btn btn-primary"
+          onclick="showCreateVerticalModal()"
+        >
+          <i class="bi bi-plus-circle"></i> Create New Vertical
+        </button>
+        <button
+          type="button"
+          class="btn btn-outline-secondary"
+          onclick="refreshVerticals()"
+        >
+          <i class="bi bi-arrow-clockwise"></i> Refresh
+        </button>
+        <button
+          type="button"
+          class="btn btn-outline-info"
+          onclick="generateTerminalHelper()"
+        >
+          <i class="bi bi-calculator"></i> Terminal Generator
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Verticals Overview -->
+  <div class="row">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header">
+          <h5>Available Verticals</h5>
+        </div>
+        <div class="card-body">
+          <div id="verticals-container">
+            <div class="text-center">
+              <div class="spinner-border" role="status">
+                <span class="visually-hidden">Loading...</span>
+              </div>
+              <p class="mt-2">Loading verticals...</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Vertical Details Panel -->
+  <div class="row mt-4" id="vertical-details-row" style="display: none">
+    <div class="col-12">
+      <div class="card">
+        <div
+          class="card-header d-flex justify-content-between align-items-center"
+        >
+          <h5 id="vertical-details-title">Vertical Details</h5>
+          <button
+            type="button"
+            class="btn btn-sm btn-outline-secondary"
+            onclick="hideVerticalDetails()"
+          >
+            <i class="bi bi-x"></i> Close
+          </button>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <!-- Configuration Tab -->
+            <div class="col-md-6">
+              <h6>Configuration</h6>
+              <div id="vertical-config-content">
+                <!-- Config details will be loaded here -->
+              </div>
+            </div>
+            <!-- Terminals Tab -->
+            <div class="col-md-6">
+              <h6>Terminals & Streams</h6>
+              <div id="vertical-terminals-content">
+                <!-- Terminal details will be loaded here -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Product Catalog -->
+          <div class="row mt-3">
+            <div class="col-12">
+              <h6>Product Catalog</h6>
+              <div id="vertical-catalog-content">
+                <!-- Catalog will be loaded here -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Create Vertical Modal -->
+<div class="modal fade" id="createVerticalModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Create New Vertical</h5>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="modal"
+        ></button>
+      </div>
+      <div class="modal-body">
+        <form id="createVerticalForm">
+          <div class="row">
+            <div class="col-md-6">
+              <div class="mb-3">
+                <label for="verticalType" class="form-label"
+                  >Vertical Type</label
+                >
+                <select class="form-select" id="verticalType" required>
+                  <option value="">Select type...</option>
+                  <option value="qsr">QSR (Quick Service Restaurant)</option>
+                  <option value="retail">Retail (Shoe Store, etc.)</option>
+                  <option value="c-store">C-Store (Convenience Store)</option>
+                  <option value="banking">Banking (Financial Services)</option>
+                  <option value="pharmacy">Pharmacy (Healthcare)</option>
+                  <option value="grocery">Grocery (Supermarket)</option>
+                  <option value="gas">Gas Station</option>
+                  <option value="hotel">Hotel (Hospitality)</option>
+                </select>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="mb-3">
+                <label for="chainName" class="form-label">Chain Name</label>
+                <input
+                  type="text"
+                  class="form-control"
+                  id="chainName"
+                  placeholder="e.g., FootLocker, McDonald's"
+                  required
+                />
+              </div>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-md-6">
+              <div class="mb-3">
+                <label for="baseRtspPort" class="form-label"
+                  >Base RTSP Port</label
+                >
+                <input
+                  type="number"
+                  class="form-control"
+                  id="baseRtspPort"
+                  value="8554"
+                  required
+                />
+                <small class="text-muted">QSR: 8554, Retail: 8556, etc.</small>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="mb-3">
+                <label for="avgTransactionValue" class="form-label"
+                  >Average Transaction Value</label
+                >
+                <input
+                  type="number"
+                  class="form-control"
+                  id="avgTransactionValue"
+                  step="0.01"
+                  placeholder="12.50"
+                  required
+                />
+              </div>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Sites Configuration</label>
+            <div class="row">
+              <div class="col-md-4">
+                <input
+                  type="number"
+                  class="form-control"
+                  id="siteCount"
+                  placeholder="Number of sites"
+                  min="1"
+                  value="3"
+                />
+              </div>
+              <div class="col-md-4">
+                <input
+                  type="number"
+                  class="form-control"
+                  id="terminalsPerSite"
+                  placeholder="Terminals per site"
+                  min="1"
+                  value="2"
+                />
+              </div>
+              <div class="col-md-4">
+                <button
+                  type="button"
+                  class="btn btn-outline-secondary"
+                  onclick="generateSitesPreview()"
+                >
+                  <i class="bi bi-eye"></i> Preview
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div id="sitesPreview" style="display: none">
+            <label class="form-label">Sites Preview & Terminal Naming</label>
+            <div
+              class="border rounded p-2 bg-light"
+              style="max-height: 300px; overflow-y: auto"
+            >
+              <div id="sitesPreviewContent"></div>
+            </div>
+            <div class="mt-2">
+              <small class="text-muted"
+                >Click on terminal names to customize (Register, Teller, POS,
+                Counter)</small
+              >
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-12">
+              <div class="form-check">
+                <input
+                  class="form-check-input"
+                  type="checkbox"
+                  id="supportsReturns"
+                  checked
+                />
+                <label class="form-check-label" for="supportsReturns"
+                  >Supports Returns</label
+                >
+              </div>
+              <div class="form-check">
+                <input
+                  class="form-check-input"
+                  type="checkbox"
+                  id="supportsExchanges"
+                  checked
+                />
+                <label class="form-check-label" for="supportsExchanges"
+                  >Supports Exchanges</label
+                >
+              </div>
+              <div class="form-check">
+                <input
+                  class="form-check-input"
+                  type="checkbox"
+                  id="supportsEmployeeDiscount"
+                  checked
+                />
+                <label class="form-check-label" for="supportsEmployeeDiscount"
+                  >Supports Employee Discount</label
+                >
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+          Cancel
+        </button>
+        <button
+          type="button"
+          class="btn btn-primary"
+          onclick="createVertical()"
+        >
+          Create Vertical
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Terminal Generator Modal -->
+<div class="modal fade" id="terminalGeneratorModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Terminal ID Generator</h5>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="modal"
+        ></button>
+      </div>
+      <div class="modal-body">
+        <p class="text-muted">
+          Generate terminal naming conventions for your chain (e.g.,
+          Store001_Register1)
+        </p>
+        <form id="terminalGeneratorForm">
+          <div class="mb-3">
+            <label for="genChainName" class="form-label">Chain Name</label>
+            <input
+              type="text"
+              class="form-control"
+              id="genChainName"
+              placeholder="FootLocker"
+            />
+          </div>
+          <div class="row">
+            <div class="col-md-6">
+              <div class="mb-3">
+                <label for="genSiteCount" class="form-label"
+                  >Number of Sites</label
+                >
+                <input
+                  type="number"
+                  class="form-control"
+                  id="genSiteCount"
+                  min="1"
+                  max="99"
+                  value="25"
+                />
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="mb-3">
+                <label for="genTerminalsPerSite" class="form-label"
+                  >Terminals per Site</label
+                >
+                <input
+                  type="number"
+                  class="form-control"
+                  id="genTerminalsPerSite"
+                  min="1"
+                  max="10"
+                  value="2"
+                />
+              </div>
+            </div>
+          </div>
+          <button
+            type="button"
+            class="btn btn-primary"
+            onclick="generateTerminals()"
+          >
+            Generate
+          </button>
+        </form>
+        <div id="terminalGeneratorResults" style="display: none" class="mt-3">
+          <h6>Generated Terminals:</h6>
+          <div
+            class="border rounded p-2 bg-light"
+            style="max-height: 300px; overflow-y: auto"
+          >
+            <div id="terminalGeneratorOutput"></div>
+          </div>
+          <div class="mt-2">
+            <button
+              type="button"
+              class="btn btn-outline-secondary btn-sm"
+              onclick="copyTerminalList()"
+            >
+              <i class="bi bi-clipboard"></i> Copy List
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="/static/js/verticals-basic.js"></script>
+{% endblock %}

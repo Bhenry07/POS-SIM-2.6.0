@@ -63,7 +63,10 @@ class RTSPStreamManager:
         with self.lock:
             if url in self.streams and self.streams[url]['process'].poll() is None:
                 return {'status': 'already_running', 'url': url}
-            video_path = os.path.join(VIDEO_DIR, video)
+            # Accept absolute paths or filenames inside VIDEO_DIR
+            video_path = video
+            if not os.path.isabs(video_path):
+                video_path = os.path.join(VIDEO_DIR, video)
             if not os.path.isfile(video_path):
                 return {'status': 'video_not_found', 'video': video}
             # Debug: print ffmpeg path and existence
