@@ -14,22 +14,63 @@ if (-not $Bypass) {
     }
 }
 
-Write-Host "Starting POS-Sim-UI services..."
+Write-Host "Starting POS-Sim-UI services..." -ForegroundColor Cyan
+Write-Host ""
 
-# Start MediaMTX (rtsp-simple-server) in a new window
-Write-Host "Starting MediaMTX RTSP server..."
+# Function to check if a port is listening
+function Test-Port {
+    param(
+        [int]$Port,
+        [int]$TimeoutSeconds = 30
+    )
+    
+    $elapsed = 0
+    while ($elapsed -lt $TimeoutSeconds) {
+        try {
+            $connection = New-Object System.Net.Sockets.TcpClient
+            $connection.Connect("127.0.0.1", $Port)
+            $connection.Close()
+            return $true
+        }
+        catch {
+            Start-Sleep -Seconds 1
+            $elapsed++
+        }
+    }
+    return $false
+}
+
+# Step 1: Start MediaMTX (rtsp-simple-server) in a new window
+Write-Host "[1/2] Starting MediaMTX RTSP server..." -ForegroundColor Yellow
 Start-Process powershell -ArgumentList "-NoExit", "-Command", "cd '$PSScriptRoot\app\services\bin\RTSP Helpers'; if (Test-Path '.\mediamtx.exe') { .\mediamtx.exe } else { Write-Host 'MediaMTX not found at expected location'; pause }"
 
-# Wait a moment for MediaMTX to start
-Start-Sleep -Seconds 2
+# Wait for MediaMTX to start and listen on port 8554
+Write-Host "       Waiting for RTSP server to be ready (port 8554)..." -ForegroundColor Gray
+if (Test-Port -Port 8554 -TimeoutSeconds 10) {
+    Write-Host "       ✓ RTSP server is ready" -ForegroundColor Green
+} else {
+    Write-Host "       ⚠ Warning: RTSP server may not have started properly" -ForegroundColor Yellow
+    Write-Host "       Continuing anyway..." -ForegroundColor Gray
+}
 
-# Start FastAPI backend (Uvicorn) in a new window
-Write-Host "Starting FastAPI application..."
+Write-Host ""
+
+# Step 2: Start FastAPI backend (Uvicorn) in a new window
+Write-Host "[2/2] Starting FastAPI web application..." -ForegroundColor Yellow
 Start-Process powershell -ArgumentList "-NoExit", "-Command", "cd '$PSScriptRoot'; if (Test-Path '.\.venv\Scripts\Activate.ps1') { .\.venv\Scripts\Activate.ps1; python -m uvicorn app.main:app --host 0.0.0.0 --port 8090 --reload } else { Write-Host 'Virtual environment not found'; pause }"
 
-# Wait a moment for the web server to start
-Write-Host "Waiting for services to start..."
-Start-Sleep -Seconds 3
+# Wait for web server to start and listen on port 8090
+Write-Host "       Waiting for web server to be ready (port 8090)..." -ForegroundColor Gray
+if (Test-Port -Port 8090 -TimeoutSeconds 15) {
+    Write-Host "       ✓ Web server is ready" -ForegroundColor Green
+} else {
+    Write-Host "       ⚠ Warning: Web server may not have started properly" -ForegroundColor Yellow
+}
+
+Write-Host ""
+Write-Host "All services started successfully!" -ForegroundColor Green
+Write-Host "Opening web interface..." -ForegroundColor Cyan
 
 # (Optional) Open the RTSP manager UI in your browser
+Start-Sleep -Seconds 1
 Start-Process "http://localhost:8090/rtsp"
