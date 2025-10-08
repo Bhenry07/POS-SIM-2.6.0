@@ -11,14 +11,17 @@ body {
 }
 
 .navbar-brand,
-.nav-link,
-.nav-link.active {
-  color: #fff !important;
+.navbar .nav-link,
+.navbar .nav-link.active {
+  color: #fff;
   font-weight: 600;
 }
 
-.nav-link.active,
-.nav-link:hover {
+.configTabs .nav-tabs {
+  color: #0d223a !important;
+}
+.navbar .nav-link.active,
+.navbar .nav-link:hover {
   color: #3c7de6 !important;
   text-shadow: none;
 }
@@ -109,6 +112,23 @@ h5 {
   font-size: 0.7rem;
   line-height: 1.2;
   border-radius: 0.2rem;
+}
+
+/* Clean Navigation Styling - Match Site Theme */
+#configTabs .nav-link {
+  color: #1a396b !important;
+  border-color: #dee2e6;
+}
+
+#configTabs .nav-link:hover {
+  color: #0d223a !important;
+  border-color: #1a396b;
+}
+
+#configTabs .nav-link.active {
+  color: #ffffff !important;
+  background-color: #1a396b !important;
+  border-color: #1a396b !important;
 }
 
 .stream-control-panel {

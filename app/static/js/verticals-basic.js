@@ -115,6 +115,12 @@ async function loadVerticals() {
 
     // Update status indicators after rendering
     await updateVerticalStatuses();
+
+    // Set up periodic status updates every 5 seconds
+    if (window.statusUpdateTimer) {
+      clearInterval(window.statusUpdateTimer);
+    }
+    window.statusUpdateTimer = setInterval(updateVerticalStatuses, 5000);
   } catch (error) {
     console.error("Error loading verticals:", error);
     showError("Failed to load verticals");
@@ -123,69 +129,83 @@ async function loadVerticals() {
 
 async function updateVerticalStatuses() {
   try {
-    // Get automation status
-    const statusResponse = await fetch("/api/automation/status");
-    if (!statusResponse.ok) {
-      console.warn("Could not fetch automation status");
-      return;
-    }
-
-    const automationStatus = await statusResponse.json();
-    console.log("Automation status:", automationStatus);
-
-    // Update each vertical's status
+    // Update each vertical's status using per-vertical endpoints
     for (const vertical of currentVerticals) {
       const verticalType = vertical.vertical_type;
 
-      // Check if this vertical has active tasks
-      const hasActiveTransactionTask = automationStatus.job_statuses.some(
-        (job) =>
-          job.task_type === "transaction" &&
-          job.schedule_name
-            .toLowerCase()
-            .includes(verticalType.toLowerCase()) &&
-          job.next_run_time
-      );
+      try {
+        // Get per-vertical stream status
+        console.log(`Fetching stream status for ${verticalType}...`);
+        const streamStatusResponse = await fetch(
+          `/api/verticals/${verticalType}/streams/status`
+        );
+        console.log(
+          `Response status for ${verticalType}:`,
+          streamStatusResponse.status
+        );
 
-      const hasActiveStreamTask = automationStatus.job_statuses.some(
-        (job) =>
-          job.task_type === "stream" &&
-          job.schedule_name
-            .toLowerCase()
-            .includes(verticalType.toLowerCase()) &&
-          job.next_run_time
-      );
+        if (streamStatusResponse.ok) {
+          const streamStatus = await streamStatusResponse.json();
+          console.log(`Stream status for ${verticalType}:`, streamStatus);
 
-      // Update data feed status
-      const dataFeedElement = document.getElementById(
-        `datafeed-status-${verticalType}`
-      );
-      if (dataFeedElement) {
-        if (hasActiveTransactionTask) {
-          dataFeedElement.innerHTML =
-            '<i class="bi bi-play-circle-fill"></i> Running';
-          dataFeedElement.className = "badge bg-success";
+          // Update data feed status based on automation status
+          const dataFeedElement = document.getElementById(
+            `datafeed-status-${verticalType}`
+          );
+          if (dataFeedElement) {
+            if (streamStatus.is_active && streamStatus.active_streams > 0) {
+              dataFeedElement.innerHTML =
+                '<i class="bi bi-play-circle-fill"></i> Running';
+              dataFeedElement.className = "badge bg-success";
+            } else {
+              dataFeedElement.innerHTML =
+                '<i class="bi bi-pause-circle"></i> Stopped';
+              dataFeedElement.className = "badge bg-secondary";
+            }
+          }
+
+          // Update RTSP status based on actual stream counts
+          const rtspElement = document.getElementById(
+            `rtsp-status-${verticalType}`
+          );
+          if (rtspElement) {
+            if (streamStatus.active_streams > 0) {
+              rtspElement.innerHTML = `<i class="bi bi-play-circle-fill"></i> Running (${streamStatus.active_streams}/${streamStatus.total_streams})`;
+              rtspElement.className = "badge bg-success";
+            } else {
+              rtspElement.innerHTML =
+                '<i class="bi bi-pause-circle"></i> Stopped';
+              rtspElement.className = "badge bg-secondary";
+            }
+          }
         } else {
-          dataFeedElement.innerHTML =
-            '<i class="bi bi-pause-circle"></i> Stopped';
-          dataFeedElement.className = "badge bg-secondary";
-        }
-      }
+          console.warn(
+            `Could not fetch stream status for ${verticalType}:`,
+            streamStatusResponse.status
+          );
 
-      // Update RTSP status (for now, assume same as data feed since they start together)
-      const rtspElement = document.getElementById(
-        `rtsp-status-${verticalType}`
-      );
-      if (rtspElement) {
-        // We could check MediaMTX status, but for now use same logic
-        if (hasActiveTransactionTask || hasActiveStreamTask) {
-          rtspElement.innerHTML =
-            '<i class="bi bi-play-circle-fill"></i> Running';
-          rtspElement.className = "badge bg-success";
-        } else {
-          rtspElement.innerHTML = '<i class="bi bi-pause-circle"></i> Stopped';
-          rtspElement.className = "badge bg-secondary";
+          // Fallback to stopped status if we can't get status
+          const dataFeedElement = document.getElementById(
+            `datafeed-status-${verticalType}`
+          );
+          const rtspElement = document.getElementById(
+            `rtsp-status-${verticalType}`
+          );
+
+          if (dataFeedElement) {
+            dataFeedElement.innerHTML =
+              '<i class="bi bi-pause-circle"></i> Stopped';
+            dataFeedElement.className = "badge bg-secondary";
+          }
+
+          if (rtspElement) {
+            rtspElement.innerHTML =
+              '<i class="bi bi-pause-circle"></i> Stopped';
+            rtspElement.className = "badge bg-secondary";
+          }
         }
+      } catch (error) {
+        console.error(`Error updating status for ${verticalType}:`, error);
       }
     }
   } catch (error) {
@@ -1259,10 +1279,13 @@ async function startVerticalFeeds(verticalType) {
 
     console.log(`Starting continuous feeds for ${verticalType}...`);
 
-    // Use new continuous feed manager
-    const response = await fetch(`/api/verticals/${verticalType}/feeds/start`, {
-      method: "POST",
-    });
+    // Use streams endpoint instead of broken feeds endpoint
+    const response = await fetch(
+      `/api/verticals/${verticalType}/streams/start`,
+      {
+        method: "POST",
+      }
+    );
 
     if (response.ok) {
       const result = await response.json();
@@ -1279,11 +1302,11 @@ async function startVerticalFeeds(verticalType) {
       startBtn.disabled = false;
 
       showSuccess(
-        `✓ ${verticalType.toUpperCase()} feeds started: ${
-          result.streams_started
-        } video streams, ${
-          result.terminals
-        } terminals sending transactions every ${result.frequency_seconds}s`
+        `✓ ${verticalType.toUpperCase()} streams started: ${
+          result.started_streams || result.streams_started
+        }/${
+          result.total_terminals || result.total_streams
+        } video streams active`
       );
     } else {
       const errorText = await response.text();
@@ -1328,10 +1351,13 @@ async function stopVerticalFeeds(verticalType) {
 
     console.log(`Stopping continuous feeds for ${verticalType}...`);
 
-    // Use new continuous feed manager
-    const response = await fetch(`/api/verticals/${verticalType}/feeds/stop`, {
-      method: "POST",
-    });
+    // Use streams endpoint instead of broken feeds endpoint
+    const response = await fetch(
+      `/api/verticals/${verticalType}/streams/stop`,
+      {
+        method: "POST",
+      }
+    );
 
     if (response.ok) {
       const result = await response.json();
@@ -1348,11 +1374,11 @@ async function stopVerticalFeeds(verticalType) {
       stopBtn.disabled = false;
 
       showSuccess(
-        `✓ ${verticalType.toUpperCase()} feeds stopped: ${
-          result.streams_stopped
-        } video streams stopped, ${
-          result.transactions_sent
-        } total transactions sent`
+        `✓ ${verticalType.toUpperCase()} streams stopped: ${
+          result.stopped_streams || result.streams_stopped
+        }/${
+          result.total_terminals || result.total_streams
+        } video streams stopped`
       );
     } else {
       const errorText = await response.text();
@@ -1952,62 +1978,268 @@ async function loadStreamGrid(verticalType) {
   const grid = document.getElementById(`streams-grid-${verticalType}`);
   if (!grid) return;
 
-  // Get stream range for this vertical
-  const streamRange = getStreamRange(verticalType);
+  try {
+    // Get actual terminal configuration for this vertical
+    const configResponse = await fetch(`/api/verticals/${verticalType}`);
+    if (!configResponse.ok) {
+      grid.innerHTML =
+        '<div class="text-center text-muted">Unable to load terminal configuration</div>';
+      return;
+    }
 
-  let streamHTML = "";
-  for (let i = streamRange.start; i <= streamRange.end; i++) {
-    const streamId = `stream${i}`;
-    streamHTML += `
-      <div class="col-4 mb-1">
-        <div class="card p-1 text-center" style="font-size: 0.7rem;">
-          <div class="d-flex justify-content-between align-items-center">
-            <small>S${i}</small>
-            <div class="badge bg-secondary" id="status-${streamId}">Off</div>
-          </div>
-          <div class="mt-1">
-            <button class="btn btn-success btn-xs me-1" onclick="startStream('${streamId}', '${verticalType}')">
-              <i class="bi bi-play"></i>
-            </button>
-            <button class="btn btn-danger btn-xs" onclick="stopStream('${streamId}', '${verticalType}')">
-              <i class="bi bi-stop"></i>
-            </button>
+    const verticalData = await configResponse.json();
+    const terminals = [];
+
+    // Extract all terminals from sites
+    if (verticalData.config && verticalData.config.sites) {
+      verticalData.config.sites.forEach((site) => {
+        site.terminals.forEach((terminal) => {
+          terminals.push({
+            id: terminal.terminal_id,
+            name: terminal.terminal_name || terminal.terminal_id,
+            rtsp_url: terminal.rtsp_url,
+            site: site.site_id,
+            operator: terminal.operator_name || "Unknown",
+          });
+        });
+      });
+    }
+
+    if (terminals.length === 0) {
+      grid.innerHTML =
+        '<div class="text-center text-muted">No terminals configured</div>';
+      return;
+    }
+
+    // Generate terminal-specific stream controls
+    let streamHTML = "";
+    terminals.forEach((terminal, index) => {
+      const shortId = terminal.id.replace(/[^a-zA-Z0-9]/g, ""); // Clean ID for DOM
+      streamHTML += `
+        <div class="col-6 mb-1">
+          <div class="card p-1 text-center" style="font-size: 0.7rem;">
+            <div class="d-flex justify-content-between align-items-center">
+              <small title="${terminal.name}">${terminal.id}</small>
+              <div class="badge bg-secondary" id="status-${shortId}">Off</div>
+            </div>
+            <div class="mt-1">
+              <button class="btn btn-success btn-xs me-1" onclick="startTerminalStream('${terminal.rtsp_url}', '${shortId}', '${verticalType}')" title="Start ${terminal.name}">
+                <i class="bi bi-play"></i>
+              </button>
+              <button class="btn btn-danger btn-xs" onclick="stopTerminalStream('${terminal.rtsp_url}', '${shortId}', '${verticalType}')" title="Stop ${terminal.name}">
+                <i class="bi bi-stop"></i>
+              </button>
+            </div>
+            <small class="text-muted" style="font-size: 0.6rem;">${terminal.site}</small>
           </div>
         </div>
-      </div>
-    `;
+      `;
+    });
+
+    grid.innerHTML = streamHTML;
+
+    // Check current stream status for actual terminals
+    await updateTerminalStreamStatuses(verticalType, terminals);
+  } catch (error) {
+    console.error("Error loading stream grid:", error);
+    grid.innerHTML =
+      '<div class="text-center text-danger">Error loading terminals</div>';
   }
-
-  grid.innerHTML = streamHTML;
-
-  // Check current stream status
-  await updateStreamStatuses(verticalType);
 }
 
-function getStreamRange(verticalType) {
-  switch (verticalType.toLowerCase()) {
-    case "banking":
-      return { start: 1, end: 5 };
-    case "qsr":
-      return { start: 6, end: 10 };
-    case "retail":
-      return { start: 11, end: 15 };
-    default:
-      return { start: 1, end: 5 };
+// Terminal-specific stream control functions
+async function startTerminalStream(rtspUrl, terminalShortId, verticalType) {
+  try {
+    console.log(`Starting terminal stream: ${rtspUrl}`);
+
+    // Get vertical config to determine video file
+    const configResponse = await fetch(`/api/verticals/${verticalType}`);
+    let videoFile = "default_video.mp4"; // fallback
+
+    if (configResponse.ok) {
+      const verticalData = await configResponse.json();
+      // Find the terminal and its video file
+      if (verticalData.config && verticalData.config.sites) {
+        for (const site of verticalData.config.sites) {
+          for (const terminal of site.terminals) {
+            if (terminal.rtsp_url === rtspUrl && terminal.video_file) {
+              videoFile = terminal.video_file;
+              break;
+            }
+          }
+        }
+      }
+    }
+
+    const response = await fetch(
+      `/api/rtsp/streams/start?video=${encodeURIComponent(
+        videoFile
+      )}&url=${encodeURIComponent(rtspUrl)}`,
+      { method: "POST" }
+    );
+
+    if (response.ok) {
+      const result = await response.json();
+      console.log(`Terminal stream started:`, result);
+
+      const statusBadge = document.getElementById(`status-${terminalShortId}`);
+      if (statusBadge) {
+        statusBadge.className = "badge bg-success";
+        statusBadge.textContent = "On";
+      }
+
+      showSuccess(`Stream started for terminal`);
+
+      // Update overall vertical status
+      setTimeout(updateVerticalStatuses, 1000);
+    } else {
+      throw new Error(`Failed to start stream: ${response.status}`);
+    }
+  } catch (error) {
+    console.error("Error starting terminal stream:", error);
+    const statusBadge = document.getElementById(`status-${terminalShortId}`);
+    if (statusBadge) {
+      statusBadge.className = "badge bg-danger";
+      statusBadge.textContent = "Error";
+    }
+    showError(`Failed to start terminal stream: ${error.message}`);
+  }
+}
+
+async function stopTerminalStream(rtspUrl, terminalShortId, verticalType) {
+  try {
+    console.log(`Stopping terminal stream: ${rtspUrl}`);
+
+    const response = await fetch(
+      `/api/rtsp/streams/stop?url=${encodeURIComponent(rtspUrl)}`,
+      { method: "POST" }
+    );
+
+    if (response.ok) {
+      const result = await response.json();
+      console.log(`Terminal stream stopped:`, result);
+
+      const statusBadge = document.getElementById(`status-${terminalShortId}`);
+      if (statusBadge) {
+        statusBadge.className = "badge bg-secondary";
+        statusBadge.textContent = "Off";
+      }
+
+      showSuccess(`Stream stopped for terminal`);
+
+      // Update overall vertical status
+      setTimeout(updateVerticalStatuses, 1000);
+    } else {
+      throw new Error(`Failed to stop stream: ${response.status}`);
+    }
+  } catch (error) {
+    console.error("Error stopping terminal stream:", error);
+    const statusBadge = document.getElementById(`status-${terminalShortId}`);
+    if (statusBadge) {
+      statusBadge.className = "badge bg-danger";
+      statusBadge.textContent = "Error";
+    }
+    showError(`Failed to stop terminal stream: ${error.message}`);
+  }
+}
+
+async function updateTerminalStreamStatuses(verticalType, terminals) {
+  try {
+    // Get vertical-specific stream status
+    const response = await fetch(
+      `/api/verticals/${verticalType}/streams/status`
+    );
+    if (!response.ok) return;
+
+    const statusData = await response.json();
+
+    // Update each terminal's status badge
+    terminals.forEach((terminal) => {
+      const shortId = terminal.id.replace(/[^a-zA-Z0-9]/g, "");
+      const statusBadge = document.getElementById(`status-${shortId}`);
+
+      if (statusBadge && statusData.terminal_status) {
+        const terminalStatus = statusData.terminal_status.find(
+          (ts) => ts.rtsp_url === terminal.rtsp_url
+        );
+
+        if (terminalStatus && terminalStatus.is_streaming) {
+          statusBadge.className = "badge bg-success";
+          statusBadge.textContent = "On";
+        } else {
+          statusBadge.className = "badge bg-secondary";
+          statusBadge.textContent = "Off";
+        }
+      }
+    });
+  } catch (error) {
+    console.error("Error updating terminal stream statuses:", error);
   }
 }
 
 async function startAllStreams(verticalType) {
-  const range = getStreamRange(verticalType);
-  for (let i = range.start; i <= range.end; i++) {
-    await startStream(`stream${i}`, verticalType);
+  try {
+    console.log(`Starting all streams for ${verticalType}...`);
+    const response = await fetch(
+      `/api/verticals/${verticalType}/streams/start`,
+      {
+        method: "POST",
+      }
+    );
+
+    if (response.ok) {
+      const result = await response.json();
+      console.log(`All streams started for ${verticalType}:`, result);
+      showSuccess(
+        `Started ${result.streams_started}/${result.total_streams} streams for ${verticalType}`
+      );
+
+      // Refresh the stream grid and status
+      setTimeout(() => {
+        loadStreamGrid(verticalType);
+        updateVerticalStatuses();
+      }, 1000);
+    } else {
+      const errorText = await response.text();
+      throw new Error(
+        `Failed to start streams: ${response.status} - ${errorText}`
+      );
+    }
+  } catch (error) {
+    console.error(`Error starting all streams for ${verticalType}:`, error);
+    showError(`Failed to start ${verticalType} streams: ${error.message}`);
   }
 }
 
 async function stopAllStreams(verticalType) {
-  const range = getStreamRange(verticalType);
-  for (let i = range.start; i <= range.end; i++) {
-    await stopStream(`stream${i}`, verticalType);
+  try {
+    console.log(`Stopping all streams for ${verticalType}...`);
+    const response = await fetch(
+      `/api/verticals/${verticalType}/streams/stop`,
+      {
+        method: "POST",
+      }
+    );
+
+    if (response.ok) {
+      const result = await response.json();
+      console.log(`All streams stopped for ${verticalType}:`, result);
+      showSuccess(`Stopped streams for ${verticalType}`);
+
+      // Refresh the stream grid and status
+      setTimeout(() => {
+        loadStreamGrid(verticalType);
+        updateVerticalStatuses();
+      }, 1000);
+    } else {
+      const errorText = await response.text();
+      throw new Error(
+        `Failed to stop streams: ${response.status} - ${errorText}`
+      );
+    }
+  } catch (error) {
+    console.error(`Error stopping all streams for ${verticalType}:`, error);
+    showError(`Failed to stop ${verticalType} streams: ${error.message}`);
   }
 }
 
@@ -2095,44 +2327,5 @@ async function stopStream(streamId, verticalType) {
       statusBadge.textContent = "Error";
     }
     showError(`Failed to stop ${streamId}: ${error.message}`);
-  }
-}
-
-async function updateStreamStatuses(verticalType) {
-  try {
-    const response = await fetch("/api/rtsp/streams");
-    if (!response.ok) return;
-
-    const data = await response.json();
-    const activeStreams = data.streams || [];
-    const range = getStreamRange(verticalType);
-    // Fetch config to determine RTSP port
-    let port = 8554;
-    try {
-      const cfgResp = await fetch(`/api/verticals/${verticalType}`);
-      if (cfgResp.ok) {
-        const cfg = await cfgResp.json();
-        port = cfg?.config?.base_rtsp_port || 8554;
-      }
-    } catch (_) {}
-    const host = window.location.hostname || "127.0.0.1";
-
-    for (let i = range.start; i <= range.end; i++) {
-      const streamUrl = `rtsp://${host}:${port}/stream${i}`;
-      const isActive = activeStreams.some((stream) => stream.url === streamUrl);
-      const statusBadge = document.getElementById(`status-stream${i}`);
-
-      if (statusBadge) {
-        if (isActive) {
-          statusBadge.className = "badge bg-success";
-          statusBadge.textContent = "On";
-        } else {
-          statusBadge.className = "badge bg-secondary";
-          statusBadge.textContent = "Off";
-        }
-      }
-    }
-  } catch (error) {
-    console.error("Error updating stream statuses:", error);
   }
 }

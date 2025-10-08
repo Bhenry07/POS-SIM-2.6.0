@@ -1,7 +1,7 @@
 {
   "vertical_type": "retail",
   "chain_name": "FootLocker",
-  "base_rtsp_port": 8556,
+  "base_rtsp_port": 8554,
   "sites": [
     {
       "site_id": "FL001",
@@ -12,19 +12,23 @@
           "terminal_id": "FL001_Register1",
           "terminal_name": "Main Register",
           "camera_id": "cam_fl001_reg1",
-          "rtsp_url": "rtsp://127.0.0.1:8556/retail/fl001_reg1",
-          "rtsp_port": 8556,
+          "rtsp_url": "rtsp://127.0.0.1:8554/retail/fl001_reg1",
+          "rtsp_port": 8554,
           "operator_id": "101",
-          "operator_name": "Ashley Chen"
+          "operator_name": "Ashley Chen",
+          "terminal_type": "Register",
+          "video_file": "WEN0267-POS 1 & 2-WEN0267-20250911.080818-20250911.080911.mp4"
         },
         {
           "terminal_id": "FL001_Register2",
           "terminal_name": "Express Register",
           "camera_id": "cam_fl001_reg2",
-          "rtsp_url": "rtsp://127.0.0.1:8556/retail/fl001_reg2",
-          "rtsp_port": 8556,
+          "rtsp_url": "rtsp://127.0.0.1:8554/retail/fl001_reg2",
+          "rtsp_port": 8554,
           "operator_id": "102",
-          "operator_name": "Marcus Johnson"
+          "operator_name": "Marcus Johnson",
+          "terminal_type": "Register",
+          "video_file": "WEN0267-POS 1 & 2-WEN0267-20250911.080818-20250911.080911.mp4"
         }
       ],
       "timezone": "America/New_York"
@@ -38,19 +42,23 @@
           "terminal_id": "FL002_Register1",
           "terminal_name": "Main Register",
           "camera_id": "cam_fl002_reg1",
-          "rtsp_url": "rtsp://127.0.0.1:8556/retail/fl002_reg1",
-          "rtsp_port": 8556,
+          "rtsp_url": "rtsp://127.0.0.1:8554/retail/fl002_reg1",
+          "rtsp_port": 8554,
           "operator_id": "201",
-          "operator_name": "Jennifer Lopez"
+          "operator_name": "Jennifer Lopez",
+          "terminal_type": "Register",
+          "video_file": "WEN0267-POS 1 & 2-WEN0267-20250911.080818-20250911.080911.mp4"
         },
         {
           "terminal_id": "FL002_Register2",
           "terminal_name": "Customer Service",
           "camera_id": "cam_fl002_reg2",
-          "rtsp_url": "rtsp://127.0.0.1:8556/retail/fl002_reg2",
-          "rtsp_port": 8556,
+          "rtsp_url": "rtsp://127.0.0.1:8554/retail/fl002_reg2",
+          "rtsp_port": 8554,
           "operator_id": "202",
-          "operator_name": "David Kim"
+          "operator_name": "David Kim",
+          "terminal_type": "Register",
+          "video_file": "WEN0267-POS 1 & 2-WEN0267-20250911.080818-20250911.080911.mp4"
         }
       ],
       "timezone": "America/New_York"
@@ -64,19 +72,23 @@
           "terminal_id": "FL003_Register1",
           "terminal_name": "Airport Register 1",
           "camera_id": "cam_fl003_reg1",
-          "rtsp_url": "rtsp://127.0.0.1:8556/retail/fl003_reg1",
-          "rtsp_port": 8556,
+          "rtsp_url": "rtsp://127.0.0.1:8554/retail/fl003_reg1",
+          "rtsp_port": 8554,
           "operator_id": "301",
-          "operator_name": "Sofia Rodriguez"
+          "operator_name": "Sofia Rodriguez",
+          "terminal_type": "Register",
+          "video_file": "WEN0267-POS 1 & 2-WEN0267-20250911.080818-20250911.080911.mp4"
         },
         {
           "terminal_id": "FL003_Register2",
           "terminal_name": "Airport Register 2",
           "camera_id": "cam_fl003_reg2",
-          "rtsp_url": "rtsp://127.0.0.1:8556/retail/fl003_reg2",
-          "rtsp_port": 8556,
+          "rtsp_url": "rtsp://127.0.0.1:8554/retail/fl003_reg2",
+          "rtsp_port": 8554,
           "operator_id": "302",
-          "operator_name": "Tyler Brown"
+          "operator_name": "Tyler Brown",
+          "terminal_type": "Register",
+          "video_file": "WEN0267-POS 1 & 2-WEN0267-20250911.080818-20250911.080911.mp4"
         }
       ],
       "timezone": "America/New_York"
@@ -160,5 +172,113 @@
     "max_items_per_transaction": 4,
     "peak_hours": [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20],
     "peak_frequency_multiplier": 1.8
+  },
+  "transaction_control": {
+    "enabled": true,
+    "destination": {
+      "host": "192.168.1.53",
+      "port": 1003,
+      "protocol": "TCP",
+      "format": "JSON",
+      "endpoint": "/api/transactions"
+    },
+    "frequency": {
+      "base_seconds": 60,
+      "peak_multiplier": 1.8,
+      "randomization": 0.2
+    },
+    "data_payload": {
+      "include_customer_data": true,
+      "include_employee_data": true,
+      "include_item_details": true,
+      "include_payment_method": true,
+      "include_timestamps": true,
+      "include_location_data": true,
+      "custom_fields": {}
+    },
+    "simulation_modes": {
+      "normal_operations": true,
+      "high_volume": false,
+      "system_stress": false
+    }
+  },
+  "bad_actors": {
+    "enabled": true,
+    "profiles": [
+      {
+        "id": "employee_theft_001",
+        "name": "Employee Discount Abuse",
+        "type": "employee",
+        "active": false,
+        "description": "Employee applying excessive discounts to personal purchases",
+        "behavior_patterns": {
+          "frequency": "daily",
+          "triggers": ["shift_start", "break_time", "shift_end"],
+          "transaction_modifications": {
+            "apply_unauthorized_discounts": {
+              "enabled": true,
+              "discount_range": [50, 90],
+              "target_items": ["high_value", "electronics"]
+            },
+            "void_transactions": {
+              "enabled": false,
+              "frequency": "rare"
+            },
+            "cash_handling": {
+              "enabled": false,
+              "shortage_amounts": [10, 50]
+            }
+          }
+        },
+        "detection_difficulty": "medium",
+        "assigned_terminals": ["FL001_Register1"],
+        "assigned_employees": ["101"],
+        "schedule": {
+          "days_of_week": ["monday", "wednesday", "friday"],
+          "time_ranges": [
+            ["14:00", "16:00"],
+            ["18:00", "20:00"]
+          ]
+        }
+      },
+      {
+        "id": "customer_fraud_001",
+        "name": "Return Fraud Scheme",
+        "type": "customer",
+        "active": false,
+        "description": "Customer attempting fraudulent returns with fake receipts",
+        "behavior_patterns": {
+          "frequency": "weekly",
+          "triggers": ["peak_hours"],
+          "transaction_modifications": {
+            "fraudulent_returns": {
+              "enabled": true,
+              "return_amounts": [100, 500],
+              "fake_receipt_probability": 0.8,
+              "target_items": ["clothing", "accessories"]
+            },
+            "payment_disputes": {
+              "enabled": true,
+              "chargeback_probability": 0.3
+            }
+          }
+        },
+        "detection_difficulty": "hard",
+        "assigned_terminals": ["FL002_Register1", "FL003_Register1"],
+        "schedule": {
+          "days_of_week": ["saturday", "sunday"],
+          "time_ranges": [["12:00", "18:00"]]
+        }
+      }
+    ],
+    "global_settings": {
+      "detection_alerts": true,
+      "audit_logging": true,
+      "escalation_thresholds": {
+        "single_transaction": 500,
+        "daily_total": 2000,
+        "weekly_pattern": 5000
+      }
+    }
   }
 }

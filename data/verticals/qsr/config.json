@@ -15,7 +15,9 @@
           "rtsp_url": "rtsp://127.0.0.1:8554/qsr/fb001_reg1",
           "rtsp_port": 8554,
           "operator_id": "001",
-          "operator_name": "John Smith"
+          "operator_name": "John Smith",
+          "terminal_type": "Register",
+          "video_file": "BK12355-POS-1-BK12355-20250911.100112-20250911.100205.mp4"
         },
         {
           "terminal_id": "FB001_Register2",
@@ -24,7 +26,9 @@
           "rtsp_url": "rtsp://127.0.0.1:8554/qsr/fb001_reg2",
           "rtsp_port": 8554,
           "operator_id": "002",
-          "operator_name": "Jane Doe"
+          "operator_name": "Jane Doe",
+          "terminal_type": "Register",
+          "video_file": "BK12355-POS-1-BK12355-20250911.100112-20250911.100205.mp4"
         }
       ],
       "timezone": "America/New_York"
@@ -41,7 +45,9 @@
           "rtsp_url": "rtsp://127.0.0.1:8554/qsr/fb002_reg1",
           "rtsp_port": 8554,
           "operator_id": "003",
-          "operator_name": "Mike Johnson"
+          "operator_name": "Mike Johnson",
+          "terminal_type": "Register",
+          "video_file": "BK12355-POS-1-BK12355-20250911.100112-20250911.100205.mp4"
         },
         {
           "terminal_id": "FB002_Register2",
@@ -50,7 +56,9 @@
           "rtsp_url": "rtsp://127.0.0.1:8554/qsr/fb002_reg2",
           "rtsp_port": 8554,
           "operator_id": "004",
-          "operator_name": "Sarah Wilson"
+          "operator_name": "Sarah Wilson",
+          "terminal_type": "Register",
+          "video_file": "BK12355-POS-1-BK12355-20250911.100112-20250911.100205.mp4"
         }
       ],
       "timezone": "America/New_York"

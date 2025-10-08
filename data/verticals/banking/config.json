@@ -12,31 +12,34 @@
           "terminal_id": "FNB001_Teller1",
           "terminal_name": "Teller Window 1",
           "camera_id": "cam_fnb001_tel1",
-          "rtsp_url": "rtsp://127.0.0.1:8554/fnb001_tel1",
+          "rtsp_url": "rtsp://127.0.0.1:8554/banking/fnb001_tel1",
           "rtsp_port": 8554,
           "operator_id": "T001",
           "operator_name": "Maria Gonzalez",
-          "terminal_type": "Teller"
+          "terminal_type": "Teller",
+          "video_file": "UE5 TEST CAM-mn-at2438a220-20250824.142748-20250824.143407.mp4"
         },
         {
           "terminal_id": "FNB001_Teller2",
           "terminal_name": "Teller Window 2",
           "camera_id": "cam_fnb001_tel2",
-          "rtsp_url": "rtsp://127.0.0.1:8554/fnb001_tel2",
+          "rtsp_url": "rtsp://127.0.0.1:8554/banking/fnb001_tel2",
           "rtsp_port": 8554,
           "operator_id": "T002",
           "operator_name": "Robert Chen",
-          "terminal_type": "Teller"
+          "terminal_type": "Teller",
+          "video_file": "Break Room-Banking_CEC_GH-20150222.090414-20150222.092347.mp4"
         },
         {
           "terminal_id": "FNB001_ATM1",
           "terminal_name": "Lobby ATM",
           "camera_id": "cam_fnb001_atm1",
-          "rtsp_url": "rtsp://127.0.0.1:8554/fnb001_atm1",
+          "rtsp_url": "rtsp://127.0.0.1:8554/banking/fnb001_atm1",
           "rtsp_port": 8554,
           "operator_id": "ATM001",
           "operator_name": "Automated System",
-          "terminal_type": "ATM"
+          "terminal_type": "ATM",
+          "video_file": "Break Room-Banking_CEC_GH-20150222.083703-20150222.085213.mp4"
         }
       ],
       "timezone": "America/New_York",
@@ -51,31 +54,34 @@
           "terminal_id": "FNB002_Teller1",
           "terminal_name": "Teller Window 1",
           "camera_id": "cam_fnb002_tel1",
-          "rtsp_url": "rtsp://127.0.0.1:8554/fnb002_tel1",
+          "rtsp_url": "rtsp://127.0.0.1:8554/banking/fnb002_tel1",
           "rtsp_port": 8554,
           "operator_id": "T003",
           "operator_name": "Jennifer Smith",
-          "terminal_type": "Teller"
+          "terminal_type": "Teller",
+          "video_file": "UE5 TEST CAM-mn-at2438a220-20250824.142748-20250824.143407.mp4"
         },
         {
           "terminal_id": "FNB002_Teller2",
           "terminal_name": "Business Teller",
           "camera_id": "cam_fnb002_tel2",
-          "rtsp_url": "rtsp://127.0.0.1:8555/fnb002_tel2",
-          "rtsp_port": 8555,
+          "rtsp_url": "rtsp://127.0.0.1:8554/banking/fnb002_tel2",
+          "rtsp_port": 8554,
           "operator_id": "T004",
           "operator_name": "David Johnson",
-          "terminal_type": "Teller"
+          "terminal_type": "Teller",
+          "video_file": "Break Room-Banking_CEC_GH-20150222.085422-20150222.090307.mp4"
         },
         {
           "terminal_id": "FNB002_ATM1",
           "terminal_name": "Drive-Through ATM",
           "camera_id": "cam_fnb002_atm1",
-          "rtsp_url": "rtsp://127.0.0.1:8554/fnb002_atm1",
+          "rtsp_url": "rtsp://127.0.0.1:8554/banking/fnb002_atm1",
           "rtsp_port": 8554,
           "operator_id": "ATM002",
           "operator_name": "Automated System",
-          "terminal_type": "ATM"
+          "terminal_type": "ATM",
+          "video_file": "131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037.mp4"
         }
       ],
       "timezone": "America/New_York",
@@ -125,7 +131,8 @@
   "supports_employee_discount": false,
   "employee_discount_percent": 0,
   "supports_loyalty": false,
-  "target_host": "192.168.1.58",
+  "automation_settings": null,
+  "target_host": "192.168.1.53",
   "target_port": 1003,
   "target_proto": "TCP",
   "message_format": "TEXT",

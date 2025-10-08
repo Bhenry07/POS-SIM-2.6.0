@@ -1,9 +1,15 @@
-﻿# Ignore video files but keep the videos directory
-videos/*.mp4
-videos/*.avi
-videos/*.mkv
-videos/*.mov
-videos/*.wmv
+﻿# Ignore video files everywhere - exclude from version control due to size
+*.mp4
+*.avi
+*.mkv
+*.mov
+*.wmv
+*.flv
+*.webm
+videos/
+**/videos/
+data/verticals/*/videos/
+POS-Trigger-Monitor-Production/videos/
 
 # Python
 __pycache__/

@@ -5,6 +5,8 @@ from typing import Dict, Any, List
 from app.services.vertical_manager import vertical_manager
 from app.utils.logger import get_logger
 from pathlib import Path
+import os
+import json
 
 router = APIRouter(prefix="/api/verticals", tags=["verticals"])
 logger = get_logger("verticals_api")
@@ -232,6 +234,42 @@ async def upload_vertical_video(vertical_type: str, file: UploadFile = File(...)
         logger.error(f"Error uploading video: {e}")
         raise HTTPException(500, f"Failed to upload video for {vertical_type}")
 
+@router.post("/{vertical_type}/videos/multiple")
+async def upload_multiple_vertical_videos(vertical_type: str, files: list[UploadFile] = File(...)):
+    """Upload multiple videos into data/verticals/<type>/videos."""
+    try:
+        videos_dir = vertical_manager.verticals_dir / vertical_type / "videos"
+        videos_dir.mkdir(parents=True, exist_ok=True)
+        
+        uploaded_files = []
+        failed_files = []
+        
+        for file in files:
+            try:
+                dest = videos_dir / file.filename
+                # Save file in chunks
+                with dest.open("wb") as f:
+                    while True:
+                        chunk = await file.read(1024 * 1024)
+                        if not chunk:
+                            break
+                        f.write(chunk)
+                uploaded_files.append(file.filename)
+            except Exception as e:
+                logger.error(f"Error uploading video {file.filename}: {e}")
+                failed_files.append({"filename": file.filename, "error": str(e)})
+        
+        return {
+            "message": "upload_complete",
+            "uploaded_count": len(uploaded_files),
+            "failed_count": len(failed_files),
+            "uploaded_files": uploaded_files,
+            "failed_files": failed_files
+        }
+    except Exception as e:
+        logger.error(f"Error uploading videos: {e}")
+        raise HTTPException(500, f"Failed to upload videos for {vertical_type}")
+
 @router.delete("/{vertical_type}/videos/{filename}")
 async def delete_vertical_video(vertical_type: str, filename: str):
     """Delete a video from data/verticals/<type>/videos."""
@@ -261,3 +299,149 @@ async def update_vertical_catalog(vertical_type: str, catalog_data: Dict[str, An
     except Exception as e:
         logger.error(f"Error updating vertical catalog: {e}")
         raise HTTPException(500, f"Failed to update catalog for {vertical_type}")
+
+@router.post("/test-transaction-connection")
+async def test_transaction_connection(connection_data: Dict[str, Any]):
+    """Test a transaction destination connection and send test message"""
+    try:
+        host = connection_data.get("host", "127.0.0.1")
+        port = int(connection_data.get("port", 8080))
+        protocol = connection_data.get("protocol", "TCP")
+        endpoint = connection_data.get("endpoint", "/api/transactions")
+        vertical_type = connection_data.get("vertical_type", "Unknown")
+        
+        import socket
+        import time
+        import json
+        from datetime import datetime
+        
+        if protocol.upper() in ["TCP", "HTTP", "HTTPS"]:
+            # Test TCP connection
+            sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+            sock.settimeout(5.0)
+            try:
+                result = sock.connect_ex((host, port))
+                if result == 0:
+                    # Send test message after successful connection
+                    test_message = f"{vertical_type.title()} Transaction Test successful - {datetime.now().isoformat()}"
+                    
+                    if protocol.upper() == "TCP":
+                        # Send raw TCP message
+                        sock.send(test_message.encode('utf-8'))
+                    else:
+                        # For HTTP/HTTPS, send as JSON payload
+                        test_payload = {
+                            "test": True,
+                            "message": test_message,
+                            "vertical_type": vertical_type,
+                            "timestamp": datetime.now().isoformat(),
+                            "source": "POS-Sim-UI"
+                        }
+                        json_data = json.dumps(test_payload).encode('utf-8')
+                        
+                        # Send HTTP POST request
+                        http_request = f"POST {endpoint} HTTP/1.1\r\n"
+                        http_request += f"Host: {host}:{port}\r\n"
+                        http_request += "Content-Type: application/json\r\n"
+                        http_request += f"Content-Length: {len(json_data)}\r\n"
+                        http_request += "Connection: close\r\n\r\n"
+                        
+                        sock.send(http_request.encode('utf-8'))
+                        sock.send(json_data)
+                    
+                    return {
+                        "success": True,
+                        "message": f"Successfully connected to {host}:{port} and sent test message",
+                        "test_message": test_message,
+                        "protocol": protocol,
+                        "response_time_ms": 50  # Simulated
+                    }
+                else:
+                    raise ConnectionError(f"Cannot connect to {host}:{port}")
+            finally:
+                sock.close()
+        elif protocol.upper() == "UDP":
+            # Test UDP connection (send a test packet)
+            sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+            sock.settimeout(5.0)
+            try:
+                test_message = f"{vertical_type.title()} Transaction Test successful - {datetime.now().isoformat()}"
+                sock.sendto(test_message.encode('utf-8'), (host, port))
+                return {
+                    "success": True,
+                    "message": f"Test message sent to {host}:{port} via UDP",
+                    "test_message": test_message,
+                    "protocol": protocol
+                }
+            finally:
+                sock.close()
+        else:
+            raise ValueError(f"Unsupported protocol: {protocol}")
+            
+    except Exception as e:
+        logger.error(f"Transaction connection test failed: {e}")
+        raise HTTPException(400, f"Connection test failed: {str(e)}")
+
+@router.put("/{vertical_type}/transaction-control")
+async def update_transaction_control(vertical_type: str, transaction_control: Dict[str, Any]):
+    """Update transaction control settings for a vertical"""
+    try:
+        # Validate vertical type
+        if vertical_type not in ["banking", "qsr", "retail"]:
+            raise HTTPException(400, "Invalid vertical type")
+        
+        config_path = os.path.join("data", "verticals", vertical_type, "config.json")
+        
+        # Read existing config
+        if not os.path.exists(config_path):
+            raise HTTPException(404, f"Config file not found for {vertical_type}")
+        
+        with open(config_path, 'r') as f:
+            config = json.load(f)
+        
+        # Update transaction control section
+        config["transaction_control"] = transaction_control
+        
+        # Save updated config
+        with open(config_path, 'w') as f:
+            json.dump(config, f, indent=2)
+        
+        logger.info(f"Updated transaction control settings for {vertical_type}")
+        return {"message": "Transaction control settings updated successfully", "vertical_type": vertical_type}
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error updating transaction control: {e}")
+        raise HTTPException(500, f"Failed to update transaction control for {vertical_type}")
+
+@router.put("/{vertical_type}/bad-actors")
+async def update_bad_actors(vertical_type: str, bad_actors: Dict[str, Any]):
+    """Update bad actors configuration for a vertical"""
+    try:
+        # Validate vertical type
+        if vertical_type not in ["banking", "qsr", "retail"]:
+            raise HTTPException(400, "Invalid vertical type")
+        
+        config_path = os.path.join("data", "verticals", vertical_type, "config.json")
+        
+        # Read existing config
+        if not os.path.exists(config_path):
+            raise HTTPException(404, f"Config file not found for {vertical_type}")
+        
+        with open(config_path, 'r') as f:
+            config = json.load(f)
+        
+        # Update bad actors section
+        config["bad_actors"] = bad_actors
+        
+        # Save updated config
+        with open(config_path, 'w') as f:
+            json.dump(config, f, indent=2)
+        
+        logger.info(f"Updated bad actors configuration for {vertical_type}")
+        return {"message": "Bad actors configuration updated successfully", "vertical_type": vertical_type}
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error updating bad actors: {e}")
+        raise HTTPException(500, f"Failed to update bad actors for {vertical_type}")
