@@ -94,12 +94,7 @@
     "transfers": 0.2,
     "balance_inquiries": 0.15
   },
-  "payment_methods": [
-    "cash",
-    "check",
-    "debit_card",
-    "credit_card"
-  ],
+  "payment_methods": ["cash", "check", "debit_card", "credit_card"],
   "item_categories": [
     "account_fees",
     "transfer_fees",
@@ -112,18 +107,9 @@
   ],
   "average_transaction_value": 850,
   "peak_hours": [
-    [
-      9,
-      11
-    ],
-    [
-      12,
-      14
-    ],
-    [
-      16,
-      17
-    ]
+    [9, 11],
+    [12, 14],
+    [16, 17]
   ],
   "customer_flow_multiplier": 0.8,
   "supports_returns": false,
@@ -131,7 +117,161 @@
   "supports_employee_discount": false,
   "employee_discount_percent": 0,
   "supports_loyalty": false,
-  "automation_settings": null,
+  "automation_settings": {
+    "transaction_frequency_seconds": 420,
+    "video_file": "Break Room-Banking_CEC_GH-20150222.090414-20150222.092347.mp4",
+    "fallback_video": "UE5 TEST CAM-mn-at2438a220-20250824.142748-20250824.143407.mp4",
+    "min_items_per_transaction": 1,
+    "max_items_per_transaction": 2,
+    "peak_hours": [9, 10, 11, 12, 13, 14, 16, 17],
+    "peak_frequency_multiplier": 1
+  },
+  "transaction_control": {
+    "enabled": true,
+    "destination": {
+      "host": "192.168.1.53",
+      "port": 1003,
+      "protocol": "TCP",
+      "format": "JSON",
+      "endpoint": "/api/transactions"
+    },
+    "frequency": {
+      "base_seconds": 420,
+      "peak_multiplier": 1.0,
+      "randomization": 0.2
+    },
+    "data_payload": {
+      "include_customer_data": true,
+      "include_employee_data": true,
+      "include_item_details": true,
+      "include_payment_method": true,
+      "include_timestamps": true,
+      "include_location_data": true,
+      "custom_fields": {}
+    },
+    "simulation_modes": {
+      "normal_operations": true,
+      "high_volume": false,
+      "system_stress": false
+    },
+    "terminal_control": {
+      "FNB001_Teller1": {
+        "enabled": true,
+        "frequency_override": null,
+        "schedule": {
+          "days_of_week": [1, 2, 3, 4, 5],
+          "start_time": "09:00",
+          "end_time": "17:00"
+        }
+      },
+      "FNB001_Teller2": {
+        "enabled": true,
+        "frequency_override": null,
+        "schedule": {
+          "days_of_week": [1, 2, 3, 4, 5],
+          "start_time": "09:00",
+          "end_time": "17:00"
+        }
+      },
+      "FNB001_ATM1": {
+        "enabled": true,
+        "frequency_override": 300,
+        "schedule": {
+          "days_of_week": [1, 2, 3, 4, 5, 6, 7],
+          "start_time": "00:00",
+          "end_time": "23:59"
+        }
+      },
+      "FNB002_Teller1": {
+        "enabled": true,
+        "frequency_override": null,
+        "schedule": {
+          "days_of_week": [1, 2, 3, 4, 5],
+          "start_time": "09:00",
+          "end_time": "17:00"
+        }
+      },
+      "FNB002_Teller2": {
+        "enabled": true,
+        "frequency_override": null,
+        "schedule": {
+          "days_of_week": [1, 2, 3, 4, 5],
+          "start_time": "09:00",
+          "end_time": "17:00"
+        }
+      },
+      "FNB002_ATM1": {
+        "enabled": true,
+        "frequency_override": 300,
+        "schedule": {
+          "days_of_week": [1, 2, 3, 4, 5, 6, 7],
+          "start_time": "00:00",
+          "end_time": "23:59"
+        }
+      }
+    }
+  },
+  "bad_actors": {
+    "enabled": true,
+    "profiles": [
+      {
+        "id": "employee_fraud_001",
+        "name": "Teller Fraud - Unauthorized Transfers",
+        "type": "employee",
+        "active": false,
+        "description": "Teller performing unauthorized transfers to personal accounts",
+        "behavior_patterns": {
+          "frequency": "weekly",
+          "triggers": ["end_of_shift", "low_supervision"],
+          "transaction_modifications": {
+            "unauthorized_transfers": {
+              "enabled": true,
+              "transfer_amounts": [500, 2000],
+              "target_accounts": ["personal", "family"]
+            },
+            "account_manipulation": {
+              "enabled": true,
+              "balance_alterations": true
+            }
+          }
+        },
+        "detection_difficulty": "high",
+        "assigned_terminals": ["FNB001_Teller1", "FNB002_Teller1"],
+        "assigned_employees": ["T001", "T003"],
+        "schedule": {
+          "days_of_week": ["friday"],
+          "time_ranges": [["16:30", "17:00"]]
+        }
+      },
+      {
+        "id": "customer_fraud_001",
+        "name": "ATM Skimming Operation",
+        "type": "customer",
+        "active": false,
+        "description": "Customer installing skimming devices on ATMs",
+        "behavior_patterns": {
+          "frequency": "monthly",
+          "triggers": ["low_traffic_hours"],
+          "transaction_modifications": {
+            "card_data_theft": {
+              "enabled": true,
+              "affected_transactions": 0.1,
+              "data_captured": ["card_number", "pin", "account_info"]
+            }
+          }
+        },
+        "detection_difficulty": "medium",
+        "assigned_terminals": ["FNB001_ATM1", "FNB002_ATM1"],
+        "schedule": {
+          "days_of_week": ["saturday", "sunday"],
+          "time_ranges": [
+            ["02:00", "04:00"],
+            ["22:00", "23:59"]
+          ]
+        }
+      }
+    ]
+  },
   "target_host": "192.168.1.53",
   "target_port": 1003,
   "target_proto": "TCP",

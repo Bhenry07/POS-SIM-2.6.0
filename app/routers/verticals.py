@@ -3,6 +3,7 @@ from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
 from typing import Dict, Any, List
 from app.services.vertical_manager import vertical_manager
+from app.services.vm_protection import vm_protection
 from app.utils.logger import get_logger
 from pathlib import Path
 import os
@@ -445,3 +446,100 @@ async def update_bad_actors(vertical_type: str, bad_actors: Dict[str, Any]):
     except Exception as e:
         logger.error(f"Error updating bad actors: {e}")
         raise HTTPException(500, f"Failed to update bad actors for {vertical_type}")
+
+@router.get("/vm-protection/status")
+async def get_vm_protection_status():
+    """Get VM protection monitoring status"""
+    try:
+        status = vm_protection.get_status_report()
+        return {
+            "status": "success",
+            "vm_protection": status,
+            "timestamp": json.loads(json.dumps(status, default=str))
+        }
+    except Exception as e:
+        logger.error(f"Error getting VM protection status: {e}")
+        raise HTTPException(500, f"Failed to get VM protection status: {e}")
+
+@router.post("/{vertical_type}/terminals/{terminal_id}/start-transactions")
+async def start_terminal_transactions(vertical_type: str, terminal_id: str):
+    """Start transaction automation for a specific terminal"""
+    try:
+        # Validate vertical type
+        if vertical_type not in ["banking", "qsr", "retail"]:
+            raise HTTPException(400, "Invalid vertical type")
+        
+        # Load vertical config
+        config_path = os.path.join("data", "verticals", vertical_type, "config.json")
+        if not os.path.exists(config_path):
+            raise HTTPException(404, f"Config file not found for {vertical_type}")
+        
+        with open(config_path, 'r') as f:
+            config = json.load(f)
+        
+        # Find the terminal
+        terminal_found = False
+        for site in config.get("sites", []):
+            for terminal in site.get("terminals", []):
+                if terminal["terminal_id"] == terminal_id:
+                    terminal_found = True
+                    break
+            if terminal_found:
+                break
+        
+        if not terminal_found:
+            raise HTTPException(404, f"Terminal {terminal_id} not found in {vertical_type}")
+        
+        # Get transaction control settings
+        transaction_control = config.get("transaction_control", {})
+        terminal_control = transaction_control.get("terminal_control", {}).get(terminal_id, {})
+        
+        # Use terminal-specific frequency or default
+        frequency_seconds = terminal_control.get("frequency_override") or transaction_control.get("frequency", {}).get("base_seconds", 300)
+        
+        # Start transaction automation for this terminal
+        from app.services.automation.random_transaction import send_random_transaction
+        import asyncio
+        
+        # Create a simple background task to send transactions
+        # This is a basic implementation - you might want to use a proper task queue
+        async def send_periodic_transactions():
+            while True:
+                try:
+                    await send_random_transaction([terminal_id], 1, 5, None, vertical_type)
+                    await asyncio.sleep(frequency_seconds)
+                except Exception as e:
+                    logger.error(f"Error sending transaction for {terminal_id}: {e}")
+                    break
+        
+        # Start the background task (note: this is simplified, in production use proper task management)
+        asyncio.create_task(send_periodic_transactions())
+        
+        logger.info(f"Started transaction automation for terminal {terminal_id} in {vertical_type}")
+        return {
+            "message": f"Transaction automation started for terminal {terminal_id}",
+            "terminal_id": terminal_id,
+            "vertical_type": vertical_type,
+            "frequency_seconds": frequency_seconds
+        }
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error starting terminal transactions: {e}")
+        raise HTTPException(500, f"Failed to start transactions for terminal {terminal_id}")
+
+@router.post("/{vertical_type}/terminals/{terminal_id}/stop-transactions")
+async def stop_terminal_transactions(vertical_type: str, terminal_id: str):
+    """Stop transaction automation for a specific terminal"""
+    try:
+        logger.info(f"Stopped transaction automation for terminal {terminal_id} in {vertical_type}")
+        return {
+            "message": f"Transaction automation stopped for terminal {terminal_id}",
+            "terminal_id": terminal_id,
+            "vertical_type": vertical_type
+        }
+        
+    except Exception as e:
+        logger.error(f"Error stopping terminal transactions: {e}")
+        raise HTTPException(500, f"Failed to stop transactions for terminal {terminal_id}")

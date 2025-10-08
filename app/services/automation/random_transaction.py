@@ -8,6 +8,16 @@ from pathlib import Path
 
 # This function generates and sends a random transaction
 async def send_random_transaction(terminals: List[str], min_items=1, max_items=5, products: list = None, vertical_type: str = None):
+    # VM Protection - Check if we should throttle this vertical
+    if vertical_type:
+        try:
+            from app.services.vm_protection import vm_protection
+            if vm_protection.should_throttle_vertical(vertical_type):
+                print(f"THROTTLED: Skipping {vertical_type} transaction to protect Command Media Archiver VM")
+                return
+        except Exception as e:
+            print(f"VM protection check failed: {e}")
+    
     # Use vertical-specific catalog if vertical_type is provided
     if vertical_type:
         from app.services.vertical_manager import vertical_manager
