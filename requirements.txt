@@ -5,6 +5,19 @@ pydantic==2.9.2
 pydantic-settings==2.6.1
 orjson==3.10.7
 
+# Database
+sqlalchemy==2.0.35
+alembic==1.13.3
+aiosqlite==0.20.0  # Async SQLite driver
+asyncpg==0.29.0    # Async PostgreSQL driver (for future)
+greenlet==3.1.1    # Required for SQLAlchemy async
+
+# Security
+passlib[bcrypt]==1.7.4  # Password hashing
+bcrypt>=4.0.1,<5.0.0  # Compatible bcrypt version for passlib
+python-jose[cryptography]==3.3.0  # JWT tokens
+python-multipart==0.0.12  # Form data parsing
+
 # Automation
 apscheduler==3.10.4
 

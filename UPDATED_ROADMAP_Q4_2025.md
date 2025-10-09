@@ -8,6 +8,7 @@
 ## ✅ **Recently Completed (October 2025)**
 
 ### **UI/UX Foundation Improvements**
+
 - ✅ Navigation Restructure (Multi-Vertical Management as homepage)
 - ✅ Centralized Debug System (9 debug features)
 - ✅ Legacy Tab Toggle Feature
@@ -30,19 +31,18 @@
 **Timeline:** 3-4 weeks | **Effort:** High
 
 #### **Features:**
+
 - **Username/Password Login System**
   - Secure password hashing (bcrypt/argon2)
   - Session management with JWT tokens
   - "Remember Me" functionality
   - Password reset via email (optional)
   - Account lockout after failed attempts
-  
 - **User Profile Management**
   - Profile settings page
   - Password change functionality
   - Email notifications preferences
   - Activity history view
-  
 - **Login UI**
   - Professional login page with branding
   - "Forgot Password" workflow
@@ -50,12 +50,14 @@
   - Multi-tab session handling
 
 #### **Technical Implementation:**
+
 - FastAPI dependency injection for auth middleware
 - SQLite database for user storage (upgrade to PostgreSQL later)
 - Secure cookie-based sessions
 - HTTPS enforcement in production
 
 **Success Metrics:**
+
 - Login response < 500ms
 - Zero plaintext password storage
 - Session security validated by penetration testing
@@ -69,6 +71,7 @@
 #### **User Tier Structure:**
 
 **🔴 Admin (Full Access)**
+
 - All system permissions
 - User management (create, edit, delete users)
 - System configuration changes
@@ -78,6 +81,7 @@
 - License management
 
 **🟡 Advanced User (Power User)**
+
 - Create/edit/delete verticals
 - Configure RTSP streams
 - Manage transaction automation
@@ -88,6 +92,7 @@
 - Access debug features
 
 **🟢 Basic User (Read/Execute Only)**
+
 - View vertical status
 - View transaction history
 - Send manual transactions
@@ -97,6 +102,7 @@
 - No configuration changes
 
 **⚪ Guest/Observer (View Only)**
+
 - View dashboards only
 - No configuration access
 - No transaction execution
@@ -106,6 +112,7 @@
 #### **À La Carte Permission System:**
 
 **Granular Permissions (Mix & Match):**
+
 ```
 Verticals:
   ☐ Create Verticals
@@ -137,7 +144,7 @@ Bad Actors:
   ☐ Create Bad Actor Scenarios
   ☐ Execute Bad Actor Scenarios
   ☐ Configure Risk Levels
-  
+
 System:
   ☐ View System Resources
   ☐ Modify System Settings
@@ -148,6 +155,7 @@ System:
 ```
 
 #### **Easy Permission Management:**
+
 - **Permission Templates:** Quick apply (Admin/Advanced/Basic)
 - **Clone User Permissions:** Copy from existing user
 - **Bulk Permission Updates:** Update multiple users at once
@@ -156,12 +164,14 @@ System:
 - **Permission Testing:** "Login As" feature for admins
 
 #### **Technical Implementation:**
+
 - Database table: `users`, `roles`, `permissions`, `user_permissions`
 - Decorator-based route protection: `@require_permission("create_vertical")`
 - Frontend: Hide/disable UI elements based on permissions
 - API: Return 403 Forbidden for unauthorized requests
 
 **Success Metrics:**
+
 - Permission check response < 50ms
 - Zero permission bypass vulnerabilities
 - Admin can change any permission in < 30 seconds
@@ -173,6 +183,7 @@ System:
 **Timeline:** 2 weeks | **Effort:** Medium
 
 #### **Features:**
+
 - **Comprehensive Activity Logging**
   - User login/logout events
   - Configuration changes (before/after values)
@@ -182,14 +193,12 @@ System:
   - Permission changes
   - Failed login attempts
   - API access logs
-  
 - **Audit Reports**
   - Filterable by user, date range, action type
   - Export to CSV/PDF
   - Real-time activity feed
   - Suspicious activity alerts
   - Compliance reports (PCI DSS, SOX)
-  
 - **User Activity Dashboard**
   - Most active users
   - Recent activities timeline
@@ -198,6 +207,7 @@ System:
   - Data export tracking
 
 #### **Technical Implementation:**
+
 - Background task logging (async)
 - SQLite/PostgreSQL audit table with indexes
 - Retention policy (90 days default, configurable)
@@ -205,6 +215,7 @@ System:
 - Tamper-proof logging (hash chain)
 
 **Success Metrics:**
+
 - All critical actions logged
 - Audit query response < 1s
 - Zero audit log data loss
@@ -222,20 +233,19 @@ System:
 **Timeline:** 1-2 weeks | **Effort:** Medium
 
 #### **Features:**
+
 - **One-Click Theme Toggle**
   - Navbar toggle button with icon
   - Smooth transition animation
   - User preference saved to localStorage
   - System theme detection (auto dark mode)
   - Per-page theme override option
-  
 - **Dark Mode Design**
   - WCAG AA compliant contrast ratios
   - Optimized for OLED screens
   - Adjusted chart colors for dark backgrounds
   - Syntax highlighting for code blocks
   - Video player overlay adjustments
-  
 - **Theme Customization (Admin)**
   - Custom accent colors
   - Brand logo variants (light/dark)
@@ -243,12 +253,14 @@ System:
   - Theme preview before applying
 
 #### **Technical Implementation:**
+
 - CSS custom properties (CSS variables)
 - Bootstrap dark mode utilities
 - Chart.js dark theme palette
 - localStorage: `theme: 'light' | 'dark' | 'auto'`
 
 #### **Enhanced Suggestion:**
+
 - **Multiple Theme Options:**
   - Light (default)
   - Dark (OLED optimized)
@@ -257,6 +269,7 @@ System:
   - Custom themes (admin uploadable CSS)
 
 **Success Metrics:**
+
 - Theme switch < 200ms
 - All UI elements properly themed
 - 95%+ user satisfaction with dark mode
@@ -270,6 +283,7 @@ System:
 #### **Status:** ✅ **80% Complete** (Global toast system already implemented)
 
 #### **Remaining Work:**
+
 - Replace remaining legacy alert() dialogs
 - Add toast types: info, success, warning, error, loading
 - Toast queue management (stack multiple toasts)
@@ -279,6 +293,7 @@ System:
 - Toast history panel (view dismissed toasts)
 
 #### **Enhanced Suggestions:**
+
 - **Toast Categories:**
   - System notifications (blue)
   - Success messages (green)
@@ -286,7 +301,6 @@ System:
   - Errors (red)
   - Info (cyan)
   - Loading/Progress (animated)
-  
 - **Advanced Features:**
   - Rich toasts with images/icons
   - Progress bar toasts for long operations
@@ -295,6 +309,7 @@ System:
   - Desktop notifications integration (Web Push API)
 
 **Success Metrics:**
+
 - 100% of dialogs converted to toasts
 - Zero alert() calls in production code
 - Accessible (ARIA labels, keyboard navigation)
@@ -312,6 +327,7 @@ System:
 **Timeline:** 3-4 weeks | **Effort:** High
 
 #### **Real-Time Vertical Status**
+
 - **Vertical Health Cards**
   - Status indicators: 🟢 Running | 🟡 Degraded | 🔴 Error | ⚪ Stopped
   - Active RTSP stream count
@@ -320,7 +336,6 @@ System:
   - Error count (last 24 hours)
   - CPU/Memory usage per vertical
   - Uptime percentage
-  
 - **RTSP Stream Monitoring**
   - Live thumbnail previews (grid view)
   - Stream health: FPS, bitrate, resolution
@@ -328,7 +343,6 @@ System:
   - Recording status
   - Storage usage per stream
   - Bandwidth consumption graph
-  
 - **Live Activity Feed**
   - Recent transactions (auto-refresh)
   - Stream start/stop events
@@ -339,6 +353,7 @@ System:
 #### **Performance Metrics & Statistics**
 
 **Per-Vertical Statistics:**
+
 ```
 Banking:
   📊 Transactions: 1,247 today | 45,893 total
@@ -358,6 +373,7 @@ QSR:
 ```
 
 **Overall System Statistics:**
+
 ```
 📊 Total Transactions Today: 4,668
 📈 Transaction Rate: 3.2 per second (avg) | 12.5 per second (peak)
@@ -378,23 +394,23 @@ QSR:
 ```
 
 #### **Charts & Visualizations**
+
 - **Real-Time Line Charts:**
   - Transaction rate over time (last 24 hours)
   - Resource usage trends (CPU, RAM, Network)
   - RTSP stream bandwidth usage
   - API response time trends
-  
 - **Pie Charts:**
   - Transactions by vertical (percentage)
   - Resource usage by vertical
   - Storage usage by vertical
-  
 - **Heatmap:**
   - Transaction volume by hour/day of week
   - Peak usage times
   - System load patterns
 
 #### **Alert System**
+
 - **Threshold Alerts:**
   - CPU usage > 80%
   - RAM usage > 90%
@@ -402,7 +418,6 @@ QSR:
   - Transaction queue depth > 100
   - RTSP stream failure
   - Error rate > 5%
-  
 - **Alert Actions:**
   - Toast notification
   - Email notification (configurable)
@@ -411,22 +426,22 @@ QSR:
   - Auto-scaling triggers (future)
 
 #### **Enhanced Suggestions:**
+
 - **Predictive Analytics:**
   - "Based on current trends, CPU will reach 80% in 2 hours"
   - "Disk space will run out in 3 days"
   - "Peak transaction time predicted: 2:00 PM"
-  
 - **Comparison View:**
   - Today vs Yesterday
   - This Week vs Last Week
   - Month-over-Month trends
-  
 - **Export & Reporting:**
   - Export dashboard as PDF
   - Schedule daily/weekly email reports
   - Custom report builder
 
 **Technical Implementation:**
+
 - WebSocket for real-time updates
 - Chart.js for visualizations
 - Server-Sent Events (SSE) for activity feed
@@ -434,6 +449,7 @@ QSR:
 - Background tasks for metric collection
 
 **Success Metrics:**
+
 - Dashboard load time < 2s
 - Real-time updates < 1s latency
 - All metrics accurate within 5%
@@ -446,13 +462,13 @@ QSR:
 **Timeline:** 2-3 weeks | **Effort:** Medium-High
 
 #### **System Messages Center**
+
 - **System Logs Viewer**
   - Real-time log streaming
   - Filter by level: DEBUG, INFO, WARNING, ERROR, CRITICAL
   - Search logs by keyword
   - Download logs as file
   - Clear logs (with confirmation)
-  
 - **System Health Checks**
   - Database connection status
   - RTSP MediaMTX server status
@@ -460,7 +476,6 @@ QSR:
   - Network connectivity tests
   - External API health checks
   - Scheduled task status
-  
 - **Notification Center**
   - System update notifications
   - Security alerts
@@ -471,6 +486,7 @@ QSR:
 #### **Real-Time Resource Monitoring**
 
 **Per-Vertical Resource Breakdown:**
+
 ```
 Banking Vertical:
   CPU Usage:
@@ -478,18 +494,18 @@ Banking Vertical:
     - RTSP Streaming: 8% (2 cores)
     - Database Queries: 3% (1 core)
     Total: 23%
-  
+
   Memory Usage:
     - Application: 1.2 GB
     - RTSP Buffers: 650 MB
     - Database Cache: 250 MB
     Total: 2.1 GB
-  
+
   Network:
     - Inbound: 25 Mbps (RTSP streams)
     - Outbound: 18 Mbps (transaction data)
     - Total: 43 Mbps
-  
+
   Storage:
     - Transaction Logs: 450 MB
     - RTSP Recordings: 12.3 GB
@@ -498,6 +514,7 @@ Banking Vertical:
 ```
 
 **RTSP Stream Resource Usage:**
+
 ```
 Stream: Bank-Register-01
   Resolution: 1280x720 @ 30fps
@@ -507,7 +524,7 @@ Stream: Bank-Register-01
   Disk Write: 1.8 MB/s (if recording)
   Network: 2.5 Mbps outbound
   Encoding: H.264 (hardware accelerated: NO)
-  
+
 Optimization Suggestions:
   ⚠️ Consider hardware acceleration (reduces CPU by 70%)
   ⚠️ Lower bitrate to 1.5 Mbps (saves 40% bandwidth)
@@ -516,6 +533,7 @@ Optimization Suggestions:
 ```
 
 **Data Feed Resource Usage:**
+
 ```
 Transaction Data Pipeline:
   Incoming Rate: 3.2 transactions/sec (average)
@@ -529,6 +547,7 @@ Transaction Data Pipeline:
 #### **Enhanced Admin Features:**
 
 **🔧 System Controls:**
+
 - Restart application (graceful shutdown)
 - Clear caches (Redis, application cache)
 - Force garbage collection
@@ -538,6 +557,7 @@ Transaction Data Pipeline:
 - Emergency stop (kill all processes)
 
 **📊 Advanced Analytics:**
+
 - System performance trends (30/60/90 days)
 - Resource bottleneck identification
 - Cost analysis (if cloud deployed)
@@ -545,6 +565,7 @@ Transaction Data Pipeline:
 - "What-if" scenario simulator
 
 **🛠️ Maintenance Tools:**
+
 - Database backup/restore
 - Configuration export/import
 - Log file management
@@ -553,6 +574,7 @@ Transaction Data Pipeline:
 - Performance profiling
 
 **👥 User Management Dashboard:**
+
 - Active sessions viewer
 - Force user logout
 - User activity heatmap
@@ -561,6 +583,7 @@ Transaction Data Pipeline:
 - User onboarding checklist
 
 **🔐 Security Dashboard:**
+
 - Failed login attempts graph
 - IP blocklist management
 - Session hijacking detection
@@ -569,6 +592,7 @@ Transaction Data Pipeline:
 - Vulnerability scanner integration
 
 **📦 Backup & Disaster Recovery:**
+
 - Automated backup scheduler
 - Backup status dashboard
 - One-click restore
@@ -579,6 +603,7 @@ Transaction Data Pipeline:
 #### **Resource Optimization Suggestions:**
 
 **AI-Powered Recommendations:**
+
 ```
 💡 Optimization Opportunities:
 
@@ -602,6 +627,7 @@ Transaction Data Pipeline:
 ```
 
 **Technical Implementation:**
+
 - Real-time metrics via WebSocket
 - psutil for system metrics (Python)
 - nvidia-smi for GPU monitoring (if available)
@@ -609,6 +635,7 @@ Transaction Data Pipeline:
 - Time-series database for historical data (InfluxDB)
 
 **Success Metrics:**
+
 - Admin can identify issues in < 30 seconds
 - All critical metrics visible at a glance
 - Actionable recommendations provided
@@ -623,6 +650,7 @@ Transaction Data Pipeline:
 #### **Step-by-Step Wizard Flow:**
 
 **Step 1: Vertical Type Selection**
+
 ```
 Choose Vertical Type:
 ○ Banking (ATM, Teller, Mobile Banking)
@@ -630,11 +658,12 @@ Choose Vertical Type:
 ○ Retail (POS, Self-Checkout, E-commerce)
 ○ Custom (Start from scratch)
 
-[Preview: Banking vertical can handle ATM withdrawals, deposits, 
+[Preview: Banking vertical can handle ATM withdrawals, deposits,
 transfers, and has pre-configured fraud scenarios]
 ```
 
 **Step 2: Basic Configuration**
+
 ```
 Vertical Name: [___________________] (e.g., "Bank of America - Main Branch")
 Store ID: [___________] (e.g., "BOA-001")
@@ -647,17 +676,18 @@ Location Settings:
 ```
 
 **Step 3: RTSP Stream Configuration**
+
 ```
 RTSP Streams:
   How many cameras? [____] (recommended: 2-4 per terminal)
-  
+
   Automatic Configuration:
   ☑️ Auto-generate RTSP URLs
   ☑️ Use default video files
   ☑️ Enable stream health monitoring
-  
+
   Advanced Options: [Configure Manually]
-  
+
   Preview:
   Stream 1: rtsp://localhost:8554/banking/terminal-1-overview
   Stream 2: rtsp://localhost:8554/banking/terminal-1-pinpad
@@ -665,12 +695,13 @@ RTSP Streams:
 ```
 
 **Step 4: Transaction Configuration**
+
 ```
 Transaction Settings:
   Transaction Frequency: [○ Low ○ Medium ● High]
   Average Transaction Amount: $[_____] (e.g., $45.00)
   Products/Services: [Use Banking Catalog ▼]
-  
+
   Automation:
   ☑️ Enable scheduled transactions
   ☑️ Enable random transactions
@@ -752,6 +783,7 @@ RTSP Streaming:
 ```
 
 **Step 6: Review & Create**
+
 ```
 Review Your Configuration:
 
@@ -770,6 +802,7 @@ Warnings Acknowledged:
 ```
 
 #### **Post-Creation Flow:**
+
 ```
 ✅ Vertical Created Successfully!
 
@@ -785,12 +818,13 @@ Next Steps:
 ```
 
 #### **Enhanced Features:**
+
 - **Template System:**
   - Save vertical configurations as templates
   - Share templates with team
   - Import community templates
-  
 - **Clone Existing Vertical:**
+
   - Duplicate configuration from existing vertical
   - Modify only what's different
   - Useful for creating staging environments
@@ -800,13 +834,13 @@ Next Steps:
   - Check for duplicate names
   - Verify RTSP URL availability
   - Test database connectivity
-  
 - **Rollback Safety:**
   - Automatic backup before creation
   - "Undo Creation" button (within 5 minutes)
   - Safe mode (limited features until verified)
 
 **Technical Implementation:**
+
 - Multi-step form with progress indicator
 - Real-time resource calculation API
 - psutil for system resource checking
@@ -814,6 +848,7 @@ Next Steps:
 - Async vertical creation with progress updates
 
 **Success Metrics:**
+
 - 95%+ successful vertical creation rate
 - Zero system crashes from resource exhaustion
 - Users can create vertical in < 5 minutes
@@ -828,6 +863,7 @@ Next Steps:
 **Status:** 📋 Planned
 
 ### 4.1 Testing & QA
+
 - Comprehensive testing of authentication system
 - Role-based access penetration testing
 - Performance testing with 50+ concurrent users
@@ -836,6 +872,7 @@ Next Steps:
 - Mobile responsiveness testing
 
 ### 4.2 Documentation
+
 - User manual for authentication system
 - Admin guide for permission management
 - API documentation updates
@@ -843,6 +880,7 @@ Next Steps:
 - Video tutorials for common tasks
 
 ### 4.3 Performance Optimization
+
 - Database query optimization
 - Frontend bundle size reduction
 - RTSP streaming optimization
@@ -850,6 +888,7 @@ Next Steps:
 - Load balancing preparation
 
 ### 4.4 Security Hardening
+
 - Security audit
 - Dependency vulnerability scanning
 - SSL/TLS configuration
@@ -861,13 +900,14 @@ Next Steps:
 ## 📋 **Additional Feature Ideas (Future Consideration)**
 
 ### **Enhanced Authentication:**
+
 - **Multi-Factor Authentication (MFA)**
   - TOTP (Google Authenticator, Authy)
   - SMS verification
   - Email verification codes
   - Biometric (if supported by browser)
-  
 - **Single Sign-On (SSO)**
+
   - SAML 2.0 integration
   - OAuth 2.0 (Google, Microsoft, GitHub)
   - LDAP/Active Directory integration
@@ -880,13 +920,14 @@ Next Steps:
   - Suspicious activity detection (impossible travel)
 
 ### **Dashboard Enhancements:**
+
 - **Customizable Dashboards:**
   - Drag-and-drop widget placement
   - Save multiple dashboard layouts
   - Share dashboards with team
   - Public dashboard links (read-only)
-  
 - **Mobile App:**
+
   - Native iOS/Android app
   - Push notifications
   - Offline mode for viewing cached data
@@ -899,12 +940,12 @@ Next Steps:
   - Automated report generation
 
 ### **Collaboration Features:**
+
 - **Team Communication:**
   - Built-in chat for team coordination
   - Comment system on verticals
   - Task assignment system
   - Notification center for team updates
-  
 - **Version Control:**
   - Configuration version history
   - Rollback to previous configurations
@@ -912,12 +953,12 @@ Next Steps:
   - Configuration diff viewer
 
 ### **Advanced Monitoring:**
+
 - **Alerting System:**
   - PagerDuty integration
   - Slack/Teams notifications
   - Custom webhook endpoints
   - Alert escalation policies
-  
 - **APM Integration:**
   - DataDog integration
   - New Relic integration
@@ -928,12 +969,12 @@ Next Steps:
 
 ## 📊 **Updated Timeline Summary**
 
-| Phase | Timeline | Key Deliverables | Priority |
-|-------|----------|------------------|----------|
-| **Phase 1** | Oct - Nov 2025<br>(6-8 weeks) | Authentication, RBAC, User Audit | 🔴 HIGH |
-| **Phase 2** | Nov - Dec 2025<br>(4-5 weeks) | Dark Mode, Toast Notifications | 🟡 MEDIUM-HIGH |
-| **Phase 3** | Dec 2025 - Jan 2026<br>(5-6 weeks) | Overview Dashboard, Admin Dashboard, Vertical Wizard | 🔴 HIGH |
-| **Phase 4** | Jan - Feb 2026<br>(4-5 weeks) | Testing, Documentation, Optimization | 🟡 MEDIUM |
+| Phase       | Timeline                           | Key Deliverables                                     | Priority       |
+| ----------- | ---------------------------------- | ---------------------------------------------------- | -------------- |
+| **Phase 1** | Oct - Nov 2025<br>(6-8 weeks)      | Authentication, RBAC, User Audit                     | 🔴 HIGH        |
+| **Phase 2** | Nov - Dec 2025<br>(4-5 weeks)      | Dark Mode, Toast Notifications                       | 🟡 MEDIUM-HIGH |
+| **Phase 3** | Dec 2025 - Jan 2026<br>(5-6 weeks) | Overview Dashboard, Admin Dashboard, Vertical Wizard | 🔴 HIGH        |
+| **Phase 4** | Jan - Feb 2026<br>(4-5 weeks)      | Testing, Documentation, Optimization                 | 🟡 MEDIUM      |
 
 **Total Estimated Time:** 19-24 weeks (~5-6 months)
 
@@ -942,24 +983,28 @@ Next Steps:
 ## 🎯 **Success Metrics**
 
 ### **Security Metrics:**
+
 - Zero authentication bypass vulnerabilities
 - 100% of routes protected by RBAC
 - All password storage compliant with OWASP
 - Audit logs capture 100% of critical actions
 
 ### **Performance Metrics:**
+
 - Dashboard load time < 2s
 - Authentication response < 500ms
 - Real-time updates < 1s latency
 - Support 100+ concurrent users
 
 ### **User Experience Metrics:**
+
 - 95%+ user satisfaction rating
 - < 5 minutes to create new vertical
 - < 30 seconds for admins to adjust permissions
 - Zero training needed for basic users
 
 ### **Business Metrics:**
+
 - 50% reduction in support tickets (better UI/UX)
 - 80% reduction in security incidents (RBAC)
 - 90% reduction in system downtime (monitoring)
@@ -970,6 +1015,7 @@ Next Steps:
 ## 💡 **Implementation Priorities (Next 2 Weeks)**
 
 ### **Week 1: Authentication Foundation**
+
 - [ ] Design database schema for users/roles/permissions
 - [ ] Implement password hashing and JWT tokens
 - [ ] Create login/logout endpoints
@@ -977,6 +1023,7 @@ Next Steps:
 - [ ] Session management middleware
 
 ### **Week 2: Basic RBAC**
+
 - [ ] Create role system (Admin/Advanced/Basic)
 - [ ] Implement permission decorators
 - [ ] Protect existing API routes
@@ -988,6 +1035,7 @@ Next Steps:
 ## 🚀 **Let's Get Started!**
 
 **Immediate Next Steps:**
+
 1. Review and approve this roadmap
 2. Prioritize features within Phase 1
 3. Set up development branch for authentication work
@@ -995,6 +1043,7 @@ Next Steps:
 5. Begin database schema design
 
 **Questions to Answer:**
+
 1. Do you want to start with authentication immediately?
 2. Should we use SQLite or PostgreSQL from the start?
 3. Do you want email functionality for password reset?

@@ -8,9 +8,11 @@
 ## ✅ Issues Closed (Duplicates/Covered by New Roadmap)
 
 ### #4: Configuration Wizard Implementation
+
 **Status:** ✅ CLOSED  
 **Reason:** Superseded by Issue #25 ([Phase 3] Vertical Creation Wizard)  
 **New Implementation Includes:**
+
 - Step-by-step guided setup
 - Resource estimation & warnings
 - Performance impact analysis
@@ -20,9 +22,11 @@
 ---
 
 ### #5: Transaction Analytics Dashboard
+
 **Status:** ✅ CLOSED  
 **Reason:** Covered by Issue #23 ([Phase 3] Overview Dashboard)  
 **New Implementation Includes:**
+
 - Real-time transaction analytics
 - Performance metrics per vertical
 - Charts & visualizations (line, pie, heatmap)
@@ -32,9 +36,11 @@
 ---
 
 ### #9: Mobile Responsiveness Enhancement
+
 **Status:** ✅ CLOSED  
 **Reason:** Part of Phase 2 (UI/UX Enhancement) roadmap  
 **Implementation Plan:**
+
 - Tablet-optimized interface
 - Touch-friendly controls
 - Responsive navigation menu
@@ -44,11 +50,13 @@
 ---
 
 ### #10: Export and Reporting System
+
 **Status:** ✅ CLOSED  
 **Reason:** Covered by multiple new issues:
+
 - Issue #23 (Overview Dashboard) - Dashboard exports, PDF reports
 - Issue #20 (User Audit Tracking) - Audit report exports to CSV/PDF
-**Features Included:**
+  **Features Included:**
 - CSV/Excel export for transaction data
 - PDF reports for compliance
 - Scheduled report generation
@@ -57,9 +65,11 @@
 ---
 
 ### #13: User Request: Add Dark Mode Theme Option
+
 **Status:** ✅ CLOSED  
 **Reason:** Superseded by Issue #21 ([Phase 2] Dark Mode Theme Implementation)  
 **New Implementation Includes:**
+
 - One-click theme toggle
 - Multiple theme options (Light, Dark, OLED, High Contrast, Blue Light Filter)
 - System theme detection (auto dark mode)
@@ -69,9 +79,11 @@
 ---
 
 ### #16: [COMPLETED] Navigation Restructure & Centralized Debug System
+
 **Status:** ✅ CLOSED (Already completed)  
 **Completed:** October 9, 2025  
 **Changes Delivered:**
+
 - Navigation restructured (Multi-Vertical Management as homepage)
 - Legacy Tab created with toggle feature
 - Centralized debug system (9 features)
@@ -83,6 +95,7 @@
 ## 🔄 Issues Updated (Linked to Roadmap)
 
 ### #6: AI-Powered Fraud Scenario Generation
+
 **Status:** 🟢 OPEN (Phase 2 - Q2 2025)  
 **Comment Added:** Links to Phase 2 roadmap  
 **Timeline:** 6-8 weeks starting Q2 2025  
@@ -91,6 +104,7 @@
 ---
 
 ### #7: RESTful API Suite Development
+
 **Status:** 🟢 OPEN (Phase 3 - Q3 2025)  
 **Comment Added:** Links to Phase 3 roadmap  
 **Timeline:** 8-10 weeks starting Q3 2025  
@@ -99,6 +113,7 @@
 ---
 
 ### #8: Intelligent Transaction Generation with AI
+
 **Status:** 🟢 OPEN (Phase 4 - Q4 2025)  
 **Comment Added:** Links to Phase 4 roadmap  
 **Timeline:** 10-12 weeks starting Q4 2025  
@@ -107,6 +122,7 @@
 ---
 
 ### #14: Update Dependencies and Security Patches
+
 **Status:** 🟢 OPEN (Ongoing Maintenance)  
 **Type:** Maintenance  
 **Priority:** Medium  
@@ -119,9 +135,11 @@
 ### Phase 1: Security & Access Control (Oct-Nov 2025)
 
 #### #17: Database Implementation - SQLite/PostgreSQL Backend
+
 **Timeline:** 1-2 weeks  
 **Priority:** HIGH  
 **Tasks:**
+
 - Evaluate SQLite vs PostgreSQL
 - Design database schema (users, roles, permissions, audit_logs)
 - Set up SQLAlchemy ORM and Alembic migrations
@@ -131,10 +149,12 @@
 ---
 
 #### #18: Authentication System - Login/Logout with JWT
+
 **Timeline:** 2-3 weeks  
 **Priority:** HIGH  
 **Depends On:** #17  
 **Tasks:**
+
 - Create login page UI
 - Implement password hashing (bcrypt/argon2)
 - Generate JWT tokens for sessions
@@ -145,10 +165,12 @@
 ---
 
 #### #19: Role-Based Access Control (RBAC)
+
 **Timeline:** 2-3 weeks  
 **Priority:** HIGH  
 **Depends On:** #17, #18  
 **Tasks:**
+
 - 3-tier role system (Admin/Advanced/Basic)
 - 20+ granular permissions
 - Permission templates & cloning
@@ -159,10 +181,12 @@
 ---
 
 #### #20: User Audit & Activity Tracking System
+
 **Timeline:** 2 weeks  
 **Priority:** HIGH  
 **Depends On:** #17, #18  
 **Tasks:**
+
 - Comprehensive activity logging (async)
 - Audit reports with filters
 - Export to CSV/PDF functionality
@@ -175,9 +199,11 @@
 ### Phase 2: UI/UX Enhancement (Nov-Dec 2025)
 
 #### #21: Dark Mode Theme Implementation
+
 **Timeline:** 1-2 weeks  
 **Priority:** MEDIUM-HIGH  
 **Tasks:**
+
 - Design dark mode color palette (WCAG AA compliant)
 - CSS custom properties for theming
 - Theme toggle button in navbar
@@ -188,10 +214,12 @@
 ---
 
 #### #22: Complete Toast Notification System Replacement
+
 **Timeline:** 1 week  
 **Priority:** MEDIUM  
 **Status:** 80% Complete  
 **Tasks:**
+
 - Audit codebase for remaining alert() calls
 - Replace all legacy alert/confirm dialogs
 - Add toast types: info, success, warning, error, loading
@@ -205,9 +233,11 @@
 ### Phase 3: Dashboards & Monitoring (Dec 2025-Jan 2026)
 
 #### #23: Overview Dashboard - Real-Time Monitoring & Analytics
+
 **Timeline:** 3-4 weeks  
 **Priority:** HIGH  
 **Tasks:**
+
 - Real-time vertical status cards
 - RTSP stream monitoring with live thumbnails
 - Performance statistics per vertical
@@ -219,10 +249,12 @@
 ---
 
 #### #24: Admin Dashboard - System Management & Resource Monitoring
+
 **Timeline:** 2-3 weeks  
 **Priority:** HIGH  
 **Depends On:** #17, #18, #19  
 **Tasks:**
+
 - System messages center with log streaming
 - Real-time resource monitoring (per-vertical breakdown)
 - System controls (restart, clear cache, emergency stop)
@@ -234,9 +266,11 @@
 ---
 
 #### #25: Vertical Creation Wizard - Guided Setup
+
 **Timeline:** 2 weeks  
 **Priority:** MEDIUM-HIGH  
 **Tasks:**
+
 - 6-step wizard flow (Type → Config → RTSP → Transactions → Resources → Review)
 - Real-time resource estimation
 - Performance impact analysis (before/after)
@@ -250,7 +284,9 @@
 ## 📊 Projects Updated
 
 ### ✅ Project #2: POS-Sim-UI 2025 Roadmap
+
 **Issues Added:**
+
 - #17, #18, #19, #20 (Phase 1)
 - #21, #22 (Phase 2)
 - #23, #24, #25 (Phase 3)
@@ -260,12 +296,15 @@
 ---
 
 ### ✅ Project #3: POS-Sim-UI Issue Tracker
+
 **Issues Added:**
+
 - #17, #18, #19, #20 (Phase 1)
 - #21, #22 (Phase 2)
 - #23, #24, #25 (Phase 3)
 
 **Status Breakdown:**
+
 - **Done:** 1 issue (#16 - Navigation Restructure)
 - **To Do:** 9 new issues (#17-#25)
 - **Backlog:** 4 existing issues (#6, #7, #8, #14)
@@ -274,12 +313,12 @@
 
 ## 📈 Timeline Overview
 
-| Phase | Timeline | Issues | Status |
-|-------|----------|--------|--------|
-| **Phase 1** | Oct-Nov 2025 (6-8 weeks) | #17, #18, #19, #20 | 🔴 HIGH Priority |
-| **Phase 2** | Nov-Dec 2025 (4-5 weeks) | #21, #22 | 🟡 MEDIUM-HIGH Priority |
-| **Phase 3** | Dec 2025-Jan 2026 (5-6 weeks) | #23, #24, #25 | 🔴 HIGH Priority |
-| **Phase 4** | Q2-Q4 2025 (Future) | #6, #7, #8 | 🟢 Planned |
+| Phase       | Timeline                      | Issues             | Status                  |
+| ----------- | ----------------------------- | ------------------ | ----------------------- |
+| **Phase 1** | Oct-Nov 2025 (6-8 weeks)      | #17, #18, #19, #20 | 🔴 HIGH Priority        |
+| **Phase 2** | Nov-Dec 2025 (4-5 weeks)      | #21, #22           | 🟡 MEDIUM-HIGH Priority |
+| **Phase 3** | Dec 2025-Jan 2026 (5-6 weeks) | #23, #24, #25      | 🔴 HIGH Priority        |
+| **Phase 4** | Q2-Q4 2025 (Future)           | #6, #7, #8         | 🟢 Planned              |
 
 **Total Estimated Time:** 19-24 weeks (~5-6 months)
 
@@ -288,18 +327,21 @@
 ## 🎯 Next Steps
 
 ### Immediate Actions (This Week)
+
 1. ✅ Review and approve Issue #17 (Database Implementation)
 2. ✅ Begin database schema design
 3. ✅ Set up development environment for SQLAlchemy
 4. ✅ Create initial migration files
 
 ### Short-Term (Next 2 Weeks)
+
 1. Complete Issue #17 (Database Implementation)
 2. Begin Issue #18 (Authentication System)
 3. Design login page UI
 4. Test JWT token generation
 
 ### Medium-Term (Next Month)
+
 1. Complete Issues #18, #19, #20 (Phase 1)
 2. Begin Phase 2 planning
 3. Dark Mode design mockups
