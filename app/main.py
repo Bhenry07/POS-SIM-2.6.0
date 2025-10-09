@@ -9,6 +9,7 @@ from fastapi.staticfiles import StaticFiles
 from jinja2 import Environment, FileSystemLoader
 
 from app.utils.settings import settings, CONFIG_PATH, reload_settings_from_disk
+from app.utils.database import init_db, close_db
 # ✅ include API routers
 from app.routers import config as cfg_router
 from app.routers import catalog as catalog_router
@@ -21,6 +22,7 @@ from app.routers import automation as automation_router
 from app.routers import verticals as verticals_router
 from app.routers import vertical_feeds as vertical_feeds_router
 from app.routers import vertical_control as vertical_control_router
+from app.routers import users as users_router
 
 # ---------------- Jinja ----------------
 def get_app_base_path():
@@ -70,6 +72,7 @@ app.include_router(automation_router.router)
 app.include_router(verticals_router.router)
 app.include_router(vertical_feeds_router.router)
 app.include_router(vertical_control_router.router)
+app.include_router(users_router.router)
 
 # ---------------- Pages ----------------
 @app.get("/")
@@ -103,6 +106,11 @@ def debug_page(request: Request):
 @app.get("/dashboard")
 def dashboard_page(request: Request):
     return render("pages/dashboard.html", page="dashboard", cfg=_effective_cfg())
+
+# User Management page
+@app.get("/users")
+def users_page(request: Request):
+    return render("pages/users.html", page="users", cfg=_effective_cfg())
 
 
 # RTSP Stream Manager UI
@@ -308,6 +316,17 @@ def reschedule_all_tasks():
 
 @app.on_event("startup")
 async def on_startup():
+    # Initialize database
+    await init_db()
+    print("✅ Database initialized")
+    
+    # Load settings and start scheduler
     reload_settings_from_disk()
     scheduler.start()
     schedule_automation_tasks()
+
+@app.on_event("shutdown")
+async def on_shutdown():
+    # Close database connections
+    await close_db()
+    print("✅ Database connections closed")

@@ -18,6 +18,9 @@ bcrypt>=4.0.1,<5.0.0  # Compatible bcrypt version for passlib
 python-jose[cryptography]==3.3.0  # JWT tokens
 python-multipart==0.0.12  # Form data parsing
 
+# Validation
+email-validator==2.2.0  # Required for EmailStr in Pydantic
+
 # Automation
 apscheduler==3.10.4
 
