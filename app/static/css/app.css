@@ -147,3 +147,82 @@ h5 {
 .bg-light {
   background-color: #f8f9fa !important;
 }
+
+/* Global Toast Notification System */
+#globalToast {
+  position: fixed;
+  top: -100px;
+  left: 0;
+  right: 0;
+  width: 100%;
+  z-index: 9999;
+  padding: 1rem 2rem;
+  font-size: 1rem;
+  font-weight: 500;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  transition: top 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+#globalToast.show {
+  top: 0;
+}
+
+#globalToast.toast-success {
+  background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+  color: #fff;
+}
+
+#globalToast.toast-error {
+  background: linear-gradient(135deg, #dc3545 0%, #fd7e14 100%);
+  color: #fff;
+}
+
+#globalToast.toast-warning {
+  background: linear-gradient(135deg, #ffc107 0%, #fd7e14 100%);
+  color: #212529;
+}
+
+#globalToast.toast-info {
+  background: linear-gradient(135deg, #17a2b8 0%, #007bff 100%);
+  color: #fff;
+}
+
+#globalToast .toast-icon {
+  font-size: 1.5rem;
+  margin-right: 1rem;
+}
+
+#globalToast .toast-content {
+  flex: 1;
+}
+
+#globalToast .toast-title {
+  font-weight: 700;
+  font-size: 1.1rem;
+  margin-bottom: 0.25rem;
+}
+
+#globalToast .toast-message {
+  font-weight: 400;
+  opacity: 0.95;
+}
+
+#globalToast .toast-close {
+  background: transparent;
+  border: none;
+  color: inherit;
+  font-size: 1.5rem;
+  cursor: pointer;
+  padding: 0;
+  margin-left: 1rem;
+  opacity: 0.7;
+  transition: opacity 0.2s;
+}
+
+#globalToast .toast-close:hover {
+  opacity: 1;
+  background: transparent;
+}

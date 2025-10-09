@@ -74,7 +74,9 @@ app.include_router(vertical_control_router.router)
 # ---------------- Pages ----------------
 @app.get("/")
 def index_page(request: Request):
-    return render("pages/index.html", page="index", cfg=_effective_cfg())
+    # Redirect to Multi-Vertical Management as the new default page
+    from fastapi.responses import RedirectResponse
+    return RedirectResponse(url="/multi-vertical-management", status_code=302)
 
 @app.get("/send")
 def send_page(request: Request):
@@ -131,6 +133,12 @@ def vertical_catalog_editor(request: Request, vertical_type: str):
 # Vertical Configuration Editor
 @app.get("/verticals/{vertical_type}/edit")
 def vertical_config_editor(request: Request, vertical_type: str):
+    return render("pages/vertical-config-editor.html", page="vertical-config-editor", vertical_type=vertical_type, cfg=_effective_cfg())
+
+# Legacy/alternate route for the vertical configuration editor
+# Some docs and links may still point to /vertical-config-editor/{vertical_type}
+@app.get("/vertical-config-editor/{vertical_type}")
+def vertical_config_editor_legacy(request: Request, vertical_type: str):
     return render("pages/vertical-config-editor.html", page="vertical-config-editor", vertical_type=vertical_type, cfg=_effective_cfg())
 
 # Vertical Control Center - Advanced Stream & Transaction Management

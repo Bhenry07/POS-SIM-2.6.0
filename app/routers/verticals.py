@@ -15,6 +15,10 @@ logger = get_logger("verticals_api")
 # Add template handling for catalog editor
 templates = Jinja2Templates(directory="app/templates")
 
+# Terminal automation status tracking
+# Format: {vertical_type: {terminal_id: {"status": "running"|"stopped", "task": task_ref, "frequency": seconds}}}
+terminal_automation_status: Dict[str, Dict[str, Dict]] = {}
+
 @router.get("/")
 async def list_verticals():
     """Get all available verticals with summary info"""
@@ -461,6 +465,31 @@ async def get_vm_protection_status():
         logger.error(f"Error getting VM protection status: {e}")
         raise HTTPException(500, f"Failed to get VM protection status: {e}")
 
+@router.get("/{vertical_type}/terminal-status")
+async def get_terminal_status(vertical_type: str):
+    """Get the current automation status for all terminals in a vertical"""
+    try:
+        # Initialize status dict for this vertical if it doesn't exist
+        if vertical_type not in terminal_automation_status:
+            terminal_automation_status[vertical_type] = {}
+        
+        # Build response without the task objects (they can't be serialized)
+        terminals_status = {}
+        for terminal_id, terminal_info in terminal_automation_status.get(vertical_type, {}).items():
+            terminals_status[terminal_id] = {
+                "status": terminal_info.get("status", "stopped"),
+                "frequency": terminal_info.get("frequency"),
+                "last_transaction": terminal_info.get("last_transaction")
+            }
+        
+        return {
+            "vertical_type": vertical_type,
+            "terminals": terminals_status
+        }
+    except Exception as e:
+        logger.error(f"Error getting terminal status: {e}")
+        raise HTTPException(500, f"Failed to get terminal status for {vertical_type}")
+
 @router.post("/{vertical_type}/terminals/{terminal_id}/start-transactions")
 async def start_terminal_transactions(vertical_type: str, terminal_id: str):
     """Start transaction automation for a specific terminal"""
@@ -513,7 +542,17 @@ async def start_terminal_transactions(vertical_type: str, terminal_id: str):
                     break
         
         # Start the background task (note: this is simplified, in production use proper task management)
-        asyncio.create_task(send_periodic_transactions())
+        task = asyncio.create_task(send_periodic_transactions())
+        
+        # Track the terminal status
+        if vertical_type not in terminal_automation_status:
+            terminal_automation_status[vertical_type] = {}
+        terminal_automation_status[vertical_type][terminal_id] = {
+            "status": "running",
+            "task": task,
+            "frequency": frequency_seconds,
+            "last_transaction": None
+        }
         
         logger.info(f"Started transaction automation for terminal {terminal_id} in {vertical_type}")
         return {
@@ -533,6 +572,16 @@ async def start_terminal_transactions(vertical_type: str, terminal_id: str):
 async def stop_terminal_transactions(vertical_type: str, terminal_id: str):
     """Stop transaction automation for a specific terminal"""
     try:
+        # Cancel the running task if it exists
+        if (vertical_type in terminal_automation_status and 
+            terminal_id in terminal_automation_status[vertical_type]):
+            terminal_info = terminal_automation_status[vertical_type][terminal_id]
+            if "task" in terminal_info and terminal_info["task"]:
+                terminal_info["task"].cancel()
+            
+            # Update status to stopped
+            terminal_automation_status[vertical_type][terminal_id]["status"] = "stopped"
+        
         logger.info(f"Stopped transaction automation for terminal {terminal_id} in {vertical_type}")
         return {
             "message": f"Transaction automation stopped for terminal {terminal_id}",

@@ -29,6 +29,8 @@ class DebugManager {
         maxLogEntries: 1000, // Maximum log entries to keep
         fileLogging: false, // Save debug logs to server files
         auditLogging: false, // Save transaction audit logs to server files
+        showConfigPanel: false, // Show config debug panel on vertical editor pages
+        showLegacyTab: false, // Show legacy features tab in navigation
       },
 
       // File logging settings
@@ -581,6 +583,26 @@ function initDebugUI() {
               </label>
             </div>
           </div>
+          <div class="mb-2">
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" id="showConfigPanelToggle">
+              <label class="form-check-label" for="showConfigPanelToggle">
+                <i class="bi bi-file-code"></i> Show Config Debug Panel
+              </label>
+              <br>
+              <small class="text-muted ms-4">Displays raw JSON on vertical editor pages</small>
+            </div>
+          </div>
+          <div class="mb-2">
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" id="showLegacyTabToggle">
+              <label class="form-check-label" for="showLegacyTabToggle">
+                <i class="bi bi-archive"></i> Show Legacy Tab
+              </label>
+              <br>
+              <small class="text-muted ms-4">Show legacy features (Send, History, Catalog, Settings, RTSP, Automation) in navigation</small>
+            </div>
+          </div>
         </div>
       </div>
       
@@ -719,6 +741,42 @@ function setupDebugControls() {
 
     auditLoggingToggle.addEventListener("change", function () {
       debugManager.toggleAuditLogging(this.checked);
+    });
+  }
+
+  // Show Config Panel toggle
+  const showConfigPanelToggle = document.getElementById(
+    "showConfigPanelToggle"
+  );
+  if (showConfigPanelToggle) {
+    showConfigPanelToggle.checked = config.global.showConfigPanel || false;
+    showConfigPanelToggle.addEventListener("change", function () {
+      const newConfig = {
+        global: { ...config.global, showConfigPanel: this.checked },
+      };
+      debugManager.updateConfig(newConfig);
+      console.log(
+        `[DEBUG] Config debug panel ${this.checked ? "enabled" : "disabled"}`
+      );
+    });
+  }
+
+  // Show Legacy Tab toggle
+  const showLegacyTabToggle = document.getElementById("showLegacyTabToggle");
+  if (showLegacyTabToggle) {
+    showLegacyTabToggle.checked = config.global.showLegacyTab || false;
+    showLegacyTabToggle.addEventListener("change", function () {
+      const newConfig = {
+        global: { ...config.global, showLegacyTab: this.checked },
+      };
+      debugManager.updateConfig(newConfig);
+      console.log(
+        `[DEBUG] Legacy tab ${this.checked ? "enabled" : "disabled"}`
+      );
+      // Reload page to show/hide the legacy tab in navigation
+      if (confirm("Page will reload to apply navigation changes. Continue?")) {
+        location.reload();
+      }
     });
   }
 

@@ -239,16 +239,49 @@ class VerticalManager:
     def update_vertical_config(self, vertical_type: str, config_data: Dict) -> bool:
         """Update configuration for a vertical"""
         try:
+            # Normalize connection fields between top-level and transaction_control.destination
+            tc = config_data.get("transaction_control", {})
+            dest = tc.get("destination", {}) if tc else {}
+            
+            # Sync all connection fields bidirectionally
+            # Priority: transaction_control.destination is the source of truth
+            if dest:
+                # If transaction_control.destination exists, sync FROM it TO root level
+                config_data["target_host"] = dest.get("host", config_data.get("target_host", "127.0.0.1"))
+                config_data["target_port"] = dest.get("port", config_data.get("target_port", 1003))
+                config_data["target_proto"] = dest.get("protocol", config_data.get("target_proto", "TCP"))
+                config_data["message_format"] = dest.get("format", config_data.get("message_format", "TEXT"))
+            else:
+                # If no destination, create it from root level
+                if not tc:
+                    tc = {}
+                dest = {
+                    "host": config_data.get("target_host", "127.0.0.1"),
+                    "port": config_data.get("target_port", 1003),
+                    "protocol": config_data.get("target_proto", "TCP"),
+                    "format": config_data.get("message_format", "TEXT"),
+                    "endpoint": "/api/transactions"
+                }
+                tc["destination"] = dest
+            
+            # Sync enabled
+            if "enabled" in tc:
+                config_data["transaction_control"]["enabled"] = tc["enabled"]
+            elif "transaction_control" in config_data and "enabled" in config_data["transaction_control"]:
+                tc["enabled"] = config_data["transaction_control"]["enabled"]
+            
+            config_data["transaction_control"] = tc
+
             config_path = self.verticals_dir / vertical_type / "config.json"
             with open(config_path, 'w', encoding='utf-8') as f:
                 json.dump(config_data, f, indent=2)
-            
+
             # Clear cache
             self._config_cache.pop(vertical_type, None)
-            
+
             logger.info(f"Updated config for vertical: {vertical_type}")
             return True
-            
+
         except Exception as e:
             logger.error(f"Error updating vertical config: {e}")
             return False

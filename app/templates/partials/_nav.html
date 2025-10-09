@@ -1,6 +1,8 @@
 <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
   <div class="container-fluid">
-    <a class="navbar-brand fw-bold" href="/dashboard">POS Console</a>
+    <a class="navbar-brand fw-bold" href="/multi-vertical-management"
+      >POS Console</a
+    >
     <button
       class="navbar-toggler"
       data-bs-toggle="collapse"
@@ -10,41 +12,25 @@
     </button>
     <div id="nav" class="collapse navbar-collapse">
       <ul class="navbar-nav me-auto">
+        <!-- Multi-Vertical Management (Primary Dashboard) -->
         <li class="nav-item">
           <a
-            class="nav-link {{ 'active' if page=='dashboard' else '' }}"
-            href="/dashboard"
-            >Dashboard</a
+            class="nav-link {{ 'active' if page=='multi-vertical-management' else '' }}"
+            href="/multi-vertical-management"
+            >🎯 Multi-Vertical Management</a
           >
         </li>
+
+        <!-- Vertical Control -->
         <li class="nav-item">
           <a
-            class="nav-link {{ 'active' if page=='send' else '' }}"
-            href="/send"
-            >Send</a
+            class="nav-link {{ 'active' if page=='vertical-control' else '' }}"
+            href="/vertical-control"
+            >Vertical Control</a
           >
         </li>
-        <li class="nav-item">
-          <a
-            class="nav-link {{ 'active' if page=='history' else '' }}"
-            href="/history"
-            >History</a
-          >
-        </li>
-        <li class="nav-item">
-          <a
-            class="nav-link {{ 'active' if page=='catalog' else '' }}"
-            href="/catalog"
-            >Catalog</a
-          >
-        </li>
-        <li class="nav-item">
-          <a
-            class="nav-link {{ 'active' if page=='settings' else '' }}"
-            href="/settings"
-            >Settings</a
-          >
-        </li>
+
+        <!-- Debug Menu -->
         <li class="nav-item">
           <a
             class="nav-link {{ 'active' if page=='debug' else '' }}"
@@ -52,35 +38,91 @@
             >Debug</a
           >
         </li>
-        <li class="nav-item">
+
+        <!-- Legacy Features (Conditionally Shown) -->
+        <li
+          class="nav-item dropdown"
+          id="legacyTabDropdown"
+          style="display: none"
+        >
           <a
-            class="nav-link {{ 'active' if page=='rtsp' else '' }}"
-            href="/rtsp"
-            >RTSP Streams</a
+            class="nav-link dropdown-toggle {{ 'active' if page in ['send', 'history', 'catalog', 'settings', 'rtsp', 'automation'] else '' }}"
+            href="#"
+            role="button"
+            data-bs-toggle="dropdown"
+            aria-expanded="false"
           >
-        </li>
-        <li class="nav-item">
-          <a
-            class="nav-link {{ 'active' if page=='automation' else '' }}"
-            href="/automation"
-            >Automation</a
-          >
-        </li>
-        <li class="nav-item">
-          <a
-            class="nav-link {{ 'active' if page=='vertical-control' else '' }}"
-            href="/vertical-control"
-            >🎯 Vertical Control</a
-          >
-        </li>
-        <li class="nav-item">
-          <a
-            class="nav-link {{ 'active' if page=='multi-vertical-management' else '' }}"
-            href="/multi-vertical-management"
-            >Multi-Vertical Management</a
-          >
+            📦 Legacy
+          </a>
+          <ul class="dropdown-menu dropdown-menu-dark">
+            <li>
+              <a
+                class="dropdown-item {{ 'active' if page=='send' else '' }}"
+                href="/send"
+              >
+                <i class="bi bi-send"></i> Send
+              </a>
+            </li>
+            <li>
+              <a
+                class="dropdown-item {{ 'active' if page=='history' else '' }}"
+                href="/history"
+              >
+                <i class="bi bi-clock-history"></i> History
+              </a>
+            </li>
+            <li>
+              <a
+                class="dropdown-item {{ 'active' if page=='catalog' else '' }}"
+                href="/catalog"
+              >
+                <i class="bi bi-journal-text"></i> Catalog
+              </a>
+            </li>
+            <li>
+              <a
+                class="dropdown-item {{ 'active' if page=='settings' else '' }}"
+                href="/settings"
+              >
+                <i class="bi bi-gear"></i> Settings
+              </a>
+            </li>
+            <li><hr class="dropdown-divider" /></li>
+            <li>
+              <a
+                class="dropdown-item {{ 'active' if page=='rtsp' else '' }}"
+                href="/rtsp"
+              >
+                <i class="bi bi-camera-video"></i> RTSP Streams
+              </a>
+            </li>
+            <li>
+              <a
+                class="dropdown-item {{ 'active' if page=='automation' else '' }}"
+                href="/automation"
+              >
+                <i class="bi bi-robot"></i> Automation
+              </a>
+            </li>
+          </ul>
         </li>
       </ul>
     </div>
   </div>
 </nav>
+
+<script>
+  // Show/hide Legacy tab based on debug settings
+  (function () {
+    try {
+      const debugConfig = JSON.parse(localStorage.getItem("debugConfig"));
+      const showLegacy = debugConfig?.global?.showLegacyTab || false;
+      const legacyTab = document.getElementById("legacyTabDropdown");
+      if (legacyTab && showLegacy) {
+        legacyTab.style.display = "block";
+      }
+    } catch (e) {
+      // If debug config doesn't exist or is malformed, legacy tab stays hidden
+    }
+  })();
+</script>
