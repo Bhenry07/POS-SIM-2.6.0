@@ -15,7 +15,8 @@ Successfully integrated the database layer with the FastAPI application and crea
 ## What Was Integrated
 
 ### 1. Database Startup Integration (`app/main.py`)
-- Added `init_db()` call to `@app.on_event("startup")` 
+
+- Added `init_db()` call to `@app.on_event("startup")`
 - Added `close_db()` call to `@app.on_event("shutdown")`
 - Database tables are now automatically created on application startup
 - ✅ Verified: "✅ Database tables created successfully" and "✅ Database initialized" appear in logs
@@ -23,6 +24,7 @@ Successfully integrated the database layer with the FastAPI application and crea
 ### 2. User Management API Router (`app/routers/users.py`)
 
 #### Endpoints Created:
+
 - **`GET /api/users/`** - List all users (with pagination)
 - **`GET /api/users/{id}`** - Get specific user by ID
 - **`POST /api/users/`** - Create new user
@@ -35,6 +37,7 @@ Successfully integrated the database layer with the FastAPI application and crea
 - **`PUT /api/users/{id}/permissions`** - Update user's custom permissions
 
 #### Features:
+
 - ✅ **Eager loading** with `selectinload(User.role)` to avoid Greenlet issues
 - ✅ **Password hashing** with bcrypt via passlib
 - ✅ **Email validation** with pydantic EmailStr
@@ -46,20 +49,24 @@ Successfully integrated the database layer with the FastAPI application and crea
 ### 3. User Management UI (`app/templates/pages/users.html`)
 
 #### Components:
+
 1. **Statistics Dashboard**
+
    - Total Users count
    - Active Users count
    - Locked Accounts count
    - Total Roles count
 
 2. **User List Table**
+
    - Displays: ID, Username, Email, Full Name, Role, Status, Failed Logins
    - Color-coded status indicators (Active/Inactive/Locked)
    - Role badges (Admin=red, Advanced=cyan, Basic=green, Guest=gray)
    - Action buttons: Edit, Unlock (if locked), Delete
 
 3. **Create User Modal**
-   - Fields: Username*, Email, Full Name, Password*, Role*, Active checkbox
+
+   - Fields: Username*, Email, Full Name, Password*, Role\*, Active checkbox
    - Role dropdown populated from API
    - Form validation
 
@@ -70,6 +77,7 @@ Successfully integrated the database layer with the FastAPI application and crea
    - Active/inactive toggle
 
 #### JavaScript Features:
+
 - Auto-loads roles and users on page load
 - Real-time statistics updates
 - Toast notifications for actions (create/edit/delete/unlock)
@@ -77,12 +85,14 @@ Successfully integrated the database layer with the FastAPI application and crea
 - Bootstrap 5 modals for forms
 
 ### 4. Navigation Integration (`app/templates/partials/_nav.html`)
+
 - Added "👥 Users" link in main navigation
 - Icon: Bootstrap icon `bi-people-fill`
 - Active state indicator
 - Accessible from main nav (not hidden in dropdown)
 
 ### 5. Dependencies Added
+
 - `email-validator==2.2.0` - Required for EmailStr validation in Pydantic
 - Added to `requirements.txt`
 
@@ -91,11 +101,13 @@ Successfully integrated the database layer with the FastAPI application and crea
 ## Test Results
 
 ### API Test (Successful ✅)
+
 ```bash
 GET http://127.0.0.1:8090/api/users/
 ```
 
 **Response:**
+
 ```json
 {
   "value": [
@@ -127,6 +139,7 @@ GET http://127.0.0.1:8090/api/users/
 ```
 
 ### UI Test (Successful ✅)
+
 - ✅ Users page loads at http://127.0.0.1:8090/users
 - ✅ Statistics cards display correct counts
 - ✅ User table displays both users
@@ -140,10 +153,12 @@ GET http://127.0.0.1:8090/api/users/
 ## Files Created/Modified
 
 **New Files:**
+
 - `app/routers/users.py` (566 lines) - Complete user management API
 - `app/templates/pages/users.html` (468 lines) - User management UI
 
 **Modified Files:**
+
 - `app/main.py` - Added database imports, startup/shutdown handlers, users router, /users page route
 - `app/templates/partials/_nav.html` - Added Users navigation link
 - `requirements.txt` - Added email-validator dependency
@@ -153,18 +168,22 @@ GET http://127.0.0.1:8090/api/users/
 ## Challenges Overcome
 
 ### 1. Greenlet/Async Issue
+
 **Problem**: Accessing `user.role.name` caused "Missing Greenlet" error in async context  
 **Solution**: Used `selectinload(User.role)` to eagerly load relationships in query
 
 ### 2. Email Validation
+
 **Problem**: EmailStr type required email-validator package  
 **Solution**: Installed `email-validator==2.2.0` and added to requirements
 
 ### 3. Port Already in Use
+
 **Problem**: Server couldn't start because port 8090 was in use  
 **Solution**: Killed existing Python processes with `taskkill`
 
 ### 4. Broken File Header
+
 **Problem**: During iterative fixes, file header got corrupted  
 **Solution**: Rewrote docstring properly with triple quotes
 
@@ -173,12 +192,14 @@ GET http://127.0.0.1:8090/api/users/
 ## How to Use
 
 ### Access User Management
+
 1. Start the application: `python run_app.py`
 2. Open browser to http://127.0.0.1:8090
 3. Click "👥 Users" in the navigation bar
 4. View existing users and statistics
 
 ### Create a New User
+
 1. Click "Create New User" button
 2. Fill in:
    - **Username** (required) - Unique username
@@ -190,17 +211,20 @@ GET http://127.0.0.1:8090/api/users/
 3. Click "Create User"
 
 ### Edit a User
+
 1. Click the **pencil icon** (Edit) button for a user
 2. Modify fields as needed
 3. Optionally enter a new password (leave blank to keep current)
 4. Click "Save Changes"
 
 ### Delete a User
+
 1. Click the **trash icon** (Delete) button
 2. Confirm deletion in the dialog
 3. **Note**: Cannot delete the last admin user (protected)
 
 ### Unlock a Locked Account
+
 1. For locked users, click the **unlock icon** button
 2. Account will be unlocked and failed login attempts reset
 
@@ -209,6 +233,7 @@ GET http://127.0.0.1:8090/api/users/
 ## API Examples
 
 ### Create User via API
+
 ```bash
 POST http://127.0.0.1:8090/api/users/
 Content-Type: application/json
@@ -224,6 +249,7 @@ Content-Type: application/json
 ```
 
 ### Update User via API
+
 ```bash
 PUT http://127.0.0.1:8090/api/users/2
 Content-Type: application/json
@@ -235,6 +261,7 @@ Content-Type: application/json
 ```
 
 ### Get User Permissions
+
 ```bash
 GET http://127.0.0.1:8090/api/users/1/permissions
 ```
@@ -254,33 +281,33 @@ GET http://127.0.0.1:8090/api/users/1/permissions
 
 ## Current Users in Database
 
-| ID | Username | Email | Full Name | Role | Status |
-|----|----------|-------|-----------|------|--------|
-| 1 | admin | admin@pos-sim-ui.local | System Administrator | Admin | Active |
-| 2 | Bhenry | bhenry@marchnetworks.com | Brandon Henry | Admin | Active |
+| ID  | Username | Email                    | Full Name            | Role  | Status |
+| --- | -------- | ------------------------ | -------------------- | ----- | ------ |
+| 1   | admin    | admin@pos-sim-ui.local   | System Administrator | Admin | Active |
+| 2   | Bhenry   | bhenry@marchnetworks.com | Brandon Henry        | Admin | Active |
 
 ---
 
 ## Next Steps
 
 ### Immediate (Can Do Now)
+
 - ✅ **Use the User Management UI** - Create, edit, delete users
 - ✅ **Test different roles** - Create users with Basic User or Guest roles
 - ✅ **Test account locking** - Manually lock/unlock accounts
 
 ### Phase 1 Remaining Work
+
 - **Issue #18**: Authentication System (Login/JWT)
   - Build login page UI
   - Implement `/auth/login` endpoint with JWT generation
   - Add session middleware for protected routes
   - Password reset workflow
-  
 - **Issue #19**: Role-Based Access Control (RBAC)
   - Create `@require_permission()` decorator
   - Protect all API routes with permission checks
   - Frontend: Hide/disable UI based on permissions
   - Permission templates and cloning
-  
 - **Issue #20**: User Audit & Activity Tracking
   - Audit logging service (background tasks)
   - Audit reports page with filters
@@ -292,11 +319,13 @@ GET http://127.0.0.1:8090/api/users/1/permissions
 ## Screenshots Reference
 
 **Main Navigation:**
+
 ```
 POS Console | 🎯 Multi-Vertical Management | Vertical Control | Debug | 👥 Users | 📦 Legacy
 ```
 
 **User Management Page:**
+
 ```
 [Statistics Cards: Total Users | Active Users | Locked Accounts | Roles]
 [User List Table with Edit/Unlock/Delete actions]

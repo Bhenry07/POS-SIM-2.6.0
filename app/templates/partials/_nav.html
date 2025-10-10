@@ -44,7 +44,7 @@
           <a
             class="nav-link {{ 'active' if page=='users' else '' }}"
             href="/users"
-            ><i class="bi bi-people-fill"></i> Users</a
+            ><i class="bi bi-people-fill"></i> User Management</a
           >
         </li>
 
@@ -116,6 +116,36 @@
           </ul>
         </li>
       </ul>
+
+      <!-- User Info & Logout (Right Side) -->
+      <div class="navbar-nav ms-auto">
+        <li class="nav-item dropdown">
+          <a
+            class="nav-link dropdown-toggle"
+            href="#"
+            role="button"
+            data-bs-toggle="dropdown"
+            aria-expanded="false"
+            id="userMenuToggle"
+          >
+            <i class="bi bi-person-circle"></i>
+            <span id="currentUsername">Loading...</span>
+          </a>
+          <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end">
+            <li>
+              <h6 class="dropdown-header" id="userProfileName">
+                Profile: Loading...
+              </h6>
+            </li>
+            <li><hr class="dropdown-divider" /></li>
+            <li>
+              <a class="dropdown-item" href="#" onclick="logout(event)">
+                <i class="bi bi-box-arrow-right"></i> Logout
+              </a>
+            </li>
+          </ul>
+        </li>
+      </div>
     </div>
   </div>
 </nav>
@@ -134,4 +164,50 @@
       // If debug config doesn't exist or is malformed, legacy tab stays hidden
     }
   })();
+
+  // Load current user info
+  async function loadCurrentUser() {
+    try {
+      const response = await fetch("/api/auth/me");
+      if (response.ok) {
+        const data = await response.json();
+        document.getElementById("currentUsername").textContent = data.username;
+        document.getElementById("userProfileName").textContent = `Profile: ${
+          data.profile_name || "No Profile"
+        }`;
+      } else {
+        // If not authenticated, redirect to login
+        window.location.href = "/login";
+      }
+    } catch (error) {
+      console.error("Failed to load user info:", error);
+      document.getElementById("currentUsername").textContent = "Unknown";
+      document.getElementById("userProfileName").textContent =
+        "Profile: Unknown";
+    }
+  }
+
+  // Logout function
+  async function logout(event) {
+    event.preventDefault();
+    try {
+      const response = await fetch("/api/auth/logout", {
+        method: "POST",
+        credentials: "include",
+      });
+
+      if (response.ok) {
+        // Redirect to login page
+        window.location.href = "/login";
+      } else {
+        alert("Logout failed. Please try again.");
+      }
+    } catch (error) {
+      console.error("Logout error:", error);
+      alert("Logout failed. Please try again.");
+    }
+  }
+
+  // Load user info on page load
+  document.addEventListener("DOMContentLoaded", loadCurrentUser);
 </script>

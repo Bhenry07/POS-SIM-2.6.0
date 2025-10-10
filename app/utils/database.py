@@ -12,7 +12,7 @@ from sqlalchemy.pool import StaticPool
 # Get database URL from environment variable or use SQLite default
 DATABASE_URL = os.getenv(
     "DATABASE_URL",
-    "sqlite+aiosqlite:///./pos_sim_ui.db"  # Default: SQLite in project root
+    "sqlite+aiosqlite:///./data/pos_sim.db"  # Default: SQLite in data folder
 )
 
 # For SQLite, we need special configuration for async
@@ -80,7 +80,7 @@ async def init_db():
     """
     async with engine.begin() as conn:
         # Import all models here to ensure they're registered
-        from app.models.auth import User, Role, Permission, RolePermission, UserPermission, AuditLog
+        from app.models.auth import User, Profile, Permission, ProfilePermission, UserPermission, UserProfile, AuditLog
         
         # Create all tables
         await conn.run_sync(Base.metadata.create_all)

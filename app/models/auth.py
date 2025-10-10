@@ -20,9 +20,8 @@ class User(Base):
     password_hash: Mapped[str] = mapped_column(String(255), nullable=False)
     full_name: Mapped[Optional[str]] = mapped_column(String(100))
     
-    # Role relationship
-    role_id: Mapped[int] = mapped_column(Integer, ForeignKey("roles.id"), nullable=False)
-    role: Mapped["Role"] = relationship("Role", back_populates="users")
+    # Admin flag - admins bypass all permission checks
+    is_admin: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     
     # Account status
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
@@ -36,6 +35,11 @@ class User(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
     
     # Relationships
+    profiles: Mapped[List["UserProfile"]] = relationship(
+        "UserProfile",
+        foreign_keys="UserProfile.user_id",
+        cascade="all, delete-orphan"
+    )
     custom_permissions: Mapped[List["UserPermission"]] = relationship(
         "UserPermission", 
         back_populates="user", 
@@ -50,27 +54,36 @@ class User(Base):
     )
     
     def __repr__(self):
-        return f"<User(id={self.id}, username='{self.username}', role='{self.role.name if self.role else None}')>"
+        return f"<User(id={self.id}, username='{self.username}', is_admin={self.is_admin})>"
 
 
-class Role(Base):
-    """User role model (Admin, Advanced User, Basic User, Guest)"""
-    __tablename__ = "roles"
+class Profile(Base):
+    """Profile model - Permission templates/presets that can be assigned to users
+    Similar to March Networks Command 'Profiles' - bundles of permissions for specific use cases
+    Examples: 'Guard Profile', 'Investigator Profile', 'Store Manager Profile'
+    """
+    __tablename__ = "profiles"
     
     id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
-    name: Mapped[str] = mapped_column(String(50), unique=True, nullable=False)
+    name: Mapped[str] = mapped_column(String(100), unique=True, nullable=False, index=True)
     description: Mapped[Optional[str]] = mapped_column(Text)
+    
+    # System/built-in profiles cannot be deleted
+    is_system: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    
+    # Administrator profiles - have elevated privileges and cannot be deleted
+    is_admin: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     
     # Timestamps
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=datetime.utcnow, nullable=False)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
     
     # Relationships
-    users: Mapped[List["User"]] = relationship("User", back_populates="role")
-    permissions: Mapped[List["RolePermission"]] = relationship("RolePermission", back_populates="role", cascade="all, delete-orphan")
+    permissions: Mapped[List["ProfilePermission"]] = relationship("ProfilePermission", back_populates="profile", cascade="all, delete-orphan")
+    users: Mapped[List["UserProfile"]] = relationship("UserProfile", back_populates="profile", cascade="all, delete-orphan")
     
     def __repr__(self):
-        return f"<Role(id={self.id}, name='{self.name}')>"
+        return f"<Profile(id={self.id}, name='{self.name}')>"
 
 
 class Permission(Base):
@@ -86,36 +99,15 @@ class Permission(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=datetime.utcnow, nullable=False)
     
     # Relationships
-    role_permissions: Mapped[List["RolePermission"]] = relationship("RolePermission", back_populates="permission", cascade="all, delete-orphan")
+    profile_permissions: Mapped[List["ProfilePermission"]] = relationship("ProfilePermission", cascade="all, delete-orphan")
     user_permissions: Mapped[List["UserPermission"]] = relationship("UserPermission", back_populates="permission", cascade="all, delete-orphan")
     
     def __repr__(self):
         return f"<Permission(id={self.id}, name='{self.name}', category='{self.category}')>"
 
 
-class RolePermission(Base):
-    """Many-to-many relationship between roles and permissions"""
-    __tablename__ = "role_permissions"
-    
-    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
-    role_id: Mapped[int] = mapped_column(Integer, ForeignKey("roles.id"), nullable=False)
-    permission_id: Mapped[int] = mapped_column(Integer, ForeignKey("permissions.id"), nullable=False)
-    
-    # Relationships
-    role: Mapped["Role"] = relationship("Role", back_populates="permissions")
-    permission: Mapped["Permission"] = relationship("Permission", back_populates="role_permissions")
-    
-    # Unique constraint to prevent duplicate role-permission assignments
-    __table_args__ = (
-        UniqueConstraint('role_id', 'permission_id', name='uq_role_permission'),
-    )
-    
-    def __repr__(self):
-        return f"<RolePermission(role_id={self.role_id}, permission_id={self.permission_id})>"
-
-
 class UserPermission(Base):
-    """À la carte permissions for individual users (overrides role permissions)"""
+    """À la carte permissions for individual users (overrides profile permissions)"""
     __tablename__ = "user_permissions"
     
     id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
@@ -177,12 +169,64 @@ class AuditLog(Base):
         return f"<AuditLog(id={self.id}, user_id={self.user_id}, action='{self.action}', timestamp={self.timestamp})>"
 
 
+class ProfilePermission(Base):
+    """Many-to-many relationship between Profiles and Permissions"""
+    __tablename__ = "profile_permissions"
+    
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    profile_id: Mapped[int] = mapped_column(Integer, ForeignKey("profiles.id"), nullable=False)
+    permission_id: Mapped[int] = mapped_column(Integer, ForeignKey("permissions.id"), nullable=False)
+    
+    # Relationships
+    profile: Mapped["Profile"] = relationship("Profile", back_populates="permissions")
+    permission: Mapped["Permission"] = relationship("Permission", overlaps="profile_permissions")
+    
+    # Unique constraint
+    __table_args__ = (
+        UniqueConstraint('profile_id', 'permission_id', name='uq_profile_permission'),
+    )
+    
+    def __repr__(self):
+        return f"<ProfilePermission(profile_id={self.profile_id}, permission_id={self.permission_id})>"
+
+
+class UserProfile(Base):
+    """Many-to-many relationship between Users and Profiles
+    Users can have multiple profiles assigned, inheriting permissions from all
+    """
+    __tablename__ = "user_profiles"
+    
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    user_id: Mapped[int] = mapped_column(Integer, ForeignKey("users.id"), nullable=False)
+    profile_id: Mapped[int] = mapped_column(Integer, ForeignKey("profiles.id"), nullable=False)
+    
+    # Primary profile flag - used for display purposes
+    is_primary: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    
+    # Who assigned this profile
+    assigned_by: Mapped[Optional[int]] = mapped_column(Integer, ForeignKey("users.id"))
+    assigned_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=datetime.utcnow, nullable=False)
+    
+    # Relationships
+    user: Mapped["User"] = relationship("User", foreign_keys=[user_id], overlaps="profiles")
+    profile: Mapped["Profile"] = relationship("Profile", back_populates="users")
+    
+    # Unique constraint
+    __table_args__ = (
+        UniqueConstraint('user_id', 'profile_id', name='uq_user_profile'),
+    )
+    
+    def __repr__(self):
+        return f"<UserProfile(user_id={self.user_id}, profile_id={self.profile_id})>"
+
+
 # Export all models
 __all__ = [
     "User",
-    "Role",
+    "Profile",
     "Permission",
-    "RolePermission",
+    "ProfilePermission",
     "UserPermission",
+    "UserProfile",
     "AuditLog"
 ]

@@ -23,6 +23,8 @@ from app.routers import verticals as verticals_router
 from app.routers import vertical_feeds as vertical_feeds_router
 from app.routers import vertical_control as vertical_control_router
 from app.routers import users as users_router
+from app.routers import profiles as profiles_router
+from app.routers import auth as auth_router
 
 # ---------------- Jinja ----------------
 def get_app_base_path():
@@ -54,6 +56,74 @@ def _effective_cfg() -> dict:
 # ---------------- App ----------------
 app = FastAPI(title="POS-Sim-UI")
 
+# ---------------- Authentication Middleware ----------------
+from fastapi.responses import RedirectResponse
+from starlette.middleware.base import BaseHTTPMiddleware
+
+class AuthenticationMiddleware(BaseHTTPMiddleware):
+    """
+    Middleware to check authentication on all requests
+    Redirects to /login if not authenticated
+    """
+    async def dispatch(self, request: Request, call_next):
+        # Define public routes that don't require authentication
+        public_routes = [
+            "/login",
+            "/api/auth/login",
+            "/api/auth/logout",
+            "/static",
+            "/robots.txt",
+        ]
+        
+        # Check if the request path is public
+        path = request.url.path
+        is_public = any(path.startswith(route) for route in public_routes)
+        
+        if is_public:
+            # Allow public routes
+            response = await call_next(request)
+            return response
+        
+        # Check for authentication token
+        token = request.cookies.get("access_token")
+        
+        if not token:
+            # Not authenticated - redirect to login for HTML pages
+            if path.startswith("/api/"):
+                # Return 401 for API routes
+                from fastapi.responses import JSONResponse
+                return JSONResponse(
+                    status_code=401,
+                    content={"detail": "Not authenticated"}
+                )
+            else:
+                # Redirect to login for HTML pages
+                return RedirectResponse(url="/login", status_code=302)
+        
+        # Verify token
+        from app.utils.auth import decode_token
+        payload = decode_token(token)
+        
+        if not payload:
+            # Invalid or expired token - redirect to login
+            if path.startswith("/api/"):
+                from fastapi.responses import JSONResponse
+                return JSONResponse(
+                    status_code=401,
+                    content={"detail": "Invalid or expired token"}
+                )
+            else:
+                response = RedirectResponse(url="/login", status_code=302)
+                response.delete_cookie("access_token")
+                return response
+        
+        # Token is valid, proceed with request
+        response = await call_next(request)
+        return response
+
+# Add authentication middleware
+app.add_middleware(AuthenticationMiddleware)
+
 # static
 app.mount("/static", StaticFiles(directory=os.path.join(get_app_base_path(), "app/static")), name="static")
 
@@ -73,8 +143,15 @@ app.include_router(verticals_router.router)
 app.include_router(vertical_feeds_router.router)
 app.include_router(vertical_control_router.router)
 app.include_router(users_router.router)
+app.include_router(profiles_router.router)
+app.include_router(auth_router.router)
 
 # ---------------- Pages ----------------
+# Login page (no authentication required)
+@app.get("/login")
+def login_page(request: Request):
+    return HTMLResponse(Path(os.path.join(get_app_base_path(), "app/templates/login.html")).read_text())
+
 @app.get("/")
 def index_page(request: Request):
     # Redirect to Multi-Vertical Management as the new default page
@@ -107,11 +184,10 @@ def debug_page(request: Request):
 def dashboard_page(request: Request):
     return render("pages/dashboard.html", page="dashboard", cfg=_effective_cfg())
 
-# User Management page
+# User Management page (includes Users and Profiles tabs)
 @app.get("/users")
 def users_page(request: Request):
     return render("pages/users.html", page="users", cfg=_effective_cfg())
-
 
 # RTSP Stream Manager UI
 @app.get("/rtsp")

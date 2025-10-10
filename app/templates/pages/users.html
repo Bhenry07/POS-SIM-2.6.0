@@ -4,18 +4,29 @@ endblock %} {% block extra_head %}
   .badge-role {
     font-size: 0.85rem;
     padding: 0.35em 0.65em;
+    --bs-badge-color: #fff;
+    color: #fff !important;
+    background-color: #0d6efd;
   }
   .badge-admin {
     background-color: #dc3545;
+    --bs-badge-color: #fff;
+    color: #fff !important;
   }
   .badge-advanced {
     background-color: #0dcaf0;
+    --bs-badge-color: #212529;
+    color: #212529 !important;
   }
   .badge-basic {
     background-color: #198754;
+    --bs-badge-color: #fff;
+    color: #fff !important;
   }
   .badge-guest {
     background-color: #6c757d;
+    --bs-badge-color: #fff;
+    color: #fff !important;
   }
 
   .user-card {
@@ -42,6 +53,55 @@ endblock %} {% block extra_head %}
   .status-locked {
     background-color: #ffc107;
   }
+
+  /* Profile Management Styles */
+  .profile-list-item {
+    cursor: pointer;
+    transition: all 0.2s;
+    color: #212529 !important;
+    --bs-badge-color: #212529 !important;
+  }
+  .profile-list-item .fw-bold,
+  .profile-list-item small {
+    color: inherit !important;
+  }
+  .badge{
+    color: black !important;
+  }
+
+  .badge .badge-role .badge-administrator{
+    color: black !important;
+
+  }
+  .profile-list-item:hover {
+    background-color: #f8f9fa !important;
+  }
+  .profile-list-item.active {
+    background-color: #e3f2fd !important;
+    border-left: 4px solid #0d6efd;
+  }
+  .profile-system-badge {
+    background-color: #6c757d;
+    color: white !important;
+    font-size: 0.75rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.25rem;
+  }
+  .permission-category {
+    background-color: #f8f9fa;
+    border-left: 3px solid #0d6efd;
+    padding: 0.75rem;
+    margin-bottom: 1rem;
+  }
+  .permission-checkbox-label {
+    margin-bottom: 0.5rem;
+    padding-left: 0.5rem;
+  }
+  .permission-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 0.5rem;
+  }
 </style>
 {% endblock %} {% block content %}
 <div class="container-fluid mt-4">
@@ -49,16 +109,45 @@ endblock %} {% block extra_head %}
     <div class="col-12">
       <div class="d-flex justify-content-between align-items-center mb-4">
         <h2><i class="bi bi-people-fill"></i> User Management</h2>
-        <button
-          class="btn btn-primary"
-          data-bs-toggle="modal"
-          data-bs-target="#createUserModal"
-        >
-          <i class="bi bi-person-plus-fill"></i> Create New User
-        </button>
+        <div>
+          <button
+            id="createUserBtn"
+            class="btn btn-primary"
+            data-bs-toggle="modal"
+            data-bs-target="#createUserModal"
+          >
+            <i class="bi bi-person-plus-fill"></i> Create New User
+          </button>
+          <button
+            id="createProfileBtn"
+            class="btn btn-primary"
+            onclick="showCreateProfileModal()"
+            style="display: none;"
+          >
+            <i class="bi bi-plus-circle"></i> Create New Profile
+          </button>
+        </div>
       </div>
     </div>
   </div>
+
+  <!-- Tabs -->
+  <ul class="nav nav-tabs mb-4" id="userManagementTabs" role="tablist">
+    <li class="nav-item" role="presentation">
+      <button class="nav-link active" id="users-tab" data-bs-toggle="tab" data-bs-target="#users-pane" type="button" role="tab">
+        <i class="bi bi-people-fill"></i> Users
+      </button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link" id="profiles-tab" data-bs-toggle="tab" data-bs-target="#profiles-pane" type="button" role="tab">
+        <i class="bi bi-shield-check"></i> Profiles
+      </button>
+    </li>
+  </ul>
+
+  <div class="tab-content" id="userManagementTabContent">
+    <!-- Users Tab Pane -->
+    <div class="tab-pane fade show active" id="users-pane" role="tabpanel">
 
   <!-- Statistics Cards -->
   <div class="row mb-4">
@@ -89,7 +178,7 @@ endblock %} {% block extra_head %}
     <div class="col-md-3">
       <div class="card text-white bg-info">
         <div class="card-body">
-          <h5 class="card-title">Roles</h5>
+          <h5 class="card-title">Profiles</h5>
           <h2 id="totalRoles">-</h2>
         </div>
       </div>
@@ -111,7 +200,7 @@ endblock %} {% block extra_head %}
                 <th>Username</th>
                 <th>Email</th>
                 <th>Full Name</th>
-                <th>Role</th>
+                <th>Profile</th>
                 <th>Status</th>
                 <th>Failed Logins</th>
                 <th>Actions</th>
@@ -174,9 +263,9 @@ endblock %} {% block extra_head %}
             />
           </div>
           <div class="mb-3">
-            <label for="createRole" class="form-label">Role *</label>
-            <select class="form-select" id="createRole" required>
-              <option value="">Loading roles...</option>
+            <label for="createRole" class="form-label">Profile *</label>
+            <select class="form-select" id="createRole" required style="color: #212529;">
+              <option value="">Loading profiles...</option>
             </select>
           </div>
           <div class="mb-3 form-check">
@@ -238,9 +327,9 @@ endblock %} {% block extra_head %}
             <input type="password" class="form-control" id="editPassword" />
           </div>
           <div class="mb-3">
-            <label for="editRole" class="form-label">Role</label>
-            <select class="form-select" id="editRole">
-              <option value="">Loading roles...</option>
+            <label for="editRole" class="form-label">Profile</label>
+            <select class="form-select" id="editRole" style="color: #212529;">
+              <option value="">Loading profiles...</option>
             </select>
           </div>
           <div class="mb-3 form-check">
@@ -263,8 +352,144 @@ endblock %} {% block extra_head %}
   </div>
 </div>
 
+    </div>
+    <!-- End Users Tab Pane -->
+
+    <!-- Profiles Tab Pane -->
+    <div class="tab-pane fade" id="profiles-pane" role="tabpanel">
+      <div class="row">
+        <!-- Left Panel: Profile List -->
+        <div class="col-md-4">
+          <div class="card">
+            <div class="card-header">
+              <h5><i class="bi bi-list-ul"></i> Profiles</h5>
+            </div>
+            <div class="card-body p-0" style="height: calc(100vh - 300px); overflow-y: auto;">
+              <div id="profileList" class="list-group list-group-flush">
+                <div class="text-center p-3">
+                  <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Panel: Profile Details -->
+        <div class="col-md-8">
+          <div class="card" style="height: calc(100vh - 300px);">
+            <div class="card-header">
+              <div class="d-flex justify-content-between align-items-center">
+                <h5 id="profileDetailsTitle"><i class="bi bi-info-circle"></i> Select a profile</h5>
+                <div id="profileActions" style="display: none;">
+                  <button class="btn btn-sm btn-outline-primary" onclick="cloneCurrentProfile()">
+                    <i class="bi bi-files"></i> Clone
+                  </button>
+                  <button class="btn btn-sm btn-outline-success" onclick="saveProfilePermissions()">
+                    <i class="bi bi-save"></i> Save Changes
+                  </button>
+                  <button class="btn btn-sm btn-outline-danger" id="deleteProfileBtn" onclick="deleteCurrentProfile()">
+                    <i class="bi bi-trash"></i> Delete
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="card-body" style="overflow-y: auto;">
+              <div id="profileDetailsContent">
+                <p class="text-muted">Select a profile from the list to view and edit its permissions.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- End Profiles Tab Pane -->
+  </div>
+  <!-- End Tab Content -->
+</div>
+<!-- End Container -->
+
+<!-- Create Profile Modal -->
+<div class="modal fade" id="createProfileModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Create New Profile</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <form id="createProfileForm">
+          <div class="mb-3">
+            <label for="createProfileName" class="form-label">Profile Name *</label>
+            <input type="text" class="form-control" id="createProfileName" required>
+          </div>
+          <div class="mb-3">
+            <label for="createProfileDescription" class="form-label">Description</label>
+            <textarea class="form-control" id="createProfileDescription" rows="3"></textarea>
+          </div>
+          <div class="mb-3">
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" id="createProfileIsAdmin">
+              <label class="form-check-label" for="createProfileIsAdmin">
+                <strong>👑 Administrator Profile</strong>
+                <small class="text-muted d-block">Administrator profiles cannot be deleted. Use for critical access profiles.</small>
+              </label>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Base Template (Optional)</label>
+            <select class="form-select" id="createProfileTemplate">
+              <option value="">Start with no permissions</option>
+            </select>
+            <small class="text-muted">Select a profile to copy permissions from</small>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-primary" onclick="createProfile()">Create Profile</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Clone Profile Modal -->
+<div class="modal fade" id="cloneProfileModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Clone Profile</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <form id="cloneProfileForm">
+          <input type="hidden" id="cloneSourceProfileId">
+          <div class="mb-3">
+            <label class="form-label">Cloning from:</label>
+            <p class="fw-bold" id="cloneSourceProfileName"></p>
+          </div>
+          <div class="mb-3">
+            <label for="cloneProfileName" class="form-label">New Profile Name *</label>
+            <input type="text" class="form-control" id="cloneProfileName" required>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-primary" onclick="cloneProfile()">Clone Profile</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <script>
   let roles = [];
+  let profiles = [];
+  let permissions = [];
+  let permissionsByCategory = {};
+  let currentProfileId = null;
+  let profilesLoaded = false;
 
   // Load roles and users on page load
   document.addEventListener("DOMContentLoaded", function () {
@@ -273,15 +498,15 @@ endblock %} {% block extra_head %}
     loadStatistics();
   });
 
-  // Load roles from API
+  // Load profiles from API
   async function loadRoles() {
     try {
-      const response = await fetch("/api/users/roles/");
-      if (!response.ok) throw new Error("Failed to load roles");
+      const response = await fetch("/api/profiles/");
+      if (!response.ok) throw new Error("Failed to load profiles");
 
       roles = await response.json();
 
-      // Populate role dropdowns
+      // Populate profile dropdowns
       const createRoleSelect = document.getElementById("createRole");
       const editRoleSelect = document.getElementById("editRole");
 
@@ -297,8 +522,8 @@ endblock %} {% block extra_head %}
 
       document.getElementById("totalRoles").textContent = roles.length;
     } catch (error) {
-      console.error("Error loading roles:", error);
-      showToast("Failed to load roles", "error");
+      console.error("Error loading profiles:", error);
+      showToast("Failed to load profiles", "error");
     }
   }
 
@@ -320,9 +545,7 @@ endblock %} {% block extra_head %}
                 <td><strong>${user.username}</strong></td>
                 <td>${user.email || "-"}</td>
                 <td>${user.full_name || "-"}</td>
-                <td><span class="badge badge-role badge-${
-                  user.role_name?.toLowerCase().replace(" ", "-") || "guest"
-                }">${user.role_name || "No Role"}</span></td>
+                <td>${user.profile_name || "No Profile"}</td>
                 <td>
                     <span class="status-badge status-${
                       user.is_locked
@@ -400,10 +623,10 @@ endblock %} {% block extra_head %}
     const email = document.getElementById("createEmail").value;
     const fullName = document.getElementById("createFullName").value;
     const password = document.getElementById("createPassword").value;
-    const roleId = parseInt(document.getElementById("createRole").value);
+    const profileId = parseInt(document.getElementById("createRole").value);
     const isActive = document.getElementById("createIsActive").checked;
 
-    if (!username || !password || !roleId) {
+    if (!username || !password || !profileId) {
       showToast("Please fill in all required fields", "warning");
       return;
     }
@@ -417,7 +640,7 @@ endblock %} {% block extra_head %}
           email: email || null,
           full_name: fullName || null,
           password,
-          role_id: roleId,
+          profile_id: profileId,
           is_active: isActive,
         }),
       });
@@ -452,7 +675,7 @@ endblock %} {% block extra_head %}
       document.getElementById("editUsername").value = user.username;
       document.getElementById("editEmail").value = user.email || "";
       document.getElementById("editFullName").value = user.full_name || "";
-      document.getElementById("editRole").value = user.role_id;
+      document.getElementById("editRole").value = user.profile_id;
       document.getElementById("editIsActive").checked = user.is_active;
       document.getElementById("editPassword").value = "";
 
@@ -470,7 +693,7 @@ endblock %} {% block extra_head %}
     const email = document.getElementById("editEmail").value;
     const fullName = document.getElementById("editFullName").value;
     const password = document.getElementById("editPassword").value;
-    const roleId = parseInt(document.getElementById("editRole").value);
+    const profileId = parseInt(document.getElementById("editRole").value);
     const isActive = document.getElementById("editIsActive").checked;
 
     try {
@@ -478,8 +701,9 @@ endblock %} {% block extra_head %}
         username,
         email: email || null,
         full_name: fullName || null,
-        role_id: roleId,
+        profile_id: profileId,
         is_active: isActive,
+        is_locked: false  // Default to not locked
       };
 
       if (password) {
@@ -558,9 +782,388 @@ endblock %} {% block extra_head %}
 
   // Toast notification
   function showToast(message, type = "info") {
+    // Handle error objects
+    if (typeof message === 'object') {
+      message = message.message || message.detail || JSON.stringify(message);
+    }
+    
     // You can integrate this with your existing toast system
     console.log(`[${type.toUpperCase()}] ${message}`);
     alert(message); // Temporary - replace with your toast system
   }
+
+  // ===== PROFILE MANAGEMENT FUNCTIONS =====
+
+  // Load all profiles
+  async function loadProfiles() {
+    try {
+      const response = await fetch('/api/profiles/');
+      if (!response.ok) throw new Error('Failed to load profiles');
+      
+      profiles = await response.json();
+      renderProfileList();
+      
+      // Populate template dropdown
+      const templateSelect = document.getElementById('createProfileTemplate');
+      templateSelect.innerHTML = '<option value="">Start with no permissions</option>';
+      profiles.forEach(profile => {
+        const option = document.createElement('option');
+        option.value = profile.id;
+        option.textContent = `${profile.name} (${profile.permission_count} permissions)`;
+        templateSelect.appendChild(option);
+      });
+    } catch (error) {
+      console.error('Error loading profiles:', error);
+      showToast('Failed to load profiles', 'error');
+    }
+  }
+
+  // Render profile list
+  function renderProfileList() {
+    const profileList = document.getElementById('profileList');
+    
+    if (profiles.length === 0) {
+      profileList.innerHTML = '<div class="p-3 text-muted text-center">No profiles found. Create one to get started.</div>';
+      return;
+    }
+    
+    profileList.innerHTML = profiles.map(profile => `
+      <a href="#" class="list-group-item list-group-item-action profile-list-item ${currentProfileId === profile.id ? 'active' : ''}" 
+         onclick="selectProfile(${profile.id}); return false;">
+        <div class="d-flex justify-content-between align-items-center">
+          <div>
+            <div class="fw-bold" style="color: #212529;">${profile.name} ${profile.is_admin ? '⭐' : ''}</div>
+            <small style="color: #6c757d;">${profile.permission_count} permissions • ${profile.user_count} users</small>
+          </div>
+          ${profile.is_admin ? '<span class="profile-system-badge" style="background-color: #dc3545; color: white;">👑 Administrator</span>' : ''}
+          ${!profile.is_admin && profile.is_system ? '<span class="profile-system-badge">🔒 System</span>' : ''}
+        </div>
+      </a>
+    `).join('');
+  }
+
+  // Load all permissions
+  async function loadProfilePermissions() {
+    try {
+      const response = await fetch('/api/users/permissions/');
+      if (!response.ok) throw new Error('Failed to load permissions');
+      
+      permissions = await response.json();
+      
+      // Group by category
+      permissionsByCategory = permissions.reduce((acc, perm) => {
+        if (!acc[perm.category]) acc[perm.category] = [];
+        acc[perm.category].push(perm);
+        return acc;
+      }, {});
+    } catch (error) {
+      console.error('Error loading permissions:', error);
+      showToast('Failed to load permissions', 'error');
+    }
+  }
+
+  // Select and display profile details
+  async function selectProfile(profileId) {
+    try {
+      currentProfileId = profileId;
+      renderProfileList(); // Update active state
+      
+      const response = await fetch(`/api/profiles/${profileId}`);
+      if (!response.ok) throw new Error('Failed to load profile details');
+      
+      const profile = await response.json();
+      
+      // Update header
+      document.getElementById('profileDetailsTitle').innerHTML = `
+        <i class="bi bi-shield-check"></i> ${profile.name}
+        ${profile.is_admin ? '<span class="profile-system-badge ms-2" style="background-color: #dc3545;">👑 Administrator</span>' : ''}
+        ${!profile.is_admin && profile.is_system ? '<span class="profile-system-badge ms-2">🔒 System</span>' : ''}
+      `;
+      
+      // Show actions
+      document.getElementById('profileActions').style.display = 'block';
+      
+      // Hide/disable delete button for system or admin profiles
+      const deleteBtn = document.getElementById('deleteProfileBtn');
+      if (profile.is_system || profile.is_admin) {
+        deleteBtn.style.display = 'inline-block';
+        deleteBtn.disabled = true;
+        deleteBtn.title = profile.is_admin ? 'Administrator profiles cannot be removed' : 'System profiles cannot be deleted';
+        deleteBtn.style.opacity = '0.5';
+        deleteBtn.style.cursor = 'not-allowed';
+      } else {
+        deleteBtn.style.display = 'inline-block';
+        deleteBtn.disabled = false;
+        deleteBtn.title = '';
+        deleteBtn.style.opacity = '1';
+        deleteBtn.style.cursor = 'pointer';
+      }
+      
+      // Render permissions
+      renderProfilePermissions(profile);
+      
+    } catch (error) {
+      console.error('Error selecting profile:', error);
+      showToast('Failed to load profile details', 'error');
+    }
+  }
+
+  // Render profile permissions with checkboxes
+  function renderProfilePermissions(profile) {
+    const profilePermissionIds = new Set(profile.permissions.map(p => p.id));
+    
+    let html = `
+      <div class="mb-4">
+        <h6>Profile Information</h6>
+        <p class="text-muted">${profile.description || 'No description'}</p>
+        <p><strong>Permissions:</strong> ${profile.permission_count} • <strong>Users:</strong> ${profile.user_count}</p>
+      </div>
+      <hr>
+      <h6 class="mb-3">Permissions</h6>
+    `;
+    
+    // Render permissions by category
+    for (const [category, perms] of Object.entries(permissionsByCategory)) {
+      html += `
+        <div class="permission-category">
+          <h6 class="mb-3">
+            <i class="bi bi-folder"></i> ${category}
+            <small class="text-muted">(${perms.filter(p => profilePermissionIds.has(p.id)).length}/${perms.length})</small>
+          </h6>
+          <div class="permission-grid">
+      `;
+      
+      perms.forEach(perm => {
+        const checked = profilePermissionIds.has(perm.id) ? 'checked' : '';
+        html += `
+          <div class="form-check permission-checkbox-label">
+            <input class="form-check-input permission-checkbox" 
+                   type="checkbox" 
+                   value="${perm.id}" 
+                   id="perm_${perm.id}" 
+                   ${checked}>
+            <label class="form-check-label" for="perm_${perm.id}" title="${perm.description || perm.name}">
+              ${perm.name}
+            </label>
+          </div>
+        `;
+      });
+      
+      html += `
+          </div>
+        </div>
+      `;
+    }
+    
+    document.getElementById('profileDetailsContent').innerHTML = html;
+  }
+
+  // Create new profile
+  async function createProfile() {
+    const name = document.getElementById('createProfileName').value;
+    const description = document.getElementById('createProfileDescription').value;
+    const isAdmin = document.getElementById('createProfileIsAdmin').checked;
+    const templateId = document.getElementById('createProfileTemplate').value;
+    
+    if (!name) {
+      showToast('Please enter a profile name', 'warning');
+      return;
+    }
+    
+    try {
+      // Get permission IDs from template if selected
+      let permission_ids = [];
+      if (templateId) {
+        const response = await fetch(`/api/profiles/${templateId}`);
+        if (response.ok) {
+          const template = await response.json();
+          permission_ids = template.permissions.map(p => p.id);
+        }
+      }
+      
+      const response = await fetch('/api/profiles/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name,
+          description: description || null,
+          is_admin: isAdmin,
+          permission_ids
+        })
+      });
+      
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.detail || 'Failed to create profile');
+      }
+      
+      showToast('Profile created successfully', 'success');
+      bootstrap.Modal.getInstance(document.getElementById('createProfileModal')).hide();
+      document.getElementById('createProfileForm').reset();
+      
+      // Reload profiles
+      await loadProfiles();
+      
+      // Select the new profile
+      const newProfile = await response.json();
+      selectProfile(newProfile.id);
+      
+    } catch (error) {
+      console.error('Error creating profile:', error);
+      showToast(error.message, 'error');
+    }
+  }
+
+  // Show create profile modal
+  function showCreateProfileModal() {
+    new bootstrap.Modal(document.getElementById('createProfileModal')).show();
+  }
+
+  // Clone profile
+  function cloneCurrentProfile() {
+    if (!currentProfileId) return;
+    
+    const profile = profiles.find(p => p.id === currentProfileId);
+    if (!profile) return;
+    
+    document.getElementById('cloneSourceProfileId').value = profile.id;
+    document.getElementById('cloneSourceProfileName').textContent = profile.name;
+    document.getElementById('cloneProfileName').value = `${profile.name} (Copy)`;
+    
+    new bootstrap.Modal(document.getElementById('cloneProfileModal')).show();
+  }
+
+  async function cloneProfile() {
+    const sourceId = document.getElementById('cloneSourceProfileId').value;
+    const newName = document.getElementById('cloneProfileName').value;
+    
+    if (!newName) {
+      showToast('Please enter a name for the cloned profile', 'warning');
+      return;
+    }
+    
+    try {
+      const response = await fetch(`/api/profiles/${sourceId}/clone?new_name=${encodeURIComponent(newName)}`, {
+        method: 'POST'
+      });
+      
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.detail || 'Failed to clone profile');
+      }
+      
+      showToast('Profile cloned successfully', 'success');
+      bootstrap.Modal.getInstance(document.getElementById('cloneProfileModal')).hide();
+      
+      // Reload and select new profile
+      await loadProfiles();
+      const newProfile = await response.json();
+      selectProfile(newProfile.id);
+      
+    } catch (error) {
+      console.error('Error cloning profile:', error);
+      showToast(error.message, 'error');
+    }
+  }
+
+  // Save profile permissions
+  async function saveProfilePermissions() {
+    if (!currentProfileId) return;
+    
+    // Get checked permission IDs
+    const checkboxes = document.querySelectorAll('.permission-checkbox:checked');
+    const permission_ids = Array.from(checkboxes).map(cb => parseInt(cb.value));
+    
+    try {
+      const response = await fetch(`/api/profiles/${currentProfileId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ permission_ids })
+      });
+      
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.detail || 'Failed to save permissions');
+      }
+      
+      showToast('Permissions saved successfully', 'success');
+      
+      // Reload profiles and reselect current
+      await loadProfiles();
+      selectProfile(currentProfileId);
+      
+    } catch (error) {
+      console.error('Error saving permissions:', error);
+      showToast(error.message, 'error');
+    }
+  }
+
+  // Delete profile
+  async function deleteCurrentProfile() {
+    if (!currentProfileId) return;
+    
+    const profile = profiles.find(p => p.id === currentProfileId);
+    if (!profile) return;
+    
+    // Check if it's an administrator profile
+    if (profile.is_admin) {
+      showToast('Administrator profiles cannot be removed', 'error');
+      return;
+    }
+    
+    // Check if it's a system profile
+    if (profile.is_system) {
+      showToast('System profiles cannot be deleted', 'error');
+      return;
+    }
+    
+    if (!confirm(`Are you sure you want to delete profile "${profile.name}"?\n\nThis action cannot be undone.`)) {
+      return;
+    }
+    
+    try {
+      const response = await fetch(`/api/profiles/${currentProfileId}`, {
+        method: 'DELETE'
+      });
+      
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.detail || 'Failed to delete profile');
+      }
+      
+      showToast('Profile deleted successfully', 'success');
+      
+      // Clear current selection
+      currentProfileId = null;
+      document.getElementById('profileDetailsContent').innerHTML = '<p class="text-muted">Select a profile from the list to view and edit its permissions.</p>';
+      document.getElementById('profileDetailsTitle').innerHTML = '<i class="bi bi-info-circle"></i> Select a profile';
+      document.getElementById('profileActions').style.display = 'none';
+      
+      // Reload profiles
+      await loadProfiles();
+      
+    } catch (error) {
+      console.error('Error deleting profile:', error);
+      showToast(error.message, 'error');
+    }
+  }
+
+  // ===== END PROFILE MANAGEMENT FUNCTIONS =====
+
+  // Tab switching logic
+  document.getElementById('users-tab').addEventListener('click', function() {
+    document.getElementById('createUserBtn').style.display = 'inline-block';
+    document.getElementById('createProfileBtn').style.display = 'none';
+  });
+  
+  document.getElementById('profiles-tab').addEventListener('click', function() {
+    document.getElementById('createUserBtn').style.display = 'none';
+    document.getElementById('createProfileBtn').style.display = 'inline-block';
+    if (!profilesLoaded) {
+      loadProfiles();
+      loadProfilePermissions();
+      profilesLoaded = true;
+    }
+  });
 </script>
 {% endblock %}
