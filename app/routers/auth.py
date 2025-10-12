@@ -46,6 +46,7 @@ class UserResponse(BaseModel):
     profile_id: Optional[int]
     profile_name: Optional[str]
     is_admin: bool
+    permissions: list[str] = []
 
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
@@ -224,6 +225,17 @@ async def get_current_user_info(
     )
     profile = profile_result.scalar_one_or_none()
     
+    # Get user's permissions from their profile
+    permissions = []
+    if profile:
+        from app.models.auth import Permission, ProfilePermission
+        perm_result = await db.execute(
+            select(Permission.name)
+            .join(ProfilePermission, ProfilePermission.permission_id == Permission.id)
+            .where(ProfilePermission.profile_id == profile.id)
+        )
+        permissions = [row[0] for row in perm_result.all()]
+    
     return UserResponse(
         id=user.id,
         username=user.username,
@@ -231,5 +243,6 @@ async def get_current_user_info(
         full_name=user.full_name,
         profile_id=profile.id if profile else None,
         profile_name=profile.name if profile else None,
-        is_admin=user.is_admin  # Use user.is_admin from User model
+        is_admin=user.is_admin,  # Use user.is_admin from User model
+        permissions=permissions
     )

@@ -17,16 +17,7 @@
           <a
             class="nav-link {{ 'active' if page=='multi-vertical-management' else '' }}"
             href="/multi-vertical-management"
-            >🎯 Multi-Vertical Management</a
-          >
-        </li>
-
-        <!-- Vertical Control -->
-        <li class="nav-item">
-          <a
-            class="nav-link {{ 'active' if page=='vertical-control' else '' }}"
-            href="/vertical-control"
-            >Vertical Control</a
+            >Multi-Vertical Management</a
           >
         </li>
 
@@ -45,6 +36,15 @@
             class="nav-link {{ 'active' if page=='users' else '' }}"
             href="/users"
             ><i class="bi bi-people-fill"></i> User Management</a
+          >
+        </li>
+
+        <!-- UX Testing (Conditionally Shown based on permission) -->
+        <li class="nav-item" id="uxTestingNavItem" style="display: none">
+          <a
+            class="nav-link {{ 'active' if page=='ux-testing' else '' }}"
+            href="/ux-testing"
+            ><i class="bi bi-palette-fill"></i> UX Testing</a
           >
         </li>
 
@@ -175,6 +175,14 @@
         document.getElementById("userProfileName").textContent = `Profile: ${
           data.profile_name || "No Profile"
         }`;
+
+        // Check for UX Testing permission
+        if (data.permissions && data.permissions.includes("ux_testing")) {
+          const uxTestingNav = document.getElementById("uxTestingNavItem");
+          if (uxTestingNav) {
+            uxTestingNav.style.display = "block";
+          }
+        }
       } else {
         // If not authenticated, redirect to login
         window.location.href = "/login";

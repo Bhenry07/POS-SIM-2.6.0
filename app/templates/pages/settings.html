@@ -1,108 +1,210 @@
-<!doctype html>
-<html lang="en">
-  <head>{% include "partials/_head.html" %}</head>
-  <body class="bg-body">
-    {% include "partials/_nav.html" %}
+{% extends "layouts/sidebar_layout.html" %} {% block page_icon %}<i
+  class="bi bi-gear-fill"
+></i
+>{% endblock %} {% block page_title %}Settings{% endblock %} {% block
+page_styles %}
+<style>
+  /* Settings Page Styles - March Horizon Theme */
+  .card {
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+  }
 
-    <main class="container py-3">
-      <form id="settingsForm" class="row g-3">
+  body.dark-theme .card {
+    background: #2a2d35;
+    border-color: rgba(255, 255, 255, 0.1);
+  }
 
-        <!-- Left column -->
-        <div class="col-lg-6 d-flex flex-column gap-3">
+  .card:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    border-color: var(--masitee-blue);
+  }
 
-          <!-- Connection -->
-          <div class="card shadow-sm">
-            <div class="card-body">
-              <h5 class="card-title">Connection</h5>
-              <div class="row g-3">
-                <div class="col-md-7">
-                  <label for="target_host" class="form-label">Host/IP</label>
-                  <input id="target_host" name="target_host" class="form-control" type="text" placeholder="192.168.x.x" />
-                </div>
-                <div class="col-md-3">
-                  <label for="target_port" class="form-label">Port</label>
-                  <input id="target_port" name="target_port" class="form-control" type="number" min="1" max="65535" />
-                </div>
-                <div class="col-md-2">
-                  <label for="target_proto" class="form-label">Protocol</label>
-                  <select id="target_proto" name="target_proto" class="form-select">
-                    <option value="TCP">TCP</option>
-                    <option value="UDP">UDP</option>
-                  </select>
-                </div>
-              </div>
+  .card-title {
+    color: var(--cello-navy);
+    font-weight: 600;
+    margin-bottom: 1rem;
+  }
+
+  body.dark-theme .card-title {
+    color: rgba(255, 255, 255, 0.87);
+  }
+
+  .form-label {
+    font-weight: 600;
+    color: #374151;
+    margin-bottom: 0.5rem;
+  }
+
+  body.dark-theme .form-label {
+    color: rgba(255, 255, 255, 0.7);
+  }
+
+  .btn-primary {
+    background: var(--masitee-blue);
+    border-color: var(--masitee-blue);
+  }
+
+  .btn-primary:hover {
+    background: var(--cello-navy);
+    border-color: var(--cello-navy);
+  }
+
+  #effective {
+    background: #f9fafb;
+    border: 1px solid #e5e7eb;
+    font-family: "Courier New", monospace;
+    font-size: 0.875rem;
+  }
+
+  body.dark-theme #effective {
+    background: #1f2937;
+    border-color: rgba(255, 255, 255, 0.1);
+    color: rgba(255, 255, 255, 0.87);
+  }
+</style>
+{% endblock %} {% block content %}
+<div class="page-container">
+  <form id="settingsForm" class="row g-3">
+    <!-- Left column -->
+    <div class="col-lg-6 d-flex flex-column gap-3">
+      <!-- Connection -->
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h5 class="card-title">Connection</h5>
+          <div class="row g-3">
+            <div class="col-md-7">
+              <label for="target_host" class="form-label">Host/IP</label>
+              <input
+                id="target_host"
+                name="target_host"
+                class="form-control"
+                type="text"
+                placeholder="192.168.x.x"
+              />
+            </div>
+            <div class="col-md-3">
+              <label for="target_port" class="form-label">Port</label>
+              <input
+                id="target_port"
+                name="target_port"
+                class="form-control"
+                type="number"
+                min="1"
+                max="65535"
+              />
+            </div>
+            <div class="col-md-2">
+              <label for="target_proto" class="form-label">Protocol</label>
+              <select id="target_proto" name="target_proto" class="form-select">
+                <option value="TCP">TCP</option>
+                <option value="UDP">UDP</option>
+              </select>
             </div>
           </div>
-
-          <!-- Terminals Management -->
-          <div class="card shadow-sm">
-            <div class="card-body">
-              <h5 class="card-title">Terminals (up to 6)</h5>
-                <div id="terminalsList"></div>
-                <div class="d-flex gap-2 mt-2">
-                  <button id="addTerminalBtn" type="button" class="btn btn-sm btn-outline-primary">Add Terminal</button>
-                  <button id="saveTerminalsBtn" type="button" class="btn btn-sm btn-success">Save Terminals</button>
-                  <span id="saveTerminalsStatus" class="ms-2 small"></span>
-                </div>
-            </div>
-          </div>
-
-
-
         </div>
+      </div>
 
-        <!-- Right column -->
-        <div class="col-lg-6 d-flex flex-column gap-3">
-
-          <!-- Message Formatting -->
-          <div class="card shadow-sm">
-            <div class="card-body">
-              <h5 class="card-title">Message Formatting</h5>
-              <div class="row g-3">
-                <div class="col-md-6">
-                  <label for="message_format" class="form-label">Format</label>
-                  <select id="message_format" name="message_format" class="form-select">
-                    <option value="TEXT">TEXT</option>
-                    <option value="JSON">JSON</option>
-                    <option value="MNR_JSON">MNR_JSON</option>
-                  </select>
-                </div>
-                <div class="col-md-6">
-                  <label for="line_timestamp" class="form-label">Line Timestamp</label>
-                  <select id="line_timestamp" name="line_timestamp" class="form-select">
-                    <option value="EPOCH">EPOCH</option>
-                    <option value="ISO">ISO</option>
-                    <option value="NONE">NONE</option>
-                  </select>
-                </div>
-                <!-- Legacy Translator Compatibility removed -->
-              </div>
-            </div>
+      <!-- Terminals Management -->
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h5 class="card-title">Terminals (up to 6)</h5>
+          <div id="terminalsList"></div>
+          <div class="d-flex gap-2 mt-2">
+            <button
+              id="addTerminalBtn"
+              type="button"
+              class="btn btn-sm btn-outline-primary"
+            >
+              Add Terminal
+            </button>
+            <button
+              id="saveTerminalsBtn"
+              type="button"
+              class="btn btn-sm btn-success"
+            >
+              Save Terminals
+            </button>
+            <span id="saveTerminalsStatus" class="ms-2 small"></span>
           </div>
-
-          <!-- Actions -->
-          <div class="card shadow-sm">
-            <div class="card-body">
-              <h5 class="card-title">Actions</h5>
-              <div class="d-flex flex-wrap gap-2">
-                <button id="btnSave" type="button" class="btn btn-primary">Save Settings</button>
-                <button id="btnNetcheck" type="button" class="btn btn-outline-secondary">Test Connection</button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Effective Settings Snapshot -->
-          <div class="card shadow-sm">
-            <div class="card-body">
-              <h5 class="card-title">Effective Settings</h5>
-              <pre id="effective" class="bg-light p-2 border rounded small mb-0" style="min-height: 120px; white-space: pre-wrap; color: #222;"></pre>
-            </div>
-          </div>
-
         </div>
-      </form>
-    </main>
+      </div>
+    </div>
 
-    <script src="/static/js/settings.js"></script>
-  </body>
-</html>
+    <!-- Right column -->
+    <div class="col-lg-6 d-flex flex-column gap-3">
+      <!-- Message Formatting -->
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h5 class="card-title">Message Formatting</h5>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label for="message_format" class="form-label">Format</label>
+              <select
+                id="message_format"
+                name="message_format"
+                class="form-select"
+              >
+                <option value="TEXT">TEXT</option>
+                <option value="JSON">JSON</option>
+                <option value="MNR_JSON">MNR_JSON</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label for="line_timestamp" class="form-label"
+                >Line Timestamp</label
+              >
+              <select
+                id="line_timestamp"
+                name="line_timestamp"
+                class="form-select"
+              >
+                <option value="EPOCH">EPOCH</option>
+                <option value="ISO">ISO</option>
+                <option value="NONE">NONE</option>
+              </select>
+            </div>
+            <!-- Legacy Translator Compatibility removed -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h5 class="card-title">Actions</h5>
+          <div class="d-flex flex-wrap gap-2">
+            <button id="btnSave" type="button" class="btn btn-primary">
+              Save Settings
+            </button>
+            <button
+              id="btnNetcheck"
+              type="button"
+              class="btn btn-outline-secondary"
+            >
+              Test Connection
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Effective Settings Snapshot -->
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h5 class="card-title">Effective Settings</h5>
+          <pre
+            id="effective"
+            class="bg-light p-2 border rounded small mb-0"
+            style="min-height: 120px; white-space: pre-wrap; color: #222"
+          ></pre>
+        </div>
+      </div>
+    </div>
+  </form>
+</div>
+{% endblock %} {% block page_scripts %}
+<script src="/static/js/settings.js"></script>
+{% endblock %}

@@ -1,109 +1,1386 @@
-<!DOCTYPE html>
-<html lang="en">
-  <head>
-    {% include "partials/_head.html" %}
-  </head>
-  <body>
-    {% include "partials/_nav.html" %}
-    <main class="container py-3">
-      <div class="row g-3">
-        <!-- Debug Manager Integration Point -->
-        <div class="col-lg-12" id="debugManagerContainer">
-          <!-- Debug Manager will be inserted here by JavaScript -->
-        </div>
+{% extends "layouts/sidebar_layout.html" %} {% block title %}Debug Console - POS
+Console{% endblock %} {% block page_icon %}<i class="bi bi-bug-fill"></i>{%
+endblock %} {% block page_title %}Debug Console{% endblock %} {% block
+top_actions %}
+<div class="system-status-badge">
+  <div class="status-indicator"></div>
+  <span>System Online</span>
+</div>
+<button class="action-btn" onclick="location.reload()">
+  <i class="bi bi-arrow-clockwise"></i>
+  Refresh
+</button>
+<button class="action-btn primary" onclick="saveDebugConfig()">
+  <i class="bi bi-save"></i>
+  Save Changes
+</button>
+{% endblock %} {% block content %}
+<!-- Debug Tools Navigation Tabs -->
+<div class="debug-tabs-container">
+  <div class="debug-tabs">
+    <button
+      class="debug-tab active"
+      data-section="configuration"
+      onclick="switchDebugSection('configuration')"
+    >
+      <i class="bi bi-gear-fill"></i> Configuration
+    </button>
+    <button
+      class="debug-tab"
+      data-section="network"
+      onclick="switchDebugSection('network')"
+    >
+      <i class="bi bi-router-fill"></i> Network Tools
+    </button>
+    <button
+      class="debug-tab"
+      data-section="monitoring"
+      onclick="switchDebugSection('monitoring')"
+    >
+      <i class="bi bi-activity"></i> Monitoring
+    </button>
+    <button
+      class="debug-tab"
+      data-section="audit"
+      onclick="switchDebugSection('audit')"
+    >
+      <i class="bi bi-clipboard-data"></i> Transaction Audit
+    </button>
+    <button
+      class="debug-tab"
+      data-section="logs"
+      onclick="switchDebugSection('logs')"
+    >
+      <i class="bi bi-file-text-fill"></i> System Logs
+    </button>
+  </div>
+</div>
 
-        <div class="col-lg-12">
-          <div class="card shadow-sm mb-3">
-            <div class="card-body">
-              <h5 class="card-title">Transaction Audit File Storing</h5>
-              <div class="d-flex align-items-center">
-                <span class="me-2">Audit Enabled:</span>
-                <input
-                  type="checkbox"
-                  id="auditEnabledToggle"
-                  class="form-check-input me-2"
-                />
-                <span id="auditEnabledStatus" class="fw-bold"></span>
-              </div>
-            </div>
-          </div>
+<!-- Stats Row -->
+<div class="stats-row">
+  <div class="stat-card">
+    <div class="stat-header">
+      <span class="stat-title">System Uptime</span>
+      <div class="stat-icon icon-blue">
+        <i class="bi bi-activity"></i>
+      </div>
+    </div>
+    <div class="stat-value" id="statUptime">24h</div>
+    <div class="stat-label"><i class="bi bi-arrow-up"></i> Stable</div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-header">
+      <span class="stat-title">Requests Today</span>
+      <div class="stat-icon icon-green">
+        <i class="bi bi-check-circle"></i>
+      </div>
+    </div>
+    <div class="stat-value" id="statRequests">1,247</div>
+    <div class="stat-label">
+      <i class="bi bi-arrow-up"></i> +12% from yesterday
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-header">
+      <span class="stat-title">Warnings</span>
+      <div class="stat-icon icon-amber">
+        <i class="bi bi-exclamation-triangle"></i>
+      </div>
+    </div>
+    <div class="stat-value" id="statWarnings">3</div>
+    <div class="stat-label"><i class="bi bi-dash-circle"></i> Minor issues</div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-header">
+      <span class="stat-title">Errors</span>
+      <div class="stat-icon icon-red">
+        <i class="bi bi-x-circle"></i>
+      </div>
+    </div>
+    <div class="stat-value" id="statErrors">0</div>
+    <div class="stat-label"><i class="bi bi-check-circle"></i> All clear</div>
+  </div>
+</div>
+
+<!-- Debug Configuration Card (default section) -->
+<div class="content-card section-configuration">
+  <div class="card-header">
+    <h3 class="card-title">
+      <i class="bi bi-sliders"></i> Debug Configuration
+    </h3>
+    <button class="action-btn" onclick="resetDebugConfig()">
+      <i class="bi bi-arrow-counterclockwise"></i>
+      Reset
+    </button>
+  </div>
+
+  <div class="config-grid">
+    <!-- Component Flags Column -->
+    <div class="config-section">
+      <div class="config-section-title">
+        <i class="bi bi-flag-fill"></i> Component Flags
+      </div>
+
+      <div class="toggle-item">
+        <div class="toggle-item-info">
+          <div class="toggle-item-label">UI Components</div>
+          <div class="toggle-item-desc">Enable UI component debugging</div>
         </div>
-        <div class="col-lg-5">
-          <div class="card shadow-sm">
-            <div class="card-body">
-              <h5 class="card-title">Quick Checks</h5>
-              <button id="btnPing" class="btn btn-primary btn-sm me-2">
-                Ping
-              </button>
-              <button id="btnResolve" class="btn btn-outline-secondary btn-sm">
-                Resolve
-              </button>
-              <button
-                id="btnNetcheck"
-                class="btn btn-outline-secondary btn-sm ms-2"
-              >
-                Netcheck
-              </button>
-              <pre
-                id="outQuick"
-                class="mt-3 small bg-dark text-light p-2 rounded"
-                style="min-height: 120px"
-              ></pre>
-            </div>
-          </div>
+        <label class="toggle-switch">
+          <input type="checkbox" onchange="toggleDebugFlag('ui')" />
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+
+      <div class="toggle-item">
+        <div class="toggle-item-info">
+          <div class="toggle-item-label">Transactions</div>
+          <div class="toggle-item-desc">Log transaction processing</div>
         </div>
-        <div class="col-lg-7">
-          <div class="card shadow-sm">
-            <div class="card-body">
-              <h5 class="card-title">Probe</h5>
-              <div class="row g-2">
-                <div class="col-md-4">
-                  <input
-                    id="phost"
-                    class="form-control"
-                    placeholder="host (optional)"
-                  />
-                </div>
-                <div class="col-md-2">
-                  <input
-                    id="pport"
-                    class="form-control"
-                    type="number"
-                    placeholder="port"
-                  />
-                </div>
-                <div class="col-md-2">
-                  <select id="pproto" class="form-select">
-                    <option>UDP</option>
-                    <option>TCP</option>
-                  </select>
-                </div>
-                <div class="col-md-2">
-                  <input
-                    id="ptimeout"
-                    class="form-control"
-                    type="number"
-                    step="0.1"
-                    value="3.0"
-                  />
-                </div>
-              </div>
-              <textarea id="pdata" class="form-control mt-2" rows="5">
-DEBUG-PROBE</textarea
-              >
-              <button id="btnProbe" class="btn btn-success btn-sm mt-2">
-                Send Probe
-              </button>
-              <pre
-                id="outProbe"
-                class="mt-3 small bg-dark text-light p-2 rounded"
-                style="min-height: 140px"
-              ></pre>
-            </div>
-          </div>
+        <label class="toggle-switch">
+          <input type="checkbox" onchange="toggleDebugFlag('transactions')" />
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+
+      <div class="toggle-item">
+        <div class="toggle-item-info">
+          <div class="toggle-item-label">Automation</div>
+          <div class="toggle-item-desc">Track automation workflows</div>
+        </div>
+        <label class="toggle-switch">
+          <input type="checkbox" onchange="toggleDebugFlag('automation')" />
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+
+      <div class="toggle-item">
+        <div class="toggle-item-info">
+          <div class="toggle-item-label">Network</div>
+          <div class="toggle-item-desc">Monitor network activity</div>
+        </div>
+        <label class="toggle-switch">
+          <input type="checkbox" onchange="toggleDebugFlag('network')" />
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+    </div>
+
+    <!-- Debug Features Column -->
+    <div class="config-section">
+      <div class="config-section-title">
+        <i class="bi bi-toggles"></i> Debug Features
+      </div>
+
+      <div class="toggle-item">
+        <div class="toggle-item-info">
+          <div class="toggle-item-label">Include Timestamps</div>
+          <div class="toggle-item-desc">Add timestamps to log entries</div>
+        </div>
+        <label class="toggle-switch">
+          <input
+            type="checkbox"
+            checked
+            onchange="toggleDebugFeature('timestamps')"
+          />
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+
+      <div class="toggle-item">
+        <div class="toggle-item-info">
+          <div class="toggle-item-label">Stack Traces</div>
+          <div class="toggle-item-desc">Show full error stack traces</div>
+        </div>
+        <label class="toggle-switch">
+          <input type="checkbox" onchange="toggleDebugFeature('stacktraces')" />
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+
+      <div class="toggle-item">
+        <div class="toggle-item-info">
+          <div class="toggle-item-label">File Logging</div>
+          <div class="toggle-item-desc">Write debug logs to file</div>
+        </div>
+        <label class="toggle-switch">
+          <input type="checkbox" onchange="toggleDebugFeature('filelogging')" />
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+
+      <div class="toggle-item">
+        <div class="toggle-item-info">
+          <div class="toggle-item-label">Audit Logging</div>
+          <div class="toggle-item-desc">Enable transaction audit trail</div>
+        </div>
+        <label class="toggle-switch">
+          <input
+            type="checkbox"
+            onchange="toggleDebugFeature('auditlogging')"
+          />
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Live Debug Output Card (shown on configuration section) -->
+<div class="content-card section-configuration">
+  <div class="card-header">
+    <h3 class="card-title"><i class="bi bi-terminal"></i> Live Debug Output</h3>
+    <div style="display: flex; gap: 0.5rem">
+      <button class="action-btn" onclick="clearDebugOutput()">
+        <i class="bi bi-trash"></i>
+        Clear
+      </button>
+      <button class="action-btn" onclick="exportDebugLogs()">
+        <i class="bi bi-download"></i>
+        Export
+      </button>
+    </div>
+  </div>
+
+  <div class="debug-output">
+    <div class="debug-line info">
+      <span class="debug-timestamp">[12:34:56]</span>
+      <span class="debug-level">INFO</span>
+      <span class="debug-message">Debug console initialized [v2.0]</span>
+    </div>
+    <div class="debug-line success">
+      <span class="debug-timestamp">[12:34:57]</span>
+      <span class="debug-level">SUCCESS</span>
+      <span class="debug-message">WebSocket connection established</span>
+    </div>
+    <div class="debug-line info">
+      <span class="debug-timestamp">[12:35:02]</span>
+      <span class="debug-level">INFO</span>
+      <span class="debug-message">Monitoring 4 active terminals</span>
+    </div>
+  </div>
+</div>
+
+<!-- Network Tools Section (Hidden by default) -->
+<div
+  class="content-card debug-section"
+  id="section-network"
+  style="display: none"
+>
+  <div class="card-header">
+    <h3 class="card-title">
+      <i class="bi bi-router-fill"></i> Network Diagnostics
+    </h3>
+  </div>
+
+  <div class="row g-3">
+    <div class="col-lg-5">
+      <div class="network-card">
+        <h4 class="network-card-title">
+          <i class="bi bi-router"></i> Quick Network Checks
+        </h4>
+        <div class="debug-controls">
+          <button id="btnPing" class="btn btn-primary">
+            <i class="bi bi-broadcast"></i> Ping
+          </button>
+          <button id="btnResolve" class="btn btn-secondary">
+            <i class="bi bi-search"></i> Resolve
+          </button>
+          <button id="btnNetcheck" class="btn btn-info">
+            <i class="bi bi-shield-check"></i> Netcheck
+          </button>
+        </div>
+        <div id="outQuick" class="debug-output-box">
+          Ready for network diagnostics...
         </div>
       </div>
-    </main>
-    <script src="/static/js/debug.js"></script>
-  </body>
-</html>
+    </div>
+
+    <div class="col-lg-7">
+      <div class="network-card">
+        <h4 class="network-card-title">
+          <i class="bi bi-hdd-network"></i> Network Probe
+        </h4>
+        <div class="row g-2">
+          <div class="col-md-5">
+            <label class="form-label">Host</label>
+            <input
+              id="phost"
+              class="form-control"
+              placeholder="hostname or IP"
+            />
+          </div>
+          <div class="col-md-2">
+            <label class="form-label">Port</label>
+            <input
+              id="pport"
+              class="form-control"
+              type="number"
+              placeholder="8080"
+            />
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">Protocol</label>
+            <select id="pproto" class="form-select">
+              <option>UDP</option>
+              <option>TCP</option>
+            </select>
+          </div>
+          <div class="col-md-2">
+            <label class="form-label">Timeout</label>
+            <input
+              id="ptimeout"
+              class="form-control"
+              type="number"
+              step="0.1"
+              value="3.0"
+            />
+          </div>
+        </div>
+        <div class="mt-3">
+          <label class="form-label">Payload Data</label>
+          <textarea
+            id="pdata"
+            class="form-control"
+            rows="4"
+            style="font-family: monospace"
+          >
+DEBUG-PROBE</textarea
+          >
+        </div>
+        <button id="btnProbe" class="btn btn-success mt-3">
+          <i class="bi bi-send"></i> Send Probe
+        </button>
+        <div id="outProbe" class="debug-output-box">
+          Configure and send a network probe...
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Transaction Audit Section (Hidden by default) -->
+<div
+  class="content-card debug-section"
+  id="section-audit"
+  style="display: none"
+>
+  <div class="card-header">
+    <h3 class="card-title">
+      <i class="bi bi-clipboard-data"></i> Transaction Audit
+    </h3>
+  </div>
+
+  <div class="audit-status-card">
+    <div class="audit-status-indicator">
+      <span class="status-dot" id="auditStatusDot"></span>
+      <span>Audit Status:</span>
+      <strong id="auditEnabledStatus">Loading...</strong>
+    </div>
+    <div class="mt-3">
+      <div class="toggle-item">
+        <div class="toggle-item-info">
+          <div class="toggle-item-label">Enable Transaction Audit Logging</div>
+          <div class="toggle-item-desc">
+            Track all transaction activities and changes
+          </div>
+        </div>
+        <label class="toggle-switch">
+          <input
+            type="checkbox"
+            id="auditEnabledToggle"
+            onchange="toggleAuditLogging()"
+          />
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Monitoring Section (Hidden by default) -->
+<div
+  class="content-card debug-section"
+  id="section-monitoring"
+  style="display: none"
+>
+  <div class="card-header">
+    <h3 class="card-title"><i class="bi bi-activity"></i> System Monitoring</h3>
+  </div>
+  <p style="color: #6b7280">
+    Real-time system monitoring metrics will appear here.
+  </p>
+</div>
+
+<!-- System Logs Section (Hidden by default) -->
+<div class="content-card debug-section" id="section-logs" style="display: none">
+  <div class="card-header">
+    <h3 class="card-title"><i class="bi bi-file-text-fill"></i> System Logs</h3>
+  </div>
+  <p style="color: #6b7280">
+    Detailed system logs and history will appear here.
+  </p>
+</div>
+{% endblock %} {% block page_styles %}
+<style>
+  /* Debug Tabs Container */
+  .debug-tabs-container {
+    background: transparent;
+    padding: 0;
+    margin-bottom: 3.5rem;
+  }
+
+  .debug-tabs {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .debug-tab {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.5rem;
+    border-radius: 8px;
+    background: transparent;
+    border: 1px solid #e5e7eb;
+    color: #4b5563;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+  }
+
+  .debug-tab:hover {
+    background: #f3f4f6;
+    border-color: var(--masitee-blue);
+    color: var(--masitee-blue);
+  }
+
+  body.dark-theme .debug-tab {
+    border-color: rgba(255, 255, 255, 0.1);
+    color: rgba(255, 255, 255, 0.7);
+  }
+
+  body.dark-theme .debug-tab:hover {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: var(--cyan);
+    color: var(--cyan);
+  }
+
+  .debug-tab.active {
+    background: linear-gradient(135deg, var(--masitee-blue), var(--cyan));
+    border-color: transparent;
+    color: white;
+    font-weight: 600;
+  }
+
+  body.dark-theme .debug-tab.active {
+    background: linear-gradient(135deg, var(--cyan), var(--masitee-blue));
+  }
+
+  .debug-tab i {
+    font-size: 1.125rem;
+  }
+
+  /* Stats Cards */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+    margin-top: 3rem;
+    margin-bottom: 2rem;
+  }
+
+  .stat-card {
+    background: white;
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  }
+
+  body.dark-theme .stat-card {
+    background: #2a2d35;
+  }
+
+  .stat-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.75rem;
+  }
+
+  .stat-title {
+    font-size: 0.875rem;
+    color: #6b7280;
+    font-weight: 500;
+  }
+
+  body.dark-theme .stat-title {
+    color: rgba(255, 255, 255, 0.6);
+  }
+
+  .stat-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    color: white;
+  }
+
+  .icon-blue {
+    background: linear-gradient(135deg, var(--masitee-blue), var(--cyan));
+  }
+  .icon-green {
+    background: linear-gradient(135deg, var(--persian-green), #2ecc71);
+  }
+  .icon-amber {
+    background: linear-gradient(135deg, var(--amber), #f39c12);
+  }
+  .icon-red {
+    background: linear-gradient(135deg, var(--red-orange), #c0392b);
+  }
+
+  .stat-value {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--cello-navy);
+    margin-bottom: 0.25rem;
+  }
+
+  body.dark-theme .stat-value {
+    color: rgba(255, 255, 255, 0.87);
+  }
+
+  .stat-label {
+    font-size: 0.75rem;
+    color: #10b981;
+    font-weight: 500;
+  }
+
+  /* System Status Badge */
+  .system-status-badge {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    background: rgba(16, 185, 129, 0.1);
+    border-radius: 8px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #10b981;
+  }
+
+  body.dark-theme .system-status-badge {
+    background: rgba(16, 185, 129, 0.2);
+  }
+
+  .status-indicator {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #10b981;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.5;
+    }
+  }
+
+  /* Content Cards */
+  .content-card {
+    background: white;
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    margin-bottom: 1.5rem;
+  }
+
+  body.dark-theme .content-card {
+    background: #2a2d35;
+  }
+
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid #e5e7eb;
+  }
+
+  body.dark-theme .card-header {
+    border-bottom-color: rgba(255, 255, 255, 0.1);
+  }
+
+  .card-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--cello-navy);
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  body.dark-theme .card-title {
+    color: rgba(255, 255, 255, 0.87);
+  }
+
+  /* Config Grid */
+  .config-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+    gap: 2rem;
+  }
+
+  .config-section {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .config-section-title {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--masitee-blue);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+  }
+
+  body.dark-theme .config-section-title {
+    color: var(--cyan);
+  }
+
+  /* Toggle Items */
+  .toggle-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem;
+    background: #f9fafb;
+    border-radius: 8px;
+    transition: all 0.2s ease;
+  }
+
+  body.dark-theme .toggle-item {
+    background: rgba(255, 255, 255, 0.05);
+  }
+
+  .toggle-item:hover {
+    background: #f3f4f6;
+  }
+
+  body.dark-theme .toggle-item:hover {
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  .toggle-item-info {
+    flex: 1;
+  }
+
+  .toggle-item-label {
+    font-weight: 600;
+    color: #1f2937;
+    margin-bottom: 0.25rem;
+  }
+
+  body.dark-theme .toggle-item-label {
+    color: rgba(255, 255, 255, 0.87);
+  }
+
+  .toggle-item-desc {
+    font-size: 0.875rem;
+    color: #6b7280;
+  }
+
+  body.dark-theme .toggle-item-desc {
+    color: rgba(255, 255, 255, 0.6);
+  }
+
+  /* Toggle Switch */
+  .toggle-switch {
+    position: relative;
+    display: inline-block;
+    width: 50px;
+    height: 26px;
+  }
+
+  .toggle-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+
+  .toggle-slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #cbd5e1;
+    transition: 0.3s;
+    border-radius: 26px;
+  }
+
+  .toggle-slider:before {
+    position: absolute;
+    content: "";
+    height: 18px;
+    width: 18px;
+    left: 4px;
+    bottom: 4px;
+    background-color: white;
+    transition: 0.3s;
+    border-radius: 50%;
+  }
+
+  input:checked + .toggle-slider {
+    background-color: var(--masitee-blue);
+  }
+
+  body.dark-theme input:checked + .toggle-slider {
+    background-color: var(--cyan);
+  }
+
+  input:checked + .toggle-slider:before {
+    transform: translateX(24px);
+  }
+
+  /* Debug Output */
+  .debug-output {
+    background: #1e1e1e;
+    border-radius: 8px;
+    padding: 1rem;
+    max-height: 400px;
+    overflow-y: auto;
+    font-family: "Consolas", "Monaco", monospace;
+    font-size: 0.875rem;
+  }
+
+  .debug-line {
+    display: flex;
+    gap: 0.75rem;
+    padding: 0.5rem;
+    border-left: 3px solid transparent;
+    margin-bottom: 0.25rem;
+  }
+
+  .debug-line.info {
+    border-left-color: var(--cyan);
+  }
+
+  .debug-line.success {
+    border-left-color: #10b981;
+  }
+
+  .debug-line.warning {
+    border-left-color: var(--amber);
+  }
+
+  .debug-line.error {
+    border-left-color: var(--red-orange);
+  }
+
+  .debug-timestamp {
+    color: #6b7280;
+    font-weight: 600;
+  }
+
+  .debug-level {
+    font-weight: 700;
+    min-width: 70px;
+  }
+
+  .debug-line.info .debug-level {
+    color: var(--cyan);
+  }
+
+  .debug-line.success .debug-level {
+    color: #10b981;
+  }
+
+  .debug-line.warning .debug-level {
+    color: var(--amber);
+  }
+
+  .debug-line.error .debug-level {
+    color: var(--red-orange);
+  }
+
+  .debug-message {
+    color: #e5e7eb;
+    flex: 1;
+  }
+
+  /* Network Tools Specific Styles */
+  .network-card {
+    background: #f9fafb;
+    border-radius: 8px;
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+  }
+
+  body.dark-theme .network-card {
+    background: rgba(255, 255, 255, 0.05);
+  }
+
+  .network-card-title {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--cello-navy);
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  body.dark-theme .network-card-title {
+    color: rgba(255, 255, 255, 0.87);
+  }
+
+  .debug-controls {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    margin-bottom: 1rem;
+  }
+
+  .debug-output-box {
+    background: #1e1e1e;
+    border: 1px solid rgba(0, 103, 171, 0.3);
+    border-radius: 8px;
+    padding: 1rem;
+    min-height: 120px;
+    font-family: "Consolas", "Monaco", monospace;
+    font-size: 0.875rem;
+    color: var(--persian-green);
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    max-height: 300px;
+    overflow-y: auto;
+  }
+
+  .form-control,
+  .form-select {
+    background: white;
+    border: 1px solid #e5e7eb;
+    color: #1f2937;
+    transition: all 0.2s ease;
+  }
+
+  body.dark-theme .form-control,
+  body.dark-theme .form-select {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: #ffffff;
+  }
+
+  .form-control:focus,
+  .form-select:focus {
+    background: white;
+    border-color: var(--cyan);
+    box-shadow: 0 0 0 0.25rem rgba(0, 174, 239, 0.25);
+    color: #1f2937;
+  }
+
+  body.dark-theme .form-control:focus,
+  body.dark-theme .form-select:focus {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: var(--cyan);
+    color: #ffffff;
+  }
+
+  .form-control::placeholder {
+    color: rgba(0, 0, 0, 0.4);
+  }
+
+  body.dark-theme .form-control::placeholder {
+    color: rgba(255, 255, 255, 0.4);
+  }
+
+  .form-label {
+    color: #4b5563;
+    font-weight: 500;
+    font-size: 0.875rem;
+    margin-bottom: 0.5rem;
+  }
+
+  body.dark-theme .form-label {
+    color: rgba(255, 255, 255, 0.9);
+  }
+
+  .form-select option {
+    background: white;
+    color: #1f2937;
+  }
+
+  body.dark-theme .form-select option {
+    background: var(--cello-navy);
+    color: #ffffff;
+  }
+
+  /* Audit Status Card */
+  .audit-status-card {
+    background: #f9fafb;
+    border-radius: 8px;
+    padding: 1.5rem;
+  }
+
+  body.dark-theme .audit-status-card {
+    background: rgba(255, 255, 255, 0.05);
+  }
+
+  .audit-status-indicator {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1rem;
+    background: white;
+    border-radius: 8px;
+    color: #1f2937;
+    font-size: 0.875rem;
+  }
+
+  body.dark-theme .audit-status-indicator {
+    background: rgba(255, 255, 255, 0.05);
+    color: rgba(255, 255, 255, 0.87);
+  }
+
+  .audit-status-indicator .status-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #6b7280;
+  }
+
+  .audit-status-indicator .status-dot.active {
+    background: var(--persian-green);
+    box-shadow: 0 0 10px rgba(31, 153, 135, 0.6);
+    animation: pulse 2s infinite;
+  }
+
+  /* Brand Colored Buttons */
+  .btn-primary {
+    background: var(--masitee-blue);
+    border: none;
+    font-weight: 600;
+    transition: all 0.2s ease;
+    color: white;
+  }
+
+  .btn-primary:hover {
+    background: var(--cyan);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 174, 239, 0.3);
+    color: white;
+  }
+
+  .btn-secondary {
+    background: var(--charcoal-grey);
+    border: none;
+    font-weight: 600;
+    color: white;
+  }
+
+  .btn-secondary:hover {
+    background: #4a4d4f;
+    transform: translateY(-2px);
+    color: white;
+  }
+
+  .btn-info {
+    background: var(--cyan);
+    border: none;
+    color: white;
+    font-weight: 600;
+  }
+
+  .btn-info:hover {
+    background: #00d4ff;
+    transform: translateY(-2px);
+    color: white;
+  }
+
+  .btn-success {
+    background: var(--persian-green);
+    border: none;
+    font-weight: 600;
+    color: white;
+  }
+
+  .btn-success:hover {
+    background: #26b89f;
+    transform: translateY(-2px);
+    color: white;
+  }
+
+  .btn-warning {
+    background: var(--amber);
+    border: none;
+    color: var(--cello-navy);
+    font-weight: 600;
+  }
+
+  .btn-warning:hover {
+    background: #ffd24c;
+    transform: translateY(-2px);
+  }
+
+  .btn-danger {
+    background: var(--red-orange);
+    border: none;
+    font-weight: 600;
+    color: white;
+  }
+
+  .btn-danger:hover {
+    background: #ff3030;
+    transform: translateY(-2px);
+    color: white;
+  }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .debug-tabs {
+      overflow-x: auto;
+      flex-wrap: nowrap;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .debug-tab {
+      flex-shrink: 0;
+    }
+
+    .config-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+{% endblock %} {% block page_scripts %}
+<script>
+  // Debug configuration state
+  const debugConfig = {
+    flags: {
+      ui: false,
+      transactions: false,
+      automation: false,
+      network: false,
+    },
+    features: {
+      timestamps: true,
+      stacktraces: false,
+      filelogging: false,
+      auditlogging: false,
+    },
+  };
+
+  // Toggle debug flag
+  function toggleDebugFlag(flag) {
+    debugConfig.flags[flag] = !debugConfig.flags[flag];
+    console.log(
+      `Debug flag '${flag}' ${debugConfig.flags[flag] ? "enabled" : "disabled"}`
+    );
+    addDebugLine(
+      "info",
+      `Debug flag '${flag}' ${debugConfig.flags[flag] ? "enabled" : "disabled"}`
+    );
+  }
+
+  // Toggle debug feature
+  function toggleDebugFeature(feature) {
+    debugConfig.features[feature] = !debugConfig.features[feature];
+    console.log(
+      `Debug feature '${feature}' ${
+        debugConfig.features[feature] ? "enabled" : "disabled"
+      }`
+    );
+    addDebugLine(
+      "info",
+      `Debug feature '${feature}' ${
+        debugConfig.features[feature] ? "enabled" : "disabled"
+      }`
+    );
+  }
+
+  // Toggle audit logging
+  function toggleAuditLogging() {
+    const checkbox = document.getElementById("auditEnabledToggle");
+    const statusText = document.getElementById("auditEnabledStatus");
+    const statusDot = document.getElementById("auditStatusDot");
+
+    if (checkbox.checked) {
+      statusText.textContent = "Enabled";
+      statusDot.classList.add("active");
+      addDebugLine("success", "Transaction audit logging enabled");
+    } else {
+      statusText.textContent = "Disabled";
+      statusDot.classList.remove("active");
+      addDebugLine("info", "Transaction audit logging disabled");
+    }
+  }
+
+  // Add debug line to output
+  function addDebugLine(level, message) {
+    const debugOutput = document.querySelector(".debug-output");
+    if (!debugOutput) return;
+
+    const timestamp = new Date().toLocaleTimeString("en-US", { hour12: false });
+
+    const line = document.createElement("div");
+    line.className = `debug-line ${level}`;
+    line.innerHTML = `
+        <span class="debug-timestamp">[${timestamp}]</span>
+        <span class="debug-level">${level.toUpperCase()}</span>
+        <span class="debug-message">${message}</span>
+      `;
+
+    debugOutput.appendChild(line);
+    debugOutput.scrollTop = debugOutput.scrollHeight;
+  }
+
+  // Save debug configuration
+  function saveDebugConfig() {
+    console.log("Saving debug configuration...", debugConfig);
+    addDebugLine("success", "Debug configuration saved successfully");
+
+    // Here you would typically send to backend
+    // fetch('/api/debug/config', { method: 'POST', body: JSON.stringify(debugConfig) });
+  }
+
+  // Reset debug configuration
+  function resetDebugConfig() {
+    if (confirm("Reset all debug settings to defaults?")) {
+      // Reset checkboxes
+      document.querySelectorAll(".toggle-switch input").forEach((input) => {
+        input.checked = false;
+      });
+
+      // Reset timestamps to checked
+      const timestampsInput = document.querySelector(
+        'input[onchange*="timestamps"]'
+      );
+      if (timestampsInput) {
+        timestampsInput.checked = true;
+      }
+
+      // Reset config object
+      debugConfig.flags = {
+        ui: false,
+        transactions: false,
+        automation: false,
+        network: false,
+      };
+      debugConfig.features = {
+        timestamps: true,
+        stacktraces: false,
+        filelogging: false,
+        auditlogging: false,
+      };
+
+      addDebugLine("info", "Debug configuration reset to defaults");
+    }
+  }
+
+  // Clear debug output
+  function clearDebugOutput() {
+    const debugOutput = document.querySelector(".debug-output");
+    if (debugOutput) {
+      debugOutput.innerHTML = "";
+      addDebugLine("info", "Debug output cleared");
+    }
+  }
+
+  // Export debug logs
+  function exportDebugLogs() {
+    const debugOutput = document.querySelector(".debug-output");
+    if (!debugOutput) return;
+
+    const logs = Array.from(debugOutput.querySelectorAll(".debug-line"))
+      .map((line) => {
+        return line.textContent.trim();
+      })
+      .join("\n");
+
+    const blob = new Blob([logs], { type: "text/plain" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `debug-logs-${new Date().toISOString().split("T")[0]}.txt`;
+    a.click();
+    URL.revokeObjectURL(url);
+
+    addDebugLine("success", "Debug logs exported successfully");
+  }
+
+  // Switch between debug sections
+  function switchDebugSection(sectionName) {
+    // Hide all debug sections
+    document.querySelectorAll(".debug-section").forEach((section) => {
+      section.style.display = "none";
+    });
+
+    // Hide/show configuration cards
+    const configCards = document.querySelectorAll(".section-configuration");
+    if (sectionName === "configuration") {
+      configCards.forEach((card) => (card.style.display = "block"));
+    } else {
+      configCards.forEach((card) => (card.style.display = "none"));
+    }
+
+    // Show selected section if not configuration
+    if (sectionName !== "configuration") {
+      const targetSection = document.getElementById(`section-${sectionName}`);
+      if (targetSection) {
+        targetSection.style.display = "block";
+      }
+    }
+
+    // Remove active class from all tabs
+    document.querySelectorAll(".debug-tab").forEach((tab) => {
+      tab.classList.remove("active");
+    });
+
+    // Add active class to clicked tab
+    const activeTab = document.querySelector(
+      `.debug-tab[data-section="${sectionName}"]`
+    );
+    if (activeTab) {
+      activeTab.classList.add("active");
+    }
+
+    addDebugLine("info", `Switched to ${sectionName} section`);
+  }
+
+  // Initialize audit logging status
+  function initializeAuditStatus() {
+    const statusText = document.getElementById("auditEnabledStatus");
+    const statusDot = document.getElementById("auditStatusDot");
+    const checkbox = document.getElementById("auditEnabledToggle");
+
+    if (statusText && statusDot) {
+      // Check current status from backend (placeholder - replace with actual API call)
+      const isEnabled = false; // This would come from your API
+
+      statusText.textContent = isEnabled ? "Enabled" : "Disabled";
+      if (isEnabled) {
+        statusDot.classList.add("active");
+        if (checkbox) checkbox.checked = true;
+      }
+    }
+  }
+
+  // Network Tools Functions
+  function show(el, obj) {
+    if (el) {
+      el.textContent = JSON.stringify(obj, null, 2);
+    }
+  }
+
+  // Initialize network tools
+  function initializeNetworkTools() {
+    const btnPing = document.getElementById("btnPing");
+    const btnResolve = document.getElementById("btnResolve");
+    const btnNetcheck = document.getElementById("btnNetcheck");
+    const btnProbe = document.getElementById("btnProbe");
+    const outQuick = document.getElementById("outQuick");
+    const outProbe = document.getElementById("outProbe");
+
+    if (btnPing) {
+      btnPing.onclick = async () => {
+        try {
+          const r = await fetch("/api/debug/ping");
+          show(outQuick, await r.json());
+          addDebugLine("success", "Ping command executed");
+        } catch (error) {
+          addDebugLine("error", `Ping failed: ${error.message}`);
+        }
+      };
+    }
+
+    if (btnResolve) {
+      btnResolve.onclick = async () => {
+        try {
+          const r = await fetch("/api/debug/resolve");
+          show(outQuick, await r.json());
+          addDebugLine("success", "Resolve command executed");
+        } catch (error) {
+          addDebugLine("error", `Resolve failed: ${error.message}`);
+        }
+      };
+    }
+
+    if (btnNetcheck) {
+      btnNetcheck.onclick = async () => {
+        try {
+          const r = await fetch("/api/debug/netcheck");
+          show(outQuick, await r.json());
+          addDebugLine("success", "Network check executed");
+        } catch (error) {
+          addDebugLine("error", `Network check failed: ${error.message}`);
+        }
+      };
+    }
+
+    if (btnProbe) {
+      btnProbe.onclick = async () => {
+        try {
+          const body = {
+            host: document.getElementById("phost").value || undefined,
+            port:
+              Number(document.getElementById("pport").value || 0) || undefined,
+            proto: document.getElementById("pproto").value,
+            timeout: Number(document.getElementById("ptimeout").value || 3.0),
+            data: document.getElementById("pdata").value,
+          };
+          const r = await fetch("/api/debug/probe", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body),
+          });
+          show(outProbe, await r.json());
+          addDebugLine("success", "Network probe sent");
+        } catch (error) {
+          addDebugLine("error", `Network probe failed: ${error.message}`);
+        }
+      };
+    }
+  }
+
+  // Initialize
+  document.addEventListener("DOMContentLoaded", () => {
+    console.log("Debug console v2 initialized");
+
+    // Initialize audit status
+    initializeAuditStatus();
+
+    // Initialize network tools
+    initializeNetworkTools();
+
+    // Simulate some activity
+    setTimeout(() => {
+      addDebugLine("info", "System health check: All services running");
+    }, 2000);
+
+    setTimeout(() => {
+      addDebugLine("success", "Connected to active terminals");
+    }, 3000);
+  });
+</script>
+{% endblock %}

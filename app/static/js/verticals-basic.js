@@ -214,215 +214,343 @@ async function updateVerticalStatuses() {
 }
 
 function renderVerticals(verticals) {
-  const container = document.getElementById("verticals-container");
+  const listContainer = document.getElementById("verticals-list");
+
+  // Update stats overview
+  updateStatsOverview(verticals);
 
   if (verticals.length === 0) {
-    container.innerHTML = `
-            <div class="text-center py-4">
-                <i class="bi bi-inbox display-1 text-muted"></i>
-                <h5 class="mt-3">No Verticals Configured</h5>
-                <p class="text-muted">Create your first vertical to get started with multi-tenant POS simulation.</p>
-                <button class="btn btn-primary" onclick="showCreateVerticalModal()">
-                    <i class="bi bi-plus-circle"></i> Create First Vertical
-                </button>
-            </div>
-        `;
+    listContainer.innerHTML = `
+      <div class="text-center py-4">
+        <i class="bi bi-inbox" style="font-size: 3rem; color: rgba(102, 126, 234, 0.3);"></i>
+        <p class="mt-2" style="color: rgba(255, 255, 255, 0.7); font-size: 0.875rem;">No verticals configured</p>
+        <button class="btn btn-primary btn-sm mt-2" onclick="showCreateVerticalModal()">
+          <i class="bi bi-plus-circle"></i> Create First Vertical
+        </button>
+      </div>
+    `;
     return;
   }
 
-  const cards = verticals
+  const getTypeBadgeClass = (type) => {
+    const typeLower = type.toLowerCase();
+    if (typeLower === "banking") return "badge-banking";
+    if (typeLower === "qsr") return "badge-qsr";
+    if (typeLower === "retail") return "badge-retail";
+    return "badge-banking";
+  };
+
+  // Render list items
+  const listItems = verticals
     .map(
       (vertical) => `
-        <div class="col-lg-4 col-md-6 mb-3">
-            <div class="card h-100 vertical-card" data-vertical="${
+        <div class="vertical-list-item" data-vertical="${
+          vertical.vertical_type
+        }" onclick="selectVertical('${vertical.vertical_type}')">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="vertical-type-badge ${getTypeBadgeClass(
               vertical.vertical_type
-            }">
-                <div class="card-header d-flex justify-content-between align-items-center">
-                    <h6 class="mb-0">
-                        <span class="badge bg-primary me-2">${vertical.vertical_type.toUpperCase()}</span>
-                        ${vertical.chain_name}
-                    </h6>
-                    <button class="btn btn-success btn-sm" onclick="startVerticalFeeds('${
-                      vertical.vertical_type
-                    }')">
-                        <i class="bi bi-play-fill"></i> Start
-                    </button>
-                </div>
-                <div class="card-body">
-                    <!-- Status Indicators -->
-                    <div class="mb-3">
-                        <div class="d-flex justify-content-between align-items-center mb-1">
-                            <small class="text-muted">Data Feed Status:</small>
-                            <span class="badge bg-secondary" id="datafeed-status-${
-                              vertical.vertical_type
-                            }">
-                                <i class="bi bi-pause-circle"></i> Stopped
-                            </span>
-                        </div>
-                        <div class="d-flex justify-content-between align-items-center">
-                            <small class="text-muted">RTSP Streams:</small>
-                            <span class="badge bg-secondary" id="rtsp-status-${
-                              vertical.vertical_type
-                            }">
-                                <i class="bi bi-pause-circle"></i> Stopped
-                            </span>
-                        </div>
-                    </div>
-                    
-                    <!-- Stream Control Panel -->
-                    <div class="mb-3 border rounded p-2 bg-light">
-                        <div class="d-flex justify-content-between align-items-center mb-2">
-                            <small class="fw-bold text-primary">Stream Controls</small>
-                            <button class="btn btn-outline-primary btn-xs" onclick="toggleStreamControls('${
-                              vertical.vertical_type
-                            }')">
-                                <i class="bi bi-chevron-down" id="stream-toggle-${
-                                  vertical.vertical_type
-                                }"></i>
-                            </button>
-                        </div>
-                        
-                        <div id="stream-controls-${
-                          vertical.vertical_type
-                        }" class="collapse">
-                            <!-- Quick Actions -->
-                            <div class="row mb-2">
-                                <div class="col-6">
-                                    <button class="btn btn-success btn-sm w-100" onclick="startAllStreams('${
-                                      vertical.vertical_type
-                                    }')">
-                                        <i class="bi bi-play-fill"></i> Start All
-                                    </button>
-                                </div>
-                                <div class="col-6">
-                                    <button class="btn btn-danger btn-sm w-100" onclick="stopAllStreams('${
-                                      vertical.vertical_type
-                                    }')">
-                                        <i class="bi bi-stop-fill"></i> Stop All
-                                    </button>
-                                </div>
-                            </div>
-                            
-                            <!-- Stream Status Grid -->
-                            <div class="row g-1" id="streams-grid-${
-                              vertical.vertical_type
-                            }">
-                                <!-- Streams will be populated here -->
-                            </div>
-                            
-                            <!-- Quick Settings -->
-                            <div class="mt-2">
-                                <div class="row g-1">
-                                    <div class="col-6">
-                                        <select class="form-select form-select-sm" id="default-resolution-${
-                                          vertical.vertical_type
-                                        }">
-                                            <option value="720p">720p</option>
-                                            <option value="1080p">1080p</option>
-                                            <option value="480p">480p</option>
-                                        </select>
-                                    </div>
-                                    <div class="col-6">
-                                        <select class="form-select form-select-sm" id="transaction-frequency-${
-                                          vertical.vertical_type
-                                        }">
-                                            <option value="15">15s intervals</option>
-                                            <option value="30">30s intervals</option>
-                                            <option value="60">60s intervals</option>
-                                        </select>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <div class="row">
-                        <div class="col-6">
-                            <small class="text-muted">Sites</small>
-                            <div class="fw-bold">${
-                              vertical.total_sites || 0
-                            }</div>
-                        </div>
-                        <div class="col-6">
-                            <small class="text-muted">Terminals</small>
-                            <div class="fw-bold">${
-                              vertical.total_terminals || 0
-                            }</div>
-                        </div>
-                    </div>
-                    <div class="row mt-2">
-                        <div class="col-6">
-                            <small class="text-muted">RTSP Port</small>
-                            <div class="fw-bold">${
-                              vertical.base_rtsp_port || "N/A"
-                            }</div>
-                        </div>
-                        <div class="col-6">
-                            <small class="text-muted">Avg. Transaction</small>
-                            <div class="fw-bold">$${
-                              vertical.average_transaction_value || "0.00"
-                            }</div>
-                        </div>
-                    </div>
-                    <div class="mt-3">
-                        <small class="text-muted">Features</small>
-                        <div class="mt-1">
-                            ${
-                              vertical.supports_returns
-                                ? '<span class="badge bg-success me-1">Returns</span>'
-                                : ""
-                            }
-                            ${
-                              vertical.supports_exchanges
-                                ? '<span class="badge bg-info me-1">Exchanges</span>'
-                                : ""
-                            }
-                            ${
-                              vertical.supports_employee_discount
-                                ? '<span class="badge bg-warning me-1">Employee Discount</span>'
-                                : ""
-                            }
-                        </div>
-                    </div>
-                    <div class="mt-3">
-                        <small class="text-muted">Products: ${
-                          vertical.total_products || 0
-                        }</small>
-                    </div>
-                </div>
-                <div class="card-footer">
-                    <div class="btn-group w-100 mb-2" role="group">
-                        <button class="btn btn-outline-primary btn-sm" onclick="viewVerticalDetails('${
-                          vertical.vertical_type
-                        }')">
-                            <i class="bi bi-eye"></i> Details
-                        </button>
-                        <button class="btn btn-outline-secondary btn-sm" onclick="showVerticalRTSP('${
-                          vertical.vertical_type
-                        }')">
-                            <i class="bi bi-camera-video"></i> RTSP
-                        </button>
-                    </div>
-                    <div class="btn-group w-100" role="group">
-                        <button class="btn btn-success btn-sm" onclick="goToSendPage('${
-                          vertical.vertical_type
-                        }')">
-                            <i class="bi bi-send"></i> Send Transactions
-                        </button>
-                        <button class="btn btn-info btn-sm" onclick="goToAutomationPage('${
-                          vertical.vertical_type
-                        }')">
-                            <i class="bi bi-play-circle"></i> Automation
-                        </button>
-                    </div>
-                </div>
-            </div>
+            )}">${vertical.vertical_type.toUpperCase()}</span>
+          </div>
+          <div class="vertical-name">${vertical.chain_name}</div>
+          <div class="vertical-meta">
+            <span><i class="bi bi-building"></i> ${
+              vertical.total_sites || 0
+            }</span>
+            <span><i class="bi bi-display"></i> ${
+              vertical.total_terminals || 0
+            }</span>
+          </div>
         </div>
-    `
+      `
     )
     .join("");
 
-  container.innerHTML = `<div class="row">${cards}</div>`;
+  listContainer.innerHTML = listItems;
+
+  // Select first vertical by default
+  if (verticals.length > 0) {
+    selectVertical(verticals[0].vertical_type);
+  }
+}
+
+// Select and display vertical details
+function selectVertical(verticalType) {
+  // Update active state in list
+  document.querySelectorAll(".vertical-list-item").forEach((item) => {
+    item.classList.remove("active");
+  });
+  document
+    .querySelector(`[data-vertical="${verticalType}"]`)
+    .classList.add("active");
+
+  // Find the vertical data
+  const vertical = currentVerticals.find(
+    (v) => v.vertical_type === verticalType
+  );
+  if (!vertical) return;
+
+  const getTypeBadgeClass = (type) => {
+    const typeLower = type.toLowerCase();
+    if (typeLower === "banking") return "badge-banking";
+    if (typeLower === "qsr") return "badge-qsr";
+    if (typeLower === "retail") return "badge-retail";
+    return "badge-banking";
+  };
+
+  // Render details panel
+  const detailsPanel = document.getElementById("vertical-details-panel");
+  detailsPanel.innerHTML = `
+    <div class="d-flex justify-content-between align-items-start mb-4">
+      <div>
+        <span class="vertical-type-badge ${getTypeBadgeClass(
+          vertical.vertical_type
+        )}">${vertical.vertical_type.toUpperCase()}</span>
+        <h3 style="color: #ffffff; font-weight: 700; margin-top: 0.5rem;">${
+          vertical.chain_name
+        }</h3>
+      </div>
+      <button class="btn btn-success" onclick="startVerticalFeeds('${
+        vertical.vertical_type
+      }')">
+        <i class="bi bi-play-fill"></i> Start Feeds
+      </button>
+    </div>
+
+    <!-- Status Indicators -->
+    <div class="mb-4">
+      <h5 style="color: #ffffff; font-weight: 600; margin-bottom: 1rem;">
+        <i class="bi bi-activity"></i> Status
+      </h5>
+      <div class="row g-3">
+        <div class="col-md-6">
+          <div class="status-indicator w-100">
+            <span class="status-dot" id="datafeed-dot-${
+              vertical.vertical_type
+            }"></span>
+            <span style="color: rgba(255,255,255,0.7);">Data Feed:</span>
+            <strong id="datafeed-status-${
+              vertical.vertical_type
+            }" style="color: #ffffff;">Stopped</strong>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="status-indicator w-100">
+            <span class="status-dot" id="rtsp-dot-${
+              vertical.vertical_type
+            }"></span>
+            <span style="color: rgba(255,255,255,0.7);">RTSP Streams:</span>
+            <strong id="rtsp-status-${
+              vertical.vertical_type
+            }" style="color: #ffffff;">Stopped</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Vertical Info Grid -->
+    <div class="mb-4">
+      <h5 style="color: #ffffff; font-weight: 600; margin-bottom: 1rem;">
+        <i class="bi bi-info-circle"></i> Overview
+      </h5>
+      <div class="info-grid">
+        <div class="info-item">
+          <div class="info-label"><i class="bi bi-building"></i> Sites</div>
+          <div class="info-value">${vertical.total_sites || 0}</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label"><i class="bi bi-display"></i> Terminals</div>
+          <div class="info-value">${vertical.total_terminals || 0}</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label"><i class="bi bi-router"></i> RTSP Port</div>
+          <div class="info-value">${vertical.base_rtsp_port || "N/A"}</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label"><i class="bi bi-currency-dollar"></i> Avg. Transaction</div>
+          <div class="info-value">$${
+            vertical.average_transaction_value || "0.00"
+          }</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label"><i class="bi bi-box-seam"></i> Products</div>
+          <div class="info-value">${vertical.total_products || 0}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Features -->
+    ${
+      vertical.supports_returns ||
+      vertical.supports_exchanges ||
+      vertical.supports_employee_discount
+        ? `
+    <div class="mb-4">
+      <h5 style="color: #ffffff; font-weight: 600; margin-bottom: 1rem;">
+        <i class="bi bi-star"></i> Features
+      </h5>
+      <div class="d-flex gap-2 flex-wrap">
+        ${
+          vertical.supports_returns
+            ? '<span class="badge bg-success"><i class="bi bi-arrow-return-left"></i> Returns</span>'
+            : ""
+        }
+        ${
+          vertical.supports_exchanges
+            ? '<span class="badge bg-info"><i class="bi bi-arrow-left-right"></i> Exchanges</span>'
+            : ""
+        }
+        ${
+          vertical.supports_employee_discount
+            ? '<span class="badge bg-warning text-dark"><i class="bi bi-person-badge"></i> Employee Discount</span>'
+            : ""
+        }
+      </div>
+    </div>
+    `
+        : ""
+    }
+
+    <!-- Actions -->
+    <div class="mb-4">
+      <h5 style="color: #ffffff; font-weight: 600; margin-bottom: 1rem;">
+        <i class="bi bi-lightning"></i> Quick Actions
+      </h5>
+      <div class="d-flex gap-2 flex-wrap">
+        <button class="btn btn-outline-light" onclick="viewVerticalDetails('${
+          vertical.vertical_type
+        }')">
+          <i class="bi bi-eye"></i> View Details
+        </button>
+        <button class="btn btn-outline-light" onclick="showVerticalRTSP('${
+          vertical.vertical_type
+        }')">
+          <i class="bi bi-camera-video"></i> Manage Streams
+        </button>
+        <button class="btn btn-success" onclick="goToSendPage('${
+          vertical.vertical_type
+        }')">
+          <i class="bi bi-send"></i> Send Transactions
+        </button>
+        <button class="btn btn-info" onclick="goToAutomationPage('${
+          vertical.vertical_type
+        }')">
+          <i class="bi bi-play-circle"></i> Automation
+        </button>
+      </div>
+    </div>
+
+    <!-- RTSP Stream Controls -->
+    <div class="mb-4">
+      <h5 style="color: #ffffff; font-weight: 600; margin-bottom: 1rem;">
+        <i class="bi bi-sliders"></i> Stream Controls
+      </h5>
+      
+      <div id="stream-controls-${vertical.vertical_type}">
+        <!-- Quick Control Buttons -->
+        <div class="row g-2 mb-3">
+          <div class="col-6">
+            <button class="btn btn-success w-100" onclick="startAllStreams('${
+              vertical.vertical_type
+            }')">
+              <i class="bi bi-play-fill"></i> Start All Streams
+            </button>
+          </div>
+          <div class="col-6">
+            <button class="btn btn-danger w-100" onclick="stopAllStreams('${
+              vertical.vertical_type
+            }')">
+              <i class="bi bi-stop-fill"></i> Stop All Streams
+            </button>
+          </div>
+        </div>
+        
+        <!-- Stream Status Grid -->
+        <div class="mb-3">
+          <h6 style="color: rgba(255,255,255,0.7); font-size: 0.875rem; margin-bottom: 0.75rem;">
+            Individual Streams
+          </h6>
+          <div class="row g-2" id="streams-grid-${vertical.vertical_type}">
+            <!-- Streams will be populated here -->
+          </div>
+        </div>
+        
+        <!-- Quick Settings -->
+        <div class="row g-2">
+          <div class="col-md-6">
+            <label style="color: rgba(255,255,255,0.7); font-size: 0.75rem; margin-bottom: 0.25rem;">
+              Default Resolution
+            </label>
+            <select class="form-select form-select-sm" id="default-resolution-${
+              vertical.vertical_type
+            }">
+              <option value="720p">720p</option>
+              <option value="1080p">1080p</option>
+              <option value="480p">480p</option>
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label style="color: rgba(255,255,255,0.7); font-size: 0.75rem; margin-bottom: 0.25rem;">
+              Transaction Frequency
+            </label>
+            <select class="form-select form-select-sm" id="transaction-frequency-${
+              vertical.vertical_type
+            }">
+              <option value="15">15s intervals</option>
+              <option value="30">30s intervals</option>
+              <option value="60">60s intervals</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  // Load the stream grid automatically
+  loadStreamGrid(vertical.vertical_type);
+}
+
+// Old card rendering code removed - using split view layout now
+
+// Update stats overview
+function updateStatsOverview(verticals) {
+  const totalVerticals = verticals.length;
+  const totalTerminals = verticals.reduce(
+    (sum, v) => sum + (v.total_terminals || 0),
+    0
+  );
+  const totalStreams = verticals.reduce(
+    (sum, v) => sum + (v.total_terminals || 0),
+    0
+  ); // Assuming 1 stream per terminal
+
+  // Count active feeds (you'll need to track this in your state)
+  const activeFeeds = 0; // TODO: Implement active feed tracking
+
+  document.getElementById("stat-total-verticals").textContent = totalVerticals;
+  document.getElementById("stat-active-feeds").textContent = activeFeeds;
+  document.getElementById("stat-total-terminals").textContent = totalTerminals;
+  document.getElementById("stat-total-streams").textContent = totalStreams;
+}
+
+// Filter verticals by type
+function filterVerticals(type) {
+  const cards = document.querySelectorAll(".vertical-card");
+  const buttons = document.querySelectorAll(".btn-group .btn-outline-light");
+
+  // Update active button
+  buttons.forEach((btn) => btn.classList.remove("active"));
+  document.getElementById(`filter-${type}`).classList.add("active");
+
+  // Show/hide cards
+  cards.forEach((card) => {
+    const verticalType = card.getAttribute("data-vertical");
+    if (type === "all" || verticalType.toLowerCase() === type.toLowerCase()) {
+      card.style.display = "block";
+    } else {
+      card.style.display = "none";
+    }
+  });
 }
 
 function showCreateVerticalModal() {
@@ -2011,26 +2139,26 @@ async function loadStreamGrid(verticalType) {
       return;
     }
 
-    // Generate terminal-specific stream controls
+    // Generate terminal-specific stream controls - compact card layout
     let streamHTML = "";
     terminals.forEach((terminal, index) => {
       const shortId = terminal.id.replace(/[^a-zA-Z0-9]/g, ""); // Clean ID for DOM
       streamHTML += `
-        <div class="col-6 mb-1">
-          <div class="card p-1 text-center" style="font-size: 0.7rem;">
-            <div class="d-flex justify-content-between align-items-center">
-              <small title="${terminal.name}">${terminal.id}</small>
-              <div class="badge bg-secondary" id="status-${shortId}">Off</div>
+        <div class="col-lg-2 col-md-3 col-sm-4 col-6 mb-2">
+          <div class="terminal-stream-card" id="card-${shortId}">
+            <div class="terminal-id">${terminal.id}</div>
+            <div class="terminal-status" id="status-${shortId}">
+              <span class="status-dot" id="dot-${shortId}"></span>
+              <span class="status-text">Offline</span>
             </div>
-            <div class="mt-1">
-              <button class="btn btn-success btn-xs me-1" onclick="startTerminalStream('${terminal.rtsp_url}', '${shortId}', '${verticalType}')" title="Start ${terminal.name}">
-                <i class="bi bi-play"></i>
+            <div class="terminal-actions">
+              <button class="btn-stream-start" onclick="startTerminalStream('${terminal.rtsp_url}', '${shortId}', '${verticalType}')" title="Start Stream">
+                <i class="bi bi-play-circle-fill"></i>
               </button>
-              <button class="btn btn-danger btn-xs" onclick="stopTerminalStream('${terminal.rtsp_url}', '${shortId}', '${verticalType}')" title="Stop ${terminal.name}">
-                <i class="bi bi-stop"></i>
+              <button class="btn-stream-stop" onclick="stopTerminalStream('${terminal.rtsp_url}', '${shortId}', '${verticalType}')" title="Stop Stream">
+                <i class="bi bi-stop-circle-fill"></i>
               </button>
             </div>
-            <small class="text-muted" style="font-size: 0.6rem;">${terminal.site}</small>
           </div>
         </div>
       `;
@@ -2153,22 +2281,27 @@ async function updateTerminalStreamStatuses(verticalType, terminals) {
 
     const statusData = await response.json();
 
-    // Update each terminal's status badge
+    // Update each terminal's status and card appearance
     terminals.forEach((terminal) => {
       const shortId = terminal.id.replace(/[^a-zA-Z0-9]/g, "");
-      const statusBadge = document.getElementById(`status-${shortId}`);
+      const statusElement = document.getElementById(`status-${shortId}`);
+      const statusDot = document.getElementById(`dot-${shortId}`);
+      const card = document.getElementById(`card-${shortId}`);
+      const statusText = statusElement?.querySelector(".status-text");
 
-      if (statusBadge && statusData.terminal_status) {
+      if (statusElement && statusData.terminal_status) {
         const terminalStatus = statusData.terminal_status.find(
           (ts) => ts.rtsp_url === terminal.rtsp_url
         );
 
         if (terminalStatus && terminalStatus.is_streaming) {
-          statusBadge.className = "badge bg-success";
-          statusBadge.textContent = "On";
+          if (statusText) statusText.textContent = "Streaming";
+          if (statusDot) statusDot.classList.add("active");
+          if (card) card.classList.add("streaming");
         } else {
-          statusBadge.className = "badge bg-secondary";
-          statusBadge.textContent = "Off";
+          if (statusText) statusText.textContent = "Offline";
+          if (statusDot) statusDot.classList.remove("active");
+          if (card) card.classList.remove("streaming");
         }
       }
     });

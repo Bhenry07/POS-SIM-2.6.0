@@ -1,0 +1,939 @@
+{% include "partials/_head.html" %}
+
+<style>
+    :root {
+        --masitee-blue: #0067AB;
+        --cello-navy: #283762;
+        --charcoal-grey: #36393B;
+        --cyan: #00AEEF;
+        --persian-green: #1F9987;
+        --amber: #FFC40C;
+        --red-orange: #DD1C1A;
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(to bottom, #ffffff 0%, #f8f9fa 100%);
+        color: #2c3e50;
+        transition: all 0.3s ease;
+    }
+
+    /* Top Navigation */
+    .top-nav {
+        background: white;
+        border-bottom: 3px solid var(--masitee-blue);
+        padding: 0;
+        position: sticky;
+        top: 0;
+        z-index: 1000;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    .nav-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 2rem;
+    }
+
+    .brand-section {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 1rem 0;
+    }
+
+    .brand-icon {
+        width: 50px;
+        height: 50px;
+        background: linear-gradient(135deg, var(--masitee-blue), var(--cyan));
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.5rem;
+        font-weight: bold;
+        box-shadow: 0 4px 12px rgba(0,103,171,0.3);
+    }
+
+    .brand-text h1 {
+        font-size: 1.5rem;
+        color: var(--cello-navy);
+        margin: 0;
+    }
+
+    .brand-text p {
+        font-size: 0.875rem;
+        color: #6c757d;
+        margin: 0;
+    }
+
+    .nav-actions {
+        display: flex;
+        gap: 1rem;
+        align-items: center;
+    }
+
+    .theme-toggle {
+        width: 45px;
+        height: 45px;
+        border-radius: 12px;
+        border: 2px solid #e9ecef;
+        background: #f8f9fa;
+        color: var(--masitee-blue);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.25rem;
+        transition: all 0.3s ease;
+    }
+
+    .theme-toggle:hover {
+        background: var(--masitee-blue);
+        color: white;
+        border-color: var(--masitee-blue);
+        transform: rotate(180deg);
+    }
+
+    .back-btn {
+        padding: 0.625rem 1.5rem;
+        background: var(--masitee-blue);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .back-btn:hover {
+        background: var(--cello-navy);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0,103,171,0.3);
+    }
+
+    /* Main Content */
+    .main-content {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 3rem 2rem;
+    }
+
+    /* Section Header */
+    .section-header {
+        text-align: center;
+        margin-bottom: 3rem;
+    }
+
+    .section-badge {
+        display: inline-block;
+        padding: 0.5rem 1.5rem;
+        background: linear-gradient(135deg, var(--amber), var(--red-orange));
+        color: white;
+        border-radius: 50px;
+        font-size: 0.875rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 1rem;
+    }
+
+    .section-header h2 {
+        font-size: 2.5rem;
+        color: var(--cello-navy);
+        margin-bottom: 0.5rem;
+        font-weight: 700;
+    }
+
+    .section-header p {
+        font-size: 1.125rem;
+        color: #6c757d;
+        max-width: 600px;
+        margin: 0 auto;
+    }
+
+    /* Tab Navigation */
+    .tab-nav {
+        display: flex;
+        gap: 1rem;
+        margin-bottom: 2rem;
+        border-bottom: 2px solid #e9ecef;
+        flex-wrap: wrap;
+    }
+
+    .tab-btn {
+        padding: 1rem 2rem;
+        background: none;
+        border: none;
+        border-bottom: 3px solid transparent;
+        color: #6c757d;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        position: relative;
+        margin-bottom: -2px;
+    }
+
+    .tab-btn.active {
+        color: var(--masitee-blue);
+        border-bottom-color: var(--masitee-blue);
+    }
+
+    .tab-btn:hover:not(.active) {
+        color: var(--cyan);
+    }
+
+    .tab-badge {
+        position: absolute;
+        top: 0.5rem;
+        right: 0.5rem;
+        background: var(--amber);
+        color: var(--cello-navy);
+        border-radius: 12px;
+        padding: 0.125rem 0.5rem;
+        font-size: 0.75rem;
+        font-weight: 700;
+    }
+
+    /* Tab Content */
+    .tab-content {
+        display: none;
+    }
+
+    .tab-content.active {
+        display: block;
+        animation: fadeIn 0.5s ease;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Table Style */
+    .pages-table {
+        background: white;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    }
+
+    .table-header {
+        background: linear-gradient(135deg, var(--masitee-blue), var(--cyan));
+        color: white;
+        padding: 1.5rem 2rem;
+        display: grid;
+        grid-template-columns: 60px 1fr 150px 150px 120px 100px;
+        gap: 1rem;
+        font-weight: 600;
+        font-size: 0.875rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .table-row {
+        padding: 1.5rem 2rem;
+        display: grid;
+        grid-template-columns: 60px 1fr 150px 150px 120px 100px;
+        gap: 1rem;
+        align-items: center;
+        border-bottom: 1px solid #e9ecef;
+        transition: all 0.3s ease;
+    }
+
+    .table-row:hover {
+        background: #f8f9fa;
+        transform: translateX(4px);
+    }
+
+    .table-row:last-child {
+        border-bottom: none;
+    }
+
+    .row-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        color: white;
+    }
+
+    .icon-blue { background: linear-gradient(135deg, var(--masitee-blue), var(--cyan)); }
+    .icon-green { background: linear-gradient(135deg, var(--persian-green), #2ecc71); }
+    .icon-amber { background: linear-gradient(135deg, var(--amber), #f39c12); }
+    .icon-red { background: linear-gradient(135deg, var(--red-orange), #c0392b); }
+    .icon-purple { background: linear-gradient(135deg, #9b59b6, #8e44ad); }
+    .icon-teal { background: linear-gradient(135deg, #1abc9c, #16a085); }
+
+    .page-info h3 {
+        font-size: 1rem;
+        color: var(--cello-navy);
+        margin-bottom: 0.25rem;
+        font-weight: 600;
+    }
+
+    .page-info p {
+        font-size: 0.875rem;
+        color: #6c757d;
+        margin: 0;
+    }
+
+    .status-badge {
+        padding: 0.375rem 1rem;
+        border-radius: 50px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-align: center;
+        text-transform: uppercase;
+    }
+
+    .status-ready { background: #d4edda; color: #155724; }
+    .status-progress { background: #fff3cd; color: #856404; }
+    .status-review { background: #d1ecf1; color: #0c5460; }
+
+    .type-badge {
+        padding: 0.375rem 1rem;
+        border-radius: 8px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-align: center;
+    }
+
+    .type-core { background: #e3f2fd; color: #1565c0; }
+    .type-test { background: #f3e5f5; color: #6a1b9a; }
+    .type-debug { background: #fff3e0; color: #e65100; }
+
+    .visit-btn {
+        padding: 0.5rem 1rem;
+        background: var(--masitee-blue);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 0.875rem;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-block;
+        text-align: center;
+    }
+
+    .visit-btn:hover {
+        background: var(--cyan);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0,103,171,0.3);
+    }
+
+    /* Footer */
+    .footer {
+        background: white;
+        border-top: 3px solid var(--masitee-blue);
+        padding: 2rem;
+        margin-top: 4rem;
+        text-align: center;
+    }
+
+    .footer-content {
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    .footer p {
+        color: #6c757d;
+        margin: 0.5rem 0;
+    }
+
+    .version-tag {
+        display: inline-block;
+        padding: 0.25rem 1rem;
+        background: linear-gradient(135deg, var(--masitee-blue), var(--cyan));
+        color: white;
+        border-radius: 50px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        margin-top: 0.5rem;
+    }
+
+    /* Dark Theme */
+    body.dark-theme {
+        background: linear-gradient(to bottom, #1a1d23 0%, #0f1115 100%);
+        color: rgba(255,255,255,0.87);
+    }
+
+    body.dark-theme .top-nav {
+        background: #2a2d35;
+        border-bottom-color: var(--cyan);
+        box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    }
+
+    body.dark-theme .brand-text h1 {
+        color: rgba(255,255,255,0.87);
+    }
+
+    body.dark-theme .brand-text p {
+        color: rgba(255,255,255,0.6);
+    }
+
+    body.dark-theme .theme-toggle {
+        background: rgba(255,255,255,0.05);
+        border-color: rgba(255,255,255,0.1);
+        color: var(--cyan);
+    }
+
+    body.dark-theme .theme-toggle:hover {
+        background: var(--cyan);
+        border-color: var(--cyan);
+    }
+
+    body.dark-theme .back-btn {
+        background: var(--cyan);
+        color: #1a1d23;
+    }
+
+    body.dark-theme .back-btn:hover {
+        background: var(--masitee-blue);
+        color: white;
+    }
+
+    body.dark-theme .section-header h2 {
+        color: rgba(255,255,255,0.87);
+    }
+
+    body.dark-theme .section-header p {
+        color: rgba(255,255,255,0.6);
+    }
+
+    body.dark-theme .tab-nav {
+        border-bottom-color: rgba(255,255,255,0.1);
+    }
+
+    body.dark-theme .tab-btn {
+        color: rgba(255,255,255,0.6);
+    }
+
+    body.dark-theme .tab-btn.active {
+        color: var(--cyan);
+        border-bottom-color: var(--cyan);
+    }
+
+    body.dark-theme .tab-btn:hover:not(.active) {
+        color: rgba(255,255,255,0.8);
+    }
+
+    body.dark-theme .pages-table {
+        background: #2a2d35;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+    }
+
+    body.dark-theme .table-row {
+        border-bottom-color: rgba(255,255,255,0.1);
+    }
+
+    body.dark-theme .table-row:hover {
+        background: rgba(255,255,255,0.05);
+    }
+
+    body.dark-theme .page-info h3 {
+        color: rgba(255,255,255,0.87);
+    }
+
+    body.dark-theme .page-info p {
+        color: rgba(255,255,255,0.6);
+    }
+
+    body.dark-theme .visit-btn {
+        background: var(--cyan);
+        color: #1a1d23;
+    }
+
+    body.dark-theme .visit-btn:hover {
+        background: var(--masitee-blue);
+        color: white;
+    }
+
+    body.dark-theme .footer {
+        background: #2a2d35;
+        border-top-color: var(--cyan);
+    }
+
+    body.dark-theme .footer p {
+        color: rgba(255,255,255,0.6);
+    }
+
+    /* Responsive */
+    @media (max-width: 1200px) {
+        .table-header,
+        .table-row {
+            grid-template-columns: 50px 1fr 120px 120px 100px 80px;
+            padding: 1rem;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .nav-container {
+            flex-direction: column;
+            gap: 1rem;
+            padding: 1rem;
+        }
+
+        .table-header {
+            display: none;
+        }
+
+        .table-row {
+            grid-template-columns: 1fr;
+            gap: 0.75rem;
+            padding: 1.5rem;
+        }
+
+        .row-icon {
+            margin-bottom: 0.5rem;
+        }
+
+        .tab-nav {
+            overflow-x: auto;
+        }
+    }
+</style>
+
+<!-- Navigation -->
+<nav class="top-nav">
+    <div class="nav-container">
+        <div class="brand-section">
+            <div class="brand-icon">v3</div>
+            <div class="brand-text">
+                <h1>UX Testing Hub v3</h1>
+                <p>Tabbed interface • Page directory</p>
+            </div>
+        </div>
+        <div class="nav-actions">
+            <button class="theme-toggle" id="themeToggle" title="Toggle Theme">
+                <i class="bi bi-moon-stars-fill" id="themeIcon"></i>
+            </button>
+            <a href="/dashboard" class="back-btn">
+                <i class="bi bi-arrow-left"></i>
+                Dashboard
+            </a>
+        </div>
+    </div>
+</nav>
+
+<!-- Main Content -->
+<main class="main-content">
+    <!-- Section Header -->
+    <div class="section-header">
+        <span class="section-badge">UI/UX Testing</span>
+        <h2>Page Directory</h2>
+        <p>Browse and test all interface pages organized by category</p>
+    </div>
+
+    <!-- Tab Navigation -->
+    <div class="tab-nav">
+        <button class="tab-btn active" onclick="switchTab('all')">
+            All Pages
+            <span class="tab-badge">6</span>
+        </button>
+        <button class="tab-btn" onclick="switchTab('core')">
+            Core Pages
+            <span class="tab-badge">4</span>
+        </button>
+        <button class="tab-btn" onclick="switchTab('testing')">
+            Testing
+            <span class="tab-badge">1</span>
+        </button>
+        <button class="tab-btn" onclick="switchTab('debug')">
+            Debug Tools
+            <span class="tab-badge">1</span>
+        </button>
+    </div>
+
+    <!-- All Pages Tab -->
+    <div class="tab-content active" id="tab-all">
+        <div class="pages-table">
+            <div class="table-header">
+                <div>Icon</div>
+                <div>Page Name</div>
+                <div>Status</div>
+                <div>Type</div>
+                <div>Updated</div>
+                <div>Action</div>
+            </div>
+
+            <div class="table-row">
+                <div class="row-icon icon-blue">
+                    <i class="bi bi-grid-3x3-gap-fill"></i>
+                </div>
+                <div class="page-info">
+                    <h3>Multi-Vertical Management</h3>
+                    <p>Primary dashboard for managing multiple business verticals</p>
+                </div>
+                <div>
+                    <span class="status-badge status-ready">Ready</span>
+                </div>
+                <div>
+                    <span class="type-badge type-core">Core</span>
+                </div>
+                <div style="color: #6c757d; font-size: 0.875rem;">Today</div>
+                <div>
+                    <a href="/multi-vertical-management" class="visit-btn">Visit</a>
+                </div>
+            </div>
+
+            <div class="table-row">
+                <div class="row-icon icon-green">
+                    <i class="bi bi-people-fill"></i>
+                </div>
+                <div class="page-info">
+                    <h3>User Management</h3>
+                    <p>Comprehensive user administration with profile management</p>
+                </div>
+                <div>
+                    <span class="status-badge status-ready">Ready</span>
+                </div>
+                <div>
+                    <span class="type-badge type-core">Core</span>
+                </div>
+                <div style="color: #6c757d; font-size: 0.875rem;">Today</div>
+                <div>
+                    <a href="/users" class="visit-btn">Visit</a>
+                </div>
+            </div>
+
+            <div class="table-row">
+                <div class="row-icon icon-amber">
+                    <i class="bi bi-bug-fill"></i>
+                </div>
+                <div class="page-info">
+                    <h3>Debug Interface</h3>
+                    <p>Original debug configuration page with screen diagnostics</p>
+                </div>
+                <div>
+                    <span class="status-badge status-progress">In Progress</span>
+                </div>
+                <div>
+                    <span class="type-badge type-debug">Debug</span>
+                </div>
+                <div style="color: #6c757d; font-size: 0.875rem;">Yesterday</div>
+                <div>
+                    <a href="/debug" class="visit-btn">Visit</a>
+                </div>
+            </div>
+
+            <div class="table-row">
+                <div class="row-icon icon-red">
+                    <i class="bi bi-tools"></i>
+                </div>
+                <div class="page-info">
+                    <h3>Debug 2 - Professional</h3>
+                    <p>Enterprise-grade debug interface with advanced monitoring</p>
+                </div>
+                <div>
+                    <span class="status-badge status-progress">In Progress</span>
+                </div>
+                <div>
+                    <span class="type-badge type-debug">Debug</span>
+                </div>
+                <div style="color: #6c757d; font-size: 0.875rem;">Yesterday</div>
+                <div>
+                    <a href="/debug2" class="visit-btn">Visit</a>
+                </div>
+            </div>
+
+            <div class="table-row">
+                <div class="row-icon icon-purple">
+                    <i class="bi bi-gear-fill"></i>
+                </div>
+                <div class="page-info">
+                    <h3>System Settings</h3>
+                    <p>Global system configuration pane</p>
+                </div>
+                <div>
+                    <span class="status-badge status-review">In Review</span>
+                </div>
+                <div>
+                    <span class="type-badge type-core">Core</span>
+                </div>
+                <div style="color: #6c757d; font-size: 0.875rem;">2 days ago</div>
+                <div>
+                    <a href="/settings" class="visit-btn">Visit</a>
+                </div>
+            </div>
+
+            <div class="table-row">
+                <div class="row-icon icon-teal">
+                    <i class="bi bi-lightning-charge-fill"></i>
+                </div>
+                <div class="page-info">
+                    <h3>Automation Workflows</h3>
+                    <p>Intelligent automation scheduler for creating and executing workflows</p>
+                </div>
+                <div>
+                    <span class="status-badge status-ready">Ready</span>
+                </div>
+                <div>
+                    <span class="type-badge type-core">Core</span>
+                </div>
+                <div style="color: #6c757d; font-size: 0.875rem;">Today</div>
+                <div>
+                    <a href="/automation" class="visit-btn">Visit</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Core Pages Tab -->
+    <div class="tab-content" id="tab-core">
+        <div class="pages-table">
+            <div class="table-header">
+                <div>Icon</div>
+                <div>Page Name</div>
+                <div>Status</div>
+                <div>Type</div>
+                <div>Updated</div>
+                <div>Action</div>
+            </div>
+
+            <div class="table-row">
+                <div class="row-icon icon-blue">
+                    <i class="bi bi-grid-3x3-gap-fill"></i>
+                </div>
+                <div class="page-info">
+                    <h3>Multi-Vertical Management</h3>
+                    <p>Primary dashboard for managing multiple business verticals</p>
+                </div>
+                <div>
+                    <span class="status-badge status-ready">Ready</span>
+                </div>
+                <div>
+                    <span class="type-badge type-core">Core</span>
+                </div>
+                <div style="color: #6c757d; font-size: 0.875rem;">Today</div>
+                <div>
+                    <a href="/multi-vertical-management" class="visit-btn">Visit</a>
+                </div>
+            </div>
+
+            <div class="table-row">
+                <div class="row-icon icon-green">
+                    <i class="bi bi-people-fill"></i>
+                </div>
+                <div class="page-info">
+                    <h3>User Management</h3>
+                    <p>Comprehensive user administration with profile management</p>
+                </div>
+                <div>
+                    <span class="status-badge status-ready">Ready</span>
+                </div>
+                <div>
+                    <span class="type-badge type-core">Core</span>
+                </div>
+                <div style="color: #6c757d; font-size: 0.875rem;">Today</div>
+                <div>
+                    <a href="/users" class="visit-btn">Visit</a>
+                </div>
+            </div>
+
+            <div class="table-row">
+                <div class="row-icon icon-purple">
+                    <i class="bi bi-gear-fill"></i>
+                </div>
+                <div class="page-info">
+                    <h3>System Settings</h3>
+                    <p>Global system configuration pane</p>
+                </div>
+                <div>
+                    <span class="status-badge status-review">In Review</span>
+                </div>
+                <div>
+                    <span class="type-badge type-core">Core</span>
+                </div>
+                <div style="color: #6c757d; font-size: 0.875rem;">2 days ago</div>
+                <div>
+                    <a href="/settings" class="visit-btn">Visit</a>
+                </div>
+            </div>
+
+            <div class="table-row">
+                <div class="row-icon icon-teal">
+                    <i class="bi bi-lightning-charge-fill"></i>
+                </div>
+                <div class="page-info">
+                    <h3>Automation Workflows</h3>
+                    <p>Intelligent automation scheduler for creating and executing workflows</p>
+                </div>
+                <div>
+                    <span class="status-badge status-ready">Ready</span>
+                </div>
+                <div>
+                    <span class="type-badge type-core">Core</span>
+                </div>
+                <div style="color: #6c757d; font-size: 0.875rem;">Today</div>
+                <div>
+                    <a href="/automation" class="visit-btn">Visit</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Testing Tab -->
+    <div class="tab-content" id="tab-testing">
+        <div class="pages-table">
+            <div class="table-header">
+                <div>Icon</div>
+                <div>Page Name</div>
+                <div>Status</div>
+                <div>Type</div>
+                <div>Updated</div>
+                <div>Action</div>
+            </div>
+
+            <div class="table-row">
+                <div class="row-icon icon-blue">
+                    <i class="bi bi-grid-3x3-gap-fill"></i>
+                </div>
+                <div class="page-info">
+                    <h3>Multi-Vertical Management</h3>
+                    <p>Primary dashboard for managing multiple business verticals</p>
+                </div>
+                <div>
+                    <span class="status-badge status-ready">Ready</span>
+                </div>
+                <div>
+                    <span class="type-badge type-core">Core</span>
+                </div>
+                <div style="color: #6c757d; font-size: 0.875rem;">Today</div>
+                <div>
+                    <a href="/multi-vertical-management" class="visit-btn">Visit</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Debug Tab -->
+    <div class="tab-content" id="tab-debug">
+        <div class="pages-table">
+            <div class="table-header">
+                <div>Icon</div>
+                <div>Page Name</div>
+                <div>Status</div>
+                <div>Type</div>
+                <div>Updated</div>
+                <div>Action</div>
+            </div>
+
+            <div class="table-row">
+                <div class="row-icon icon-amber">
+                    <i class="bi bi-bug-fill"></i>
+                </div>
+                <div class="page-info">
+                    <h3>Debug Interface</h3>
+                    <p>Original debug configuration page with screen diagnostics</p>
+                </div>
+                <div>
+                    <span class="status-badge status-progress">In Progress</span>
+                </div>
+                <div>
+                    <span class="type-badge type-debug">Debug</span>
+                </div>
+                <div style="color: #6c757d; font-size: 0.875rem;">Yesterday</div>
+                <div>
+                    <a href="/debug" class="visit-btn">Visit</a>
+                </div>
+            </div>
+
+            <div class="table-row">
+                <div class="row-icon icon-red">
+                    <i class="bi bi-tools"></i>
+                </div>
+                <div class="page-info">
+                    <h3>Debug 2 - Professional</h3>
+                    <p>Enterprise-grade debug interface with advanced monitoring</p>
+                </div>
+                <div>
+                    <span class="status-badge status-progress">In Progress</span>
+                </div>
+                <div>
+                    <span class="type-badge type-debug">Debug</span>
+                </div>
+                <div style="color: #6c757d; font-size: 0.875rem;">Yesterday</div>
+                <div>
+                    <a href="/debug2" class="visit-btn">Visit</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<!-- Footer -->
+<footer class="footer">
+    <div class="footer-content">
+        <p><strong>March Networks</strong> - Point of Sale Simulation Platform</p>
+        <p>Professional UX Testing Environment</p>
+        <span class="version-tag">Version 3.0</span>
+    </div>
+</footer>
+
+<script>
+    // Theme Toggle
+    const themeToggle = document.getElementById('themeToggle');
+    const themeIcon = document.getElementById('themeIcon');
+    const body = document.body;
+
+    // Load saved theme (default: light)
+    const currentTheme = localStorage.getItem('uxTesting3Theme') || 'light';
+    if (currentTheme === 'dark') {
+        body.classList.add('dark-theme');
+        themeIcon.className = 'bi bi-sun-fill';
+    }
+
+    themeToggle.addEventListener('click', () => {
+        body.classList.toggle('dark-theme');
+        
+        if (body.classList.contains('dark-theme')) {
+            themeIcon.className = 'bi bi-sun-fill';
+            localStorage.setItem('uxTesting3Theme', 'dark');
+        } else {
+            themeIcon.className = 'bi bi-moon-stars-fill';
+            localStorage.setItem('uxTesting3Theme', 'light');
+        }
+    });
+
+    // Tab Switching
+    function switchTab(tabName) {
+        // Hide all tab contents
+        document.querySelectorAll('.tab-content').forEach(content => {
+            content.classList.remove('active');
+        });
+
+        // Remove active class from all buttons
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.classList.remove('active');
+        });
+
+        // Show selected tab content
+        document.getElementById('tab-' + tabName).classList.add('active');
+
+        // Add active class to clicked button
+        event.target.classList.add('active');
+    }
+</script>
+
+</body>
+</html>

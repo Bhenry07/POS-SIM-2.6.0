@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    {% include "partials/_head.html" %}
+    <style>
+      /* March Networks Brand Colors */
+      :root {
+        --masitee-blue: #0067ab;
+        --cello-navy: #283762;
+        --charcoal-grey: #36393b;
+        --cyan: #00aeef;
+        --persian-green: #1f9987;
+        --amber: #ffc40c;
+        --red-orange: #dd1c1a;
+        --bg-dark: #0a0e27;
+      }
+
+      body {
+        background: var(--bg-dark);
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          "Helvetica Neue", Arial, sans-serif;
+        color: #ffffff;
+      }
+
+      /* Professional Header */
+      .debug-header {
+        background: linear-gradient(
+          135deg,
+          var(--masitee-blue) 0%,
+          var(--cello-navy) 100%
+        );
+        padding: 2rem 0;
+        margin-bottom: 2rem;
+        border-bottom: 3px solid var(--cyan);
+        box-shadow: 0 4px 20px rgba(0, 103, 171, 0.3);
+      }
+
+      .debug-header-content {
+        max-width: 1600px;
+        margin: 0 auto;
+        padding: 0 2rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .debug-header-left h1 {
+        font-size: 2rem;
+        font-weight: 700;
+        margin: 0 0 0.5rem 0;
+        color: white;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+      }
+
+      .debug-header-left h1 i {
+        color: var(--cyan);
+        font-size: 1.75rem;
+      }
+
+      .debug-header-left p {
+        margin: 0;
+        color: rgba(255, 255, 255, 0.85);
+        font-size: 0.95rem;
+      }
+
+      .debug-header-right {
+        display: flex;
+        gap: 1rem;
+        align-items: center;
+      }
+
+      .system-status {
+        background: rgba(255, 255, 255, 0.1);
+        padding: 0.75rem 1.5rem;
+        border-radius: 8px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+      }
+
+      .status-indicator {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: var(--persian-green);
+        box-shadow: 0 0 12px rgba(31, 153, 135, 0.8);
+        animation: pulse 2s infinite;
+      }
+
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+          transform: scale(1);
+        }
+        50% {
+          opacity: 0.7;
+          transform: scale(1.15);
+        }
+      }
+
+      /* Main Container */
+      .debug-container {
+        max-width: 1600px;
+        margin: 0 auto;
+        padding: 0 2rem 3rem 2rem;
+      }
+
+      /* Dashboard Grid */
+      .dashboard-grid {
+        display: grid;
+        grid-template-columns: 280px 1fr;
+        gap: 2rem;
+        margin-bottom: 2rem;
+      }
+
+      /* Sidebar Navigation */
+      .sidebar-nav {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 12px;
+        padding: 1.5rem;
+        height: fit-content;
+        position: sticky;
+        top: 2rem;
+      }
+
+      .sidebar-nav h3 {
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: rgba(255, 255, 255, 0.6);
+        margin: 0 0 1rem 0;
+        padding-bottom: 0.75rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      }
+
+      .nav-item {
+        display: block;
+        padding: 0.75rem 1rem;
+        margin-bottom: 0.5rem;
+        border-radius: 8px;
+        color: rgba(255, 255, 255, 0.8);
+        text-decoration: none;
+        font-size: 0.9rem;
+        font-weight: 500;
+        transition: all 0.2s ease;
+        cursor: pointer;
+        border: 1px solid transparent;
+      }
+
+      .nav-item:hover {
+        background: rgba(0, 103, 171, 0.15);
+        border-color: rgba(0, 174, 239, 0.3);
+        color: white;
+        transform: translateX(4px);
+      }
+
+      .nav-item.active {
+        background: linear-gradient(
+          135deg,
+          rgba(0, 103, 171, 0.3),
+          rgba(0, 174, 239, 0.2)
+        );
+        border-color: var(--cyan);
+        color: white;
+      }
+
+      .nav-item i {
+        width: 20px;
+        margin-right: 0.75rem;
+        color: var(--cyan);
+      }
+
+      /* Stats Cards */
+      .stats-row {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+      }
+
+      .stat-card {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 12px;
+        padding: 1.5rem;
+        transition: all 0.3s ease;
+      }
+
+      .stat-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 24px rgba(0, 103, 171, 0.2);
+        border-color: rgba(0, 174, 239, 0.3);
+      }
+
+      .stat-card-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        margin-bottom: 1rem;
+      }
+
+      .stat-card-icon.blue {
+        background: linear-gradient(135deg, var(--masitee-blue), var(--cyan));
+      }
+      .stat-card-icon.green {
+        background: linear-gradient(135deg, var(--persian-green), #26b89f);
+      }
+      .stat-card-icon.amber {
+        background: linear-gradient(135deg, var(--amber), #ffd24c);
+        color: var(--cello-navy);
+      }
+      .stat-card-icon.red {
+        background: linear-gradient(135deg, var(--red-orange), #ff4444);
+      }
+
+      .stat-card-value {
+        font-size: 2rem;
+        font-weight: 700;
+        color: white;
+        margin-bottom: 0.25rem;
+      }
+
+      .stat-card-label {
+        font-size: 0.85rem;
+        color: rgba(255, 255, 255, 0.6);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+
+      /* Professional Cards */
+      .pro-card {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 12px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+      }
+
+      .pro-card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+        padding-bottom: 1rem;
+        border-bottom: 2px solid rgba(0, 103, 171, 0.3);
+      }
+
+      .pro-card-title {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: white;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin: 0;
+      }
+
+      .pro-card-title i {
+        color: var(--cyan);
+        font-size: 1.25rem;
+      }
+
+      .pro-card-actions {
+        display: flex;
+        gap: 0.75rem;
+      }
+
+      /* Configuration Section */
+      .config-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 2rem;
+      }
+
+      .config-section {
+        background: rgba(255, 255, 255, 0.02);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 10px;
+        padding: 1.5rem;
+      }
+
+      .config-section-title {
+        font-size: 0.85rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        color: rgba(255, 255, 255, 0.6);
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .config-section-title i {
+        color: var(--cyan);
+        font-size: 0.9rem;
+      }
+
+      /* Modern Toggle Switches */
+      .toggle-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1rem;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 8px;
+        margin-bottom: 0.75rem;
+        transition: all 0.2s ease;
+      }
+
+      .toggle-item:hover {
+        background: rgba(255, 255, 255, 0.05);
+        border-color: rgba(0, 174, 239, 0.2);
+      }
+
+      .toggle-item-info {
+        flex: 1;
+      }
+
+      .toggle-item-label {
+        font-weight: 600;
+        color: white;
+        margin-bottom: 0.25rem;
+        font-size: 0.95rem;
+      }
+
+      .toggle-item-desc {
+        font-size: 0.8rem;
+        color: rgba(255, 255, 255, 0.5);
+      }
+
+      /* Custom Toggle Switch */
+      .toggle-switch {
+        position: relative;
+        width: 52px;
+        height: 28px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 14px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        border: 2px solid rgba(255, 255, 255, 0.2);
+      }
+
+      .toggle-switch.active {
+        background: var(--cyan);
+        border-color: var(--cyan);
+      }
+
+      .toggle-switch::after {
+        content: "";
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        width: 20px;
+        height: 20px;
+        background: white;
+        border-radius: 50%;
+        transition: all 0.3s ease;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+      }
+
+      .toggle-switch.active::after {
+        left: 26px;
+      }
+
+      /* Terminal Output */
+      .terminal-output {
+        background: linear-gradient(
+          135deg,
+          rgba(40, 55, 98, 0.4),
+          rgba(26, 37, 64, 0.6)
+        );
+        border: 1px solid rgba(0, 103, 171, 0.3);
+        border-radius: 10px;
+        padding: 1.5rem;
+        font-family: "Courier New", monospace;
+        font-size: 0.85rem;
+        color: var(--persian-green);
+        min-height: 200px;
+        max-height: 400px;
+        overflow-y: auto;
+        white-space: pre-wrap;
+        word-wrap: break-word;
+        box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.3);
+      }
+
+      .terminal-output::-webkit-scrollbar {
+        width: 8px;
+      }
+
+      .terminal-output::-webkit-scrollbar-track {
+        background: rgba(0, 0, 0, 0.2);
+        border-radius: 4px;
+      }
+
+      .terminal-output::-webkit-scrollbar-thumb {
+        background: var(--cyan);
+        border-radius: 4px;
+      }
+
+      /* Professional Buttons */
+      .btn {
+        padding: 0.65rem 1.5rem;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 0.9rem;
+        border: none;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .btn-primary {
+        background: var(--masitee-blue);
+        color: white;
+      }
+
+      .btn-primary:hover {
+        background: var(--cyan);
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(0, 174, 239, 0.3);
+      }
+
+      .btn-success {
+        background: var(--persian-green);
+        color: white;
+      }
+
+      .btn-success:hover {
+        background: #26b89f;
+        transform: translateY(-2px);
+      }
+
+      .btn-secondary {
+        background: rgba(255, 255, 255, 0.1);
+        color: white;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+      }
+
+      .btn-secondary:hover {
+        background: rgba(255, 255, 255, 0.15);
+        transform: translateY(-2px);
+      }
+
+      .btn-sm {
+        padding: 0.5rem 1rem;
+        font-size: 0.85rem;
+      }
+
+      /* Network Tools Grid */
+      .network-tools-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+      }
+
+      .tool-button {
+        padding: 1.25rem;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 10px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        color: white;
+      }
+
+      .tool-button:hover {
+        background: rgba(0, 103, 171, 0.15);
+        border-color: var(--cyan);
+        transform: translateY(-2px);
+      }
+
+      .tool-button i {
+        font-size: 2rem;
+        color: var(--cyan);
+        margin-bottom: 0.75rem;
+        display: block;
+      }
+
+      .tool-button-label {
+        font-weight: 600;
+        font-size: 0.9rem;
+      }
+
+      /* Form Elements */
+      .form-group {
+        margin-bottom: 1.5rem;
+      }
+
+      .form-label {
+        display: block;
+        font-weight: 600;
+        font-size: 0.85rem;
+        color: rgba(255, 255, 255, 0.9);
+        margin-bottom: 0.5rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+
+      .form-control {
+        width: 100%;
+        padding: 0.75rem 1rem;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 8px;
+        color: white;
+        font-size: 0.9rem;
+        transition: all 0.2s ease;
+      }
+
+      .form-control:focus {
+        outline: none;
+        background: rgba(255, 255, 255, 0.08);
+        border-color: var(--cyan);
+        box-shadow: 0 0 0 3px rgba(0, 174, 239, 0.15);
+      }
+
+      .form-control::placeholder {
+        color: rgba(255, 255, 255, 0.4);
+      }
+
+      .form-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+      }
+
+      textarea.form-control {
+        resize: vertical;
+        min-height: 120px;
+        font-family: "Courier New", monospace;
+      }
+
+      .form-select {
+        appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg width='12' height='8' viewBox='0 0 12 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L6 6L11 1' stroke='%2300AEEF' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 1rem center;
+        padding-right: 3rem;
+      }
+
+      .form-select option {
+        background: var(--cello-navy);
+        color: white;
+      }
+
+      /* Badge */
+      .badge {
+        padding: 0.35rem 0.75rem;
+        border-radius: 6px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+
+      .badge-success {
+        background: var(--persian-green);
+        color: white;
+      }
+
+      .badge-warning {
+        background: var(--amber);
+        color: var(--cello-navy);
+      }
+
+      .badge-danger {
+        background: var(--red-orange);
+        color: white;
+      }
+
+      /* Responsive */
+      @media (max-width: 1200px) {
+        .dashboard-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .sidebar-nav {
+          position: relative;
+          top: 0;
+        }
+
+        .stats-row {
+          grid-template-columns: repeat(2, 1fr);
+        }
+
+        .config-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 768px) {
+        .debug-header-content {
+          flex-direction: column;
+          gap: 1rem;
+          text-align: center;
+        }
+
+        .stats-row {
+          grid-template-columns: 1fr;
+        }
+
+        .network-tools-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    {% include "partials/_nav.html" %}
+
+    <!-- Professional Header -->
+    <div class="debug-header">
+      <div class="debug-header-content">
+        <div class="debug-header-left">
+          <h1><i class="bi bi-cpu"></i> System Debug Console</h1>
+          <p>Advanced diagnostics, monitoring, and system configuration</p>
+        </div>
+        <div class="debug-header-right">
+          <div class="system-status">
+            <div class="status-indicator"></div>
+            <div>
+              <div style="font-weight: 600; font-size: 0.9rem">
+                System Online
+              </div>
+              <div style="font-size: 0.75rem; opacity: 0.8">
+                All services operational
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="debug-container">
+      <!-- Stats Cards -->
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-card-icon blue">
+            <i class="bi bi-activity"></i>
+          </div>
+          <div class="stat-card-value" id="statUptime">0h</div>
+          <div class="stat-card-label">System Uptime</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-icon green">
+            <i class="bi bi-check-circle"></i>
+          </div>
+          <div class="stat-card-value" id="statRequests">0</div>
+          <div class="stat-card-label">Requests Today</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-icon amber">
+            <i class="bi bi-exclamation-triangle"></i>
+          </div>
+          <div class="stat-card-value" id="statWarnings">0</div>
+          <div class="stat-card-label">Warnings</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-icon red">
+            <i class="bi bi-x-circle"></i>
+          </div>
+          <div class="stat-card-value" id="statErrors">0</div>
+          <div class="stat-card-label">Errors</div>
+        </div>
+      </div>
+
+      <!-- Main Dashboard Grid -->
+      <div class="dashboard-grid">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar-nav">
+          <h3>Debug Tools</h3>
+          <a class="nav-item active" data-section="configuration">
+            <i class="bi bi-gear-fill"></i> Configuration
+          </a>
+          <a class="nav-item" data-section="network">
+            <i class="bi bi-router-fill"></i> Network Tools
+          </a>
+          <a class="nav-item" data-section="monitoring">
+            <i class="bi bi-activity"></i> Monitoring
+          </a>
+          <a class="nav-item" data-section="logs">
+            <i class="bi bi-file-text-fill"></i> System Logs
+          </a>
+          <a class="nav-item" data-section="performance">
+            <i class="bi bi-speedometer2"></i> Performance
+          </a>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main>
+          <!-- Configuration Section -->
+          <div class="pro-card" id="section-configuration">
+            <div class="pro-card-header">
+              <h2 class="pro-card-title">
+                <i class="bi bi-sliders"></i> Debug Configuration
+              </h2>
+              <div class="pro-card-actions">
+                <button class="btn btn-secondary btn-sm">
+                  <i class="bi bi-arrow-clockwise"></i> Reset
+                </button>
+                <button class="btn btn-primary btn-sm">
+                  <i class="bi bi-save"></i> Save Changes
+                </button>
+              </div>
+            </div>
+
+            <div class="config-grid">
+              <!-- Component Flags -->
+              <div class="config-section">
+                <div class="config-section-title">
+                  <i class="bi bi-flag-fill"></i> Component Flags
+                </div>
+                <div class="toggle-item">
+                  <div class="toggle-item-info">
+                    <div class="toggle-item-label">UI Components</div>
+                    <div class="toggle-item-desc">
+                      Enable UI component debugging
+                    </div>
+                  </div>
+                  <div
+                    class="toggle-switch"
+                    onclick="this.classList.toggle('active')"
+                  ></div>
+                </div>
+                <div class="toggle-item">
+                  <div class="toggle-item-info">
+                    <div class="toggle-item-label">Transactions</div>
+                    <div class="toggle-item-desc">
+                      Log transaction processing
+                    </div>
+                  </div>
+                  <div
+                    class="toggle-switch"
+                    onclick="this.classList.toggle('active')"
+                  ></div>
+                </div>
+                <div class="toggle-item">
+                  <div class="toggle-item-info">
+                    <div class="toggle-item-label">Automation</div>
+                    <div class="toggle-item-desc">
+                      Track automation workflows
+                    </div>
+                  </div>
+                  <div
+                    class="toggle-switch"
+                    onclick="this.classList.toggle('active')"
+                  ></div>
+                </div>
+                <div class="toggle-item">
+                  <div class="toggle-item-info">
+                    <div class="toggle-item-label">Network</div>
+                    <div class="toggle-item-desc">Monitor network activity</div>
+                  </div>
+                  <div
+                    class="toggle-switch"
+                    onclick="this.classList.toggle('active')"
+                  ></div>
+                </div>
+              </div>
+
+              <!-- Debug Features -->
+              <div class="config-section">
+                <div class="config-section-title">
+                  <i class="bi bi-toggles"></i> Debug Features
+                </div>
+                <div class="toggle-item">
+                  <div class="toggle-item-info">
+                    <div class="toggle-item-label">Include Timestamps</div>
+                    <div class="toggle-item-desc">
+                      Add timestamps to log entries
+                    </div>
+                  </div>
+                  <div
+                    class="toggle-switch active"
+                    onclick="this.classList.toggle('active')"
+                  ></div>
+                </div>
+                <div class="toggle-item">
+                  <div class="toggle-item-info">
+                    <div class="toggle-item-label">Stack Traces</div>
+                    <div class="toggle-item-desc">
+                      Show full error stack traces
+                    </div>
+                  </div>
+                  <div
+                    class="toggle-switch"
+                    onclick="this.classList.toggle('active')"
+                  ></div>
+                </div>
+                <div class="toggle-item">
+                  <div class="toggle-item-info">
+                    <div class="toggle-item-label">File Logging</div>
+                    <div class="toggle-item-desc">Write debug logs to file</div>
+                  </div>
+                  <div
+                    class="toggle-switch"
+                    onclick="this.classList.toggle('active')"
+                  ></div>
+                </div>
+                <div class="toggle-item">
+                  <div class="toggle-item-info">
+                    <div class="toggle-item-label">Audit Logging</div>
+                    <div class="toggle-item-desc">
+                      Enable transaction audit trail
+                    </div>
+                  </div>
+                  <div
+                    class="toggle-switch"
+                    onclick="this.classList.toggle('active')"
+                  ></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Network Tools Section -->
+          <div class="pro-card" id="section-network" style="display: none">
+            <div class="pro-card-header">
+              <h2 class="pro-card-title">
+                <i class="bi bi-broadcast"></i> Network Diagnostics
+              </h2>
+              <div class="pro-card-actions">
+                <button class="btn btn-secondary btn-sm">
+                  <i class="bi bi-arrow-clockwise"></i> Clear
+                </button>
+              </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="network-tools-grid">
+              <div class="tool-button" id="btnPing">
+                <i class="bi bi-broadcast"></i>
+                <div class="tool-button-label">Ping Test</div>
+              </div>
+              <div class="tool-button" id="btnResolve">
+                <i class="bi bi-search"></i>
+                <div class="tool-button-label">DNS Resolve</div>
+              </div>
+              <div class="tool-button" id="btnNetcheck">
+                <i class="bi bi-shield-check"></i>
+                <div class="tool-button-label">Network Check</div>
+              </div>
+            </div>
+
+            <!-- Advanced Network Probe -->
+            <div
+              style="
+                background: rgba(255, 255, 255, 0.02);
+                padding: 1.5rem;
+                border-radius: 10px;
+                margin-top: 1.5rem;
+              "
+            >
+              <h3
+                style="
+                  font-size: 0.9rem;
+                  font-weight: 700;
+                  color: white;
+                  margin-bottom: 1.25rem;
+                  text-transform: uppercase;
+                  letter-spacing: 0.8px;
+                "
+              >
+                <i class="bi bi-hdd-network" style="color: var(--cyan)"></i>
+                Advanced Probe
+              </h3>
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">Host</label>
+                  <input
+                    type="text"
+                    class="form-control"
+                    id="phost"
+                    placeholder="hostname or IP"
+                  />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Port</label>
+                  <input
+                    type="number"
+                    class="form-control"
+                    id="pport"
+                    placeholder="8080"
+                  />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Protocol</label>
+                  <select class="form-control form-select" id="pproto">
+                    <option>UDP</option>
+                    <option>TCP</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Timeout (s)</label>
+                  <input
+                    type="number"
+                    class="form-control"
+                    id="ptimeout"
+                    value="3.0"
+                    step="0.1"
+                  />
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Payload Data</label>
+                <textarea class="form-control" id="pdata" rows="4">
+DEBUG-PROBE</textarea
+                >
+              </div>
+              <button class="btn btn-success" id="btnProbe">
+                <i class="bi bi-send"></i> Send Probe
+              </button>
+            </div>
+
+            <!-- Output Terminal -->
+            <div style="margin-top: 1.5rem">
+              <div
+                style="
+                  display: flex;
+                  justify-content: space-between;
+                  align-items: center;
+                  margin-bottom: 1rem;
+                "
+              >
+                <label class="form-label" style="margin: 0">Output</label>
+                <span class="badge badge-success">Ready</span>
+              </div>
+              <div class="terminal-output" id="outNetwork">
+                Ready for network diagnostics...
+              </div>
+            </div>
+          </div>
+
+          <!-- Live Debug Output -->
+          <div class="pro-card">
+            <div class="pro-card-header">
+              <h2 class="pro-card-title">
+                <i class="bi bi-terminal"></i> Live Debug Output
+              </h2>
+              <div class="pro-card-actions">
+                <button class="btn btn-secondary btn-sm" id="btnClearOutput">
+                  <i class="bi bi-trash"></i> Clear
+                </button>
+                <button class="btn btn-primary btn-sm" id="btnExportLogs">
+                  <i class="bi bi-download"></i> Export
+                </button>
+              </div>
+            </div>
+            <div class="terminal-output" id="debugOutput">
+              [System] Debug console initialized [Info] Waiting for debug
+              events...
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <script src="/static/js/debug.js"></script>
+    <script>
+      // Navigation
+      document.querySelectorAll(".nav-item").forEach((item) => {
+        item.addEventListener("click", function () {
+          document
+            .querySelectorAll(".nav-item")
+            .forEach((i) => i.classList.remove("active"));
+          this.classList.add("active");
+
+          const section = this.dataset.section;
+          document.querySelectorAll(".pro-card").forEach((card) => {
+            card.style.display =
+              card.id === `section-${section}` ||
+              !card.id.startsWith("section-")
+                ? "block"
+                : "none";
+          });
+        });
+      });
+
+      // Mock stats (replace with real data)
+      document.getElementById("statUptime").textContent = "24h";
+      document.getElementById("statRequests").textContent = "1,247";
+      document.getElementById("statWarnings").textContent = "3";
+      document.getElementById("statErrors").textContent = "0";
+
+      // Clear output
+      document
+        .getElementById("btnClearOutput")
+        ?.addEventListener("click", () => {
+          document.getElementById("debugOutput").textContent =
+            "[System] Output cleared\n";
+        });
+    </script>
+  </body>
+</html>

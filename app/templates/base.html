@@ -2,6 +2,106 @@
 <html lang="en">
   <head>
     {% include "partials/_head.html" %}
+    <style>
+      /* Global Toast Notification Styles */
+      #globalToast {
+        position: fixed;
+        top: -200px;
+        left: 50%;
+        transform: translateX(-50%);
+        min-width: 350px;
+        max-width: 500px;
+        background: rgba(15, 23, 42, 0.95);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 12px;
+        padding: 1rem 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+        transition: top 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        z-index: 9999;
+        opacity: 0;
+      }
+
+      #globalToast.show {
+        top: 20px;
+        opacity: 1;
+      }
+
+      .toast-icon {
+        font-size: 1.5rem;
+        font-weight: bold;
+        flex-shrink: 0;
+        width: 32px;
+        height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+      }
+
+      .toast-content {
+        flex: 1;
+      }
+
+      .toast-title {
+        font-weight: 600;
+        font-size: 1rem;
+        margin-bottom: 0.25rem;
+        color: #ffffff;
+      }
+
+      .toast-message {
+        font-size: 0.875rem;
+        color: rgba(255, 255, 255, 0.9);
+      }
+
+      .toast-close {
+        background: transparent;
+        border: none;
+        color: rgba(255, 255, 255, 0.7);
+        font-size: 1.5rem;
+        line-height: 1;
+        cursor: pointer;
+        padding: 0;
+        width: 24px;
+        height: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 4px;
+        transition: all 0.2s ease;
+        flex-shrink: 0;
+      }
+
+      .toast-close:hover {
+        background: rgba(255, 255, 255, 0.1);
+        color: #ffffff;
+      }
+
+      /* Toast type variants */
+      #globalToast.toast-success .toast-icon {
+        background: linear-gradient(135deg, #56ab2f 0%, #a8e063 100%);
+        color: #ffffff;
+      }
+
+      #globalToast.toast-error .toast-icon {
+        background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
+        color: #ffffff;
+      }
+
+      #globalToast.toast-warning .toast-icon {
+        background: linear-gradient(135deg, #f2994a 0%, #f2c94c 100%);
+        color: #1a2a3a;
+      }
+
+      #globalToast.toast-info .toast-icon {
+        background: linear-gradient(135deg, #1fa2ff 0%, #12d8fa 100%);
+        color: #ffffff;
+      }
+    </style>
   </head>
   <body class="bg-body">
     <!-- Global Toast Notification -->

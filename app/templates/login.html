@@ -43,17 +43,17 @@
         bottom: 0;
         background: radial-gradient(
             circle at 20% 50%,
-            rgba(120, 119, 198, 0.3),
+            rgba(0, 103, 171, 0.3),
             transparent 50%
           ),
           radial-gradient(
             circle at 80% 80%,
-            rgba(74, 86, 226, 0.3),
+            rgba(0, 174, 239, 0.3),
             transparent 50%
           ),
           radial-gradient(
             circle at 40% 20%,
-            rgba(139, 92, 246, 0.2),
+            rgba(40, 55, 98, 0.2),
             transparent 50%
           );
         animation: gradient 15s ease infinite;
@@ -119,14 +119,24 @@
           inset 0 0 0 1px rgba(255, 255, 255, 0.05);
       }
 
+      /* Brand Color Variables - March Networks */
+      :root {
+        --masitee-blue: #0067ab;
+        --cello-navy: #283762;
+        --charcoal-grey: #36393b;
+        --cyan: #00aeef;
+        --persian-green: #1f9987;
+        --amber: #ffc40c;
+        --red-orange: #dd1c1a;
+      }
+
       /* Left panel - Branding */
       .login-brand {
         flex: 1;
         background: linear-gradient(
           135deg,
-          #667eea 0%,
-          #764ba2 50%,
-          #f093fb 100%
+          var(--masitee-blue) 0%,
+          var(--cello-navy) 100%
         );
         padding: 4rem 3rem;
         display: flex;
@@ -148,11 +158,11 @@
         background: repeating-linear-gradient(
           45deg,
           transparent,
-          transparent 10px,
-          rgba(255, 255, 255, 0.03) 10px,
-          rgba(255, 255, 255, 0.03) 20px
+          transparent 20px,
+          rgba(0, 174, 239, 0.05) 20px,
+          rgba(0, 174, 239, 0.05) 40px
         );
-        animation: slide 20s linear infinite;
+        animation: slide 25s linear infinite;
       }
 
       @keyframes slide {
@@ -333,14 +343,14 @@
       .form-input:focus {
         outline: none;
         background: rgba(255, 255, 255, 0.08);
-        border-color: #667eea;
-        box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.2);
+        border-color: var(--cyan);
+        box-shadow: 0 0 0 4px rgba(0, 174, 239, 0.2);
         transform: translateY(-2px);
       }
 
       .form-input:focus + .input-icon,
       .input-wrapper:focus-within .input-icon {
-        color: #667eea;
+        color: var(--cyan);
       }
 
       .password-toggle {
@@ -357,14 +367,18 @@
       }
 
       .password-toggle:hover {
-        color: #667eea;
+        color: var(--cyan);
         transform: translateY(-50%) scale(1.1);
       }
 
       .btn-login {
         width: 100%;
         padding: 1.1rem 2rem;
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        background: linear-gradient(
+          135deg,
+          var(--masitee-blue) 0%,
+          var(--cyan) 100%
+        );
         border: none;
         border-radius: 12px;
         color: white;
@@ -375,7 +389,7 @@
         cursor: pointer;
         transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         margin-top: 1rem;
-        box-shadow: 0 8px 24px rgba(102, 126, 234, 0.4);
+        box-shadow: 0 8px 24px rgba(0, 103, 171, 0.4);
         position: relative;
         overflow: hidden;
       }
@@ -398,7 +412,7 @@
 
       .btn-login:hover:not(:disabled) {
         transform: translateY(-2px);
-        box-shadow: 0 12px 32px rgba(102, 126, 234, 0.5);
+        box-shadow: 0 12px 32px rgba(0, 174, 239, 0.5);
       }
 
       .btn-login:hover:not(:disabled)::before {
@@ -442,8 +456,8 @@
       .spinner {
         width: 48px;
         height: 48px;
-        border: 4px solid rgba(102, 126, 234, 0.2);
-        border-top-color: #667eea;
+        border: 4px solid rgba(0, 174, 239, 0.2);
+        border-top-color: var(--cyan);
         border-radius: 50%;
         animation: spin 1s linear infinite;
         margin: 0 auto 1rem;
@@ -524,7 +538,7 @@
 
       .form-footer i {
         margin-right: 0.5rem;
-        color: #667eea;
+        color: var(--cyan);
       }
 
       /* Responsive */

@@ -519,119 +519,119 @@ function initDebugUI() {
 
   const debugUI = document.createElement("div");
   debugUI.id = "debugManagerUI";
-  debugUI.className = "card shadow-sm";
+  debugUI.className = "debug-section-card";
   debugUI.innerHTML = `
-    <div class="card-body">
-      <h5 class="card-title">
-        <i class="bi bi-bug"></i> Debug Manager
-      </h5>
+      <h3 class="debug-section-title">
+        <i class="bi bi-sliders"></i> Debug Configuration
+      </h3>
       
       <!-- Global Debug Toggle -->
-      <div class="row mb-3">
-        <div class="col-12">
-          <div class="form-check form-switch">
-            <input class="form-check-input" type="checkbox" id="globalDebugToggle">
-            <label class="form-check-label fw-bold" for="globalDebugToggle">
-              Master Debug Mode <span id="globalDebugStatus" class="badge">OFF</span>
-            </label>
+      <div class="mb-4 p-3" style="background: rgba(102, 126, 234, 0.1); border-left: 4px solid #667eea; border-radius: 12px;">
+        <div class="d-flex align-items-center justify-content-between">
+          <div>
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" id="globalDebugToggle" style="width: 3em; height: 1.5em;">
+              <label class="form-check-label ms-2 fw-bold" for="globalDebugToggle" style="font-size: 1.1rem;">
+                Master Debug Mode <span id="globalDebugStatus" class="badge bg-secondary ms-2">OFF</span>
+              </label>
+            </div>
+            <small class="text-muted ms-5">Enable debugging for all system components</small>
           </div>
-          <small class="text-muted">Enable debugging for all components</small>
         </div>
       </div>
       
       <!-- Component Debug Toggles -->
-      <div class="row">
+      <div class="row g-4">
         <div class="col-md-6">
-          <h6>Component Debug Flags</h6>
-          <div id="componentToggles">
+          <h5 style="color: #ffffff; font-weight: 600; margin-bottom: 1rem;">
+            <i class="bi bi-toggles"></i> Component Flags
+          </h5>
+          <div id="componentToggles" style="display: flex; flex-direction: column; gap: 0.75rem;">
             <!-- Component toggles will be inserted here -->
           </div>
         </div>
         <div class="col-md-6">
-          <h6>Debug Settings</h6>
-          <div class="mb-2">
-            <div class="form-check">
+          <h5 style="color: #ffffff; font-weight: 600; margin-bottom: 1rem;">
+            <i class="bi bi-gear"></i> Debug Features
+          </h5>
+          <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+            <div class="form-check" style="padding: 0.75rem; background: rgba(255, 255, 255, 0.03); border-radius: 8px;">
               <input class="form-check-input" type="checkbox" id="timestampToggle">
-              <label class="form-check-label" for="timestampToggle">Include Timestamps</label>
+              <label class="form-check-label" for="timestampToggle">
+                <i class="bi bi-clock"></i> Include Timestamps
+              </label>
             </div>
-          </div>
-          <div class="mb-2">
-            <div class="form-check">
+            <div class="form-check" style="padding: 0.75rem; background: rgba(255, 255, 255, 0.03); border-radius: 8px;">
               <input class="form-check-input" type="checkbox" id="stackTraceToggle">
-              <label class="form-check-label" for="stackTraceToggle">Stack Traces on Errors</label>
+              <label class="form-check-label" for="stackTraceToggle">
+                <i class="bi bi-stack"></i> Stack Traces on Errors
+              </label>
             </div>
-          </div>
-          <div class="mb-2">
-            <div class="form-check">
+            <div class="form-check" style="padding: 0.75rem; background: rgba(255, 255, 255, 0.03); border-radius: 8px;">
               <input class="form-check-input" type="checkbox" id="persistLogsToggle">
-              <label class="form-check-label" for="persistLogsToggle">Persist Logs</label>
+              <label class="form-check-label" for="persistLogsToggle">
+                <i class="bi bi-save"></i> Persist Logs
+              </label>
             </div>
-          </div>
-          <div class="mb-2">
-            <div class="form-check">
+            <div class="form-check" style="padding: 0.75rem; background: rgba(255, 255, 255, 0.03); border-radius: 8px;">
               <input class="form-check-input" type="checkbox" id="fileLoggingToggle">
               <label class="form-check-label" for="fileLoggingToggle">
                 <i class="bi bi-file-text"></i> File Logging
               </label>
             </div>
-          </div>
-          <div class="mb-2">
-            <div class="form-check">
+            <div class="form-check" style="padding: 0.75rem; background: rgba(255, 255, 255, 0.03); border-radius: 8px;">
               <input class="form-check-input" type="checkbox" id="auditLoggingToggle">
               <label class="form-check-label" for="auditLoggingToggle">
                 <i class="bi bi-clipboard-data"></i> Transaction Audit Logging
               </label>
             </div>
-          </div>
-          <div class="mb-2">
-            <div class="form-check">
+            <div class="form-check" style="padding: 0.75rem; background: rgba(255, 255, 255, 0.03); border-radius: 8px;">
               <input class="form-check-input" type="checkbox" id="showConfigPanelToggle">
               <label class="form-check-label" for="showConfigPanelToggle">
                 <i class="bi bi-file-code"></i> Show Config Debug Panel
               </label>
               <br>
-              <small class="text-muted ms-4">Displays raw JSON on vertical editor pages</small>
+              <small class="text-muted ms-4" style="font-size: 0.75rem;">Displays raw JSON on vertical editor pages</small>
             </div>
-          </div>
-          <div class="mb-2">
-            <div class="form-check">
+            <div class="form-check" style="padding: 0.75rem; background: rgba(255, 255, 255, 0.03); border-radius: 8px;">
               <input class="form-check-input" type="checkbox" id="showLegacyTabToggle">
               <label class="form-check-label" for="showLegacyTabToggle">
                 <i class="bi bi-archive"></i> Show Legacy Tab
               </label>
               <br>
-              <small class="text-muted ms-4">Show legacy features (Send, History, Catalog, Settings, RTSP, Automation) in navigation</small>
+              <small class="text-muted ms-4" style="font-size: 0.75rem;">Show legacy features in navigation</small>
             </div>
           </div>
         </div>
       </div>
       
       <!-- Debug Actions -->
-      <div class="row mt-3">
-        <div class="col-12">
-          <h6>Debug Actions</h6>
-          <button class="btn btn-outline-primary btn-sm me-2" id="exportLogsBtn">
-            <i class="bi bi-download"></i> Export Debug Logs
+      <div class="mt-4 p-3" style="background: rgba(255, 255, 255, 0.02); border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.05);">
+        <h5 style="color: #ffffff; font-weight: 600; margin-bottom: 1rem;">
+          <i class="bi bi-lightning"></i> Quick Actions
+        </h5>
+        <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+          <button class="btn btn-primary" id="exportLogsBtn">
+            <i class="bi bi-download"></i> Export Logs
           </button>
-          <button class="btn btn-outline-warning btn-sm me-2" id="clearLogsBtn">
+          <button class="btn btn-warning" id="clearLogsBtn">
             <i class="bi bi-trash"></i> Clear Logs
           </button>
-          <button class="btn btn-outline-info btn-sm" id="testAllBtn">
-            <i class="bi bi-play-circle"></i> Test All Components
+          <button class="btn btn-info" id="testAllBtn">
+            <i class="bi bi-play-circle"></i> Test All
           </button>
         </div>
       </div>
       
       <!-- Live Log Display -->
-      <div class="row mt-3">
-        <div class="col-12">
-          <h6>Live Debug Output</h6>
-          <div id="liveDebugOutput" class="border rounded p-2 bg-dark text-light" style="height: 200px; overflow-y: auto; font-family: monospace; font-size: 12px;">
-            <div class="text-muted">Debug output will appear here...</div>
-          </div>
+      <div class="mt-4">
+        <h5 style="color: #ffffff; font-weight: 600; margin-bottom: 1rem;">
+          <i class="bi bi-terminal"></i> Live Debug Output
+        </h5>
+        <div id="liveDebugOutput" style="background: rgba(15, 23, 42, 0.8); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px; padding: 1rem; height: 200px; overflow-y: auto; font-family: 'Courier New', monospace; font-size: 0.875rem; color: #a8e063;">
+          <div style="color: rgba(255, 255, 255, 0.5);">Debug output will appear here...</div>
         </div>
       </div>
-    </div>
   `;
 
   // Insert debug UI into the designated container
@@ -818,7 +818,31 @@ function updateDebugUI() {
     statusBadge.textContent = config.global.enabled ? "ON" : "OFF";
     statusBadge.className = config.global.enabled
       ? "badge bg-success"
-      : "badge bg-danger";
+      : "badge bg-secondary";
+  }
+
+  // Update audit status dot
+  const auditDot = document.getElementById("auditStatusDot");
+  const auditStatus = document.getElementById("auditEnabledStatus");
+  if (auditDot && auditStatus) {
+    debugManager
+      .getAuditStatus()
+      .then((enabled) => {
+        if (enabled) {
+          auditDot.classList.add("active");
+          auditStatus.textContent = "Enabled";
+          auditStatus.style.color = "#56ab2f";
+        } else {
+          auditDot.classList.remove("active");
+          auditStatus.textContent = "Disabled";
+          auditStatus.style.color = "#6c757d";
+        }
+      })
+      .catch(() => {
+        auditDot.classList.remove("active");
+        auditStatus.textContent = "Unknown";
+        auditStatus.style.color = "#6c757d";
+      });
   }
 }
 

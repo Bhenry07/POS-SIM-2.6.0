@@ -67,6 +67,7 @@ DEFAULT_PERMISSIONS = [
     {"name": "manage_users", "category": "System", "description": "Create, edit, delete users"},
     {"name": "manage_permissions", "category": "System", "description": "Manage user permissions"},
     {"name": "backup_restore_data", "category": "System", "description": "Backup and restore data"},
+    {"name": "ux_testing", "category": "System", "description": "Access UX Testing hub to compare UI versions"},
 ]
 
 
@@ -81,7 +82,7 @@ ROLE_PERMISSIONS = {
         "add_catalog_items", "edit_catalog_items", "delete_catalog_items", "import_export_catalog",
         "create_bad_actor_scenarios", "execute_bad_actor_scenarios", "configure_risk_levels",
         "view_system_resources", "modify_system_settings", "access_debug_features",
-        "view_audit_logs", "manage_users", "manage_permissions", "backup_restore_data"
+        "view_audit_logs", "manage_users", "manage_permissions", "backup_restore_data", "ux_testing"
     ],
     "Advanced User": [
         # Advanced User has most permissions except system management
