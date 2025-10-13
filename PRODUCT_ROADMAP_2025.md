@@ -31,13 +31,15 @@
 
 ## 🛣️ **Strategic Roadmap**
 
-## **Phase 1: Enhanced User Experience (Q1 2025)**
+## **Phase 1: Enhanced User Experience (Q1 2025) - March Horizon UI/UX Epic**
 
-_Focus: Streamline workflows and improve usability_
+_Focus: Complete UI overhaul with March Horizon design system and enhanced functionality_
 
-### 🎨 **UI/UX Improvements**
+### 🎨 **March Horizon UI/UX Overhaul - v2.1.0**
 
-**Timeline: 4-6 weeks | Effort: Medium | Status: 🟡 In Progress**
+**Timeline: 10-12 weeks (5 sprints) | Effort: High | Status: 🟡 In Progress**  
+**Milestone:** [v2.1.0 March Horizon](https://github.com/Bhenry07/pos-sim-ui/milestone/1) (Due: March 31, 2025)  
+**Total Scope:** 14 issues (#27-40), 198+ tasks, 180-220 hours
 
 - ✅ **Authentication & Security** (COMPLETED - Oct 2025)
 
@@ -47,25 +49,33 @@ _Focus: Streamline workflows and improve usability_
   - Session management with 8-hour expiration
   - Route protection middleware
 
-- **Dashboard Redesign** (NEXT UP)
+- 🎯 **Sprint 1: Foundation & Quick Wins** (Issues [#27](https://github.com/Bhenry07/pos-sim-ui/issues/27)-[#29](https://github.com/Bhenry07/pos-sim-ui/issues/29), [#39](https://github.com/Bhenry07/pos-sim-ui/issues/39))
 
-  - Real-time transaction monitoring with live charts
-  - Vertical health status indicators
-  - Quick-action tiles for common tasks
-  - System performance metrics (CPU, memory, network)
+  - [#27](https://github.com/Bhenry07/pos-sim-ui/issues/27): Create March Horizon Design System Cut Sheet (CRITICAL - 6-8h)
+  - [#28](https://github.com/Bhenry07/pos-sim-ui/issues/28): Implement Custom Scrollbar Styling (2-3h)
+  - [#29](https://github.com/Bhenry07/pos-sim-ui/issues/29): Fix Multi-Vertical Management Inner UI Height (2-3h)
+  - [#39](https://github.com/Bhenry07/pos-sim-ui/issues/39): Convert All Pages to March Horizon UI (16-20h)
 
-- **Configuration Wizard**
+- 🔧 **Sprint 2: Debug Tools** (Issues [#30](https://github.com/Bhenry07/pos-sim-ui/issues/30)-[#33](https://github.com/Bhenry07/pos-sim-ui/issues/33))
 
-  - Step-by-step vertical setup wizard
-  - Pre-built templates for common scenarios
-  - Import/export configuration packages
-  - Validation with helpful error messages
+  - [#30](https://github.com/Bhenry07/pos-sim-ui/issues/30): Build Debug Tools - Network Tools Panel (8-10h)
+  - [#31](https://github.com/Bhenry07/pos-sim-ui/issues/31): Build Debug Tools - Monitoring Panel (8-10h)
+  - [#32](https://github.com/Bhenry07/pos-sim-ui/issues/32): Build Debug Tools - Transaction Audit Panel (6-8h)
+  - [#33](https://github.com/Bhenry07/pos-sim-ui/issues/33): Build Debug Tools - System Logs Panel (6-8h)
 
-- **Mobile Responsiveness**
-  - Tablet-optimized interface for field testing
-  - Touch-friendly controls for transaction management
-  - Responsive navigation menu
-  - Mobile-first bad actors management
+- 📊 **Sprint 3: Metrics & Audit** (Issues [#34](https://github.com/Bhenry07/pos-sim-ui/issues/34)-[#36](https://github.com/Bhenry07/pos-sim-ui/issues/36))
+
+  - [#34](https://github.com/Bhenry07/pos-sim-ui/issues/34): Implement Status Tracking Metrics - Transactions (8-10h)
+  - [#35](https://github.com/Bhenry07/pos-sim-ui/issues/35): Implement Status Tracking Metrics - Sessions/Terminals/RTSP (12-15h)
+  - [#36](https://github.com/Bhenry07/pos-sim-ui/issues/36): Build User Audit Log System (15-20h)
+
+- 🏠 **Sprint 4: Dashboard & User Pages** (Issues [#37](https://github.com/Bhenry07/pos-sim-ui/issues/37)-[#38](https://github.com/Bhenry07/pos-sim-ui/issues/38))
+
+  - [#37](https://github.com/Bhenry07/pos-sim-ui/issues/37): Build Main Dashboard Page (20-25h)
+  - [#38](https://github.com/Bhenry07/pos-sim-ui/issues/38): Build User Profile and User Settings Pages (12-15h)
+
+- 🔄 **Sprint 5: Refinement & Polish** (Issue [#40](https://github.com/Bhenry07/pos-sim-ui/issues/40))
+  - [#40](https://github.com/Bhenry07/pos-sim-ui/issues/40): Standardize Components Across Application (8-10h)
 
 ### 📈 **Analytics & Reporting**
 

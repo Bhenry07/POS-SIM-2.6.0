@@ -11,8 +11,9 @@
 **Epic Goal**: Complete transformation to March Horizon design system with comprehensive feature additions
 
 **Key Deliverables**:
+
 1. ✅ March Horizon Design System Cut Sheet - Define all colors, fonts, spacing, components
-2. 🔄 Update ALL pages to new March Horizon sidebar layout 
+2. 🔄 Update ALL pages to new March Horizon sidebar layout
 3. 🆕 **Debug Console Full Build-Out**: Network Tools, Monitoring, Transaction Audit, System Logs
 4. 🆕 **Status Tracking Metrics**: Session time, terminal uptime, RTSP stream health, comprehensive transaction breakdown (Sales, Voids, Refunds, Cancellations, Bad Actors)
 5. 🆕 **User Audit Log System**: Track all user actions in the app (create/delete/modify operations)
@@ -111,20 +112,29 @@
 ### Epic: Complete UI/UX Transformation
 
 **Priority**: CRITICAL  
-**Target Release**: v2.1.0  
+**Target Release**: v2.1.0 - March 31, 2025  
+**Milestone**: [v2.1.0 March Horizon](https://github.com/Bhenry07/pos-sim-ui/milestone/1)  
 **Status**: 🔄 IN PROGRESS  
-**Effort**: Very High (80-100 hours)
+**Effort**: Very High (180-220 hours, 14 issues, 5 sprints)  
+**Issues Created**: #27-40 | **Added to Projects**: ✅ Issue Tracker & 2025 Roadmap
+
+**Quick Links:**
+
+- 📊 [View All Issues](https://github.com/Bhenry07/pos-sim-ui/issues?q=milestone%3A%22v2.1.0+March+Horizon%22)
+- 📋 [Issue Tracker Project](https://github.com/users/Bhenry07/projects/3)
+- 🗺️ [2025 Roadmap Project](https://github.com/users/Bhenry07/projects/2)
 
 ---
 
 ### 🎯 Phase 1: UI Design System & Standards
 
-#### 1. Create March Horizon Design System Cut Sheet
+#### Issue #27: Create March Horizon Design System Cut Sheet
 
 **Priority**: CRITICAL  
 **Status**: ⏳ TODO  
 **Effort**: Medium (6-8 hours)  
-**Assignee**: Design Lead
+**Sprint**: 1  
+**Link**: [#27](https://github.com/Bhenry07/pos-sim-ui/issues/27)
 
 **Deliverables:**
 
@@ -181,11 +191,13 @@ Weights: 400(normal), 500(medium), 600(semibold), 700(bold), 800(extrabold)
 
 ### 🎯 Phase 2: Page Conversions to March Horizon Layout
 
-#### 2. Update All Pages to March Horizon Sidebar Layout
+#### Issue #39: Update All Pages to March Horizon Sidebar Layout
 
 **Priority**: HIGH  
 **Status**: 🔄 IN PROGRESS  
-**Effort**: High (30-40 hours)
+**Effort**: High (16-20 hours)  
+**Sprint**: 1 & 5  
+**Link**: [#39](https://github.com/Bhenry07/pos-sim-ui/issues/39)
 
 **Progress Tracker:**
 
@@ -274,11 +286,12 @@ Weights: 400(normal), 500(medium), 600(semibold), 700(bold), 800(extrabold)
 
 ### 🎯 Phase 4: Debug Console Full Implementation
 
-#### 4. Build Complete Debug Console System
+#### Issues #30-33: Build Complete Debug Console System
 
 **Priority**: HIGH  
 **Status**: 🔄 PARTIAL  
-**Effort**: Very High (25-30 hours)
+**Effort**: Very High (28-36 hours across 4 issues)  
+**Sprint**: 2
 
 **Current State:** Debug page exists with basic configuration tab
 
@@ -289,7 +302,7 @@ Weights: 400(normal), 500(medium), 600(semibold), 700(bold), 800(extrabold)
 - Expand system status metrics
 - Add real-time configuration monitoring
 
-**4.2 Network Tools Tab** ⏳ (Needs full implementation)
+**4.2 Issue #30: Network Tools Tab** ⏳ ([#30](https://github.com/Bhenry07/pos-sim-ui/issues/30) - 8-10 hours)
 
 - Ping utility
 - Traceroute
@@ -302,7 +315,7 @@ Weights: 400(normal), 500(medium), 600(semibold), 700(bold), 800(extrabold)
 - Connection pool status
 - Active connections list
 
-**4.3 Monitoring Tab** ⏳ (Needs full implementation)
+**4.3 Issue #31: Monitoring Tab** ⏳ ([#31](https://github.com/Bhenry07/pos-sim-ui/issues/31) - 8-10 hours)
 
 - CPU usage graph (real-time)
 - Memory usage graph
@@ -315,7 +328,7 @@ Weights: 400(normal), 500(medium), 600(semibold), 700(bold), 800(extrabold)
 - API response time metrics
 - Error rate graphs
 
-**4.4 Transaction Audit Tab** ⏳ (Needs full implementation)
+**4.4 Issue #32: Transaction Audit Tab** ⏳ ([#32](https://github.com/Bhenry07/pos-sim-ui/issues/32) - 6-8 hours)
 
 - Transaction log viewer (filterable table)
 - Search by transaction ID, terminal, time range
@@ -326,7 +339,7 @@ Weights: 400(normal), 500(medium), 600(semibold), 700(bold), 800(extrabold)
 - Filter by vertical, terminal, operator
 - Status breakdown (completed, void, refund, error)
 
-**4.5 System Logs Tab** ⏳ (Needs full implementation)
+**4.5 Issue #33: System Logs Tab** ⏳ ([#33](https://github.com/Bhenry07/pos-sim-ui/issues/33) - 6-8 hours)
 
 - Live log streaming
 - Log level filtering (DEBUG, INFO, WARN, ERROR)
@@ -350,11 +363,16 @@ Weights: 400(normal), 500(medium), 600(semibold), 700(bold), 800(extrabold)
 
 ### 🎯 Phase 5: Status Tracking & Metrics System
 
-#### 5. Comprehensive Status Tracking Dashboard
+#### Issues #34-35: Comprehensive Status Tracking Dashboard
 
 **Priority**: HIGH  
 **Status**: ⏳ TODO  
-**Effort**: High (20-25 hours)
+**Effort**: High (20-25 hours across 2 issues)  
+**Sprint**: 3
+
+**Issue #34: Transaction Metrics** ([#34](https://github.com/Bhenry07/pos-sim-ui/issues/34) - 8-10 hours)
+
+**Issue #35: Session/Terminal/RTSP Metrics** ([#35](https://github.com/Bhenry07/pos-sim-ui/issues/35) - 12-15 hours)
 
 **5.1 Session Metrics**
 
@@ -437,11 +455,13 @@ Weights: 400(normal), 500(medium), 600(semibold), 700(bold), 800(extrabold)
 
 ### 🎯 Phase 6: User Audit Log System
 
-#### 6. Build User Activity Audit System
+#### Issue #36: Build User Activity Audit System
 
 **Priority**: HIGH  
 **Status**: ⏳ TODO  
-**Effort**: High (15-20 hours)
+**Effort**: High (15-20 hours)  
+**Sprint**: 3  
+**Link**: [#36](https://github.com/Bhenry07/pos-sim-ui/issues/36)
 
 **6.1 Audit Event Capture**
 
@@ -525,11 +545,13 @@ Weights: 400(normal), 500(medium), 600(semibold), 700(bold), 800(extrabold)
 
 ### 🎯 Phase 7: Dashboard Development
 
-#### 7. Define and Build Main Dashboard
+#### Issue #37: Define and Build Main Dashboard
 
 **Priority**: HIGH  
 **Status**: ⏳ TODO - NEEDS DEFINITION  
-**Effort**: High (20-25 hours)
+**Effort**: High (20-25 hours)  
+**Sprint**: 4  
+**Link**: [#37](https://github.com/Bhenry07/pos-sim-ui/issues/37)
 
 **Dashboard Purpose:** Central command center showing system overview
 
@@ -603,11 +625,13 @@ Weights: 400(normal), 500(medium), 600(semibold), 700(bold), 800(extrabold)
 
 ### 🎯 Phase 8: User Profile & Settings Pages
 
-#### 8. Build User Profile and Settings Pages
+#### Issue #38: Build User Profile and Settings Pages
 
 **Priority**: MEDIUM  
 **Status**: ⏳ TODO  
-**Effort**: Medium (12-15 hours)
+**Effort**: Medium (12-15 hours)  
+**Sprint**: 4  
+**Link**: [#38](https://github.com/Bhenry07/pos-sim-ui/issues/38)
 
 **8.1 User Profile Page** (`/profile`)
 
@@ -668,11 +692,13 @@ Weights: 400(normal), 500(medium), 600(semibold), 700(bold), 800(extrabold)
 
 ### 🎯 Phase 9: UI/UX Polish
 
-#### 9. Custom Scrollbar Styling
+#### Issue #28: Custom Scrollbar Styling
 
 **Priority**: MEDIUM  
 **Status**: ⏳ TODO  
-**Effort**: Low (2-3 hours)
+**Effort**: Low (2-3 hours)  
+**Sprint**: 1  
+**Link**: [#28](https://github.com/Bhenry07/pos-sim-ui/issues/28)
 
 **Requirements:**
 
@@ -725,11 +751,13 @@ body.dark-theme * {
 
 ---
 
-#### 10. Multi-Vertical Management Full Height Fix
+#### Issue #29: Multi-Vertical Management Full Height Fix
 
 **Priority**: HIGH  
 **Status**: ⏳ TODO  
-**Effort**: Low (2-3 hours)
+**Effort**: Low (2-3 hours)  
+**Sprint**: 1  
+**Link**: [#29](https://github.com/Bhenry07/pos-sim-ui/issues/29)
 
 **Issue:** Inner UI section doesn't fill full height on page load (see screenshot)
 
@@ -766,11 +794,13 @@ body.dark-theme * {
 
 ### 🎯 Phase 10: Component Polish
 
-#### 11. Standard Component Updates
+#### Issue #40: Standard Component Updates
 
 **Priority**: MEDIUM  
 **Status**: ⏳ TODO  
-**Effort**: Medium (8-10 hours)
+**Effort**: Medium (8-10 hours)  
+**Sprint**: 5  
+**Link**: [#40](https://github.com/Bhenry07/pos-sim-ui/issues/40)
 
 **Components Needing March Horizon Update:**
 
