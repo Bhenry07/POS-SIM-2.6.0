@@ -1,55 +1,266 @@
-{% extends 'base.html' %} {% block content %}
+{% extends "layouts/sidebar_layout.html" %}
 
-<h2>RTSP Stream Manager</h2>
-<div>
-  <h3>Available Videos</h3>
-  <form id="upload-form" enctype="multipart/form-data" class="mb-3">
-    <input type="file" id="video-file" name="file" accept="video/*" required />
-    <button type="submit">Upload Video</button>
-    <span id="upload-status" class="ms-2"></span>
-  </form>
-  <ul id="video-list" class="list-group mb-3"></ul>
-</div>
-<hr />
-<div>
-  <h3>Manage Streams</h3>
-  <div class="mb-3">
-    <button class="btn btn-success me-2" id="start-selected-streams">Start Selected</button>
-    <button class="btn btn-danger" id="stop-selected-streams">Stop Selected</button>
+{% block title %}RTSP Stream Manager - POS Console{% endblock %}
+
+{% block page_icon %}<i class="bi bi-camera-video"></i>{% endblock %}
+
+{% block page_title %}RTSP Stream Manager{% endblock %}
+
+{% block top_actions %}
+<button class="action-btn" id="start-selected-streams">
+  <i class="bi bi-play-fill"></i> Start Selected
+</button>
+<button class="action-btn btn-danger" id="stop-selected-streams">
+  <i class="bi bi-stop-fill"></i> Stop Selected
+</button>
+{% endblock %}
+
+{% block content %}
+<!-- Video Upload Section -->
+<div class="card-panel mb-4">
+  <div class="card-panel-header">
+    <h5><i class="bi bi-upload"></i> Available Videos</h5>
   </div>
-  <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
-    {% for i in range(1, 7) %}
-    <div class="col">
-      <div class="card bg-dark text-light mb-3">
-        <div class="card-header">
-          <input type="checkbox" class="form-check-input stream-select-checkbox" id="stream-select-{{i}}" style="margin-right:8px;">
-          Stream {{ i }}
+  <div class="card-panel-content">
+    <form id="upload-form" enctype="multipart/form-data" class="mb-3">
+      <div class="row align-items-end g-2">
+        <div class="col-md-8">
+          <label for="video-file" class="form-label">Upload Video File</label>
+          <input type="file" class="form-control" id="video-file" name="file" accept="video/*" required />
         </div>
-        <div class="card-body">
-          <div class="mb-2">
-            <label for="stream-video-{{i}}" class="form-label">Select Video</label>
-            <select class="form-select stream-video-select" id="stream-video-{{i}}">
-              <option value="">-- Select Video --</option>
-            </select>
+        <div class="col-md-4">
+          <button type="submit" class="btn btn-primary w-100">
+            <i class="bi bi-cloud-upload"></i> Upload Video
+          </button>
+        </div>
+      </div>
+      <span id="upload-status" class="text-muted small mt-2 d-block"></span>
+    </form>
+    <ul id="video-list" class="list-group"></ul>
+  </div>
+</div>
+
+<!-- Stream Management Grid -->
+<div class="card-panel">
+  <div class="card-panel-header">
+    <h5><i class="bi bi-camera-video-fill"></i> Manage Streams</h5>
+  </div>
+  <div class="card-panel-content">
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+      {% for i in range(1, 7) %}
+      <div class="col">
+        <div class="stream-card">
+          <div class="stream-card-header">
+            <input type="checkbox" class="form-check-input stream-select-checkbox" id="stream-select-{{i}}" />
+            <label class="form-check-label ms-2" for="stream-select-{{i}}">
+              <i class="bi bi-camera"></i> Stream {{ i }}
+            </label>
           </div>
-          <div class="mb-2">
-            <label for="stream-url-{{i}}" class="form-label">RTSP URL</label>
-            <input type="text" class="form-control stream-url-input" id="stream-url-{{i}}" value="rtsp://127.0.0.1:8554/stream{{i}}" />
-          </div>
-          <div class="mb-2">
-            <input type="text" class="form-control mb-1 stream-username-input" id="stream-username-{{i}}" placeholder="Username" autocomplete="username" />
-            <input type="password" class="form-control stream-password-input" id="stream-password-{{i}}" placeholder="Password" autocomplete="current-password" />
-          </div>
-          <div class="d-flex align-items-center">
-            <button class="btn btn-primary me-2 start-stream-btn" id="start-stream-btn-{{i}}">Start</button>
-            <button class="btn btn-danger me-2 stop-stream-btn" id="stop-stream-btn-{{i}}">Stop</button>
-            <span class="stream-status" id="stream-status-{{i}}">Stopped</span>
+          <div class="stream-card-body">
+            <div class="mb-3">
+              <label for="stream-video-{{i}}" class="form-label">Select Video</label>
+              <select class="form-select stream-video-select" id="stream-video-{{i}}">
+                <option value="">-- Select Video --</option>
+              </select>
+            </div>
+            <div class="mb-3">
+              <label for="stream-url-{{i}}" class="form-label">RTSP URL</label>
+              <input type="text" class="form-control stream-url-input" id="stream-url-{{i}}" value="rtsp://127.0.0.1:8554/stream{{i}}" />
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Authentication (Optional)</label>
+              <input type="text" class="form-control mb-2 stream-username-input" id="stream-username-{{i}}" placeholder="Username" autocomplete="username" />
+              <input type="password" class="form-control stream-password-input" id="stream-password-{{i}}" placeholder="Password" autocomplete="current-password" />
+            </div>
+            <div class="d-flex align-items-center gap-2">
+              <button class="btn btn-sm btn-success flex-fill start-stream-btn" id="start-stream-btn-{{i}}">
+                <i class="bi bi-play-fill"></i> Start
+              </button>
+              <button class="btn btn-sm btn-danger flex-fill stop-stream-btn" id="stop-stream-btn-{{i}}">
+                <i class="bi bi-stop-fill"></i> Stop
+              </button>
+            </div>
+            <div class="stream-status-bar mt-2">
+              <span class="stream-status" id="stream-status-{{i}}">
+                <span class="status-dot status-inactive"></span> Stopped
+              </span>
+            </div>
           </div>
         </div>
       </div>
+      {% endfor %}
     </div>
-    {% endfor %}
   </div>
 </div>
+
+{% endblock %}
+
+{% block page_styles %}
+<style>
+  /* Card Panels */
+  .card-panel {
+    background: rgba(255, 255, 255, 0.03);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+  }
+
+  .card-panel-header {
+    padding: 1.5rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .card-panel-header h5 {
+    color: #ffffff;
+    font-weight: 700;
+    margin: 0;
+  }
+
+  .card-panel-content {
+    padding: 1.5rem;
+  }
+
+  /* Stream Cards */
+  .stream-card {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    height: 100%;
+  }
+
+  .stream-card:hover {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(102, 126, 234, 0.3);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.2);
+  }
+
+  .stream-card-header {
+    padding: 1rem;
+    background: rgba(255, 255, 255, 0.03);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    display: flex;
+    align-items: center;
+  }
+
+  .stream-card-header label {
+    color: #ffffff;
+    font-weight: 600;
+    margin: 0;
+    cursor: pointer;
+  }
+
+  .stream-card-body {
+    padding: 1rem;
+  }
+
+  /* Form Controls */
+  .form-label {
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 0.875rem;
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+  }
+
+  .form-control, .form-select {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+    transition: all 0.3s ease;
+  }
+
+  .form-control:focus, .form-select:focus {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(102, 126, 234, 0.5);
+    color: #ffffff;
+    box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+  }
+
+  .form-control::placeholder {
+    color: rgba(255, 255, 255, 0.4);
+  }
+
+  .form-select option {
+    background: #1a2332;
+    color: #ffffff;
+  }
+
+  /* Stream Status */
+  .stream-status-bar {
+    padding: 0.5rem;
+    background: rgba(255, 255, 255, 0.03);
+    border-radius: 6px;
+    text-align: center;
+  }
+
+  .stream-status {
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 0.875rem;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  .status-active {
+    background-color: #56ab2f;
+    box-shadow: 0 0 8px rgba(86, 171, 47, 0.6);
+    animation: pulse 2s infinite;
+  }
+
+  .status-inactive {
+    background-color: #dc3545;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+  }
+
+  /* Video List */
+  .list-group {
+    background: transparent;
+  }
+
+  .list-group-item {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: rgba(255, 255, 255, 0.9);
+    margin-bottom: 0.5rem;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+  }
+
+  .list-group-item:hover {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(102, 126, 234, 0.3);
+  }
+
+  /* Buttons */
+  .btn-danger {
+    background: linear-gradient(135deg, #dc3545, #c82333);
+    border: none;
+  }
+
+  .btn-danger:hover {
+    background: linear-gradient(135deg, #c82333, #bd2130);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(220, 53, 69, 0.3);
+  }
+</style>
+{% endblock %}
+
+{% block page_scripts %}
 <script src="/static/js/rtsp.js"></script>
 {% endblock %}
