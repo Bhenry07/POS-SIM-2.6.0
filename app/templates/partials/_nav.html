@@ -1,6 +1,8 @@
 <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
   <div class="container-fluid">
-    <a class="navbar-brand fw-bold" href="/dashboard">POS Console</a>
+    <a class="navbar-brand fw-bold" href="/multi-vertical-management"
+      >POS Console</a
+    >
     <button
       class="navbar-toggler"
       data-bs-toggle="collapse"
@@ -10,41 +12,16 @@
     </button>
     <div id="nav" class="collapse navbar-collapse">
       <ul class="navbar-nav me-auto">
+        <!-- Multi-Vertical Management (Primary Dashboard) -->
         <li class="nav-item">
           <a
-            class="nav-link {{ 'active' if page=='dashboard' else '' }}"
-            href="/dashboard"
-            >Dashboard</a
+            class="nav-link {{ 'active' if page=='multi-vertical-management' else '' }}"
+            href="/multi-vertical-management"
+            >Multi-Vertical Management</a
           >
         </li>
-        <li class="nav-item">
-          <a
-            class="nav-link {{ 'active' if page=='send' else '' }}"
-            href="/send"
-            >Send</a
-          >
-        </li>
-        <li class="nav-item">
-          <a
-            class="nav-link {{ 'active' if page=='history' else '' }}"
-            href="/history"
-            >History</a
-          >
-        </li>
-        <li class="nav-item">
-          <a
-            class="nav-link {{ 'active' if page=='catalog' else '' }}"
-            href="/catalog"
-            >Catalog</a
-          >
-        </li>
-        <li class="nav-item">
-          <a
-            class="nav-link {{ 'active' if page=='settings' else '' }}"
-            href="/settings"
-            >Settings</a
-          >
-        </li>
+
+        <!-- Debug Menu -->
         <li class="nav-item">
           <a
             class="nav-link {{ 'active' if page=='debug' else '' }}"
@@ -52,21 +29,193 @@
             >Debug</a
           >
         </li>
+
+        <!-- User Management -->
         <li class="nav-item">
           <a
-            class="nav-link {{ 'active' if page=='rtsp' else '' }}"
-            href="/rtsp"
-            >RTSP Streams</a
+            class="nav-link {{ 'active' if page=='users' else '' }}"
+            href="/users"
+            ><i class="bi bi-people-fill"></i> User Management</a
           >
         </li>
-        <li class="nav-item">
+
+        <!-- UX Testing (Conditionally Shown based on permission) -->
+        <li class="nav-item" id="uxTestingNavItem" style="display: none">
           <a
-            class="nav-link {{ 'active' if page=='automation' else '' }}"
-            href="/automation"
-            >Automation</a
+            class="nav-link {{ 'active' if page=='ux-testing' else '' }}"
+            href="/ux-testing"
+            ><i class="bi bi-palette-fill"></i> UX Testing</a
           >
+        </li>
+
+        <!-- Legacy Features (Conditionally Shown) -->
+        <li
+          class="nav-item dropdown"
+          id="legacyTabDropdown"
+          style="display: none"
+        >
+          <a
+            class="nav-link dropdown-toggle {{ 'active' if page in ['send', 'history', 'catalog', 'settings', 'rtsp', 'automation'] else '' }}"
+            href="#"
+            role="button"
+            data-bs-toggle="dropdown"
+            aria-expanded="false"
+          >
+            📦 Legacy
+          </a>
+          <ul class="dropdown-menu dropdown-menu-dark">
+            <li>
+              <a
+                class="dropdown-item {{ 'active' if page=='send' else '' }}"
+                href="/send"
+              >
+                <i class="bi bi-send"></i> Send
+              </a>
+            </li>
+            <li>
+              <a
+                class="dropdown-item {{ 'active' if page=='history' else '' }}"
+                href="/history"
+              >
+                <i class="bi bi-clock-history"></i> History
+              </a>
+            </li>
+            <li>
+              <a
+                class="dropdown-item {{ 'active' if page=='catalog' else '' }}"
+                href="/catalog"
+              >
+                <i class="bi bi-journal-text"></i> Catalog
+              </a>
+            </li>
+            <li>
+              <a
+                class="dropdown-item {{ 'active' if page=='settings' else '' }}"
+                href="/settings"
+              >
+                <i class="bi bi-gear"></i> Settings
+              </a>
+            </li>
+            <li><hr class="dropdown-divider" /></li>
+            <li>
+              <a
+                class="dropdown-item {{ 'active' if page=='rtsp' else '' }}"
+                href="/rtsp"
+              >
+                <i class="bi bi-camera-video"></i> RTSP Streams
+              </a>
+            </li>
+            <li>
+              <a
+                class="dropdown-item {{ 'active' if page=='automation' else '' }}"
+                href="/automation"
+              >
+                <i class="bi bi-robot"></i> Automation
+              </a>
+            </li>
+          </ul>
         </li>
       </ul>
+
+      <!-- User Info & Logout (Right Side) -->
+      <div class="navbar-nav ms-auto">
+        <li class="nav-item dropdown">
+          <a
+            class="nav-link dropdown-toggle"
+            href="#"
+            role="button"
+            data-bs-toggle="dropdown"
+            aria-expanded="false"
+            id="userMenuToggle"
+          >
+            <i class="bi bi-person-circle"></i>
+            <span id="currentUsername">Loading...</span>
+          </a>
+          <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end">
+            <li>
+              <h6 class="dropdown-header" id="userProfileName">
+                Profile: Loading...
+              </h6>
+            </li>
+            <li><hr class="dropdown-divider" /></li>
+            <li>
+              <a class="dropdown-item" href="#" onclick="logout(event)">
+                <i class="bi bi-box-arrow-right"></i> Logout
+              </a>
+            </li>
+          </ul>
+        </li>
+      </div>
     </div>
   </div>
 </nav>
+
+<script>
+  // Show/hide Legacy tab based on debug settings
+  (function () {
+    try {
+      const debugConfig = JSON.parse(localStorage.getItem("debugConfig"));
+      const showLegacy = debugConfig?.global?.showLegacyTab || false;
+      const legacyTab = document.getElementById("legacyTabDropdown");
+      if (legacyTab && showLegacy) {
+        legacyTab.style.display = "block";
+      }
+    } catch (e) {
+      // If debug config doesn't exist or is malformed, legacy tab stays hidden
+    }
+  })();
+
+  // Load current user info
+  async function loadCurrentUser() {
+    try {
+      const response = await fetch("/api/auth/me");
+      if (response.ok) {
+        const data = await response.json();
+        document.getElementById("currentUsername").textContent = data.username;
+        document.getElementById("userProfileName").textContent = `Profile: ${
+          data.profile_name || "No Profile"
+        }`;
+
+        // Check for UX Testing permission
+        if (data.permissions && data.permissions.includes("ux_testing")) {
+          const uxTestingNav = document.getElementById("uxTestingNavItem");
+          if (uxTestingNav) {
+            uxTestingNav.style.display = "block";
+          }
+        }
+      } else {
+        // If not authenticated, redirect to login
+        window.location.href = "/login";
+      }
+    } catch (error) {
+      console.error("Failed to load user info:", error);
+      document.getElementById("currentUsername").textContent = "Unknown";
+      document.getElementById("userProfileName").textContent =
+        "Profile: Unknown";
+    }
+  }
+
+  // Logout function
+  async function logout(event) {
+    event.preventDefault();
+    try {
+      const response = await fetch("/api/auth/logout", {
+        method: "POST",
+        credentials: "include",
+      });
+
+      if (response.ok) {
+        // Redirect to login page
+        window.location.href = "/login";
+      } else {
+        alert("Logout failed. Please try again.");
+      }
+    } catch (error) {
+      console.error("Logout error:", error);
+      alert("Logout failed. Please try again.");
+    }
+  }
+
+  // Load user info on page load
+  document.addEventListener("DOMContentLoaded", loadCurrentUser);
+</script>

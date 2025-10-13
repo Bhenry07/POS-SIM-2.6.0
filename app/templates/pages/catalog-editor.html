@@ -1,0 +1,294 @@
+{% extends 'base.html' %} {% block content %}
+<div class="container-fluid">
+  <div class="row">
+    <div class="col-12">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+          <h2>Product Catalog Editor</h2>
+          <p class="text-muted mb-0">
+            Manage products, pricing, and categories for
+            <strong id="vertical-name">{{ vertical_type }}</strong>
+          </p>
+        </div>
+        <div>
+          <button
+            type="button"
+            class="btn btn-outline-secondary"
+            onclick="goBackToVerticals()"
+          >
+            <i class="bi bi-arrow-left"></i> Back to Verticals
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Actions -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="btn-group" role="group">
+        <button type="button" class="btn btn-primary" onclick="addNewProduct()">
+          <i class="bi bi-plus-circle"></i> Add Product
+        </button>
+        <button
+          type="button"
+          class="btn btn-outline-success"
+          onclick="importProducts()"
+        >
+          <i class="bi bi-upload"></i> Import CSV
+        </button>
+        <button
+          type="button"
+          class="btn btn-outline-info"
+          onclick="exportProducts()"
+        >
+          <i class="bi bi-download"></i> Export CSV
+        </button>
+        <button
+          type="button"
+          class="btn btn-outline-secondary"
+          onclick="refreshCatalog()"
+        >
+          <i class="bi bi-arrow-clockwise"></i> Refresh
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Search and Filter -->
+  <div class="row mb-4">
+    <div class="col-md-6">
+      <div class="input-group">
+        <span class="input-group-text"><i class="bi bi-search"></i></span>
+        <input
+          type="text"
+          class="form-control"
+          id="productSearch"
+          placeholder="Search products by name, SKU, or category..."
+        />
+      </div>
+    </div>
+    <div class="col-md-3">
+      <select class="form-select" id="categoryFilter">
+        <option value="">All Categories</option>
+      </select>
+    </div>
+    <div class="col-md-3">
+      <select class="form-select" id="sortBy">
+        <option value="name">Sort by Name</option>
+        <option value="sku">Sort by SKU</option>
+        <option value="price">Sort by Price</option>
+        <option value="category">Sort by Category</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Products Table -->
+  <div class="row">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header">
+          <div class="d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">
+              Products
+              <span id="product-count" class="badge bg-secondary">0</span>
+            </h5>
+            <div>
+              <button
+                class="btn btn-sm btn-outline-danger"
+                onclick="deleteSelected()"
+                id="deleteSelectedBtn"
+                style="display: none"
+              >
+                <i class="bi bi-trash"></i> Delete Selected
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-hover mb-0">
+              <thead class="table-dark">
+                <tr>
+                  <th width="50">
+                    <input
+                      type="checkbox"
+                      class="form-check-input"
+                      id="selectAll"
+                      onchange="toggleSelectAll()"
+                    />
+                  </th>
+                  <th>SKU</th>
+                  <th>Name</th>
+                  <th>Price</th>
+                  <th>Category</th>
+                  <th>Features</th>
+                  <th width="200">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="products-table-body">
+                <tr>
+                  <td colspan="7" class="text-center py-4">
+                    <div
+                      class="spinner-border spinner-border-sm me-2"
+                      role="status"
+                    ></div>
+                    Loading products...
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Add/Edit Product Modal -->
+<div class="modal fade" id="productModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Add New Product</h5>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="modal"
+        ></button>
+      </div>
+      <div class="modal-body">
+        <form id="productForm">
+          <div class="row">
+            <div class="col-md-6">
+              <div class="mb-3">
+                <label for="productSku" class="form-label"
+                  >SKU <span class="text-danger">*</span></label
+                >
+                <input
+                  type="text"
+                  class="form-control"
+                  id="productSku"
+                  required
+                />
+                <div class="form-text">Unique product identifier</div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="mb-3">
+                <label for="productName" class="form-label"
+                  >Product Name <span class="text-danger">*</span></label
+                >
+                <input
+                  type="text"
+                  class="form-control"
+                  id="productName"
+                  required
+                />
+              </div>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-md-4">
+              <div class="mb-3">
+                <label for="productPrice" class="form-label"
+                  >Price ($) <span class="text-danger">*</span></label
+                >
+                <input
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  class="form-control"
+                  id="productPrice"
+                  required
+                />
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="mb-3">
+                <label for="productCategory" class="form-label"
+                  >Category <span class="text-danger">*</span></label
+                >
+                <select class="form-select" id="productCategory" required>
+                  <option value="">Select Category</option>
+                  <option value="main">Main Items</option>
+                  <option value="sides">Sides</option>
+                  <option value="drinks">Drinks</option>
+                  <option value="desserts">Desserts</option>
+                  <option value="combos">Combos</option>
+                  <option value="apparel">Apparel</option>
+                  <option value="accessories">Accessories</option>
+                  <option value="footwear">Footwear</option>
+                  <option value="gift_cards">Gift Cards</option>
+                </select>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="mb-3">
+                <label for="productWeight" class="form-label"
+                  >Weight (transaction probability)</label
+                >
+                <input
+                  type="number"
+                  step="0.1"
+                  min="0"
+                  max="10"
+                  class="form-control"
+                  id="productWeight"
+                  value="1.0"
+                />
+                <div class="form-text">
+                  Higher values appear more often in transactions
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label for="productFeatures" class="form-label"
+              >Features/Tags</label
+            >
+            <input
+              type="text"
+              class="form-control"
+              id="productFeatures"
+              placeholder="e.g., R, E, L (Returnable, Exchangeable, Loyalty)"
+            />
+            <div class="form-text">
+              Comma-separated features: R=Returnable, E=Exchangeable, L=Loyalty
+              Eligible
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label for="productDescription" class="form-label"
+              >Description</label
+            >
+            <textarea
+              class="form-control"
+              id="productDescription"
+              rows="2"
+              placeholder="Optional product description"
+            ></textarea>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+          Cancel
+        </button>
+        <button type="button" class="btn btn-primary" onclick="saveProduct()">
+          Save Product
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Pass vertical type to JavaScript
+  window.verticalType = "{{ vertical_type }}";
+</script>
+<script src="{{ url_for('static', path='js/catalog-editor.js') }}"></script>
+{% endblock %}

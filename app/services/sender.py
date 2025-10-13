@@ -118,6 +118,15 @@ async def send_to_target(
 ) -> Tuple[bool, int]:
     # Use the global lock to ensure transactions are sent sequentially
     async with _transaction_lock:
+        # VM Protection - Record transaction and check for overload
+        try:
+            from app.services.vm_protection import vm_protection
+            destination = f"{host}:{port}"
+            vertical_type = txn.get("store", "unknown")  # Try to get vertical from transaction
+            vm_protection.record_transaction(vertical_type, destination)
+        except Exception as e:
+            log.warning(f"VM protection monitoring failed: {e}")
+        
         log.info(f"Transaction data before formatting: {json.dumps(txn, indent=2)}")
         # Optionally write transaction JSON to a troubleshooting file in outbox
         if getattr(settings, "write_troubleshoot_json", False):

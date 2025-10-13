@@ -2,13 +2,225 @@
 <html lang="en">
   <head>
     {% include "partials/_head.html" %}
+    <style>
+      /* Global Toast Notification Styles */
+      #globalToast {
+        position: fixed;
+        top: -200px;
+        left: 50%;
+        transform: translateX(-50%);
+        min-width: 350px;
+        max-width: 500px;
+        background: rgba(15, 23, 42, 0.95);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 12px;
+        padding: 1rem 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+        transition: top 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        z-index: 9999;
+        opacity: 0;
+      }
+
+      #globalToast.show {
+        top: 20px;
+        opacity: 1;
+      }
+
+      .toast-icon {
+        font-size: 1.5rem;
+        font-weight: bold;
+        flex-shrink: 0;
+        width: 32px;
+        height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+      }
+
+      .toast-content {
+        flex: 1;
+      }
+
+      .toast-title {
+        font-weight: 600;
+        font-size: 1rem;
+        margin-bottom: 0.25rem;
+        color: #ffffff;
+      }
+
+      .toast-message {
+        font-size: 0.875rem;
+        color: rgba(255, 255, 255, 0.9);
+      }
+
+      .toast-close {
+        background: transparent;
+        border: none;
+        color: rgba(255, 255, 255, 0.7);
+        font-size: 1.5rem;
+        line-height: 1;
+        cursor: pointer;
+        padding: 0;
+        width: 24px;
+        height: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 4px;
+        transition: all 0.2s ease;
+        flex-shrink: 0;
+      }
+
+      .toast-close:hover {
+        background: rgba(255, 255, 255, 0.1);
+        color: #ffffff;
+      }
+
+      /* Toast type variants */
+      #globalToast.toast-success .toast-icon {
+        background: linear-gradient(135deg, #56ab2f 0%, #a8e063 100%);
+        color: #ffffff;
+      }
+
+      #globalToast.toast-error .toast-icon {
+        background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
+        color: #ffffff;
+      }
+
+      #globalToast.toast-warning .toast-icon {
+        background: linear-gradient(135deg, #f2994a 0%, #f2c94c 100%);
+        color: #1a2a3a;
+      }
+
+      #globalToast.toast-info .toast-icon {
+        background: linear-gradient(135deg, #1fa2ff 0%, #12d8fa 100%);
+        color: #ffffff;
+      }
+    </style>
   </head>
   <body class="bg-body">
+    <!-- Global Toast Notification -->
+    <div id="globalToast">
+      <span class="toast-icon"></span>
+      <div class="toast-content">
+        <div class="toast-title"></div>
+        <div class="toast-message"></div>
+      </div>
+      <button class="toast-close" onclick="hideGlobalToast()">&times;</button>
+    </div>
+
     {% include "partials/_nav.html" %}
     <main class="container py-5">{% block content %}{% endblock %}</main>
 
     <!-- Bootstrap JS (required for modals) -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Global Toast Notification System -->
+    <script>
+      let toastTimeout;
+
+      /**
+       * Show a toast notification that slides in from the top
+       * @param {string} message - The main message to display
+       * @param {string} type - Type of notification: 'success', 'error', 'warning', 'info'
+       * @param {string} title - Optional title (defaults based on type)
+       * @param {number} duration - How long to show (ms). 0 = stay until manually closed. Default 5000
+       */
+      function showToast(
+        message,
+        type = "info",
+        title = null,
+        duration = 5000
+      ) {
+        const toast = document.getElementById("globalToast");
+        const iconEl = toast.querySelector(".toast-icon");
+        const titleEl = toast.querySelector(".toast-title");
+        const messageEl = toast.querySelector(".toast-message");
+
+        // Set default titles and icons
+        const defaults = {
+          success: { title: "Success", icon: "✓" },
+          error: { title: "Error", icon: "✗" },
+          warning: { title: "Warning", icon: "⚠" },
+          info: { title: "Info", icon: "ℹ" },
+        };
+
+        const config = defaults[type] || defaults.info;
+
+        // Set content
+        iconEl.textContent = config.icon;
+        titleEl.textContent = title || config.title;
+        messageEl.innerHTML = message;
+
+        // Set color class
+        toast.className = `toast-${type} show`;
+
+        // Clear any existing timeout
+        if (toastTimeout) {
+          clearTimeout(toastTimeout);
+        }
+
+        // Auto-hide after duration (if duration > 0)
+        if (duration > 0) {
+          toastTimeout = setTimeout(() => {
+            hideGlobalToast();
+          }, duration);
+        }
+      }
+
+      function hideGlobalToast() {
+        const toast = document.getElementById("globalToast");
+        toast.classList.remove("show");
+
+        if (toastTimeout) {
+          clearTimeout(toastTimeout);
+        }
+      }
+
+      /**
+       * Show a confirmation toast with OK/Cancel buttons
+       * Returns a Promise that resolves to true/false
+       */
+      function confirmToast(message, title = "Confirm Action") {
+        return new Promise((resolve) => {
+          const toast = document.getElementById("globalToast");
+          const iconEl = toast.querySelector(".toast-icon");
+          const titleEl = toast.querySelector(".toast-title");
+          const messageEl = toast.querySelector(".toast-message");
+
+          // Set content
+          iconEl.textContent = "?";
+          titleEl.textContent = title;
+          messageEl.innerHTML = `
+            ${message}
+            <div style="margin-top: 0.75rem;">
+              <button onclick="handleConfirm(true)" class="btn btn-sm btn-light me-2" style="padding: 0.25rem 1rem;">OK</button>
+              <button onclick="handleConfirm(false)" class="btn btn-sm btn-outline-light" style="padding: 0.25rem 1rem;">Cancel</button>
+            </div>
+          `;
+
+          // Set color class
+          toast.className = "toast-warning show";
+
+          // Store resolve function globally
+          window.confirmResolve = resolve;
+        });
+      }
+
+      function handleConfirm(result) {
+        hideGlobalToast();
+        if (window.confirmResolve) {
+          window.confirmResolve(result);
+          window.confirmResolve = null;
+        }
+      }
+    </script>
+
     {% block scripts %}{% endblock %}
   </body>
 </html>

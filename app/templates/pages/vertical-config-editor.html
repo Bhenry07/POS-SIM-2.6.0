@@ -1,0 +1,3266 @@
+{% extends "layouts/sidebar_layout.html" %}
+
+{% block page_icon %}<i class="bi bi-sliders"></i>{% endblock %}
+{% block page_title %}<span id="page-title">Vertical Configuration</span>{% endblock %}
+
+{% block top_actions %}
+<button type="button" class="btn btn-success" onclick="saveAllChanges()">
+  <i class="bi bi-check-circle"></i> Save All Changes
+</button>
+<button type="button" class="btn btn-outline-secondary" onclick="goBack()">
+  <i class="bi bi-arrow-left"></i> Back
+</button>
+{% endblock %}
+
+{% block page_styles %}
+<style>
+  /* Vertical Config Editor - March Horizon Theme */
+  .card {
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+  }
+
+  body.dark-theme .card {
+    background: #2a2d35;
+    border-color: rgba(255, 255, 255, 0.1);
+  }
+
+  .card:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  }
+
+  .card-header {
+    background: linear-gradient(135deg, rgba(0, 103, 171, 0.1), rgba(0, 174, 239, 0.1));
+    border-bottom: 1px solid #e5e7eb;
+    font-weight: 600;
+  }
+
+  body.dark-theme .card-header {
+    background: linear-gradient(135deg, rgba(0, 174, 239, 0.15), rgba(0, 103, 171, 0.15));
+    border-bottom-color: rgba(255, 255, 255, 0.1);
+  }
+
+  .card-title, .card-header h5, .card-header h6 {
+    color: var(--cello-navy);
+    font-weight: 600;
+    margin-bottom: 0;
+  }
+
+  body.dark-theme .card-title,
+  body.dark-theme .card-header h5,
+  body.dark-theme .card-header h6 {
+    color: rgba(255, 255, 255, 0.87);
+  }
+
+  .form-label {
+    font-weight: 600;
+    color: #374151;
+    margin-bottom: 0.5rem;
+  }
+
+  body.dark-theme .form-label {
+    color: rgba(255, 255, 255, 0.7);
+  }
+
+  .nav-tabs {
+    border-bottom: 2px solid #e5e7eb;
+  }
+
+  body.dark-theme .nav-tabs {
+    border-bottom-color: rgba(255, 255, 255, 0.1);
+  }
+
+  .nav-tabs .nav-link {
+    color: #6b7280;
+    font-weight: 600;
+    border: none;
+    border-bottom: 3px solid transparent;
+    padding: 0.75rem 1.5rem;
+  }
+
+  .nav-tabs .nav-link:hover {
+    color: var(--masitee-blue);
+    border-bottom-color: var(--cyan);
+  }
+
+  .nav-tabs .nav-link.active {
+    color: var(--masitee-blue);
+    background: none;
+    border-bottom-color: var(--masitee-blue);
+  }
+
+  body.dark-theme .nav-tabs .nav-link {
+    color: rgba(255, 255, 255, 0.6);
+  }
+
+  body.dark-theme .nav-tabs .nav-link.active {
+    color: var(--cyan);
+    border-bottom-color: var(--cyan);
+  }
+
+  .table {
+    background: white;
+  }
+
+  body.dark-theme .table {
+    background: #2a2d35;
+    color: rgba(255, 255, 255, 0.87);
+  }
+
+  .table-light {
+    background: #f9fafb;
+  }
+
+  body.dark-theme .table-light {
+    background: #1f2937;
+  }
+
+  .btn-primary {
+    background: var(--masitee-blue);
+    border-color: var(--masitee-blue);
+  }
+
+  .btn-primary:hover {
+    background: var(--cello-navy);
+    border-color: var(--cello-navy);
+  }
+
+  .btn-success {
+    background: var(--persian-green);
+    border-color: var(--persian-green);
+  }
+
+  .btn-success:hover {
+    background: #158f74;
+    border-color: #158f74;
+  }
+
+  .text-primary {
+    color: var(--masitee-blue) !important;
+  }
+
+  body.dark-theme .text-primary {
+    color: var(--cyan) !important;
+  }
+
+  .badge {
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    font-weight: 600;
+  }
+
+  .bg-primary {
+    background: var(--masitee-blue) !important;
+  }
+
+  .spinner-border {
+    color: var(--masitee-blue);
+  }
+
+  body.dark-theme .spinner-border {
+    color: var(--cyan);
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-container">
+
+  <!-- Loading State -->
+  <div id="loading-state" class="text-center py-5">
+    <div class="spinner-border" role="status">
+      <span class="visually-hidden">Loading...</span>
+    </div>
+    <p class="mt-2">Loading configuration...</p>
+  </div>
+
+  <!-- Main Configuration Content -->
+  <div id="config-content" style="display: none">
+    <!-- Tabs Navigation -->
+    <ul class="nav nav-tabs mb-4" id="configTabs" role="tablist">
+      <li class="nav-item" role="presentation">
+        <button
+          class="nav-link active"
+          id="transaction-control-tab"
+          data-bs-toggle="tab"
+          data-bs-target="#transaction-control-pane"
+          type="button"
+          role="tab"
+        >
+          <i class="bi bi-arrow-left-right"></i> Transactions
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button
+          class="nav-link"
+          id="vertical-tab"
+          data-bs-toggle="tab"
+          data-bs-target="#vertical-pane"
+          type="button"
+          role="tab"
+        >
+          <i class="bi bi-building"></i> Vertical
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button
+          class="nav-link"
+          id="terminals-tab"
+          data-bs-toggle="tab"
+          data-bs-target="#terminals-pane"
+          type="button"
+          role="tab"
+        >
+          <i class="bi bi-display"></i> Terminals
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button
+          class="nav-link"
+          id="catalog-tab"
+          data-bs-toggle="tab"
+          data-bs-target="#catalog-pane"
+          type="button"
+          role="tab"
+        >
+          <i class="bi bi-box-seam"></i> Catalog
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button
+          class="nav-link"
+          id="bad-actors-tab"
+          data-bs-toggle="tab"
+          data-bs-target="#bad-actors-pane"
+          type="button"
+          role="tab"
+        >
+          <i class="bi bi-shield-exclamation"></i> Bad Actors
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button
+          class="nav-link"
+          id="advanced-tab"
+          data-bs-toggle="tab"
+          data-bs-target="#advanced-pane"
+          type="button"
+          role="tab"
+        >
+          <i class="bi bi-gear"></i> Advanced
+        </button>
+      </li>
+    </ul>
+
+    <!-- Tabs Content -->
+    <div class="tab-content" id="configTabsContent">
+      <!-- Vertical Settings Tab -->
+      <div class="tab-pane fade" id="vertical-pane" role="tabpanel">
+        <div class="row">
+          <div class="col-lg-8">
+            <div class="card">
+              <div class="card-header">
+                <h5 class="mb-0">Vertical Configuration</h5>
+              </div>
+              <div class="card-body">
+                <form id="verticalForm">
+                  <div class="row">
+                    <div class="col-md-6">
+                      <div class="mb-3">
+                        <label for="chainName" class="form-label"
+                          >Chain Name</label
+                        >
+                        <input
+                          type="text"
+                          class="form-control"
+                          id="chainName"
+                          placeholder="e.g., FirstNational Bank"
+                        />
+                      </div>
+                    </div>
+                    <div class="col-md-3">
+                      <div class="mb-3">
+                        <label for="rtspPort" class="form-label"
+                          >RTSP Port</label
+                        >
+                        <input
+                          type="number"
+                          class="form-control"
+                          id="rtspPort"
+                          placeholder="8558"
+                        />
+                        <small class="text-muted"
+                          >Base port for RTSP streams</small
+                        >
+                      </div>
+                    </div>
+                    <div class="col-md-3">
+                      <div class="mb-3">
+                        <label for="avgTransaction" class="form-label"
+                          >Avg Transaction ($)</label
+                        >
+                        <input
+                          type="number"
+                          step="0.01"
+                          class="form-control"
+                          id="avgTransaction"
+                          placeholder="125.00"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-4">
+            <div class="card">
+              <div class="card-header">
+                <h6 class="mb-0">Vertical Type</h6>
+              </div>
+              <div class="card-body">
+                <div class="text-center">
+                  <div
+                    id="verticalTypeBadge"
+                    class="badge bg-primary fs-6 mb-2"
+                  >
+                    BANKING
+                  </div>
+                  <p class="small text-muted" id="verticalTypeDescription">
+                    Financial Services Vertical
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Terminals & Sites Tab -->
+      <div class="tab-pane fade" id="terminals-pane" role="tabpanel">
+        <div class="card">
+          <div
+            class="card-header d-flex justify-content-between align-items-center"
+          >
+            <h5 class="mb-0">Terminals & Sites Management</h5>
+            <div class="btn-group btn-group-sm">
+              <button
+                type="button"
+                class="btn btn-outline-success"
+                onclick="addSite()"
+              >
+                <i class="bi bi-building-add"></i> Add Site
+              </button>
+              <button
+                type="button"
+                class="btn btn-outline-primary"
+                onclick="addTerminal()"
+              >
+                <i class="bi bi-plus-circle"></i> Add Terminal
+              </button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div id="terminalsContent">
+              <!-- Terminals will be loaded here -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Product Catalog Tab -->
+      <div class="tab-pane fade" id="catalog-pane" role="tabpanel">
+        <div class="card">
+          <div
+            class="card-header d-flex justify-content-between align-items-center"
+          >
+            <h5 class="mb-0">Product Catalog</h5>
+            <div class="btn-group btn-group-sm">
+              <button
+                type="button"
+                class="btn btn-outline-success"
+                onclick="addCatalogItem()"
+              >
+                <i class="bi bi-plus-circle"></i> Add Item
+              </button>
+              <button
+                type="button"
+                class="btn btn-outline-info"
+                onclick="importCatalog()"
+              >
+                <i class="bi bi-upload"></i> Import
+              </button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div id="catalogContent">
+              <!-- Catalog will be loaded here -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Transaction Control Tab -->
+      <div
+        class="tab-pane fade show active"
+        id="transaction-control-pane"
+        role="tabpanel"
+      >
+        <div class="row">
+          <div class="col-lg-8">
+            <div class="card">
+              <div class="card-header">
+                <h6 class="mb-0">Transaction Control Settings</h6>
+              </div>
+              <div class="card-body">
+                <form id="transactionControlForm">
+                  <div class="row">
+                    <div class="col-12">
+                      <div class="form-check mb-3">
+                        <input
+                          class="form-check-input"
+                          type="checkbox"
+                          id="transactionControlEnabled"
+                        />
+                        <label
+                          class="form-check-label"
+                          for="transactionControlEnabled"
+                        >
+                          <strong>Enable Transaction Control</strong>
+                        </label>
+                        <small class="d-block text-muted"
+                          >Enable automated transaction generation with custom
+                          settings</small
+                        >
+                      </div>
+                    </div>
+                  </div>
+
+                  <div id="transactionControlSettings" style="display: none">
+                    <h6 class="text-primary mb-3">
+                      <i class="bi bi-router"></i> Destination Settings
+                    </h6>
+                    <div class="row">
+                      <div class="col-md-6">
+                        <div class="mb-3">
+                          <label for="destinationHost" class="form-label"
+                            >Host/IP Address</label
+                          >
+                          <input
+                            type="text"
+                            class="form-control"
+                            id="destinationHost"
+                            value="192.168.1.53"
+                          />
+                          <small class="text-muted"
+                            >Target server IP address</small
+                          >
+                        </div>
+                      </div>
+                      <div class="col-md-3">
+                        <div class="mb-3">
+                          <label for="destinationPort" class="form-label"
+                            >Port</label
+                          >
+                          <input
+                            type="number"
+                            class="form-control"
+                            id="destinationPort"
+                            value="1003"
+                            min="1"
+                            max="65535"
+                          />
+                        </div>
+                      </div>
+                      <div class="col-md-3">
+                        <div class="mb-3">
+                          <label for="destinationProtocol" class="form-label"
+                            >Protocol</label
+                          >
+                          <select class="form-select" id="destinationProtocol">
+                            <option value="TCP">TCP</option>
+                            <option value="UDP">UDP</option>
+                            <option value="HTTP">HTTP</option>
+                            <option value="HTTPS">HTTPS</option>
+                          </select>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="row">
+                      <div class="col-md-6">
+                        <div class="mb-3">
+                          <label for="messageFormat" class="form-label"
+                            >Message Format</label
+                          >
+                          <select class="form-select" id="messageFormat">
+                            <option value="JSON">JSON</option>
+                            <option value="TEXT">TEXT</option>
+                            <option value="XML">XML</option>
+                            <option value="CSV">CSV</option>
+                          </select>
+                        </div>
+                      </div>
+                      <div class="col-md-6">
+                        <div class="mb-3">
+                          <label for="destinationEndpoint" class="form-label"
+                            >Endpoint/Path</label
+                          >
+                          <input
+                            type="text"
+                            class="form-control"
+                            id="destinationEndpoint"
+                            value="/api/transactions"
+                          />
+                          <small class="text-muted"
+                            >API endpoint or file path</small
+                          >
+                        </div>
+                      </div>
+                    </div>
+                    <div class="row">
+                      <div class="col-md-6">
+                        <div class="mb-3">
+                          <label for="lineTimestamp" class="form-label"
+                            >Time Format</label
+                          >
+                          <select class="form-select" id="lineTimestamp">
+                            <option value="EPOCH">
+                              EPOCH (Unix timestamp)
+                            </option>
+                            <option value="ISO8601">
+                              ISO8601 (2025-10-08T12:30:00Z)
+                            </option>
+                            <option value="CUSTOM">CUSTOM</option>
+                          </select>
+                          <small class="text-muted"
+                            >Timestamp format for transactions</small
+                          >
+                        </div>
+                      </div>
+                    </div>
+
+                    <h6 class="text-primary mb-3 mt-4">
+                      <i class="bi bi-clock"></i> Frequency Settings
+                    </h6>
+                    <div class="row">
+                      <div class="col-md-4">
+                        <div class="mb-3">
+                          <label for="baseFrequency" class="form-label"
+                            >Base Frequency (seconds)</label
+                          >
+                          <input
+                            type="number"
+                            class="form-control"
+                            id="baseFrequency"
+                            value="60"
+                            min="1"
+                            max="3600"
+                          />
+                          <small class="text-muted"
+                            >Normal transaction interval</small
+                          >
+                        </div>
+                      </div>
+                      <div class="col-md-4">
+                        <div class="mb-3">
+                          <label for="peakMultiplier" class="form-label"
+                            >Peak Hour Multiplier</label
+                          >
+                          <input
+                            type="number"
+                            class="form-control"
+                            id="peakMultiplier"
+                            value="1.8"
+                            min="0.1"
+                            max="10"
+                            step="0.1"
+                          />
+                          <small class="text-muted"
+                            >Speed up during peak hours</small
+                          >
+                        </div>
+                      </div>
+                      <div class="col-md-4">
+                        <div class="mb-3">
+                          <label for="randomization" class="form-label"
+                            >Randomization (%)</label
+                          >
+                          <input
+                            type="number"
+                            class="form-control"
+                            id="randomization"
+                            value="20"
+                            min="0"
+                            max="100"
+                          />
+                          <small class="text-muted"
+                            >Timing variance (0-100%)</small
+                          >
+                        </div>
+                      </div>
+                    </div>
+
+                    <h6 class="text-primary mb-3 mt-4">
+                      <i class="bi bi-database"></i> Data Payload Settings
+                    </h6>
+                    <div class="row">
+                      <div class="col-md-6">
+                        <div class="form-check mb-2">
+                          <input
+                            class="form-check-input"
+                            type="checkbox"
+                            id="includeCustomerData"
+                            checked
+                          />
+                          <label
+                            class="form-check-label"
+                            for="includeCustomerData"
+                            >Include Customer Data</label
+                          >
+                        </div>
+                        <div class="form-check mb-2">
+                          <input
+                            class="form-check-input"
+                            type="checkbox"
+                            id="includeEmployeeData"
+                            checked
+                          />
+                          <label
+                            class="form-check-label"
+                            for="includeEmployeeData"
+                            >Include Employee Data</label
+                          >
+                        </div>
+                        <div class="form-check mb-2">
+                          <input
+                            class="form-check-input"
+                            type="checkbox"
+                            id="includeItemDetails"
+                            checked
+                          />
+                          <label
+                            class="form-check-label"
+                            for="includeItemDetails"
+                            >Include Item Details</label
+                          >
+                        </div>
+                      </div>
+                      <div class="col-md-6">
+                        <div class="form-check mb-2">
+                          <input
+                            class="form-check-input"
+                            type="checkbox"
+                            id="includePaymentMethod"
+                            checked
+                          />
+                          <label
+                            class="form-check-label"
+                            for="includePaymentMethod"
+                            >Include Payment Methods</label
+                          >
+                        </div>
+                        <div class="form-check mb-2">
+                          <input
+                            class="form-check-input"
+                            type="checkbox"
+                            id="includeTimestamps"
+                            checked
+                          />
+                          <label
+                            class="form-check-label"
+                            for="includeTimestamps"
+                            >Include Timestamps</label
+                          >
+                        </div>
+                        <div class="form-check mb-2">
+                          <input
+                            class="form-check-input"
+                            type="checkbox"
+                            id="includeLocationData"
+                            checked
+                          />
+                          <label
+                            class="form-check-label"
+                            for="includeLocationData"
+                            >Include Location Data</label
+                          >
+                        </div>
+                      </div>
+                    </div>
+
+                    <h6 class="text-primary mb-3 mt-4">
+                      <i class="bi bi-speedometer"></i> Simulation Modes
+                    </h6>
+                    <div class="row">
+                      <div class="col-md-4">
+                        <div class="form-check mb-2">
+                          <input
+                            class="form-check-input"
+                            type="radio"
+                            name="simulationMode"
+                            id="normalOperations"
+                            value="normal"
+                            checked
+                          />
+                          <label class="form-check-label" for="normalOperations"
+                            >Normal Operations</label
+                          >
+                        </div>
+                      </div>
+                      <div class="col-md-4">
+                        <div class="form-check mb-2">
+                          <input
+                            class="form-check-input"
+                            type="radio"
+                            name="simulationMode"
+                            id="highVolume"
+                            value="high_volume"
+                          />
+                          <label class="form-check-label" for="highVolume"
+                            >High Volume</label
+                          >
+                        </div>
+                      </div>
+                      <div class="col-md-4">
+                        <div class="form-check mb-2">
+                          <input
+                            class="form-check-input"
+                            type="radio"
+                            name="simulationMode"
+                            id="systemStress"
+                            value="stress"
+                          />
+                          <label class="form-check-label" for="systemStress"
+                            >System Stress Test</label
+                          >
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Terminal Control Section -->
+                  <div class="row mt-4">
+                    <div class="col-12">
+                      <div
+                        class="d-flex justify-content-between align-items-center mb-3"
+                      >
+                        <div>
+                          <h6 class="mb-1">
+                            <i class="bi bi-display"></i> Terminal Transaction
+                            Control
+                          </h6>
+                          <p class="text-muted small mb-0">
+                            Start, stop, and manage automated transactions for
+                            each terminal
+                          </p>
+                        </div>
+                        <div class="btn-group btn-group-sm">
+                          <button
+                            type="button"
+                            class="btn btn-outline-success"
+                            onclick="startAllTerminals()"
+                            title="Start all terminals"
+                          >
+                            <i class="bi bi-play-fill"></i> Start All
+                          </button>
+                          <button
+                            type="button"
+                            class="btn btn-outline-success"
+                            onclick="startSelectedTerminals()"
+                            title="Start selected terminals"
+                          >
+                            <i class="bi bi-check2-square"></i> Start Selected
+                          </button>
+                          <button
+                            type="button"
+                            class="btn btn-outline-danger"
+                            onclick="stopAllTerminals()"
+                            title="Stop all terminals"
+                          >
+                            <i class="bi bi-stop-fill"></i> Stop All
+                          </button>
+                          <button
+                            type="button"
+                            class="btn btn-outline-danger"
+                            onclick="stopSelectedTerminals()"
+                            title="Stop selected terminals"
+                          >
+                            <i class="bi bi-check2-square"></i> Stop Selected
+                          </button>
+                          <button
+                            type="button"
+                            class="btn btn-outline-secondary"
+                            onclick="refreshTerminalStatus()"
+                            title="Refresh status"
+                          >
+                            <i class="bi bi-arrow-clockwise"></i> Refresh
+                          </button>
+                        </div>
+                      </div>
+
+                      <div class="table-responsive">
+                        <table
+                          class="table table-hover align-middle"
+                          id="terminalControlTable"
+                        >
+                          <thead class="table-light">
+                            <tr>
+                              <th style="width: 50px">
+                                <input
+                                  type="checkbox"
+                                  class="form-check-input"
+                                  id="selectAllTerminals"
+                                  onchange="toggleSelectAll(this)"
+                                />
+                              </th>
+                              <th>Terminal</th>
+                              <th style="width: 120px">Status</th>
+                              <th style="width: 150px">Frequency (sec)</th>
+                              <th style="width: 140px">Last Transaction</th>
+                              <th style="width: 180px" class="text-center">
+                                Actions
+                              </th>
+                            </tr>
+                          </thead>
+                          <tbody id="terminalControlList">
+                            <!-- Terminal controls will be dynamically loaded here -->
+                          </tbody>
+                        </table>
+                      </div>
+
+                      <div class="mt-2 text-end">
+                        <small class="text-muted">
+                          <i class="bi bi-info-circle"></i>
+                          Terminals use the base frequency unless a custom
+                          override is set
+                        </small>
+                      </div>
+                    </div>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-4">
+            <div class="card">
+              <div class="card-header">
+                <h6 class="mb-0">Connection Test</h6>
+              </div>
+              <div class="card-body">
+                <button
+                  class="btn btn-outline-primary w-100 mb-3"
+                  onclick="testTransactionConnection()"
+                >
+                  <i class="bi bi-lightning"></i> Test Connection
+                </button>
+                <div id="transactionTestResult"></div>
+              </div>
+            </div>
+            <div class="card mt-3">
+              <div class="card-header">
+                <h6 class="mb-0">Live Statistics</h6>
+              </div>
+              <div class="card-body">
+                <div class="d-flex justify-content-between mb-2">
+                  <span>Transactions Sent:</span>
+                  <span id="transactionsSent" class="fw-bold">0</span>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                  <span>Success Rate:</span>
+                  <span id="successRate" class="fw-bold text-success"
+                    >100%</span
+                  >
+                </div>
+                <div class="d-flex justify-content-between">
+                  <span>Current Frequency:</span>
+                  <span id="currentFrequency" class="fw-bold">60s</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Debug Panel Toggle (only visible when Master Debug Mode is ON) -->
+            <div
+              class="card mt-3"
+              id="debugPanelToggleCard"
+              style="display: none"
+            >
+              <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                  <div class="form-check form-switch">
+                    <input
+                      class="form-check-input"
+                      type="checkbox"
+                      id="toggleDebugPanel"
+                      onchange="toggleDebugPanel()"
+                    />
+                    <label class="form-check-label" for="toggleDebugPanel">
+                      <i class="bi bi-bug"></i> Show Config Debug Panel
+                    </label>
+                  </div>
+                  <button
+                    class="btn btn-sm btn-outline-secondary"
+                    onclick="updateDebugPanel()"
+                    title="Refresh debug panel"
+                  >
+                    <i class="bi bi-arrow-clockwise"></i>
+                  </button>
+                </div>
+                <small class="text-muted">
+                  <i class="bi bi-info-circle"></i> Displays raw JSON
+                  configuration from disk (controlled by Debug menu)
+                </small>
+              </div>
+            </div>
+
+            <!-- Debug Panel (hidden by default) -->
+            <div id="debugPanelContainer" class="mt-3" style="display: none">
+              <div class="card">
+                <div
+                  class="card-header bg-warning text-dark d-flex justify-content-between align-items-center"
+                >
+                  <h6 class="mb-0">⚠️ Debug: Saved Config (Disk)</h6>
+                  <small>Not live form values</small>
+                </div>
+                <div class="card-body">
+                  <pre
+                    id="debugConfigPanel"
+                    style="
+                      font-size: 11px;
+                      max-height: 400px;
+                      overflow: auto;
+                      background: #f8f9fa;
+                      border: 1px solid #dee2e6;
+                      padding: 8px;
+                      margin: 0;
+                    "
+                  ></pre>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bad Actors Tab -->
+      <div class="tab-pane fade" id="bad-actors-pane" role="tabpanel">
+        <div class="row">
+          <div class="col-12">
+            <div class="card">
+              <div
+                class="card-header d-flex justify-content-between align-items-center"
+              >
+                <h6 class="mb-0">Bad Actor Management</h6>
+                <div>
+                  <div class="form-check form-switch d-inline-block me-3">
+                    <input
+                      class="form-check-input"
+                      type="checkbox"
+                      id="badActorsEnabled"
+                    />
+                    <label class="form-check-label" for="badActorsEnabled"
+                      >Enable Bad Actors</label
+                    >
+                  </div>
+                  <button
+                    class="btn btn-outline-primary btn-sm"
+                    onclick="createNewBadActor()"
+                  >
+                    <i class="bi bi-plus-lg"></i> New Bad Actor
+                  </button>
+                </div>
+              </div>
+              <div class="card-body">
+                <div id="badActorsList">
+                  <!-- Bad actors will be dynamically loaded here -->
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Notification Modal -->
+        <div class="modal fade" id="notificationModal" tabindex="-1">
+          <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+              <div class="modal-header" id="notificationModalHeader">
+                <h5 class="modal-title" id="notificationModalTitle">
+                  <i class="bi bi-info-circle"></i> Notification
+                </h5>
+                <button
+                  type="button"
+                  class="btn-close"
+                  data-bs-dismiss="modal"
+                ></button>
+              </div>
+              <div class="modal-body" id="notificationModalBody">
+                <!-- Message content will be inserted here -->
+              </div>
+              <div class="modal-footer">
+                <button
+                  type="button"
+                  class="btn btn-primary"
+                  data-bs-dismiss="modal"
+                  id="notificationModalButton"
+                >
+                  OK
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bad Actor Modal -->
+        <div class="modal fade" id="badActorModal" tabindex="-1">
+          <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+              <div class="modal-header">
+                <h5 class="modal-title">Configure Bad Actor</h5>
+                <button
+                  type="button"
+                  class="btn-close"
+                  data-bs-dismiss="modal"
+                ></button>
+              </div>
+              <div class="modal-body">
+                <form id="badActorForm">
+                  <div class="row">
+                    <div class="col-md-6">
+                      <div class="mb-3">
+                        <label for="badActorName" class="form-label"
+                          >Actor Name</label
+                        >
+                        <input
+                          type="text"
+                          class="form-control"
+                          id="badActorName"
+                          required
+                        />
+                      </div>
+                    </div>
+                    <div class="col-md-3">
+                      <div class="mb-3">
+                        <label for="badActorType" class="form-label"
+                          >Actor Type</label
+                        >
+                        <select class="form-select" id="badActorType" required>
+                          <option value="employee">Employee</option>
+                          <option value="customer">Customer</option>
+                          <option value="external">External</option>
+                        </select>
+                      </div>
+                    </div>
+                    <div class="col-md-3">
+                      <div class="mb-3">
+                        <label for="detectionDifficulty" class="form-label"
+                          >Detection Difficulty</label
+                        >
+                        <select class="form-select" id="detectionDifficulty">
+                          <option value="easy">Easy</option>
+                          <option value="medium">Medium</option>
+                          <option value="hard">Hard</option>
+                          <option value="expert">Expert</option>
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="mb-3">
+                    <label for="badActorDescription" class="form-label"
+                      >Description</label
+                    >
+                    <textarea
+                      class="form-control"
+                      id="badActorDescription"
+                      rows="2"
+                    ></textarea>
+                  </div>
+
+                  <h6 class="text-primary mb-3">
+                    <i class="bi bi-activity"></i> Behavior Patterns
+                  </h6>
+                  <div class="row">
+                    <div class="col-md-6">
+                      <div class="mb-3">
+                        <label for="behaviorFrequency" class="form-label"
+                          >Frequency</label
+                        >
+                        <select class="form-select" id="behaviorFrequency">
+                          <option value="daily">Daily</option>
+                          <option value="weekly">Weekly</option>
+                          <option value="monthly">Monthly</option>
+                          <option value="random">Random</option>
+                        </select>
+                      </div>
+                    </div>
+                    <div class="col-md-6">
+                      <div class="mb-3">
+                        <label for="behaviorTriggers" class="form-label"
+                          >Triggers</label
+                        >
+                        <select
+                          class="form-select"
+                          id="behaviorTriggers"
+                          multiple
+                        >
+                          <option value="shift_start">Shift Start</option>
+                          <option value="break_time">Break Time</option>
+                          <option value="shift_end">Shift End</option>
+                          <option value="peak_hours">Peak Hours</option>
+                          <option value="low_traffic">Low Traffic</option>
+                          <option value="manager_absent">Manager Absent</option>
+                        </select>
+                        <small class="text-muted"
+                          >Hold Ctrl to select multiple</small
+                        >
+                      </div>
+                    </div>
+                  </div>
+
+                  <h6 class="text-danger mb-3">
+                    <i class="bi bi-exclamation-triangle"></i> Malicious
+                    Behaviors
+                  </h6>
+                  <div class="accordion" id="behaviorAccordion">
+                    <div class="accordion-item">
+                      <h2 class="accordion-header" id="discountAbuse">
+                        <button
+                          class="accordion-button collapsed"
+                          type="button"
+                          data-bs-toggle="collapse"
+                          data-bs-target="#collapseDiscounts"
+                        >
+                          Unauthorized Discounts
+                        </button>
+                      </h2>
+                      <div
+                        id="collapseDiscounts"
+                        class="accordion-collapse collapse"
+                        data-bs-parent="#behaviorAccordion"
+                      >
+                        <div class="accordion-body">
+                          <div class="form-check mb-3">
+                            <input
+                              class="form-check-input"
+                              type="checkbox"
+                              id="enableDiscountAbuse"
+                            />
+                            <label
+                              class="form-check-label"
+                              for="enableDiscountAbuse"
+                              >Enable Discount Abuse</label
+                            >
+                          </div>
+                          <div class="row">
+                            <div class="col-md-6">
+                              <label for="discountRangeMin" class="form-label"
+                                >Discount Range (%)</label
+                              >
+                              <div class="input-group">
+                                <input
+                                  type="number"
+                                  class="form-control"
+                                  id="discountRangeMin"
+                                  placeholder="Min"
+                                  value="50"
+                                />
+                                <span class="input-group-text">to</span>
+                                <input
+                                  type="number"
+                                  class="form-control"
+                                  id="discountRangeMax"
+                                  placeholder="Max"
+                                  value="90"
+                                />
+                              </div>
+                            </div>
+                            <div class="col-md-6">
+                              <label for="targetItems" class="form-label"
+                                >Target Items</label
+                              >
+                              <select
+                                class="form-select"
+                                id="targetItems"
+                                multiple
+                              >
+                                <option value="high_value">
+                                  High Value Items
+                                </option>
+                                <option value="electronics">Electronics</option>
+                                <option value="clothing">Clothing</option>
+                                <option value="accessories">Accessories</option>
+                              </select>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="accordion-item">
+                      <h2 class="accordion-header" id="voidFraud">
+                        <button
+                          class="accordion-button collapsed"
+                          type="button"
+                          data-bs-toggle="collapse"
+                          data-bs-target="#collapseVoids"
+                        >
+                          Transaction Voids
+                        </button>
+                      </h2>
+                      <div
+                        id="collapseVoids"
+                        class="accordion-collapse collapse"
+                        data-bs-parent="#behaviorAccordion"
+                      >
+                        <div class="accordion-body">
+                          <div class="form-check mb-3">
+                            <input
+                              class="form-check-input"
+                              type="checkbox"
+                              id="enableVoidFraud"
+                            />
+                            <label
+                              class="form-check-label"
+                              for="enableVoidFraud"
+                              >Enable Void Fraud</label
+                            >
+                          </div>
+                          <div class="mb-3">
+                            <label for="voidFrequency" class="form-label"
+                              >Void Frequency</label
+                            >
+                            <select class="form-select" id="voidFrequency">
+                              <option value="rare">Rare</option>
+                              <option value="occasional">Occasional</option>
+                              <option value="frequent">Frequent</option>
+                            </select>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="accordion-item">
+                      <h2 class="accordion-header" id="cashFraud">
+                        <button
+                          class="accordion-button collapsed"
+                          type="button"
+                          data-bs-toggle="collapse"
+                          data-bs-target="#collapseCash"
+                        >
+                          Cash Handling Issues
+                        </button>
+                      </h2>
+                      <div
+                        id="collapseCash"
+                        class="accordion-collapse collapse"
+                        data-bs-parent="#behaviorAccordion"
+                      >
+                        <div class="accordion-body">
+                          <div class="form-check mb-3">
+                            <input
+                              class="form-check-input"
+                              type="checkbox"
+                              id="enableCashFraud"
+                            />
+                            <label
+                              class="form-check-label"
+                              for="enableCashFraud"
+                              >Enable Cash Fraud</label
+                            >
+                          </div>
+                          <div class="mb-3">
+                            <label for="shortageAmounts" class="form-label"
+                              >Shortage Amounts ($)</label
+                            >
+                            <input
+                              type="text"
+                              class="form-control"
+                              id="shortageAmounts"
+                              placeholder="10,25,50"
+                              value="10,25,50"
+                            />
+                            <small class="text-muted"
+                              >Comma-separated values</small
+                            >
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <h6 class="text-primary mb-3 mt-4">
+                    <i class="bi bi-calendar-event"></i> Schedule & Assignment
+                  </h6>
+                  <div class="row">
+                    <div class="col-md-6">
+                      <div class="mb-3">
+                        <label for="assignedTerminals" class="form-label"
+                          >Assigned Terminals</label
+                        >
+                        <select
+                          class="form-select"
+                          id="assignedTerminals"
+                          multiple
+                        >
+                          <!-- Will be populated dynamically -->
+                        </select>
+                        <small class="text-muted"
+                          >Terminals where this actor operates</small
+                        >
+                      </div>
+                    </div>
+                    <div class="col-md-6">
+                      <div class="mb-3">
+                        <label for="assignedEmployees" class="form-label"
+                          >Assigned Employees</label
+                        >
+                        <input
+                          type="text"
+                          class="form-control"
+                          id="assignedEmployees"
+                          placeholder="101,102,103"
+                        />
+                        <small class="text-muted"
+                          >Employee IDs (comma-separated)</small
+                        >
+                      </div>
+                    </div>
+                  </div>
+                  <div class="row">
+                    <div class="col-md-6">
+                      <div class="mb-3">
+                        <label for="daysOfWeek" class="form-label"
+                          >Days of Week</label
+                        >
+                        <div class="d-flex flex-wrap gap-2">
+                          <div class="form-check">
+                            <input
+                              class="form-check-input"
+                              type="checkbox"
+                              id="monday"
+                              value="monday"
+                            />
+                            <label class="form-check-label" for="monday"
+                              >Mon</label
+                            >
+                          </div>
+                          <div class="form-check">
+                            <input
+                              class="form-check-input"
+                              type="checkbox"
+                              id="tuesday"
+                              value="tuesday"
+                            />
+                            <label class="form-check-label" for="tuesday"
+                              >Tue</label
+                            >
+                          </div>
+                          <div class="form-check">
+                            <input
+                              class="form-check-input"
+                              type="checkbox"
+                              id="wednesday"
+                              value="wednesday"
+                            />
+                            <label class="form-check-label" for="wednesday"
+                              >Wed</label
+                            >
+                          </div>
+                          <div class="form-check">
+                            <input
+                              class="form-check-input"
+                              type="checkbox"
+                              id="thursday"
+                              value="thursday"
+                            />
+                            <label class="form-check-label" for="thursday"
+                              >Thu</label
+                            >
+                          </div>
+                          <div class="form-check">
+                            <input
+                              class="form-check-input"
+                              type="checkbox"
+                              id="friday"
+                              value="friday"
+                            />
+                            <label class="form-check-label" for="friday"
+                              >Fri</label
+                            >
+                          </div>
+                          <div class="form-check">
+                            <input
+                              class="form-check-input"
+                              type="checkbox"
+                              id="saturday"
+                              value="saturday"
+                            />
+                            <label class="form-check-label" for="saturday"
+                              >Sat</label
+                            >
+                          </div>
+                          <div class="form-check">
+                            <input
+                              class="form-check-input"
+                              type="checkbox"
+                              id="sunday"
+                              value="sunday"
+                            />
+                            <label class="form-check-label" for="sunday"
+                              >Sun</label
+                            >
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="col-md-6">
+                      <div class="mb-3">
+                        <label for="timeRanges" class="form-label"
+                          >Time Ranges</label
+                        >
+                        <div id="timeRangesList">
+                          <div class="input-group mb-2">
+                            <input
+                              type="time"
+                              class="form-control"
+                              value="14:00"
+                            />
+                            <span class="input-group-text">to</span>
+                            <input
+                              type="time"
+                              class="form-control"
+                              value="16:00"
+                            />
+                            <button
+                              class="btn btn-outline-danger"
+                              type="button"
+                              onclick="removeTimeRange(this)"
+                            >
+                              <i class="bi bi-trash"></i>
+                            </button>
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          class="btn btn-outline-secondary btn-sm"
+                          onclick="addTimeRange()"
+                        >
+                          <i class="bi bi-plus"></i> Add Time Range
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </form>
+              </div>
+              <div class="modal-footer">
+                <button
+                  type="button"
+                  class="btn btn-secondary"
+                  data-bs-dismiss="modal"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-danger"
+                  id="deleteBadActor"
+                  style="display: none"
+                  onclick="deleteBadActor()"
+                >
+                  Delete
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-primary"
+                  onclick="saveBadActor()"
+                >
+                  Save Bad Actor
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-pane fade" id="advanced-pane" role="tabpanel">
+        <div class="card">
+          <div class="card-header">
+            <h6 class="mb-0">Advanced Configuration</h6>
+          </div>
+          <div class="card-body">
+            <p class="text-muted">Advanced settings coming soon...</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+{% endblock %}
+
+{% block page_scripts %}
+<script>
+  // Debug panel toggler - connected to centralized debug system
+  function toggleDebugPanel() {
+    const panel = document.getElementById("debugPanelContainer");
+    const checked = document.getElementById("toggleDebugPanel").checked;
+    panel.style.display = checked ? "block" : "none";
+
+    // Save to debug manager settings
+    if (window.debugManager) {
+      const config = debugManager.getConfig();
+      config.global.showConfigPanel = checked;
+      debugManager.updateConfig(config);
+    }
+
+    if (checked) updateDebugPanel();
+  }
+
+  // Initialize debug panel visibility based on debug settings
+  function initializeDebugPanel() {
+    if (!window.debugManager) {
+      console.warn("Debug manager not loaded");
+      return;
+    }
+
+    const config = debugManager.getConfig();
+    const toggleCard = document.getElementById("debugPanelToggleCard");
+    const toggle = document.getElementById("toggleDebugPanel");
+
+    // Show/hide the debug panel toggle based on Master Debug Mode
+    if (config.global.enabled) {
+      toggleCard.style.display = "block";
+
+      // Restore saved config panel visibility
+      if (config.global.showConfigPanel) {
+        toggle.checked = true;
+        document.getElementById("debugPanelContainer").style.display = "block";
+        updateDebugPanel();
+      }
+    } else {
+      toggleCard.style.display = "none";
+    }
+  }
+
+  // Listen for debug manager config changes
+  document.addEventListener("DOMContentLoaded", function () {
+    // Wait for debug manager to load
+    setTimeout(initializeDebugPanel, 100);
+
+    // Re-check every few seconds in case debug settings change
+    setInterval(function () {
+      const config = window.debugManager?.getConfig();
+      const toggleCard = document.getElementById("debugPanelToggleCard");
+      if (config && toggleCard) {
+        const shouldShow = config.global.enabled;
+        const isShown = toggleCard.style.display !== "none";
+
+        // Only update if state changed
+        if (shouldShow !== isShown) {
+          initializeDebugPanel();
+        }
+      }
+    }, 2000);
+  });
+
+  // Get vertical type from URL path
+  const verticalType = window.location.pathname.split("/")[2].toLowerCase();
+  let currentConfig = null;
+  let currentCatalog = null;
+  let verticalVideos = [];
+
+  // Simple Inline Status Notification System
+  // Use global toast notification system (defined in base.html)
+  function showNotification(message, type = "info", title = null) {
+    console.log(`showNotification: ${type} - ${title || "No title"}`);
+    console.log(`Message: ${message}`);
+    showToast(message, type, title);
+  }
+
+  // Use global confirm toast (defined in base.html)
+  async function showConfirmation(message, title = "Confirm") {
+    return await confirmToast(message, title);
+  }
+
+  // Initialize page
+  document.addEventListener("DOMContentLoaded", function () {
+    loadVerticalData();
+  });
+
+  async function loadVerticalData() {
+    try {
+      // Load vertical details
+      const response = await fetch(`/api/verticals/${verticalType}`);
+      if (!response.ok) {
+        throw new Error("Failed to load vertical data");
+      }
+
+      const data = await response.json();
+      currentConfig = data.config;
+      currentCatalog = data.catalog;
+
+      // Update page title
+      const titleElement = document.getElementById("page-title");
+      if (titleElement) {
+        titleElement.textContent = `${data.config.chain_name} Configuration`;
+      }
+
+      // Load available videos for this vertical
+      try {
+        const vidsResp = await fetch(`/api/verticals/${verticalType}/videos`);
+        if (vidsResp.ok) {
+          const vids = await vidsResp.json();
+          verticalVideos = vids.videos || [];
+        }
+      } catch (e) {
+        /* ignore */
+      }
+
+      // Populate forms
+      populateVerticalForm();
+      populateTerminalsTab();
+      populateCatalogTab();
+
+      // Load transaction control data
+      if (currentConfig && currentConfig.transaction_control) {
+        loadTransactionControlData(currentConfig.transaction_control);
+      }
+
+      // Load bad actors data
+      if (currentConfig && currentConfig.bad_actors) {
+        loadBadActorsData(currentConfig.bad_actors);
+      }
+
+      // Fetch terminal status FIRST, then load controls with correct status
+      await refreshTerminalStatus();
+
+      // Show content, hide loading
+      document.getElementById("loading-state").style.display = "none";
+      document.getElementById("config-content").style.display = "block";
+    } catch (error) {
+      console.error("Error loading vertical data:", error);
+      showToast(
+        "Failed to load configuration: " + error.message,
+        "error",
+        "✗ Load Failed"
+      );
+    }
+  }
+  // Debug panel updater
+  async function updateDebugPanel() {
+    try {
+      const resp = await fetch(`/api/verticals/${verticalType}`);
+      if (resp.ok) {
+        const data = await resp.json();
+        document.getElementById("debugConfigPanel").textContent =
+          JSON.stringify(data.config, null, 2);
+      } else {
+        document.getElementById("debugConfigPanel").textContent =
+          "Error loading config.";
+      }
+    } catch (e) {
+      document.getElementById("debugConfigPanel").textContent = "Error: " + e;
+    }
+  }
+  document.addEventListener("DOMContentLoaded", updateDebugPanel);
+  // Also update after save
+  async function saveAllChanges() {
+    try {
+      // First, save transaction control data into currentConfig
+      saveTransactionControlData();
+
+      // Also save bad actors data if present
+      if (typeof saveBadActorsData === "function") {
+        saveBadActorsData();
+      }
+
+      // Get the updated values from form fields
+      const verticalData = {
+        chain_name: document.getElementById("chainName").value,
+        base_rtsp_port: parseInt(document.getElementById("rtspPort").value),
+        average_transaction_value: parseFloat(
+          document.getElementById("avgTransaction").value
+        ),
+        // Connection fields are now unified with transaction destination fields
+        // They are saved via saveTransactionControlData() which syncs to both locations
+        line_timestamp: document.getElementById("lineTimestamp").value,
+      };
+
+      // Properly merge with current config, preserving transaction_control and other data
+      const updatedConfig = {
+        ...currentConfig,
+        ...verticalData,
+      };
+
+      // Ensure transaction_control is preserved (should already be in currentConfig from saveTransactionControlData)
+      if (currentConfig.transaction_control) {
+        updatedConfig.transaction_control = currentConfig.transaction_control;
+      }
+
+      console.log("Saving complete config:", updatedConfig);
+
+      // Save the complete merged config to backend in one operation
+      const response = await fetch(`/api/verticals/${verticalType}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(updatedConfig),
+      });
+
+      if (response.ok) {
+        // After save, fetch latest config and update debug panel
+        await updateDebugPanel();
+
+        // Update currentConfig with the saved data
+        const configResp = await fetch(`/api/verticals/${verticalType}`);
+        if (configResp.ok) {
+          const data = await configResp.json();
+          currentConfig = data.config;
+        }
+
+        showToast(
+          "All configuration changes have been saved successfully!",
+          "success",
+          "✓ Configuration Saved"
+        );
+        // Don't reload - stay on current tab
+      } else {
+        const errorText = await response.text();
+        console.error("Save failed:", errorText);
+        throw new Error(
+          `Failed to save configuration: ${response.status} ${errorText}`
+        );
+      }
+    } catch (error) {
+      console.error("Error saving configuration:", error);
+      showToast(
+        "Failed to save configuration: " + error.message,
+        "error",
+        "✗ Save Failed"
+      );
+    }
+  }
+
+  function populateVerticalForm() {
+    if (!currentConfig) return;
+
+    document.getElementById("chainName").value = currentConfig.chain_name || "";
+    document.getElementById("rtspPort").value =
+      currentConfig.base_rtsp_port || "";
+    document.getElementById("avgTransaction").value =
+      currentConfig.average_transaction_value || "";
+
+    // Time format and destination fields are populated by loadTransactionControlData()
+  }
+  function populateTerminalsTab() {
+    if (!currentConfig || !currentConfig.sites) return;
+
+    let html = "";
+    let terminalCount = 0;
+
+    currentConfig.sites.forEach((site, siteIndex) => {
+      html += `
+        <div class="mb-4">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <h6 class="text-primary mb-0">
+              <i class="bi bi-building"></i> ${site.site_name} (${site.site_id})
+            </h6>
+            <button class="btn btn-sm btn-outline-danger" onclick="removeSite(${siteIndex})">
+              <i class="bi bi-trash"></i> Remove Site
+            </button>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-sm">
+              <thead class="table-light">
+                <tr>
+                  <th>Terminal ID</th>
+                  <th>Name</th>
+                  <th>Type</th>
+                  <th>Operator</th>
+                  <th>RTSP URL</th>
+                  <th>Video</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+      `;
+
+      site.terminals.forEach((terminal, terminalIndex) => {
+        terminalCount++;
+        const videoSelectId = `video_${siteIndex}_${terminalIndex}`;
+        const selectedVideo = terminal.video_file || "";
+        const options = [""]
+          .concat(verticalVideos)
+          .map(
+            (v) =>
+              `<option value="${v}" ${v === selectedVideo ? "selected" : ""}>${
+                v || "(none)"
+              }</option>`
+          )
+          .join("");
+        html += `
+          <tr>
+            <td>${terminal.terminal_id}</td>
+            <td>${terminal.terminal_name}</td>
+            <td>${terminal.terminal_type}</td>
+            <td>${terminal.operator_name}</td>
+            <td><small class="font-monospace">${terminal.rtsp_url}</small></td>
+            <td>
+              <select class="form-select form-select-sm" id="${videoSelectId}" onchange="onVideoChange(${siteIndex}, ${terminalIndex}, this.value)">
+                ${options}
+              </select>
+            </td>
+            <td>
+              <button class="btn btn-sm btn-outline-danger" onclick="removeTerminal(${siteIndex}, ${terminalIndex})">
+                <i class="bi bi-trash"></i>
+              </button>
+            </td>
+          </tr>
+        `;
+      });
+
+      html += `
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    });
+
+    html =
+      `<div class="mb-3"><strong>Total Sites:</strong> ${currentConfig.sites.length} | <strong>Total Terminals:</strong> ${terminalCount}</div>` +
+      html;
+
+    document.getElementById("terminalsContent").innerHTML = html;
+  }
+
+  function onVideoChange(siteIndex, terminalIndex, value) {
+    if (!currentConfig) return;
+    currentConfig.sites[siteIndex].terminals[terminalIndex].video_file =
+      value || null;
+  }
+
+  function populateCatalogTab() {
+    if (!currentCatalog || !currentCatalog.items) {
+      document.getElementById("catalogContent").innerHTML = `
+        <div class="text-center py-4">
+          <i class="bi bi-inbox display-6 text-muted"></i>
+          <h6 class="mt-3">No Catalog Found</h6>
+          <p class="text-muted">No product catalog is configured for this vertical.</p>
+        </div>
+      `;
+      return;
+    }
+
+    let html = `
+      <div class="mb-3">
+        <strong>Total Items:</strong> ${currentCatalog.items.length}
+      </div>
+      <div class="table-responsive">
+        <table class="table table-sm table-hover">
+          <thead class="table-dark">
+            <tr>
+              <th>SKU</th>
+              <th>Name</th>
+              <th>Price</th>
+              <th>Category</th>
+            </tr>
+          </thead>
+          <tbody>
+    `;
+
+    currentCatalog.items.forEach((item, index) => {
+      html += `
+        <tr>
+          <td><code>${item.sku}</code></td>
+          <td>${item.name}</td>
+          <td class="text-success fw-bold">$${item.price.toFixed(2)}</td>
+          <td><span class="badge bg-secondary">${item.category}</span></td>
+        </tr>
+      `;
+    });
+
+    html += `
+          </tbody>
+        </table>
+      </div>
+    `;
+
+    document.getElementById("catalogContent").innerHTML = html;
+  }
+
+  // Duplicate saveAllChanges removed - see earlier definition
+
+  function goBack() {
+    window.location.href = "/multi-vertical-management";
+  }
+
+  // Placeholder functions
+  function addSite() {
+    showToast("Add site feature coming soon", "info", "ℹ Feature Coming Soon");
+  }
+  function addTerminal() {
+    showToast(
+      "Add terminal feature coming soon",
+      "info",
+      "ℹ Feature Coming Soon"
+    );
+  }
+  function removeSite(index) {
+    showToast(
+      "Remove site feature coming soon",
+      "info",
+      "ℹ Feature Coming Soon"
+    );
+  }
+  function removeTerminal(siteIndex, terminalIndex) {
+    showToast(
+      "Remove terminal feature coming soon",
+      "info",
+      "ℹ Feature Coming Soon"
+    );
+  }
+  function addCatalogItem() {
+    showToast(
+      "Add catalog item feature coming soon",
+      "info",
+      "ℹ Feature Coming Soon"
+    );
+  }
+  function importCatalog() {
+    showToast(
+      "Import catalog feature coming soon",
+      "info",
+      "ℹ Feature Coming Soon"
+    );
+  }
+
+  // Simple upload widget injected above terminals table
+  document.addEventListener("DOMContentLoaded", () => {
+    const pane = document.getElementById("terminals-pane");
+    const uploadBar = document.createElement("div");
+    uploadBar.className = "mb-3";
+    // Always get verticalType from URL at render time
+    const currentVerticalType = window.location.pathname
+      .split("/")[2]
+      .toLowerCase();
+    uploadBar.innerHTML = `
+      <div class="d-flex align-items-center gap-2">
+        <input type="file" id="videoUploadInput" accept="video/*" multiple class="form-control form-control-sm" style="max-width: 360px;" />
+        <button class="btn btn-sm btn-outline-secondary" onclick="uploadVerticalVideos()"><i class="bi bi-upload"></i> Upload Videos</button>
+        <small class="text-muted">Uploads to data/verticals/${currentVerticalType}/videos • Multiple files supported</small>
+      </div>`;
+    const container = pane.querySelector(".card-body");
+    if (container) container.prepend(uploadBar);
+  });
+
+  async function uploadVerticalVideos() {
+    const input = document.getElementById("videoUploadInput");
+    if (!input || !input.files || input.files.length === 0) {
+      showToast(
+        "Please choose at least one video file first",
+        "warning",
+        "⚠ No File Selected"
+      );
+      return;
+    }
+
+    const button = document.querySelector(
+      'button[onclick="uploadVerticalVideos()"]'
+    );
+    const originalText = button.innerHTML;
+    button.innerHTML = '<i class="bi bi-hourglass-split"></i> Uploading...';
+    button.disabled = true;
+
+    try {
+      const currentVerticalType = window.location.pathname
+        .split("/")[2]
+        .toLowerCase();
+
+      if (input.files.length === 1) {
+        // Single file upload using original endpoint
+        const fd = new FormData();
+        fd.append("file", input.files[0]);
+        const res = await fetch(
+          `/api/verticals/${currentVerticalType}/videos`,
+          {
+            method: "POST",
+            body: fd,
+          }
+        );
+
+        if (res.ok) {
+          const out = await res.json();
+          verticalVideos.push(out.filename);
+          populateTerminalsTab();
+          showToast(
+            "Video uploaded successfully: " + out.filename,
+            "success",
+            "✓ Upload Complete"
+          );
+        } else {
+          const t = await res.text();
+          showToast("Upload failed: " + t, "error", "✗ Upload Failed");
+        }
+      } else {
+        // Multiple file upload using new endpoint
+        const fd = new FormData();
+        for (let i = 0; i < input.files.length; i++) {
+          fd.append("files", input.files[i]);
+        }
+
+        const res = await fetch(
+          `/api/verticals/${currentVerticalType}/videos/multiple`,
+          {
+            method: "POST",
+            body: fd,
+          }
+        );
+
+        if (res.ok) {
+          const result = await res.json();
+          // Add all uploaded files to the videos list
+          result.uploaded_files.forEach((filename) => {
+            verticalVideos.push(filename);
+          });
+          populateTerminalsTab();
+
+          let message = `<strong>✓ Uploaded:</strong> ${result.uploaded_count} files<br>`;
+          if (result.failed_count > 0) {
+            message += `<strong>✗ Failed:</strong> ${result.failed_count} files<br>`;
+            message += `Failed files: ${result.failed_files
+              .map((f) => f.filename)
+              .join(", ")}<br>`;
+          }
+          if (result.uploaded_files.length > 0) {
+            message += `Uploaded: ${result.uploaded_files.join(", ")}`;
+          }
+
+          const type = result.failed_count > 0 ? "warning" : "success";
+          const title =
+            result.failed_count > 0
+              ? "⚠ Upload Partially Complete"
+              : "✓ Upload Complete";
+          showToast(message, type, title);
+        } else {
+          const t = await res.text();
+          showToast("Upload failed: " + t, "error", "✗ Upload Failed");
+        }
+      }
+
+      input.value = "";
+    } finally {
+      button.innerHTML = originalText;
+      button.disabled = false;
+    }
+  }
+
+  // Backward compatibility function
+  async function uploadVerticalVideo() {
+    return uploadVerticalVideos();
+  }
+
+  // Transaction Control Functions
+  document.addEventListener("DOMContentLoaded", function () {
+    // Transaction Control toggle
+    const transactionControlEnabled = document.getElementById(
+      "transactionControlEnabled"
+    );
+    const transactionControlSettings = document.getElementById(
+      "transactionControlSettings"
+    );
+
+    if (transactionControlEnabled) {
+      transactionControlEnabled.addEventListener("change", function () {
+        transactionControlSettings.style.display = this.checked
+          ? "block"
+          : "none";
+      });
+    }
+  });
+
+  function loadTransactionControlData(data) {
+    if (!data) return;
+
+    // Always read enabled from transaction_control.enabled
+    document.getElementById("transactionControlEnabled").checked =
+      !!data.enabled;
+    document.getElementById("transactionControlSettings").style.display =
+      data.enabled ? "block" : "none";
+
+    if (data.destination) {
+      const host = data.destination.host || "192.168.1.53";
+      const port = data.destination.port || 1003;
+      const protocol = data.destination.protocol || "TCP";
+      const format = data.destination.format || "TEXT";
+
+      document.getElementById("destinationHost").value = host;
+      document.getElementById("destinationPort").value = port;
+      document.getElementById("destinationProtocol").value = protocol;
+      document.getElementById("messageFormat").value = format;
+      document.getElementById("destinationEndpoint").value =
+        data.destination.endpoint || "/api/transactions";
+    }
+
+    // Load time format from root config (line_timestamp)
+    if (currentConfig && currentConfig.line_timestamp) {
+      document.getElementById("lineTimestamp").value =
+        currentConfig.line_timestamp.toUpperCase();
+    }
+
+    if (data.frequency) {
+      document.getElementById("baseFrequency").value =
+        data.frequency.base_seconds || 60;
+      document.getElementById("peakMultiplier").value =
+        data.frequency.peak_multiplier || 1.8;
+      document.getElementById("randomization").value =
+        (data.frequency.randomization || 0.2) * 100;
+    }
+
+    if (data.data_payload) {
+      document.getElementById("includeCustomerData").checked =
+        data.data_payload.include_customer_data !== false;
+      document.getElementById("includeEmployeeData").checked =
+        data.data_payload.include_employee_data !== false;
+      document.getElementById("includeItemDetails").checked =
+        data.data_payload.include_item_details !== false;
+      document.getElementById("includePaymentMethod").checked =
+        data.data_payload.include_payment_method !== false;
+      document.getElementById("includeTimestamps").checked =
+        data.data_payload.include_timestamps !== false;
+      document.getElementById("includeLocationData").checked =
+        data.data_payload.include_location_data !== false;
+    }
+
+    if (data.simulation_modes) {
+      if (data.simulation_modes.normal_operations)
+        document.getElementById("normalOperations").checked = true;
+      else if (data.simulation_modes.high_volume)
+        document.getElementById("highVolume").checked = true;
+      else if (data.simulation_modes.system_stress)
+        document.getElementById("systemStress").checked = true;
+    }
+  }
+
+  function saveTransactionControlData() {
+    console.log("Saving transaction control data...");
+    if (!currentConfig) currentConfig = {};
+    if (!currentConfig.transaction_control)
+      currentConfig.transaction_control = {};
+
+    currentConfig.transaction_control.enabled = document.getElementById(
+      "transactionControlEnabled"
+    ).checked;
+
+    currentConfig.transaction_control.destination = {
+      host: document.getElementById("destinationHost").value,
+      port: parseInt(document.getElementById("destinationPort").value),
+      protocol: document.getElementById("destinationProtocol").value,
+      format: document.getElementById("messageFormat").value,
+      endpoint: document.getElementById("destinationEndpoint").value,
+    };
+
+    // Also sync root-level fields for backwards compatibility
+    currentConfig.target_host =
+      currentConfig.transaction_control.destination.host;
+    currentConfig.target_port =
+      currentConfig.transaction_control.destination.port;
+    currentConfig.target_proto =
+      currentConfig.transaction_control.destination.protocol;
+    currentConfig.message_format =
+      currentConfig.transaction_control.destination.format;
+
+    // Save time format to root level
+    currentConfig.line_timestamp =
+      document.getElementById("lineTimestamp").value;
+
+    currentConfig.transaction_control.frequency = {
+      base_seconds: parseInt(document.getElementById("baseFrequency").value),
+      peak_multiplier: parseFloat(
+        document.getElementById("peakMultiplier").value
+      ),
+      randomization:
+        parseFloat(document.getElementById("randomization").value) / 100,
+    };
+
+    currentConfig.transaction_control.data_payload = {
+      include_customer_data: document.getElementById("includeCustomerData")
+        .checked,
+      include_employee_data: document.getElementById("includeEmployeeData")
+        .checked,
+      include_item_details:
+        document.getElementById("includeItemDetails").checked,
+      include_payment_method: document.getElementById("includePaymentMethod")
+        .checked,
+      include_timestamps: document.getElementById("includeTimestamps").checked,
+      include_location_data: document.getElementById("includeLocationData")
+        .checked,
+      custom_fields: {},
+    };
+
+    const simulationMode = document.querySelector(
+      'input[name="simulationMode"]:checked'
+    ).value;
+    currentConfig.transaction_control.simulation_modes = {
+      normal_operations: simulationMode === "normal",
+      high_volume: simulationMode === "high_volume",
+      system_stress: simulationMode === "stress",
+    };
+
+    // Save terminal control data
+    if (!currentConfig.transaction_control.terminal_control) {
+      currentConfig.transaction_control.terminal_control = {};
+    }
+
+    if (currentConfig.sites) {
+      currentConfig.sites.forEach((site) => {
+        site.terminals.forEach((terminal) => {
+          const terminalId = terminal.terminal_id;
+          const enabled =
+            document.getElementById(`terminal_${terminalId}_enabled`)
+              ?.checked || false;
+          const frequency =
+            document.getElementById(`terminal_${terminalId}_frequency`)
+              ?.value || "";
+          const startTime =
+            document.getElementById(`terminal_${terminalId}_start`)?.value ||
+            "09:00";
+          const endTime =
+            document.getElementById(`terminal_${terminalId}_end`)?.value ||
+            "17:00";
+
+          currentConfig.transaction_control.terminal_control[terminalId] = {
+            enabled: enabled,
+            frequency_override: frequency ? parseInt(frequency) : null,
+            schedule: {
+              start_time: startTime,
+              end_time: endTime,
+            },
+          };
+        });
+      });
+    }
+
+    console.log(
+      "Transaction control data saved to currentConfig:",
+      currentConfig.transaction_control
+    );
+  }
+
+  async function testTransactionConnection() {
+    const host = document.getElementById("destinationHost").value;
+    const port = document.getElementById("destinationPort").value;
+    const protocol = document.getElementById("destinationProtocol").value;
+    const endpoint = document.getElementById("destinationEndpoint").value;
+    const vertical_type = currentConfig
+      ? currentConfig.vertical_type
+      : "Unknown";
+
+    const resultDiv = document.getElementById("transactionTestResult");
+    resultDiv.innerHTML =
+      '<div class="spinner-border spinner-border-sm me-2"></div>Testing connection...';
+
+    try {
+      const response = await fetch(
+        "/api/verticals/test-transaction-connection",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            host,
+            port,
+            protocol,
+            endpoint,
+            vertical_type,
+          }),
+        }
+      );
+
+      if (response.ok) {
+        const result = await response.json();
+        let message = result.message;
+        if (result.test_message) {
+          message += `<br><small class="text-muted">Test message sent: "${result.test_message}"</small>`;
+        }
+        resultDiv.innerHTML = `<div class="alert alert-success mb-0"><i class="bi bi-check-circle"></i> ${message}</div>`;
+      } else {
+        const errorData = await response.json();
+        throw new Error(errorData.detail || "Connection failed");
+      }
+    } catch (error) {
+      resultDiv.innerHTML = `<div class="alert alert-danger mb-0"><i class="bi bi-x-circle"></i> Connection failed: ${error.message}</div>`;
+    }
+  }
+
+  // Terminal Control Functions
+  // Store terminal status for real-time updates
+  let terminalStatusMap = {};
+
+  function loadTerminalControls() {
+    console.log("=== loadTerminalControls() START ===");
+    console.log("currentConfig:", currentConfig);
+
+    try {
+      if (!currentConfig || !currentConfig.sites) {
+        console.warn("No config or sites available");
+        return;
+      }
+
+      console.log(`Found ${currentConfig.sites.length} sites`);
+
+      const container = document.getElementById("terminalControlList");
+      console.log("Terminal control container:", container);
+
+      if (!container) {
+        console.error("ERROR: terminalControlList element not found!");
+        return;
+      }
+
+      let html = "";
+      let terminalCount = 0;
+
+      currentConfig.sites.forEach((site, siteIndex) => {
+        console.log(
+          `Processing site ${siteIndex}: ${site.site_name} with ${
+            site.terminals?.length || 0
+          } terminals`
+        );
+
+        if (!site.terminals || site.terminals.length === 0) {
+          console.warn(`Site ${site.site_name} has no terminals`);
+          return;
+        }
+
+        site.terminals.forEach((terminal, termIndex) => {
+          console.log(
+            `  Processing terminal ${termIndex}: ${terminal.terminal_id}`
+          );
+          terminalCount++;
+          const terminalControl =
+            currentConfig.transaction_control?.terminal_control?.[
+              terminal.terminal_id
+            ] || {};
+          const isEnabled = terminalControl.enabled !== false;
+          const frequencyOverride = terminalControl.frequency_override || "";
+          const status = terminalStatusMap[terminal.terminal_id] || "stopped";
+          const lastTransaction =
+            terminalStatusMap[terminal.terminal_id + "_last"] || "Never";
+
+          // Determine status badge
+          let statusBadge = "";
+          if (status === "running") {
+            statusBadge =
+              '<span class="badge bg-success"><i class="bi bi-broadcast"></i> Running</span>';
+          } else if (status === "paused") {
+            statusBadge =
+              '<span class="badge bg-warning text-dark"><i class="bi bi-pause-fill"></i> Paused</span>';
+          } else {
+            statusBadge =
+              '<span class="badge bg-secondary"><i class="bi bi-stop-fill"></i> Stopped</span>';
+          }
+
+          html += `
+          <tr id="terminal_row_${terminal.terminal_id}" class="${
+            !isEnabled ? "table-secondary" : ""
+          }">
+            <td>
+              <input type="checkbox" class="form-check-input terminal-checkbox" 
+                     value="${terminal.terminal_id}">
+            </td>
+            <td>
+              <div>
+                <strong>${terminal.terminal_name}</strong>
+                <br><small class="text-muted">${terminal.terminal_id}</small>
+                <br><small class="text-muted"><i class="bi bi-building"></i> ${
+                  site.site_name
+                }</small>
+              </div>
+            </td>
+            <td>
+              <div id="status_${terminal.terminal_id}">
+                ${statusBadge}
+              </div>
+              <div class="form-check form-switch mt-1">
+                <input class="form-check-input" type="checkbox" 
+                       id="terminal_${terminal.terminal_id}_enabled" 
+                       ${isEnabled ? "checked" : ""}
+                       onchange="updateTerminalEnabled('${
+                         terminal.terminal_id
+                       }', this.checked)">
+                <label class="form-check-label small">Enabled</label>
+              </div>
+            </td>
+            <td>
+              <div class="input-group input-group-sm">
+                <input type="number" class="form-control" 
+                       id="terminal_${terminal.terminal_id}_frequency" 
+                       value="${frequencyOverride}" 
+                       placeholder="Default"
+                       min="1"
+                       max="3600"
+                       onchange="updateTerminalFrequency('${
+                         terminal.terminal_id
+                       }', this.value)">
+                <button class="btn btn-outline-secondary" type="button" 
+                        onclick="clearFrequencyOverride('${
+                          terminal.terminal_id
+                        }')"
+                        title="Use default frequency">
+                  <i class="bi bi-x"></i>
+                </button>
+              </div>
+              <small class="text-muted">
+                ${
+                  frequencyOverride
+                    ? `Custom: ${frequencyOverride}s`
+                    : "Using default"
+                }
+              </small>
+            </td>
+            <td>
+              <small id="last_transaction_${
+                terminal.terminal_id
+              }" class="text-muted">
+                ${lastTransaction}
+              </small>
+            </td>
+            <td class="text-center">
+              <div class="btn-group btn-group-sm" role="group">
+                <button type="button" 
+                        class="btn btn-outline-success" 
+                        id="start_btn_${terminal.terminal_id}"
+                        onclick="startTerminalTransactions('${
+                          terminal.terminal_id
+                        }')"
+                        ${status === "running" ? "disabled" : ""}>
+                  <i class="bi bi-play-fill"></i>
+                </button>
+                <button type="button" 
+                        class="btn btn-outline-danger" 
+                        id="stop_btn_${terminal.terminal_id}"
+                        onclick="stopTerminalTransactions('${
+                          terminal.terminal_id
+                        }')"
+                        ${status === "stopped" ? "disabled" : ""}>
+                  <i class="bi bi-stop-fill"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+        });
+      });
+
+      if (html === "") {
+        html =
+          '<tr><td colspan="6" class="text-center py-3 text-muted">No terminals found</td></tr>';
+        console.warn("No terminals generated, showing empty message");
+      } else {
+        console.log(`Generated HTML for ${terminalCount} terminals`);
+      }
+
+      container.innerHTML = html;
+      console.log(
+        `Set innerHTML, container now has ${container.children.length} rows`
+      );
+
+      // Verify checkboxes exist
+      const checkboxes = document.querySelectorAll(".terminal-checkbox");
+      console.log(
+        `Found ${checkboxes.length} terminal checkboxes after render`
+      );
+      console.log("=== loadTerminalControls() END ===");
+    } catch (error) {
+      console.error("ERROR in loadTerminalControls():", error);
+      console.error("Stack trace:", error.stack);
+    }
+  }
+
+  function toggleSelectAll(checkbox) {
+    const checkboxes = document.querySelectorAll(".terminal-checkbox");
+    checkboxes.forEach((cb) => (cb.checked = checkbox.checked));
+  }
+
+  function clearFrequencyOverride(terminalId) {
+    document.getElementById(`terminal_${terminalId}_frequency`).value = "";
+    updateTerminalFrequency(terminalId, "");
+  }
+
+  function updateTerminalEnabled(terminalId, enabled) {
+    if (!currentConfig.transaction_control)
+      currentConfig.transaction_control = {};
+    if (!currentConfig.transaction_control.terminal_control)
+      currentConfig.transaction_control.terminal_control = {};
+    if (!currentConfig.transaction_control.terminal_control[terminalId])
+      currentConfig.transaction_control.terminal_control[terminalId] = {};
+
+    currentConfig.transaction_control.terminal_control[terminalId].enabled =
+      enabled;
+
+    // Update row styling
+    const row = document.getElementById(`terminal_row_${terminalId}`);
+    if (enabled) {
+      row.classList.remove("table-secondary");
+    } else {
+      row.classList.add("table-secondary");
+    }
+  }
+
+  function updateTerminalFrequency(terminalId, frequency) {
+    if (!currentConfig.transaction_control)
+      currentConfig.transaction_control = {};
+    if (!currentConfig.transaction_control.terminal_control)
+      currentConfig.transaction_control.terminal_control = {};
+    if (!currentConfig.transaction_control.terminal_control[terminalId])
+      currentConfig.transaction_control.terminal_control[terminalId] = {};
+
+    currentConfig.transaction_control.terminal_control[
+      terminalId
+    ].frequency_override = frequency ? parseInt(frequency) : null;
+  }
+
+  async function startAllTerminals() {
+    console.log("startAllTerminals() called");
+
+    // Get ALL terminal checkboxes (not just checked ones) for "Start All"
+    const checkboxes = document.querySelectorAll(".terminal-checkbox");
+    console.log("Found checkboxes:", checkboxes.length);
+
+    if (checkboxes.length === 0) {
+      showNotification(
+        "No terminals found. Please make sure terminals are configured.",
+        "warning",
+        "⚠ No Terminals"
+      );
+      return;
+    }
+
+    // Start all terminals without confirmation
+    const terminalIds = Array.from(checkboxes).map((cb) => cb.value);
+    console.log("Terminal IDs to start:", terminalIds);
+
+    let successCount = 0;
+    let failedTerminals = [];
+
+    // Show progress
+    const progressMsg = document.createElement("div");
+    progressMsg.className = "alert alert-info mb-3";
+    progressMsg.innerHTML =
+      '<i class="bi bi-hourglass-split"></i> Starting terminals...';
+
+    const table = document.getElementById("terminalControlTable");
+    if (table && table.parentElement) {
+      table.parentElement.insertBefore(progressMsg, table);
+    }
+
+    for (const terminalId of terminalIds) {
+      try {
+        console.log(`Starting terminal: ${terminalId}`);
+        await startTerminalTransactions(terminalId, true);
+        successCount++;
+        console.log(`Successfully started: ${terminalId}`);
+      } catch (error) {
+        console.error(`Failed to start ${terminalId}:`, error);
+        failedTerminals.push(terminalId);
+      }
+    }
+
+    progressMsg.remove();
+
+    if (failedTerminals.length > 0) {
+      showNotification(
+        `Started <strong>${successCount} of ${
+          terminalIds.length
+        }</strong> terminals<br>Failed: ${failedTerminals.join(", ")}`,
+        "warning",
+        "⚠ Partially Completed"
+      );
+    } else {
+      showNotification(
+        `Successfully started <strong>all ${successCount} terminals</strong>!`,
+        "success",
+        "✓ All Terminals Started"
+      );
+    }
+  }
+
+  async function stopAllTerminals() {
+    // Get ALL terminal checkboxes for "Stop All"
+    const checkboxes = document.querySelectorAll(".terminal-checkbox");
+    if (checkboxes.length === 0) {
+      showNotification("No terminals found", "warning", "⚠ No Terminals");
+      return;
+    }
+
+    // Stop all terminals without confirmation
+    const terminalIds = Array.from(checkboxes).map((cb) => cb.value);
+    let successCount = 0;
+    let failedTerminals = [];
+
+    // Show progress
+    const progressMsg = document.createElement("div");
+    progressMsg.className = "alert alert-info";
+    progressMsg.innerHTML =
+      '<i class="bi bi-hourglass-split"></i> Stopping terminals...';
+    document
+      .getElementById("terminalControlTable")
+      .parentElement.prepend(progressMsg);
+
+    for (const terminalId of terminalIds) {
+      try {
+        await stopTerminalTransactions(terminalId, true);
+        successCount++;
+      } catch (error) {
+        console.error(`Failed to stop ${terminalId}:`, error);
+        failedTerminals.push(terminalId);
+      }
+    }
+
+    progressMsg.remove();
+
+    if (failedTerminals.length > 0) {
+      showNotification(
+        `Stopped <strong>${successCount} of ${
+          terminalIds.length
+        }</strong> terminals<br>Failed: ${failedTerminals.join(", ")}`,
+        "warning",
+        "⚠ Partially Completed"
+      );
+    } else {
+      showNotification(
+        `Successfully stopped <strong>all ${successCount} terminals</strong>!`,
+        "success",
+        "✓ All Terminals Stopped"
+      );
+    }
+  }
+
+  async function startSelectedTerminals() {
+    const checkboxes = document.querySelectorAll(".terminal-checkbox:checked");
+    if (checkboxes.length === 0) {
+      showNotification(
+        "Please select terminals to start using the checkboxes",
+        "info",
+        "ℹ No Selection"
+      );
+      return;
+    }
+
+    const confirmed = await showConfirmation(
+      `Start transactions for ${checkboxes.length} selected terminal(s)?`,
+      "Start Selected Terminals"
+    );
+
+    if (!confirmed) {
+      return;
+    }
+
+    const terminalIds = Array.from(checkboxes).map((cb) => cb.value);
+    let successCount = 0;
+    let failedTerminals = [];
+
+    for (const terminalId of terminalIds) {
+      try {
+        await startTerminalTransactions(terminalId, true);
+        successCount++;
+      } catch (error) {
+        console.error(`Failed to start ${terminalId}:`, error);
+        failedTerminals.push(terminalId);
+      }
+    }
+
+    if (failedTerminals.length > 0) {
+      showNotification(
+        `Started <strong>${successCount} of ${
+          terminalIds.length
+        }</strong> selected terminals<br>Failed: ${failedTerminals.join(", ")}`,
+        "warning",
+        "⚠ Partially Completed"
+      );
+    } else {
+      showNotification(
+        `Successfully started <strong>${successCount} selected terminal(s)</strong>!`,
+        "success",
+        "✓ Selected Terminals Started"
+      );
+    }
+  }
+
+  async function stopSelectedTerminals() {
+    const checkboxes = document.querySelectorAll(".terminal-checkbox:checked");
+    if (checkboxes.length === 0) {
+      showNotification(
+        "Please select terminals to stop using the checkboxes",
+        "info",
+        "ℹ No Selection"
+      );
+      return;
+    }
+
+    // Stop selected terminals without confirmation
+    const terminalIds = Array.from(checkboxes).map((cb) => cb.value);
+    let successCount = 0;
+    let failedTerminals = [];
+
+    for (const terminalId of terminalIds) {
+      try {
+        await stopTerminalTransactions(terminalId, true);
+        successCount++;
+      } catch (error) {
+        console.error(`Failed to stop ${terminalId}:`, error);
+        failedTerminals.push(terminalId);
+      }
+    }
+
+    if (failedTerminals.length > 0) {
+      showNotification(
+        `Stopped <strong>${successCount} of ${
+          terminalIds.length
+        }</strong> selected terminals<br>Failed: ${failedTerminals.join(", ")}`,
+        "warning",
+        "⚠ Partially Completed"
+      );
+    } else {
+      showNotification(
+        `Successfully stopped <strong>${successCount} selected terminal(s)</strong>!`,
+        "success",
+        "✓ Selected Terminals Stopped"
+      );
+    }
+  }
+
+  async function refreshTerminalStatus() {
+    // Fetch real-time status from backend for all terminals
+    console.log("Fetching terminal status from backend...");
+    try {
+      const response = await fetch(
+        `/api/verticals/${verticalType}/terminal-status`
+      );
+      if (response.ok) {
+        const statusData = await response.json();
+        console.log("Terminal status data received:", statusData);
+
+        // Update the status map with real data
+        if (statusData && statusData.terminals) {
+          Object.keys(statusData.terminals).forEach((terminalId) => {
+            const status = statusData.terminals[terminalId];
+            terminalStatusMap[terminalId] = status.status || "stopped";
+            terminalStatusMap[terminalId + "_last"] =
+              status.last_transaction || "Never";
+          });
+          console.log("Updated terminalStatusMap:", terminalStatusMap);
+        }
+      } else {
+        console.warn("Failed to fetch terminal status:", response.status);
+      }
+    } catch (error) {
+      console.warn("Could not fetch terminal status:", error);
+    }
+
+    // Reload the controls to reflect updated status
+    loadTerminalControls();
+  }
+
+  async function startTerminalTransactions(terminalId, silent = false) {
+    console.log(
+      `startTerminalTransactions called for: ${terminalId}, silent: ${silent}`
+    );
+
+    try {
+      const url = `/api/verticals/${verticalType}/terminals/${terminalId}/start-transactions`;
+      console.log(`Fetching: ${url}`);
+
+      const response = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+      });
+
+      console.log(`Response status: ${response.status}`);
+
+      if (response.ok) {
+        const result = await response.json();
+        console.log(`Start result:`, result);
+
+        // Update UI status
+        terminalStatusMap[terminalId] = "running";
+        const statusElement = document.getElementById(`status_${terminalId}`);
+        if (statusElement) {
+          statusElement.innerHTML =
+            '<span class="badge bg-success"><i class="bi bi-broadcast"></i> Running</span>';
+          console.log(`Updated status badge for ${terminalId}`);
+        } else {
+          console.warn(`Status element not found for ${terminalId}`);
+        }
+
+        // Update buttons
+        const startBtn = document.getElementById(`start_btn_${terminalId}`);
+        const stopBtn = document.getElementById(`stop_btn_${terminalId}`);
+        if (startBtn) {
+          startBtn.disabled = true;
+          console.log(`Disabled start button for ${terminalId}`);
+        }
+        if (stopBtn) {
+          stopBtn.disabled = false;
+          console.log(`Enabled stop button for ${terminalId}`);
+        }
+
+        // Update last transaction time
+        const lastTxElement = document.getElementById(
+          `last_transaction_${terminalId}`
+        );
+        if (lastTxElement) {
+          lastTxElement.textContent = "Just started";
+          console.log(`Updated last transaction time for ${terminalId}`);
+        }
+
+        if (!silent) {
+          showNotification(
+            `Started transactions for <strong>${terminalId}</strong><br>Frequency: <strong>${result.frequency_seconds} seconds</strong>`,
+            "success",
+            "✓ Terminal Started"
+          );
+        }
+
+        return result;
+      } else {
+        const errorText = await response.text();
+        console.error(`Server error: ${response.status} - ${errorText}`);
+        throw new Error(`Server returned ${response.status}: ${errorText}`);
+      }
+    } catch (error) {
+      console.error("Error starting terminal transactions:", error);
+      if (!silent) {
+        showNotification(
+          `Failed to start <strong>${terminalId}</strong><br>Error: ${error.message}`,
+          "error",
+          "✗ Start Failed"
+        );
+      }
+      throw error;
+    }
+  }
+
+  async function stopTerminalTransactions(terminalId, silent = false) {
+    try {
+      const response = await fetch(
+        `/api/verticals/${verticalType}/terminals/${terminalId}/stop-transactions`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+        }
+      );
+
+      if (response.ok) {
+        // Update UI status
+        terminalStatusMap[terminalId] = "stopped";
+        const statusElement = document.getElementById(`status_${terminalId}`);
+        if (statusElement) {
+          statusElement.innerHTML =
+            '<span class="badge bg-secondary"><i class="bi bi-stop-fill"></i> Stopped</span>';
+        }
+
+        // Update buttons
+        const startBtn = document.getElementById(`start_btn_${terminalId}`);
+        const stopBtn = document.getElementById(`stop_btn_${terminalId}`);
+        if (startBtn) startBtn.disabled = false;
+        if (stopBtn) stopBtn.disabled = true;
+
+        if (!silent) {
+          showNotification(
+            `Stopped transactions for <strong>${terminalId}</strong>`,
+            "success",
+            "✓ Terminal Stopped"
+          );
+        }
+      } else {
+        throw new Error("Failed to stop transactions");
+      }
+    } catch (error) {
+      console.error("Error stopping terminal transactions:", error);
+      if (!silent) {
+        showNotification(
+          `Failed to stop <strong>${terminalId}</strong><br>Error: ${error.message}`,
+          "error",
+          "✗ Stop Failed"
+        );
+      }
+      throw error;
+    }
+  }
+
+  // Bad Actors Functions
+  let currentBadActorId = null;
+  let badActorsData = [];
+
+  function loadBadActorsData(data) {
+    if (!data) return;
+
+    document.getElementById("badActorsEnabled").checked = data.enabled || false;
+    badActorsData = data.profiles || [];
+    renderBadActorsList();
+  }
+
+  function renderBadActorsList() {
+    const container = document.getElementById("badActorsList");
+
+    if (badActorsData.length === 0) {
+      container.innerHTML = `
+        <div class="text-center py-4">
+          <i class="bi bi-shield-check display-4 text-muted"></i>
+          <p class="text-muted mt-2">No bad actors configured. Click "New Bad Actor" to create one.</p>
+        </div>
+      `;
+      return;
+    }
+
+    let html = "";
+    badActorsData.forEach((actor) => {
+      const statusBadge = actor.active
+        ? '<span class="badge bg-danger">Active</span>'
+        : '<span class="badge bg-secondary">Inactive</span>';
+
+      const typeBadge =
+        actor.type === "employee"
+          ? '<span class="badge bg-warning">Employee</span>'
+          : '<span class="badge bg-info">Customer</span>';
+
+      html += `
+        <div class="card mb-3">
+          <div class="card-body">
+            <div class="row align-items-center">
+              <div class="col-md-6">
+                <h6 class="mb-1">${actor.name}</h6>
+                <p class="text-muted small mb-1">${actor.description}</p>
+                <div class="d-flex gap-2">
+                  ${typeBadge}
+                  ${statusBadge}
+                  <span class="badge bg-light text-dark">${
+                    actor.detection_difficulty
+                  }</span>
+                </div>
+              </div>
+              <div class="col-md-3">
+                <small class="text-muted">Frequency:</small><br>
+                <span class="fw-bold">${
+                  actor.behavior_patterns?.frequency || "N/A"
+                }</span>
+              </div>
+              <div class="col-md-3 text-end">
+                <div class="btn-group">
+                  <button class="btn btn-outline-primary btn-sm" onclick="editBadActor('${
+                    actor.id
+                  }')">
+                    <i class="bi bi-pencil"></i> Edit
+                  </button>
+                  <button class="btn btn-outline-${
+                    actor.active ? "warning" : "success"
+                  } btn-sm" onclick="toggleBadActor('${actor.id}')">
+                    <i class="bi bi-${actor.active ? "pause" : "play"}"></i> ${
+        actor.active ? "Deactivate" : "Activate"
+      }
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    });
+
+    container.innerHTML = html;
+  }
+
+  function createNewBadActor() {
+    currentBadActorId = null;
+    document.getElementById("badActorForm").reset();
+    document.getElementById("deleteBadActor").style.display = "none";
+
+    // Populate terminals dropdown
+    populateTerminalOptions();
+
+    const modal = new bootstrap.Modal(document.getElementById("badActorModal"));
+    modal.show();
+  }
+
+  function editBadActor(actorId) {
+    currentBadActorId = actorId;
+    const actor = badActorsData.find((a) => a.id === actorId);
+    if (!actor) return;
+
+    // Populate form with actor data
+    document.getElementById("badActorName").value = actor.name;
+    document.getElementById("badActorType").value = actor.type;
+    document.getElementById("detectionDifficulty").value =
+      actor.detection_difficulty;
+    document.getElementById("badActorDescription").value = actor.description;
+
+    // Populate behavior patterns
+    if (actor.behavior_patterns) {
+      document.getElementById("behaviorFrequency").value =
+        actor.behavior_patterns.frequency;
+
+      // Set triggers
+      const triggerSelect = document.getElementById("behaviorTriggers");
+      Array.from(triggerSelect.options).forEach((option) => {
+        option.selected = actor.behavior_patterns.triggers?.includes(
+          option.value
+        );
+      });
+    }
+
+    // Populate malicious behaviors
+    if (actor.behavior_patterns?.transaction_modifications) {
+      const mods = actor.behavior_patterns.transaction_modifications;
+
+      if (mods.apply_unauthorized_discounts) {
+        document.getElementById("enableDiscountAbuse").checked =
+          mods.apply_unauthorized_discounts.enabled;
+        document.getElementById("discountRangeMin").value =
+          mods.apply_unauthorized_discounts.discount_range?.[0] || 50;
+        document.getElementById("discountRangeMax").value =
+          mods.apply_unauthorized_discounts.discount_range?.[1] || 90;
+      }
+
+      if (mods.void_transactions) {
+        document.getElementById("enableVoidFraud").checked =
+          mods.void_transactions.enabled;
+        document.getElementById("voidFrequency").value =
+          mods.void_transactions.frequency;
+      }
+
+      if (mods.cash_handling) {
+        document.getElementById("enableCashFraud").checked =
+          mods.cash_handling.enabled;
+        document.getElementById("shortageAmounts").value =
+          mods.cash_handling.shortage_amounts?.join(",") || "10,25,50";
+      }
+    }
+
+    // Populate schedule
+    if (actor.schedule) {
+      // Days of week
+      const days = actor.schedule.days_of_week || [];
+      [
+        "monday",
+        "tuesday",
+        "wednesday",
+        "thursday",
+        "friday",
+        "saturday",
+        "sunday",
+      ].forEach((day) => {
+        document.getElementById(day).checked = days.includes(day);
+      });
+
+      // Time ranges
+      const timeRangesList = document.getElementById("timeRangesList");
+      timeRangesList.innerHTML = "";
+      (actor.schedule.time_ranges || []).forEach((range) => {
+        addTimeRange(range[0], range[1]);
+      });
+    }
+
+    populateTerminalOptions();
+
+    // Set assigned terminals
+    if (actor.assigned_terminals) {
+      const terminalSelect = document.getElementById("assignedTerminals");
+      Array.from(terminalSelect.options).forEach((option) => {
+        option.selected = actor.assigned_terminals.includes(option.value);
+      });
+    }
+
+    // Set assigned employees
+    if (actor.assigned_employees) {
+      document.getElementById("assignedEmployees").value =
+        actor.assigned_employees.join(",");
+    }
+
+    document.getElementById("deleteBadActor").style.display = "inline-block";
+
+    const modal = new bootstrap.Modal(document.getElementById("badActorModal"));
+    modal.show();
+  }
+
+  function populateTerminalOptions() {
+    const select = document.getElementById("assignedTerminals");
+    select.innerHTML = "";
+
+    if (currentConfig?.sites) {
+      currentConfig.sites.forEach((site) => {
+        site.terminals?.forEach((terminal) => {
+          const option = document.createElement("option");
+          option.value = terminal.terminal_id;
+          option.textContent = `${terminal.terminal_id} - ${terminal.terminal_name} (${site.site_name})`;
+          select.appendChild(option);
+        });
+      });
+    }
+  }
+
+  function addTimeRange(startTime = "", endTime = "") {
+    const container = document.getElementById("timeRangesList");
+    const div = document.createElement("div");
+    div.className = "input-group mb-2";
+    div.innerHTML = `
+      <input type="time" class="form-control" value="${startTime}">
+      <span class="input-group-text">to</span>
+      <input type="time" class="form-control" value="${endTime}">
+      <button class="btn btn-outline-danger" type="button" onclick="removeTimeRange(this)">
+        <i class="bi bi-trash"></i>
+      </button>
+    `;
+    container.appendChild(div);
+  }
+
+  function removeTimeRange(button) {
+    button.closest(".input-group").remove();
+  }
+
+  function toggleBadActor(actorId) {
+    const actor = badActorsData.find((a) => a.id === actorId);
+    if (actor) {
+      actor.active = !actor.active;
+      renderBadActorsList();
+      // Auto-save the config
+      saveBadActorsData();
+      saveConfigToServer();
+    }
+  }
+
+  function saveBadActor() {
+    const formData = {
+      id: currentBadActorId || "bad_actor_" + Date.now(),
+      name: document.getElementById("badActorName").value,
+      type: document.getElementById("badActorType").value,
+      active: false,
+      description: document.getElementById("badActorDescription").value,
+      detection_difficulty: document.getElementById("detectionDifficulty")
+        .value,
+      behavior_patterns: {
+        frequency: document.getElementById("behaviorFrequency").value,
+        triggers: Array.from(
+          document.getElementById("behaviorTriggers").selectedOptions
+        ).map((o) => o.value),
+        transaction_modifications: {
+          apply_unauthorized_discounts: {
+            enabled: document.getElementById("enableDiscountAbuse").checked,
+            discount_range: [
+              parseInt(document.getElementById("discountRangeMin").value),
+              parseInt(document.getElementById("discountRangeMax").value),
+            ],
+            target_items: Array.from(
+              document.getElementById("targetItems").selectedOptions
+            ).map((o) => o.value),
+          },
+          void_transactions: {
+            enabled: document.getElementById("enableVoidFraud").checked,
+            frequency: document.getElementById("voidFrequency").value,
+          },
+          cash_handling: {
+            enabled: document.getElementById("enableCashFraud").checked,
+            shortage_amounts: document
+              .getElementById("shortageAmounts")
+              .value.split(",")
+              .map((n) => parseInt(n.trim()))
+              .filter((n) => !isNaN(n)),
+          },
+        },
+      },
+      assigned_terminals: Array.from(
+        document.getElementById("assignedTerminals").selectedOptions
+      ).map((o) => o.value),
+      assigned_employees: document
+        .getElementById("assignedEmployees")
+        .value.split(",")
+        .map((s) => s.trim())
+        .filter((s) => s),
+      schedule: {
+        days_of_week: [
+          "monday",
+          "tuesday",
+          "wednesday",
+          "thursday",
+          "friday",
+          "saturday",
+          "sunday",
+        ].filter((day) => document.getElementById(day).checked),
+        time_ranges: Array.from(
+          document.getElementById("timeRangesList").children
+        )
+          .map((div) => {
+            const inputs = div.querySelectorAll('input[type="time"]');
+            return [inputs[0].value, inputs[1].value];
+          })
+          .filter((range) => range[0] && range[1]),
+      },
+    };
+
+    if (currentBadActorId) {
+      // Update existing
+      const index = badActorsData.findIndex((a) => a.id === currentBadActorId);
+      if (index !== -1) {
+        badActorsData[index] = formData;
+      }
+    } else {
+      // Add new
+      badActorsData.push(formData);
+    }
+
+    renderBadActorsList();
+    saveBadActorsData();
+
+    const modal = bootstrap.Modal.getInstance(
+      document.getElementById("badActorModal")
+    );
+    modal.hide();
+  }
+
+  async function deleteBadActor() {
+    if (!currentBadActorId) return;
+
+    const confirmed = await confirmToast(
+      "Are you sure you want to delete this bad actor? This action cannot be undone.",
+      "Delete Bad Actor"
+    );
+
+    if (confirmed) {
+      badActorsData = badActorsData.filter((a) => a.id !== currentBadActorId);
+      renderBadActorsList();
+      saveBadActorsData();
+
+      const modal = bootstrap.Modal.getInstance(
+        document.getElementById("badActorModal")
+      );
+      modal.hide();
+
+      showToast("Bad actor deleted successfully", "success", "✓ Deleted");
+    }
+  }
+
+  function saveBadActorsData() {
+    if (!currentConfig) currentConfig = {};
+    if (!currentConfig.bad_actors) currentConfig.bad_actors = {};
+
+    currentConfig.bad_actors.enabled =
+      document.getElementById("badActorsEnabled").checked;
+    currentConfig.bad_actors.profiles = badActorsData;
+    currentConfig.bad_actors.global_settings = {
+      detection_alerts: true,
+      audit_logging: true,
+      escalation_thresholds: {
+        single_transaction: 500,
+        daily_total: 2000,
+        weekly_pattern: 5000,
+      },
+    };
+  }
+
+  // Enhanced save function to include transaction control and bad actors
+  const originalSaveConfigToServer = saveConfigToServer;
+  saveConfigToServer = async function () {
+    saveTransactionControlData();
+    saveBadActorsData();
+    return originalSaveConfigToServer();
+  };
+</script>
+
+{% endblock %}

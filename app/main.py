@@ -9,6 +9,7 @@ from fastapi.staticfiles import StaticFiles
 from jinja2 import Environment, FileSystemLoader
 
 from app.utils.settings import settings, CONFIG_PATH, reload_settings_from_disk
+from app.utils.database import init_db, close_db
 # ✅ include API routers
 from app.routers import config as cfg_router
 from app.routers import catalog as catalog_router
@@ -18,6 +19,12 @@ from app.routers import debug as debug_router
 from app.routers import live as live_router  # if present in your tree
 from app.routers import rtsp as rtsp_router
 from app.routers import automation as automation_router
+from app.routers import verticals as verticals_router
+from app.routers import vertical_feeds as vertical_feeds_router
+from app.routers import vertical_control as vertical_control_router
+from app.routers import users as users_router
+from app.routers import profiles as profiles_router
+from app.routers import auth as auth_router
 
 # ---------------- Jinja ----------------
 def get_app_base_path():
@@ -49,6 +56,74 @@ def _effective_cfg() -> dict:
 # ---------------- App ----------------
 app = FastAPI(title="POS-Sim-UI")
 
+# ---------------- Authentication Middleware ----------------
+from fastapi.responses import RedirectResponse
+from starlette.middleware.base import BaseHTTPMiddleware
+
+class AuthenticationMiddleware(BaseHTTPMiddleware):
+    """
+    Middleware to check authentication on all requests
+    Redirects to /login if not authenticated
+    """
+    async def dispatch(self, request: Request, call_next):
+        # Define public routes that don't require authentication
+        public_routes = [
+            "/login",
+            "/api/auth/login",
+            "/api/auth/logout",
+            "/static",
+            "/robots.txt",
+        ]
+        
+        # Check if the request path is public
+        path = request.url.path
+        is_public = any(path.startswith(route) for route in public_routes)
+        
+        if is_public:
+            # Allow public routes
+            response = await call_next(request)
+            return response
+        
+        # Check for authentication token
+        token = request.cookies.get("access_token")
+        
+        if not token:
+            # Not authenticated - redirect to login for HTML pages
+            if path.startswith("/api/"):
+                # Return 401 for API routes
+                from fastapi.responses import JSONResponse
+                return JSONResponse(
+                    status_code=401,
+                    content={"detail": "Not authenticated"}
+                )
+            else:
+                # Redirect to login for HTML pages
+                return RedirectResponse(url="/login", status_code=302)
+        
+        # Verify token
+        from app.utils.auth import decode_token
+        payload = decode_token(token)
+        
+        if not payload:
+            # Invalid or expired token - redirect to login
+            if path.startswith("/api/"):
+                from fastapi.responses import JSONResponse
+                return JSONResponse(
+                    status_code=401,
+                    content={"detail": "Invalid or expired token"}
+                )
+            else:
+                response = RedirectResponse(url="/login", status_code=302)
+                response.delete_cookie("access_token")
+                return response
+        
+        # Token is valid, proceed with request
+        response = await call_next(request)
+        return response
+
+# Add authentication middleware
+app.add_middleware(AuthenticationMiddleware)
+
 # static
 app.mount("/static", StaticFiles(directory=os.path.join(get_app_base_path(), "app/static")), name="static")
 
@@ -64,11 +139,24 @@ except Exception:
     pass
 app.include_router(rtsp_router.router)
 app.include_router(automation_router.router)
+app.include_router(verticals_router.router)
+app.include_router(vertical_feeds_router.router)
+app.include_router(vertical_control_router.router)
+app.include_router(users_router.router)
+app.include_router(profiles_router.router)
+app.include_router(auth_router.router)
 
 # ---------------- Pages ----------------
+# Login page (no authentication required)
+@app.get("/login")
+def login_page(request: Request):
+    return HTMLResponse(Path(os.path.join(get_app_base_path(), "app/templates/login.html")).read_text())
+
 @app.get("/")
 def index_page(request: Request):
-    return render("pages/index.html", page="index", cfg=_effective_cfg())
+    # Redirect to Multi-Vertical Management as the new default page
+    from fastapi.responses import RedirectResponse
+    return RedirectResponse(url="/multi-vertical-management", status_code=302)
 
 @app.get("/send")
 def send_page(request: Request):
@@ -90,12 +178,43 @@ def history_page(request: Request):
 def debug_page(request: Request):
     return render("pages/debug.html", page="debug", cfg=_effective_cfg())
 
+@app.get("/debug2")
+def debug2_page(request: Request):
+    return render("pages/debug2.html", page="debug2", cfg=_effective_cfg())
+
+# Debug 2 - V2 Sidebar Layout Version
+@app.get("/debug2-v2")
+def debug2_v2_page(request: Request):
+    return render("pages/debug2_v2.html", page="debug2-v2", cfg=_effective_cfg())
+
+@app.get("/ux-testing")
+def ux_testing_page(request: Request):
+    return render("pages/ux_testing.html", page="ux-testing", cfg=_effective_cfg())
+
+# Archive routes for v1 and v3 designs
+@app.get("/ux-testing-v1")
+def ux_testing_v1_page(request: Request):
+    return render("archive/ux_testing_v1.html", page="ux-testing-v1", cfg=_effective_cfg())
+
+@app.get("/ux-testing-v3")
+def ux_testing_v3_page(request: Request):
+    return render("archive/ux_testing_v3.html", page="ux-testing-v3", cfg=_effective_cfg())
+
+# Example page demonstrating sidebar layout v2 system
+@app.get("/example")
+def example_page(request: Request):
+    return render("pages/example_page.html", page="example", cfg=_effective_cfg())
+
 
 # ✅ add dashboard page (your template exists in the repo)
 @app.get("/dashboard")
 def dashboard_page(request: Request):
     return render("pages/dashboard.html", page="dashboard", cfg=_effective_cfg())
 
+# User Management page (includes Users and Profiles tabs)
+@app.get("/users")
+def users_page(request: Request):
+    return render("pages/users.html", page="users", cfg=_effective_cfg())
 
 # RTSP Stream Manager UI
 @app.get("/rtsp")
@@ -107,6 +226,37 @@ def rtsp_page(request: Request):
 def automation_page(request: Request):
     return render("pages/automation.html", page="automation", cfg=_effective_cfg())
 
+# Multi-Vertical Management UI
+@app.get("/multi-vertical-management")
+def multi_vertical_management_page(request: Request):
+    return render("pages/multi-vertical-management.html", page="multi-vertical-management", cfg=_effective_cfg())
+
+# Legacy verticals route (redirect to new name)
+@app.get("/verticals")
+def verticals_page_redirect(request: Request):
+    return render("pages/multi-vertical-management.html", page="multi-vertical-management", cfg=_effective_cfg())
+
+# Vertical Catalog Editor
+@app.get("/verticals/{vertical_type}/catalog")
+def vertical_catalog_editor(request: Request, vertical_type: str):
+    return render("pages/catalog-editor.html", page="catalog-editor", vertical_type=vertical_type, cfg=_effective_cfg())
+
+# Vertical Configuration Editor
+@app.get("/verticals/{vertical_type}/edit")
+def vertical_config_editor(request: Request, vertical_type: str):
+    return render("pages/vertical-config-editor.html", page="vertical-config-editor", vertical_type=vertical_type, cfg=_effective_cfg())
+
+# Legacy/alternate route for the vertical configuration editor
+# Some docs and links may still point to /vertical-config-editor/{vertical_type}
+@app.get("/vertical-config-editor/{vertical_type}")
+def vertical_config_editor_legacy(request: Request, vertical_type: str):
+    return render("pages/vertical-config-editor.html", page="vertical-config-editor", vertical_type=vertical_type, cfg=_effective_cfg())
+
+# Vertical Control Center - Advanced Stream & Transaction Management
+@app.get("/vertical-control")
+def vertical_control_center(request: Request):
+    return render("pages/vertical_control.html", page="vertical-control", cfg=_effective_cfg())
+
 # (optional) quiet the robots 404 noise
 @app.get("/robots.txt")
 def robots():
@@ -116,6 +266,7 @@ def robots():
 # ---------------- Startup ----------------
 from app.services.automation.scheduler import scheduler
 from app.services.automation.random_transaction import send_random_transaction
+from app.services.automation.transaction_coordinator import start_transaction_automation
 from app.services.automation.stream_coordinator import start_stream_automation
 import asyncio
 
@@ -138,11 +289,13 @@ def schedule_single_task(task):
         try:
             if task.type == 'transaction':
                 cfg = task.config
-                await send_random_transaction(
+                await start_transaction_automation(
                     cfg.get('terminals', []),
                     cfg.get('min_items', 1),
                     cfg.get('max_items', 5),
-                    cfg.get('products', [])
+                    cfg.get('products', []),
+                    cfg.get('duration_sec'),
+                    cfg.get('vertical_type')  # Pass vertical type
                 )
                 print(f"Transaction task {task.id} completed successfully")
             elif task.type == 'stream':
@@ -266,6 +419,17 @@ def reschedule_all_tasks():
 
 @app.on_event("startup")
 async def on_startup():
+    # Initialize database
+    await init_db()
+    print("✅ Database initialized")
+    
+    # Load settings and start scheduler
     reload_settings_from_disk()
     scheduler.start()
     schedule_automation_tasks()
+
+@app.on_event("shutdown")
+async def on_shutdown():
+    # Close database connections
+    await close_db()
+    print("✅ Database connections closed")

@@ -1,0 +1,230 @@
+{
+  "vertical_type": "qsr",
+  "chain_name": "FastBurger",
+  "base_rtsp_port": 8554,
+  "sites": [
+    {
+      "site_id": "FB001",
+      "site_name": "Downtown Location",
+      "address": "123 Main St, Downtown",
+      "terminals": [
+        {
+          "terminal_id": "FB001_Register1",
+          "terminal_name": "Drive-Thru Register",
+          "camera_id": "cam_fb001_reg1",
+          "rtsp_url": "rtsp://127.0.0.1:8554/qsr/fb001_reg1",
+          "rtsp_port": 8554,
+          "operator_id": "001",
+          "operator_name": "John Smith",
+          "terminal_type": "Register",
+          "video_file": "BK12355-POS-1-BK12355-20250911.100112-20250911.100205.mp4"
+        },
+        {
+          "terminal_id": "FB001_Register2",
+          "terminal_name": "Counter Register",
+          "camera_id": "cam_fb001_reg2",
+          "rtsp_url": "rtsp://127.0.0.1:8554/qsr/fb001_reg2",
+          "rtsp_port": 8554,
+          "operator_id": "002",
+          "operator_name": "Jane Doe",
+          "terminal_type": "Register",
+          "video_file": "BK12355-POS-1-BK12355-20250911.100112-20250911.100205.mp4"
+        }
+      ],
+      "timezone": "America/New_York",
+      "terminal_naming_template": "Register"
+    },
+    {
+      "site_id": "FB002",
+      "site_name": "Mall Food Court",
+      "address": "456 Mall Rd, Shopping Center",
+      "terminals": [
+        {
+          "terminal_id": "FB002_Register1",
+          "terminal_name": "Food Court Register 1",
+          "camera_id": "cam_fb002_reg1",
+          "rtsp_url": "rtsp://127.0.0.1:8554/qsr/fb002_reg1",
+          "rtsp_port": 8554,
+          "operator_id": "003",
+          "operator_name": "Mike Johnson",
+          "terminal_type": "Register",
+          "video_file": "BK12355-POS-1-BK12355-20250911.100112-20250911.100205.mp4"
+        },
+        {
+          "terminal_id": "FB002_Register2",
+          "terminal_name": "Food Court Register 2",
+          "camera_id": "cam_fb002_reg2",
+          "rtsp_url": "rtsp://127.0.0.1:8554/qsr/fb002_reg2",
+          "rtsp_port": 8554,
+          "operator_id": "004",
+          "operator_name": "Sarah Wilson",
+          "terminal_type": "Register",
+          "video_file": "BK12355-POS-1-BK12355-20250911.100112-20250911.100205.mp4"
+        }
+      ],
+      "timezone": "America/New_York",
+      "terminal_naming_template": "Register"
+    }
+  ],
+  "transaction_patterns": {
+    "combo_meal": 0.6,
+    "a_la_carte": 0.25,
+    "drinks_only": 0.1,
+    "dessert_add_on": 0.05
+  },
+  "payment_methods": [
+    "cash",
+    "credit_card",
+    "debit_card",
+    "mobile_pay"
+  ],
+  "item_categories": [
+    "burgers",
+    "sides",
+    "drinks",
+    "desserts",
+    "combos"
+  ],
+  "average_transaction_value": 12.5,
+  "peak_hours": [
+    [
+      11,
+      13
+    ],
+    [
+      17,
+      19
+    ]
+  ],
+  "customer_flow_multiplier": 1.2,
+  "supports_returns": true,
+  "supports_exchanges": true,
+  "supports_employee_discount": true,
+  "employee_discount_percent": 20,
+  "supports_loyalty": true,
+  "automation_settings": {
+    "transaction_frequency_seconds": 360,
+    "video_file": "WEN0267-POS 1 & 2-WEN0267-20250911.080818-20250911.080911.mp4",
+    "fallback_video": "131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037.mp4",
+    "min_items_per_transaction": 2,
+    "max_items_per_transaction": 8,
+    "peak_hours": [
+      11,
+      12,
+      13,
+      17,
+      18,
+      19
+    ],
+    "peak_frequency_multiplier": 1
+  },
+  "qsr_transaction_types": {
+    "dine_in": {
+      "enabled": true,
+      "requires_table_number": true,
+      "average_wait_time": "15-20 minutes",
+      "supports_order_modifications": true
+    },
+    "takeout": {
+      "enabled": true,
+      "requires_customer_name": true,
+      "estimated_ready_time": "10-15 minutes",
+      "supports_preorder": true
+    },
+    "delivery": {
+      "enabled": true,
+      "requires_address": true,
+      "delivery_fee": 2.99,
+      "minimum_order": 15,
+      "delivery_radius": "5 miles",
+      "estimated_delivery_time": "30-45 minutes"
+    },
+    "drive_thru": {
+      "enabled": true,
+      "supports_mobile_order_pickup": true,
+      "average_service_time": "3-5 minutes",
+      "lane_capacity": 8
+    }
+  },
+  "transaction_control": {
+    "enabled": true,
+    "destination": {
+      "host": "192.168.1.53",
+      "port": 1005,
+      "protocol": "TCP",
+      "format": "TEXT",
+      "endpoint": "/api/transactions"
+    },
+    "frequency": {
+      "base_seconds": 60,
+      "peak_multiplier": 1.8,
+      "randomization": 0.2
+    },
+    "data_payload": {
+      "include_customer_data": true,
+      "include_employee_data": true,
+      "include_item_details": true,
+      "include_payment_method": true,
+      "include_timestamps": true,
+      "include_location_data": true,
+      "custom_fields": {}
+    },
+    "simulation_modes": {
+      "normal_operations": true,
+      "high_volume": false,
+      "system_stress": false
+    },
+    "terminal_control": {
+      "FB001_Register1": {
+        "enabled": true,
+        "frequency_override": null,
+        "schedule": {
+          "start_time": "09:00",
+          "end_time": "17:00"
+        }
+      },
+      "FB001_Register2": {
+        "enabled": true,
+        "frequency_override": null,
+        "schedule": {
+          "start_time": "09:00",
+          "end_time": "17:00"
+        }
+      },
+      "FB002_Register1": {
+        "enabled": true,
+        "frequency_override": null,
+        "schedule": {
+          "start_time": "09:00",
+          "end_time": "17:00"
+        }
+      },
+      "FB002_Register2": {
+        "enabled": true,
+        "frequency_override": null,
+        "schedule": {
+          "start_time": "09:00",
+          "end_time": "17:00"
+        }
+      }
+    }
+  },
+  "target_host": "192.168.1.53",
+  "target_port": 1005,
+  "target_proto": "TCP",
+  "message_format": "TEXT",
+  "line_timestamp": "EPOCH",
+  "bad_actors": {
+    "enabled": false,
+    "profiles": [],
+    "global_settings": {
+      "detection_alerts": true,
+      "audit_logging": true,
+      "escalation_thresholds": {
+        "single_transaction": 500,
+        "daily_total": 2000,
+        "weekly_pattern": 5000
+      }
+    }
+  }
+}

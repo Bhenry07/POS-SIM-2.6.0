@@ -1,17 +1,6 @@
-# Check execution policy
-param([switch]$Bypass)
-
-if (-not $Bypass) {
-    # Re-run the script with bypass if not already doing so
-    try {
-        PowerShell -ExecutionPolicy Bypass -File $MyInvocation.MyCommand.Path -Bypass
-        exit $LASTEXITCODE
-    }
-    catch {
-        Write-Host "Error: Failed to bypass execution policy. Try running PowerShell as Administrator and use:"
-        Write-Host "Set-ExecutionPolicy RemoteSigned"
-        exit 1
-    }
+# Simple execution policy bypass
+if ($PSVersionTable.PSVersion.Major -ge 3) {
+    Set-ExecutionPolicy -ExecutionPolicy Bypass -Scope Process -Force -ErrorAction SilentlyContinue
 }
 
 Write-Host "Stopping POS-Sim-UI services..." -ForegroundColor Yellow
@@ -98,9 +87,16 @@ Write-Host "`n=== Stopping Application Processes ===" -ForegroundColor Yellow
 # Stop POS-Trigger-Monitor executables
 Stop-ProcessSafely -ProcessName "POS-Trigger-Monitor" -DisplayName "POS-Trigger-Monitor"
 
-# Stop MediaMTX processes
+# Stop MediaMTX processes (both single and multi-instance)
 Stop-ProcessSafely -ProcessName "mediamtx" -DisplayName "MediaMTX RTSP Server"
 Stop-ProcessSafely -ProcessName "MediaMTX" -DisplayName "MediaMTX RTSP Server"
+
+# Also use the multi-port MediaMTX stop script if available
+$mediamtxStopScript = "$PSScriptRoot\scripts\stop_mediamtx_multi.ps1"
+if (Test-Path $mediamtxStopScript) {
+    Write-Host "Running multi-port MediaMTX stop script..." -ForegroundColor Cyan
+    & $mediamtxStopScript
+}
 
 
 # Aggressively kill all ffmpeg processes, including those run by PowerShell

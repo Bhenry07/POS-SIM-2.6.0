@@ -1,0 +1,56 @@
+<!-- Main Navigation -->
+<div class="nav-section">
+  <div class="nav-section-title">Main</div>
+  <a href="/dashboard" class="nav-item" data-page="dashboard">
+    <i class="bi bi-speedometer2"></i>
+    <span>Dashboard</span>
+  </a>
+  <a
+    href="/multi-vertical-management"
+    class="nav-item"
+    data-page="multi-vertical-management"
+  >
+    <i class="bi bi-building"></i>
+    <span>Multi-Vertical Management</span>
+  </a>
+  <a href="/users" class="nav-item" data-page="users">
+    <i class="bi bi-people-fill"></i>
+    <span>User Management</span>
+  </a>
+  <a href="/debug" class="nav-item" data-page="debug">
+    <i class="bi bi-bug-fill"></i>
+    <span>Debug</span>
+  </a>
+  <a href="/settings" class="nav-item" data-page="settings">
+    <i class="bi bi-gear-fill"></i>
+    <span>Settings</span>
+  </a>
+</div>
+
+<!-- Legacy - Only visible with legacy_access permission -->
+<div class="nav-section" id="legacy-section" style="display: none">
+  <div class="nav-section-title">Legacy</div>
+  <a href="/automation" class="nav-item" data-page="automation">
+    <i class="bi bi-lightning-charge-fill"></i>
+    <span>Workflows</span>
+  </a>
+  <a href="/rtsp" class="nav-item" data-page="rtsp">
+    <i class="bi bi-camera-video-fill"></i>
+    <span>RTSP Streams</span>
+  </a>
+</div>
+
+<script>
+  // Auto-highlight active navigation item
+  document.addEventListener("DOMContentLoaded", () => {
+    const currentPath = window.location.pathname;
+    const navItems = document.querySelectorAll(".nav-item");
+
+    navItems.forEach((item) => {
+      const itemPath = new URL(item.href).pathname;
+      if (itemPath === currentPath) {
+        item.classList.add("active");
+      }
+    });
+  });
+</script>

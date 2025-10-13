@@ -1,0 +1,970 @@
+{% extends "layouts/sidebar_layout.html" %}
+
+{% block title %}Multi-Vertical Management - POS Console{% endblock %}
+
+{% block page_icon %}<i class="bi bi-building"></i>{% endblock %}
+
+{% block page_title %}Multi-Vertical Management{% endblock %}
+
+{% block top_actions %}
+  <button class="action-btn" onclick="location.reload()">
+    <i class="bi bi-arrow-clockwise"></i>
+    Refresh
+  </button>
+  <button class="action-btn primary" onclick="showCreateVerticalModal()">
+    <i class="bi bi-plus-circle"></i>
+    Create Vertical
+  </button>
+{% endblock %}
+
+{% block content %}
+
+{% block page_styles %}
+  <style>
+    /* Multi-Vertical Management Page Styles */
+  .verticals-hero {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+    padding: 3rem 2rem;
+    border-radius: 20px;
+    margin-bottom: 2rem;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 8px 32px rgba(102, 126, 234, 0.3);
+  }
+
+  .verticals-hero::before {
+    content: "";
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: repeating-linear-gradient(
+      45deg,
+      transparent,
+      transparent 10px,
+      rgba(255, 255, 255, 0.03) 10px,
+      rgba(255, 255, 255, 0.03) 20px
+    );
+    animation: slide 20s linear infinite;
+  }
+
+  @keyframes slide {
+    0% {
+      transform: translate(0, 0);
+    }
+    100% {
+      transform: translate(50px, 50px);
+    }
+  }
+
+  .verticals-hero-content {
+    position: relative;
+    z-index: 1;
+    color: white;
+  }
+
+  .verticals-hero h1 {
+    font-size: 2.5rem;
+    font-weight: 800;
+    margin-bottom: 0.5rem;
+    text-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    background: none;
+    -webkit-text-fill-color: white;
+  }
+
+  .verticals-hero p {
+    font-size: 1.1rem;
+    opacity: 0.95;
+    margin: 0;
+  }
+
+  .action-buttons {
+    display: flex;
+    gap: 1rem;
+    margin-top: 1.5rem;
+    flex-wrap: wrap;
+  }
+
+  .vertical-card {
+    background: rgba(255, 255, 255, 0.03);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 16px;
+    padding: 0;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+  }
+
+  .vertical-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+    border-color: rgba(102, 126, 234, 0.3);
+  }
+
+  .vertical-card-header {
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.15), rgba(118, 75, 162, 0.15));
+    padding: 1.25rem 1.5rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .vertical-card-body {
+    padding: 1.5rem;
+  }
+
+  .vertical-type-badge {
+    display: inline-block;
+    padding: 0.4rem 0.8rem;
+    border-radius: 8px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .badge-banking {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+  }
+  .badge-qsr {
+    background: linear-gradient(135deg, #f2994a, #f2c94c);
+    color: #1a2a3a;
+  }
+  .badge-retail {
+    background: linear-gradient(135deg, #eb3349, #f45c43);
+  }
+
+  .status-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    margin-bottom: 0.75rem;
+  }
+
+  .status-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #6c757d;
+  }
+
+  .status-dot.active {
+    background: #56ab2f;
+    box-shadow: 0 0 10px rgba(86, 171, 47, 0.5);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.5;
+    }
+  }
+
+  /* Split View Layout */
+  .split-view-container {
+    display: flex;
+    gap: 1.5rem;
+    height: calc(100vh - 450px);
+    min-height: 500px;
+    max-height: 700px;
+  }
+
+  .verticals-sidebar {
+    width: 350px;
+    flex-shrink: 0;
+    background: rgba(255, 255, 255, 0.03);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 16px;
+    padding: 1.5rem;
+    overflow-y: auto;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+  }
+
+  .verticals-sidebar h5 {
+    color: #ffffff;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 2px solid rgba(102, 126, 234, 0.3);
+  }
+
+  .vertical-list-item {
+    padding: 1rem;
+    margin-bottom: 0.75rem;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  .vertical-list-item:hover {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(102, 126, 234, 0.3);
+    transform: translateX(4px);
+  }
+
+  .vertical-list-item.active {
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.2), rgba(118, 75, 162, 0.2));
+    border-color: rgba(102, 126, 234, 0.5);
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+  }
+
+  .vertical-list-item .vertical-name {
+    color: #ffffff;
+    font-weight: 600;
+    font-size: 0.95rem;
+    margin-bottom: 0.25rem;
+  }
+
+  .vertical-list-item .vertical-meta {
+    color: rgba(255, 255, 255, 0.6);
+    font-size: 0.75rem;
+    display: flex;
+    gap: 1rem;
+  }
+
+  .vertical-details-panel {
+    flex: 1;
+    background: rgba(255, 255, 255, 0.03);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 16px;
+    padding: 2rem;
+    overflow-y: auto;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+  }
+
+  .vertical-details-panel .empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    color: rgba(255, 255, 255, 0.5);
+  }
+
+  .vertical-details-panel .empty-state i {
+    font-size: 4rem;
+    margin-bottom: 1rem;
+    opacity: 0.3;
+  }
+
+  @media (max-width: 992px) {
+    .split-view-container {
+      flex-direction: column;
+      height: auto;
+    }
+    
+    .verticals-sidebar {
+      width: 100%;
+      max-height: 400px;
+    }
+  }
+
+  .info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+
+  .info-item {
+    text-align: center;
+    padding: 1rem;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .info-label {
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 0.5rem;
+  }
+
+  .info-value {
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 1.25rem;
+  }
+
+  .action-buttons {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .action-buttons .btn {
+    flex: 1;
+    min-width: 100px;
+  }
+
+  /* Stats cards */
+  .debug-section-card {
+    background: rgba(255, 255, 255, 0.03);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 16px;
+    padding: 2rem;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+    transition: all 0.3s ease;
+  }
+
+  .debug-section-card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(102, 126, 234, 0.3);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+  }
+
+  /* Filter buttons */
+  .btn-group .btn-outline-light.active {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    border-color: #667eea;
+  }
+
+  /* Override container background */
+  body {
+    background: #0a0e27;
+  }
+
+  /* Terminal Stream Cards - Clean Modern Design */
+  .terminal-stream-card {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    padding: 0.75rem;
+    text-align: center;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .terminal-stream-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: rgba(108, 117, 125, 0.5);
+    transition: all 0.3s ease;
+  }
+
+  .terminal-stream-card.streaming::before {
+    background: linear-gradient(90deg, #56ab2f, #a8e063);
+    box-shadow: 0 0 10px rgba(86, 171, 47, 0.5);
+  }
+
+  .terminal-stream-card:hover {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(102, 126, 234, 0.3);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  }
+
+  .terminal-stream-card .terminal-id {
+    color: #ffffff;
+    font-size: 0.8rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .terminal-stream-card .terminal-status {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    margin-bottom: 0.5rem;
+    font-size: 0.7rem;
+  }
+
+  .terminal-stream-card .terminal-status .status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #6c757d;
+    transition: all 0.3s ease;
+  }
+
+  .terminal-stream-card .terminal-status .status-dot.active {
+    background: #56ab2f;
+    box-shadow: 0 0 8px rgba(86, 171, 47, 0.6);
+    animation: pulse 2s infinite;
+  }
+
+  .terminal-stream-card .terminal-status .status-text {
+    color: rgba(255, 255, 255, 0.6);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .terminal-stream-card.streaming .terminal-status .status-text {
+    color: #56ab2f;
+  }
+
+  .terminal-stream-card .terminal-actions {
+    display: flex;
+    gap: 0.5rem;
+    justify-content: center;
+  }
+
+  .terminal-stream-card .btn-stream-start,
+  .terminal-stream-card .btn-stream-stop {
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    padding: 0;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    color: rgba(255, 255, 255, 0.4);
+  }
+
+  .terminal-stream-card .btn-stream-start:hover {
+    color: #56ab2f;
+    transform: scale(1.1);
+  }
+
+  .terminal-stream-card .btn-stream-stop:hover {
+    color: #dc3545;
+    transform: scale(1.1);
+  }
+
+  .terminal-stream-card.streaming .btn-stream-start {
+    color: rgba(86, 171, 47, 0.5);
+  }
+
+  .terminal-stream-card.streaming .btn-stream-stop {
+    color: rgba(255, 255, 255, 0.6);
+  }
+
+  /* Adapt cards for sidebar layout */
+  .vertical-card {
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 0;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  }
+
+  body.dark-theme .vertical-card {
+    background: #2a2d35;
+    border-color: rgba(255, 255, 255, 0.1);
+  }
+
+  .vertical-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+    border-color: var(--masitee-blue);
+  }
+
+  .vertical-card-header {
+    background: linear-gradient(135deg, rgba(0, 103, 171, 0.1), rgba(0, 174, 239, 0.1));
+    padding: 1.25rem 1.5rem;
+    border-bottom: 1px solid #e5e7eb;
+  }
+
+  body.dark-theme .vertical-card-header {
+    background: linear-gradient(135deg, rgba(0, 174, 239, 0.15), rgba(0, 103, 171, 0.15));
+    border-bottom-color: rgba(255, 255, 255, 0.1);
+  }
+
+  .vertical-card-body {
+    padding: 1.5rem;
+  }
+
+  .stats-card {
+    background: white;
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    text-align: center;
+  }
+
+  body.dark-theme .stats-card {
+    background: #2a2d35;
+  }
+
+  .stats-card-icon {
+    color: #6b7280;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 0.5rem;
+  }
+
+  body.dark-theme .stats-card-icon {
+    color: rgba(255, 255, 255, 0.7);
+  }
+
+  .stats-card-value {
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--cello-navy);
+  }
+
+  body.dark-theme .stats-card-value {
+    color: rgba(255, 255, 255, 0.87);
+  }
+
+  .stats-card-value.active {
+    color: var(--persian-green);
+  }
+
+  .stats-card-value.primary {
+    color: var(--masitee-blue);
+  }
+  </style>
+{% endblock %}
+
+  <!-- Overview Stats -->
+  <div class="row g-3 mb-4" id="stats-overview">
+    <div class="col-md-3">
+      <div class="stats-card">
+        <div class="stats-card-icon">
+          <i class="bi bi-building"></i> Total Verticals
+        </div>
+        <div class="stats-card-value" id="stat-total-verticals">0</div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="stats-card">
+        <div class="stats-card-icon">
+          <i class="bi bi-broadcast"></i> Active Feeds
+        </div>
+        <div class="stats-card-value active" id="stat-active-feeds">0</div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="stats-card">
+        <div class="stats-card-icon">
+          <i class="bi bi-display"></i> Total Terminals
+        </div>
+        <div class="stats-card-value primary" id="stat-total-terminals">0</div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="stats-card">
+        <div class="stats-card-icon">
+          <i class="bi bi-camera-video"></i> RTSP Streams
+        </div>
+        <div class="stats-card-value" id="stat-total-streams" style="color: #f093fb;">0</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Split View Layout -->
+  <div class="split-view-container">
+    <!-- Left Sidebar: Vertical List -->
+    <div class="verticals-sidebar">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 style="margin: 0; padding: 0; border: none;">
+          <i class="bi bi-list-ul"></i> Verticals
+        </h5>
+        <div class="btn-group-vertical btn-group-sm">
+          <button class="btn btn-xs btn-outline-light" onclick="filterVerticals('all')" id="filter-all" style="font-size: 0.7rem; padding: 0.25rem 0.5rem;">
+            All
+          </button>
+          <button class="btn btn-xs btn-outline-light" onclick="filterVerticals('banking')" id="filter-banking" style="font-size: 0.7rem; padding: 0.25rem 0.5rem;">
+            Banking
+          </button>
+          <button class="btn btn-xs btn-outline-light" onclick="filterVerticals('qsr')" id="filter-qsr" style="font-size: 0.7rem; padding: 0.25rem 0.5rem;">
+            QSR
+          </button>
+          <button class="btn btn-xs btn-outline-light" onclick="filterVerticals('retail')" id="filter-retail" style="font-size: 0.7rem; padding: 0.25rem 0.5rem;">
+            Retail
+          </button>
+        </div>
+      </div>
+      
+      <div id="verticals-list">
+        <div class="text-center py-4">
+          <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Loading...</span>
+          </div>
+          <p class="mt-2" style="color: rgba(255, 255, 255, 0.7); font-size: 0.875rem;">
+            Loading verticals...
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Panel: Vertical Details -->
+    <div class="vertical-details-panel" id="vertical-details-panel">
+      <div class="empty-state">
+        <i class="bi bi-arrow-left-circle"></i>
+        <h5>Select a Vertical</h5>
+        <p>Choose a vertical from the list to view details</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Vertical Details Panel -->
+  <div class="mt-4" id="vertical-details-row" style="display: none">
+    <div class="vertical-card">
+      <div
+        class="vertical-card-header d-flex justify-content-between align-items-center"
+      >
+        <h4 id="vertical-details-title" style="margin: 0; color: white">
+          <i class="bi bi-info-circle"></i> Vertical Details
+        </h4>
+        <button
+          type="button"
+          class="btn btn-outline-light btn-sm"
+          onclick="hideVerticalDetails()"
+        >
+          <i class="bi bi-x-lg"></i> Close
+        </button>
+      </div>
+      <div class="vertical-card-body">
+        <div class="row">
+          <!-- Configuration Tab -->
+          <div class="col-md-6">
+            <h6 style="color: #ffffff; margin-bottom: 1rem; font-weight: 600">
+              <i class="bi bi-gear"></i> Configuration
+            </h6>
+            <div
+              id="vertical-config-content"
+              style="color: rgba(255, 255, 255, 0.8)"
+            >
+              <!-- Config details will be loaded here -->
+            </div>
+          </div>
+          <!-- Terminals Tab -->
+          <div class="col-md-6">
+            <h6 style="color: #ffffff; margin-bottom: 1rem; font-weight: 600">
+              <i class="bi bi-display"></i> Terminals & Streams
+            </h6>
+            <div
+              id="vertical-terminals-content"
+              style="color: rgba(255, 255, 255, 0.8)"
+            >
+              <!-- Terminal details will be loaded here -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Product Catalog -->
+        <div class="row mt-3">
+          <div class="col-12">
+            <h6 style="color: #ffffff; margin-bottom: 1rem; font-weight: 600">
+              <i class="bi bi-box-seam"></i> Product Catalog
+            </h6>
+            <div
+              id="vertical-catalog-content"
+              style="color: rgba(255, 255, 255, 0.8)"
+            >
+              <!-- Catalog will be loaded here -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Create Vertical Modal -->
+<div class="modal fade" id="createVerticalModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Create New Vertical</h5>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="modal"
+        ></button>
+      </div>
+      <div class="modal-body">
+        <form id="createVerticalForm">
+          <div class="row">
+            <div class="col-md-6">
+              <div class="mb-3">
+                <label for="verticalType" class="form-label"
+                  >Vertical Type</label
+                >
+                <select class="form-select" id="verticalType" required>
+                  <option value="">Select type...</option>
+                  <option value="qsr">QSR (Quick Service Restaurant)</option>
+                  <option value="retail">Retail (Shoe Store, etc.)</option>
+                  <option value="c-store">C-Store (Convenience Store)</option>
+                  <option value="banking">Banking (Financial Services)</option>
+                  <option value="pharmacy">Pharmacy (Healthcare)</option>
+                  <option value="grocery">Grocery (Supermarket)</option>
+                  <option value="gas">Gas Station</option>
+                  <option value="hotel">Hotel (Hospitality)</option>
+                </select>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="mb-3">
+                <label for="chainName" class="form-label">Chain Name</label>
+                <input
+                  type="text"
+                  class="form-control"
+                  id="chainName"
+                  placeholder="e.g., FootLocker, McDonald's"
+                  required
+                />
+              </div>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-md-6">
+              <div class="mb-3">
+                <label for="baseRtspPort" class="form-label"
+                  >Base RTSP Port</label
+                >
+                <input
+                  type="number"
+                  class="form-control"
+                  id="baseRtspPort"
+                  value="8554"
+                  required
+                />
+                <small style="color: #adb5bd"
+                  >QSR: 8554, Retail: 8556, etc.</small
+                >
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="mb-3">
+                <label for="avgTransactionValue" class="form-label"
+                  >Average Transaction Value</label
+                >
+                <input
+                  type="number"
+                  class="form-control"
+                  id="avgTransactionValue"
+                  step="0.01"
+                  placeholder="12.50"
+                  required
+                />
+              </div>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Sites Configuration</label>
+            <div class="row">
+              <div class="col-md-4">
+                <input
+                  type="number"
+                  class="form-control"
+                  id="siteCount"
+                  placeholder="Number of sites"
+                  min="1"
+                  value="3"
+                />
+              </div>
+              <div class="col-md-4">
+                <input
+                  type="number"
+                  class="form-control"
+                  id="terminalsPerSite"
+                  placeholder="Terminals per site"
+                  min="1"
+                  value="2"
+                />
+              </div>
+              <div class="col-md-4">
+                <button
+                  type="button"
+                  class="btn btn-outline-secondary"
+                  onclick="generateSitesPreview()"
+                >
+                  <i class="bi bi-eye"></i> Preview
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div id="sitesPreview" style="display: none">
+            <label class="form-label">Sites Preview & Terminal Naming</label>
+            <div
+              class="border rounded p-2 bg-light"
+              style="max-height: 300px; overflow-y: auto"
+            >
+              <div id="sitesPreviewContent"></div>
+            </div>
+            <div class="mt-2">
+              <small style="color: #adb5bd"
+                >Click on terminal names to customize (Register, Teller, POS,
+                Counter)</small
+              >
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-12">
+              <div class="form-check">
+                <input
+                  class="form-check-input"
+                  type="checkbox"
+                  id="supportsReturns"
+                  checked
+                />
+                <label class="form-check-label" for="supportsReturns"
+                  >Supports Returns</label
+                >
+              </div>
+              <div class="form-check">
+                <input
+                  class="form-check-input"
+                  type="checkbox"
+                  id="supportsExchanges"
+                  checked
+                />
+                <label class="form-check-label" for="supportsExchanges"
+                  >Supports Exchanges</label
+                >
+              </div>
+              <div class="form-check">
+                <input
+                  class="form-check-input"
+                  type="checkbox"
+                  id="supportsEmployeeDiscount"
+                  checked
+                />
+                <label class="form-check-label" for="supportsEmployeeDiscount"
+                  >Supports Employee Discount</label
+                >
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+          Cancel
+        </button>
+        <button
+          type="button"
+          class="btn btn-primary"
+          onclick="createVertical()"
+        >
+          Create Vertical
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Terminal Generator Modal -->
+<div class="modal fade" id="terminalGeneratorModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Terminal ID Generator</h5>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="modal"
+        ></button>
+      </div>
+      <div class="modal-body">
+        <p style="color: #adb5bd; font-size: 1rem">
+          Generate terminal naming conventions for your chain (e.g.,
+          Store001_Register1)
+        </p>
+        <form id="terminalGeneratorForm">
+          <div class="mb-3">
+            <label for="genChainName" class="form-label">Chain Name</label>
+            <input
+              type="text"
+              class="form-control"
+              id="genChainName"
+              placeholder="FootLocker"
+            />
+          </div>
+          <div class="row">
+            <div class="col-md-6">
+              <div class="mb-3">
+                <label for="genSiteCount" class="form-label"
+                  >Number of Sites</label
+                >
+                <input
+                  type="number"
+                  class="form-control"
+                  id="genSiteCount"
+                  min="1"
+                  max="99"
+                  value="25"
+                />
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="mb-3">
+                <label for="genTerminalsPerSite" class="form-label"
+                  >Terminals per Site</label
+                >
+                <input
+                  type="number"
+                  class="form-control"
+                  id="genTerminalsPerSite"
+                  min="1"
+                  max="10"
+                  value="2"
+                />
+              </div>
+            </div>
+          </div>
+          <button
+            type="button"
+            class="btn btn-primary"
+            onclick="generateTerminals()"
+          >
+            Generate
+          </button>
+        </form>
+        <div id="terminalGeneratorResults" style="display: none" class="mt-3">
+          <h6>Generated Terminals:</h6>
+          <div
+            class="border rounded p-2 bg-light"
+            style="max-height: 300px; overflow-y: auto"
+          >
+            <div id="terminalGeneratorOutput"></div>
+          </div>
+          <div class="mt-2">
+            <button
+              type="button"
+              class="btn btn-outline-secondary btn-sm"
+              onclick="copyTerminalList()"
+            >
+              <i class="bi bi-clipboard"></i> Copy List
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block page_scripts %}
+<script src="/static/js/verticals-basic.js"></script>
+{% endblock %}

@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    {% include "partials/_head.html" %}
+    <style>
+      /* March Networks Brand Colors */
+      :root {
+        --masitee-blue: #0067ab;
+        --cello-navy: #283762;
+        --charcoal-grey: #36393b;
+        --cyan: #00aeef;
+        --persian-green: #1f9987;
+        --amber: #ffc40c;
+        --red-orange: #dd1c1a;
+      }
+
+      body {
+        background: #0a0e27;
+        min-height: 100vh;
+      }
+
+      /* Hero Section */
+      .ux-hero {
+        background: linear-gradient(
+          135deg,
+          var(--masitee-blue) 0%,
+          var(--cello-navy) 100%
+        );
+        padding: 3rem 2rem;
+        border-radius: 20px;
+        margin-bottom: 2rem;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 8px 32px rgba(0, 103, 171, 0.3);
+      }
+
+      .ux-hero::before {
+        content: "";
+        position: absolute;
+        top: -50%;
+        right: -10%;
+        width: 150%;
+        height: 150%;
+        background: repeating-linear-gradient(
+          45deg,
+          transparent,
+          transparent 20px,
+          rgba(0, 174, 239, 0.05) 20px,
+          rgba(0, 174, 239, 0.05) 40px
+        );
+        animation: slide 25s linear infinite;
+      }
+
+      @keyframes slide {
+        0% {
+          transform: translate(0, 0);
+        }
+        100% {
+          transform: translate(50px, 50px);
+        }
+      }
+
+      .ux-hero-content {
+        position: relative;
+        z-index: 1;
+        text-align: center;
+        color: white;
+      }
+
+      .ux-hero h1 {
+        font-size: 2.5rem;
+        font-weight: 800;
+        margin-bottom: 0.5rem;
+        text-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+        color: white;
+      }
+
+      .ux-hero h1 i {
+        color: var(--cyan);
+        filter: drop-shadow(0 0 10px rgba(0, 174, 239, 0.5));
+      }
+
+      .ux-hero p {
+        font-size: 1.1rem;
+        opacity: 0.95;
+        margin: 0;
+        color: rgba(255, 255, 255, 0.9);
+      }
+
+      /* Page Grid */
+      .page-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        gap: 2rem;
+        margin-bottom: 2rem;
+      }
+
+      /* Page Card */
+      .page-card {
+        background: rgba(255, 255, 255, 0.03);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 16px;
+        padding: 2rem;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        color: white;
+        display: block;
+      }
+
+      .page-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 32px rgba(0, 103, 171, 0.3);
+        border-color: var(--cyan);
+      }
+
+      .page-card-icon {
+        width: 64px;
+        height: 64px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        margin-bottom: 1.5rem;
+        transition: all 0.3s ease;
+      }
+
+      .page-card:hover .page-card-icon {
+        transform: scale(1.1) rotate(5deg);
+      }
+
+      .page-card-icon.blue {
+        background: linear-gradient(135deg, var(--masitee-blue), var(--cyan));
+      }
+      .page-card-icon.green {
+        background: linear-gradient(135deg, var(--persian-green), #26b89f);
+      }
+      .page-card-icon.purple {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+      }
+      .page-card-icon.orange {
+        background: linear-gradient(135deg, #f093fb, #f5576c);
+      }
+      .page-card-icon.amber {
+        background: linear-gradient(135deg, var(--amber), #ffd24c);
+        color: var(--cello-navy);
+      }
+
+      .page-card-title {
+        font-size: 1.25rem;
+        font-weight: 700;
+        margin-bottom: 0.75rem;
+        color: white;
+      }
+
+      .page-card-desc {
+        font-size: 0.9rem;
+        color: rgba(255, 255, 255, 0.7);
+        line-height: 1.5;
+        margin-bottom: 1.25rem;
+      }
+
+      .page-card-versions {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+      }
+
+      .version-badge {
+        padding: 0.35rem 0.75rem;
+        background: rgba(0, 174, 239, 0.15);
+        border: 1px solid rgba(0, 174, 239, 0.3);
+        border-radius: 6px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--cyan);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        transition: all 0.2s ease;
+      }
+
+      .version-badge:hover {
+        background: rgba(0, 174, 239, 0.25);
+        border-color: var(--cyan);
+      }
+
+      /* Section Header */
+      .section-header {
+        margin: 3rem 0 2rem 0;
+        padding-bottom: 1rem;
+        border-bottom: 2px solid rgba(0, 103, 171, 0.3);
+      }
+
+      .section-header h2 {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: white;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+      }
+
+      .section-header h2 i {
+        color: var(--cyan);
+      }
+
+      .section-header p {
+        color: rgba(255, 255, 255, 0.6);
+        margin: 0.5rem 0 0 0;
+        font-size: 0.95rem;
+      }
+
+      /* Info Banner */
+      .info-banner {
+        background: linear-gradient(
+          135deg,
+          rgba(0, 103, 171, 0.2),
+          rgba(0, 174, 239, 0.15)
+        );
+        border: 1px solid rgba(0, 174, 239, 0.3);
+        border-radius: 12px;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        display: flex;
+        align-items: start;
+        gap: 1rem;
+      }
+
+      .info-banner-icon {
+        font-size: 1.5rem;
+        color: var(--cyan);
+        margin-top: 0.25rem;
+      }
+
+      .info-banner-content h3 {
+        font-size: 1rem;
+        font-weight: 700;
+        color: white;
+        margin: 0 0 0.5rem 0;
+      }
+
+      .info-banner-content p {
+        margin: 0;
+        color: rgba(255, 255, 255, 0.8);
+        font-size: 0.9rem;
+        line-height: 1.5;
+      }
+
+      /* Container */
+      .container {
+        max-width: 1400px;
+      }
+    </style>
+  </head>
+  <body>
+    {% include "partials/_nav.html" %}
+
+    <main class="container py-4">
+      <!-- Hero Section -->
+      <div class="ux-hero">
+        <div class="ux-hero-content">
+          <h1><i class="bi bi-palette-fill"></i> UX Testing Hub</h1>
+          <p>Compare different UI versions and design iterations</p>
+        </div>
+      </div>
+
+      <!-- Info Banner -->
+      <div class="info-banner">
+        <div class="info-banner-icon">
+          <i class="bi bi-info-circle-fill"></i>
+        </div>
+        <div class="info-banner-content">
+          <h3>Testing Environment</h3>
+          <p>
+            This page provides access to various UI iterations and design
+            experiments. Compare different versions to help determine the best
+            user experience. All changes are tracked and can be rolled back.
+          </p>
+        </div>
+      </div>
+
+      <!-- Primary Pages -->
+      <div class="section-header">
+        <h2><i class="bi bi-star-fill"></i> Primary Pages</h2>
+        <p>Main application interfaces with multiple design iterations</p>
+      </div>
+
+      <div class="page-grid">
+        <!-- Debug Console -->
+        <a href="/debug" class="page-card">
+          <div class="page-card-icon blue">
+            <i class="bi bi-bug-fill"></i>
+          </div>
+          <div class="page-card-title">Debug Console</div>
+          <div class="page-card-desc">
+            System diagnostics and configuration management with network tools
+            and live output monitoring.
+          </div>
+          <div class="page-card-versions">
+            <span
+              class="version-badge"
+              onclick="event.preventDefault(); event.stopPropagation(); window.location.href='/debug'"
+              >v1 Original</span
+            >
+            <span
+              class="version-badge"
+              onclick="event.preventDefault(); event.stopPropagation(); window.location.href='/debug2'"
+              >v2 Enterprise</span
+            >
+          </div>
+        </a>
+
+        <!-- User Management -->
+        <a href="/users" class="page-card">
+          <div class="page-card-icon purple">
+            <i class="bi bi-people-fill"></i>
+          </div>
+          <div class="page-card-title">User Management</div>
+          <div class="page-card-desc">
+            Manage system users, roles, profiles, and permissions with tabbed
+            interface for easy navigation.
+          </div>
+          <div class="page-card-versions">
+            <span
+              class="version-badge"
+              onclick="event.preventDefault(); event.stopPropagation(); window.location.href='/users'"
+              >Current</span
+            >
+          </div>
+        </a>
+
+        <!-- Multi-Vertical Management -->
+        <a href="/multi-vertical-management" class="page-card">
+          <div class="page-card-icon green">
+            <i class="bi bi-grid-3x3-gap-fill"></i>
+          </div>
+          <div class="page-card-title">Multi-Vertical Management</div>
+          <div class="page-card-desc">
+            Manage multiple business verticals with RTSP stream monitoring and
+            terminal control interfaces.
+          </div>
+          <div class="page-card-versions">
+            <span
+              class="version-badge"
+              onclick="event.preventDefault(); event.stopPropagation(); window.location.href='/multi-vertical-management'"
+              >Current</span
+            >
+          </div>
+        </a>
+
+        <!-- Profiles -->
+        <a href="/profiles" class="page-card">
+          <div class="page-card-icon orange">
+            <i class="bi bi-shield-check"></i>
+          </div>
+          <div class="page-card-title">Profile Management</div>
+          <div class="page-card-desc">
+            Configure user profiles and permission sets with granular control
+            over system access.
+          </div>
+          <div class="page-card-versions">
+            <span
+              class="version-badge"
+              onclick="event.preventDefault(); event.stopPropagation(); window.location.href='/profiles'"
+              >Current</span
+            >
+          </div>
+        </a>
+      </div>
+
+      <!-- Secondary Pages -->
+      <div class="section-header">
+        <h2><i class="bi bi-layers-fill"></i> Secondary Pages</h2>
+        <p>Supporting features and legacy interfaces</p>
+      </div>
+
+      <div class="page-grid">
+        <!-- Settings -->
+        <a href="/settings" class="page-card">
+          <div class="page-card-icon blue">
+            <i class="bi bi-gear-fill"></i>
+          </div>
+          <div class="page-card-title">Settings</div>
+          <div class="page-card-desc">
+            System configuration and application preferences.
+          </div>
+          <div class="page-card-versions">
+            <span
+              class="version-badge"
+              onclick="event.preventDefault(); event.stopPropagation(); window.location.href='/settings'"
+              >Legacy</span
+            >
+          </div>
+        </a>
+
+        <!-- Automation -->
+        <a href="/automation" class="page-card">
+          <div class="page-card-icon amber">
+            <i class="bi bi-robot"></i>
+          </div>
+          <div class="page-card-title">Automation</div>
+          <div class="page-card-desc">
+            Configure automated workflows and scheduled tasks.
+          </div>
+          <div class="page-card-versions">
+            <span
+              class="version-badge"
+              onclick="event.preventDefault(); event.stopPropagation(); window.location.href='/automation'"
+              >Legacy</span
+            >
+          </div>
+        </a>
+
+        <!-- RTSP Streams -->
+        <a href="/rtsp" class="page-card">
+          <div class="page-card-icon green">
+            <i class="bi bi-camera-video-fill"></i>
+          </div>
+          <div class="page-card-title">RTSP Streams</div>
+          <div class="page-card-desc">
+            Monitor and configure video stream sources.
+          </div>
+          <div class="page-card-versions">
+            <span
+              class="version-badge"
+              onclick="event.preventDefault(); event.stopPropagation(); window.location.href='/rtsp'"
+              >Legacy</span
+            >
+          </div>
+        </a>
+
+        <!-- Catalog -->
+        <a href="/catalog" class="page-card">
+          <div class="page-card-icon purple">
+            <i class="bi bi-journal-text"></i>
+          </div>
+          <div class="page-card-title">Catalog</div>
+          <div class="page-card-desc">
+            Product catalog management and item configuration.
+          </div>
+          <div class="page-card-versions">
+            <span
+              class="version-badge"
+              onclick="event.preventDefault(); event.stopPropagation(); window.location.href='/catalog'"
+              >Legacy</span
+            >
+          </div>
+        </a>
+      </div>
+
+      <!-- Experimental -->
+      <div class="section-header">
+        <h2><i class="bi bi-lightbulb-fill"></i> Experimental</h2>
+        <p>Work-in-progress features and design concepts</p>
+      </div>
+
+      <div class="page-grid">
+        <!-- Placeholder for future experiments -->
+        <div class="page-card" style="opacity: 0.5; cursor: not-allowed">
+          <div class="page-card-icon blue">
+            <i class="bi bi-question-circle-fill"></i>
+          </div>
+          <div class="page-card-title">Coming Soon</div>
+          <div class="page-card-desc">
+            New experimental features will appear here as they are developed.
+          </div>
+          <div class="page-card-versions">
+            <span class="version-badge" style="opacity: 0.5">TBD</span>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <script>
+      // Prevent card clicks when clicking version badges
+      document.querySelectorAll(".version-badge").forEach((badge) => {
+        badge.addEventListener("click", (e) => {
+          e.stopPropagation();
+        });
+      });
+    </script>
+  </body>
+</html>

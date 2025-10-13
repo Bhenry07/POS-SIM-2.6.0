@@ -1,6 +1,8 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>{% include "partials/_head.html" %}</head>
+  <head>
+    {% include "partials/_head.html" %}
+  </head>
   <body class="bg-body">
     {% include "partials/_nav.html" %}
     <main class="container py-3">
@@ -11,10 +13,31 @@
             <div class="card-body">
               <h5 class="card-title">Payment and Receipt</h5>
               <div class="mb-2">
-                <label for="terminalSelect" class="form-label mb-1">Register/Terminal</label>
-                <select id="terminalSelect" class="form-select form-select-sm" style="max-width: 220px;"></select>
+                <label for="terminalSelect" class="form-label mb-1"
+                  >Register/Terminal</label
+                >
+                <div class="d-flex gap-2 align-items-center">
+                  <select
+                    id="terminalSelect"
+                    class="form-select form-select-sm"
+                    style="max-width: 220px"
+                  ></select>
+                  <select
+                    id="verticalSelect"
+                    class="form-select form-select-sm"
+                    style="max-width: 150px"
+                  >
+                    <option value="">All Verticals</option>
+                  </select>
+                </div>
+                <small class="text-muted"
+                  >Select vertical to filter terminals and catalog</small
+                >
               </div>
-              <div class="table-responsive" style="max-height: 380px; overflow:auto;">
+              <div
+                class="table-responsive"
+                style="max-height: 380px; overflow: auto"
+              >
                 <table class="table table-sm align-middle" id="cartTable">
                   <thead class="table-light">
                     <tr>
@@ -29,25 +52,375 @@
                 </table>
               </div>
 
-              <div class="d-flex justify-content-between align-items-center mt-2">
+              <div
+                class="d-flex justify-content-between align-items-center mt-2"
+              >
                 <div class="small">
                   <div>Subtotal: <span id="subtotal">$0.00</span></div>
-                  <div id="discountSummary" class="text-primary small" style="min-height:1.5em"></div>
+                  <div
+                    id="discountSummary"
+                    class="text-primary small"
+                    style="min-height: 1.5em"
+                  ></div>
                   <div>Tax: <span id="tax">$0.00</span></div>
-                  <div class="fw-bold">Total: <span id="grandTotal">$0.00</span></div>
+                  <div class="fw-bold">
+                    Total: <span id="grandTotal">$0.00</span>
+                  </div>
                 </div>
                 <div class="">
-                  <div class="d-flex gap-2 mb-2">
-                    <button id="btnPayCash" class="btn btn-success">Pay Cash</button>
-                    <button id="btnPayCredit" class="btn btn-success">Pay Credit</button>
-                    <button id="btnPayGift" class="btn btn-success">Pay Gift Card</button>
-                    <button id="btnNewTxn" class="btn btn-warning">New Transaction</button>
+                  <!-- Transaction Type Selection -->
+                  <div class="mb-2">
+                    <label class="form-label small">Transaction Type</label>
+
+                    <!-- Vertical Tabs -->
+                    <ul
+                      class="nav nav-pills nav-fill mb-2"
+                      id="verticalTabs"
+                      role="tablist"
+                    >
+                      <li class="nav-item" role="presentation">
+                        <button
+                          class="nav-link active btn-sm"
+                          id="general-tab"
+                          data-bs-toggle="pill"
+                          data-bs-target="#general"
+                          type="button"
+                          role="tab"
+                        >
+                          General
+                        </button>
+                      </li>
+                      <li class="nav-item" role="presentation">
+                        <button
+                          class="nav-link btn-sm"
+                          id="qsr-tab"
+                          data-bs-toggle="pill"
+                          data-bs-target="#qsr"
+                          type="button"
+                          role="tab"
+                        >
+                          QSR
+                        </button>
+                      </li>
+                      <li class="nav-item" role="presentation">
+                        <button
+                          class="nav-link btn-sm"
+                          id="retail-tab"
+                          data-bs-toggle="pill"
+                          data-bs-target="#retail"
+                          type="button"
+                          role="tab"
+                        >
+                          Retail
+                        </button>
+                      </li>
+                      <li class="nav-item" role="presentation">
+                        <button
+                          class="nav-link btn-sm"
+                          id="banking-tab"
+                          data-bs-toggle="pill"
+                          data-bs-target="#banking"
+                          type="button"
+                          role="tab"
+                        >
+                          Banking
+                        </button>
+                      </li>
+                    </ul>
+
+                    <!-- Tab Content -->
+                    <div class="tab-content" id="verticalTabContent">
+                      <!-- General Transactions -->
+                      <div
+                        class="tab-pane fade show active"
+                        id="general"
+                        role="tabpanel"
+                      >
+                        <div class="btn-group w-100 mb-2" role="group">
+                          <input
+                            type="radio"
+                            class="btn-check"
+                            name="txnType"
+                            id="txnTypeSale"
+                            value="sale"
+                            checked
+                          />
+                          <label
+                            class="btn btn-outline-success btn-sm"
+                            for="txnTypeSale"
+                            >Sale</label
+                          >
+
+                          <input
+                            type="radio"
+                            class="btn-check"
+                            name="txnType"
+                            id="txnTypeReturn"
+                            value="return"
+                          />
+                          <label
+                            class="btn btn-outline-warning btn-sm"
+                            for="txnTypeReturn"
+                            >Return</label
+                          >
+
+                          <input
+                            type="radio"
+                            class="btn-check"
+                            name="txnType"
+                            id="txnTypeExchange"
+                            value="exchange"
+                          />
+                          <label
+                            class="btn btn-outline-info btn-sm"
+                            for="txnTypeExchange"
+                            >Exchange</label
+                          >
+
+                          <input
+                            type="radio"
+                            class="btn-check"
+                            name="txnType"
+                            id="txnTypeEmployee"
+                            value="employee"
+                          />
+                          <label
+                            class="btn btn-outline-secondary btn-sm"
+                            for="txnTypeEmployee"
+                            >Employee</label
+                          >
+                        </div>
+                      </div>
+
+                      <!-- QSR Transactions -->
+                      <div class="tab-pane fade" id="qsr" role="tabpanel">
+                        <div class="btn-group w-100 mb-2" role="group">
+                          <input
+                            type="radio"
+                            class="btn-check"
+                            name="txnType"
+                            id="txnTypeDineIn"
+                            value="dine_in"
+                          />
+                          <label
+                            class="btn btn-outline-primary btn-sm"
+                            for="txnTypeDineIn"
+                            >Dine In</label
+                          >
+
+                          <input
+                            type="radio"
+                            class="btn-check"
+                            name="txnType"
+                            id="txnTypeTakeout"
+                            value="takeout"
+                          />
+                          <label
+                            class="btn btn-outline-success btn-sm"
+                            for="txnTypeTakeout"
+                            >Takeout</label
+                          >
+                        </div>
+                        <div class="btn-group w-100 mb-2" role="group">
+                          <input
+                            type="radio"
+                            class="btn-check"
+                            name="txnType"
+                            id="txnTypeDelivery"
+                            value="delivery"
+                          />
+                          <label
+                            class="btn btn-outline-warning btn-sm"
+                            for="txnTypeDelivery"
+                            >Delivery</label
+                          >
+
+                          <input
+                            type="radio"
+                            class="btn-check"
+                            name="txnType"
+                            id="txnTypeDriveThru"
+                            value="drive_thru"
+                          />
+                          <label
+                            class="btn btn-outline-info btn-sm"
+                            for="txnTypeDriveThru"
+                            >Drive Thru</label
+                          >
+                        </div>
+                      </div>
+
+                      <!-- Retail Transactions -->
+                      <div class="tab-pane fade" id="retail" role="tabpanel">
+                        <div class="btn-group w-100 mb-2" role="group">
+                          <input
+                            type="radio"
+                            class="btn-check"
+                            name="txnType"
+                            id="txnTypeReturnGift"
+                            value="return_to_gift_card"
+                          />
+                          <label
+                            class="btn btn-outline-primary btn-sm"
+                            for="txnTypeReturnGift"
+                            >Return→Gift Card</label
+                          >
+
+                          <input
+                            type="radio"
+                            class="btn-check"
+                            name="txnType"
+                            id="txnTypeReturnNoReceipt"
+                            value="return_without_receipt"
+                          />
+                          <label
+                            class="btn btn-outline-warning btn-sm"
+                            for="txnTypeReturnNoReceipt"
+                            >No Receipt Return</label
+                          >
+                        </div>
+                        <div class="btn-group w-100 mb-2" role="group">
+                          <input
+                            type="radio"
+                            class="btn-check"
+                            name="txnType"
+                            id="txnTypeSplitPay"
+                            value="split_payment"
+                          />
+                          <label
+                            class="btn btn-outline-info btn-sm"
+                            for="txnTypeSplitPay"
+                            >Split Payment</label
+                          >
+                        </div>
+                      </div>
+
+                      <!-- Banking Transactions -->
+                      <div class="tab-pane fade" id="banking" role="tabpanel">
+                        <div class="btn-group w-100 mb-2" role="group">
+                          <input
+                            type="radio"
+                            class="btn-check"
+                            name="txnType"
+                            id="txnTypeDeposit"
+                            value="deposit"
+                          />
+                          <label
+                            class="btn btn-outline-success btn-sm"
+                            for="txnTypeDeposit"
+                            >Deposit</label
+                          >
+
+                          <input
+                            type="radio"
+                            class="btn-check"
+                            name="txnType"
+                            id="txnTypeWithdrawal"
+                            value="withdrawal"
+                          />
+                          <label
+                            class="btn btn-outline-danger btn-sm"
+                            for="txnTypeWithdrawal"
+                            >Withdrawal</label
+                          >
+                        </div>
+                        <div class="btn-group w-100 mb-2" role="group">
+                          <input
+                            type="radio"
+                            class="btn-check"
+                            name="txnType"
+                            id="txnTypeTransfer"
+                            value="transfer"
+                          />
+                          <label
+                            class="btn btn-outline-primary btn-sm"
+                            for="txnTypeTransfer"
+                            >Transfer</label
+                          >
+
+                          <input
+                            type="radio"
+                            class="btn-check"
+                            name="txnType"
+                            id="txnTypeBalance"
+                            value="balance_inquiry"
+                          />
+                          <label
+                            class="btn btn-outline-info btn-sm"
+                            for="txnTypeBalance"
+                            >Balance Inquiry</label
+                          >
+                        </div>
+                      </div>
+                    </div>
                   </div>
+
+                  <!-- Payment Buttons -->
+                  <div class="d-flex gap-2 mb-2">
+                    <button id="btnPayCash" class="btn btn-success">
+                      Pay Cash
+                    </button>
+                    <button id="btnPayCredit" class="btn btn-success">
+                      Pay Credit
+                    </button>
+                    <button id="btnPayGift" class="btn btn-success">
+                      Pay Gift Card
+                    </button>
+                    <button id="btnNewTxn" class="btn btn-warning">
+                      New Transaction
+                    </button>
+                  </div>
+
+                  <!-- Advanced Actions -->
+                  <div class="d-flex gap-2 mb-2">
+                    <button id="btnVoid" class="btn btn-outline-danger btn-sm">
+                      Void Transaction
+                    </button>
+                    <button
+                      id="btnManagerOverride"
+                      class="btn btn-outline-warning btn-sm"
+                    >
+                      Manager Override
+                    </button>
+                  </div>
+
+                  <!-- Discount Buttons -->
                   <div class="discount-btn-row d-flex flex-wrap gap-2 mb-2">
-                    <button type="button" class="btn btn-outline-primary btn-discount" data-discount="5">5% Off</button>
-                    <button type="button" class="btn btn-outline-primary btn-discount" data-discount="10">10% Off</button>
-                    <button type="button" class="btn btn-outline-primary btn-discount" data-discount="15">15% Off</button>
-                    <button type="button" class="btn btn-outline-primary btn-discount" data-discount="20">20% Off</button>
+                    <button
+                      type="button"
+                      class="btn btn-outline-primary btn-discount"
+                      data-discount="5"
+                    >
+                      5% Off
+                    </button>
+                    <button
+                      type="button"
+                      class="btn btn-outline-primary btn-discount"
+                      data-discount="10"
+                    >
+                      10% Off
+                    </button>
+                    <button
+                      type="button"
+                      class="btn btn-outline-primary btn-discount"
+                      data-discount="15"
+                    >
+                      15% Off
+                    </button>
+                    <button
+                      type="button"
+                      class="btn btn-outline-primary btn-discount"
+                      data-discount="20"
+                    >
+                      20% Off
+                    </button>
+                    <button
+                      type="button"
+                      class="btn btn-outline-success btn-discount"
+                      data-discount="employee"
+                    >
+                      Emp. Discount
+                    </button>
                   </div>
                   <style>
                     .discount-btn-row .btn-discount.active {
@@ -68,10 +441,19 @@
             <div class="card-body">
               <h5 class="card-title">Catalog</h5>
               <div class="d-flex gap-2 mb-2">
-                <input id="catFilter" class="form-control" placeholder="Search SKU/Name">
-                <button id="refreshCat" class="btn btn-outline-secondary">Refresh</button>
+                <input
+                  id="catFilter"
+                  class="form-control"
+                  placeholder="Search SKU/Name"
+                />
+                <button id="refreshCat" class="btn btn-outline-secondary">
+                  Refresh
+                </button>
               </div>
-              <div class="table-responsive" style="max-height: 420px; overflow:auto;">
+              <div
+                class="table-responsive"
+                style="max-height: 420px; overflow: auto"
+              >
                 <table class="table table-sm align-middle" id="catTableSend">
                   <thead class="table-light">
                     <tr>
@@ -92,8 +474,15 @@
           <div class="card shadow-sm mt-3">
             <div class="card-body">
               <h6 class="card-title">Manual JSON (advanced)</h6>
-              <textarea id="txnJson" class="form-control" rows="8" placeholder='{"transaction_id":"TXN-..."}'></textarea>
-              <button id="sendJsonBtn" class="btn btn-primary mt-2">Send JSON</button>
+              <textarea
+                id="txnJson"
+                class="form-control"
+                rows="8"
+                placeholder='{"transaction_id":"TXN-..."}'
+              ></textarea>
+              <button id="sendJsonBtn" class="btn btn-primary mt-2">
+                Send JSON
+              </button>
               <span id="sendResult" class="ms-2 small"></span>
             </div>
           </div>
