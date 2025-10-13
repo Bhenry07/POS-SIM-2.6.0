@@ -3,7 +3,7 @@ name: Debug Console - Monitoring Tab Implementation
 about: Build Monitoring tab with real-time system metrics and health dashboards
 title: "[FEATURE] Debug Console - Monitoring Tab"
 labels: feature, debug-console, march-horizon, high-priority
-assignees: ''
+assignees: ""
 ---
 
 ## 📊 Issue Description
@@ -24,6 +24,7 @@ Build a real-time monitoring dashboard that displays system health, performance 
 ## ✅ Tasks
 
 ### Frontend UI
+
 - [ ] Create Monitoring tab in debug.html
 - [ ] Design dashboard grid layout (responsive)
 - [ ] Set up Chart.js or similar library for graphs
@@ -32,6 +33,7 @@ Build a real-time monitoring dashboard that displays system health, performance 
 - [ ] Style with March Horizon theme
 
 ### Metric 1: CPU Usage Graph
+
 - [ ] Real-time line chart showing CPU usage %
 - [ ] Time window selector (1m, 5m, 15m, 1h)
 - [ ] Display current, average, and peak values
@@ -40,6 +42,7 @@ Build a real-time monitoring dashboard that displays system health, performance 
 - [ ] Update via WebSocket every 1-2 seconds
 
 ### Metric 2: Memory Usage Graph
+
 - [ ] Real-time line chart showing memory usage
 - [ ] Display used, available, and total memory
 - [ ] Show percentage utilization
@@ -48,6 +51,7 @@ Build a real-time monitoring dashboard that displays system health, performance 
 - [ ] Color-coded warning levels
 
 ### Metric 3: Disk I/O Monitoring
+
 - [ ] Read/Write speed graphs
 - [ ] Display IOPS (operations per second)
 - [ ] Show disk usage percentage per partition
@@ -55,6 +59,7 @@ Build a real-time monitoring dashboard that displays system health, performance 
 - [ ] Color-coded disk space warnings
 
 ### Metric 4: Network Throughput Graph
+
 - [ ] Real-time upload/download speed graph
 - [ ] Display bytes sent/received
 - [ ] Show packet counts
@@ -62,6 +67,7 @@ Build a real-time monitoring dashboard that displays system health, performance 
 - [ ] Per-interface breakdown if multiple interfaces
 
 ### Metric 5: Active Process List
+
 - [ ] Table of running processes
 - [ ] Show PID, name, CPU %, memory %, uptime
 - [ ] Sort by CPU, memory, or name
@@ -70,6 +76,7 @@ Build a real-time monitoring dashboard that displays system health, performance 
 - [ ] Kill process option (admin only)
 
 ### Metric 6: Service Health Checks
+
 - [ ] Display status of key services (database, RTSP, API)
 - [ ] Green/Yellow/Red status indicators
 - [ ] Last check timestamp
@@ -78,6 +85,7 @@ Build a real-time monitoring dashboard that displays system health, performance 
 - [ ] Service logs quick link
 
 ### Metric 7: Database Connection Pool Stats
+
 - [ ] Active connections count
 - [ ] Idle connections count
 - [ ] Pool size and max size
@@ -86,6 +94,7 @@ Build a real-time monitoring dashboard that displays system health, performance 
 - [ ] Slow query count and examples
 
 ### Metric 8: Cache Hit/Miss Rates
+
 - [ ] Cache hit rate percentage
 - [ ] Cache miss rate percentage
 - [ ] Total cache entries
@@ -94,6 +103,7 @@ Build a real-time monitoring dashboard that displays system health, performance 
 - [ ] Clear cache button (admin only)
 
 ### Metric 9: API Response Time Metrics
+
 - [ ] Average response time by endpoint
 - [ ] 95th/99th percentile response times
 - [ ] Request count per endpoint
@@ -102,6 +112,7 @@ Build a real-time monitoring dashboard that displays system health, performance 
 - [ ] Response time trend graph
 
 ### Metric 10: Error Rate Graphs
+
 - [ ] Error count over time (line chart)
 - [ ] Errors by type (bar chart)
 - [ ] Errors by endpoint
@@ -110,6 +121,7 @@ Build a real-time monitoring dashboard that displays system health, performance 
 - [ ] Link to full System Logs tab
 
 ### Backend API
+
 - [ ] Create `/api/debug/monitoring/metrics` endpoint
 - [ ] Create WebSocket `/ws/monitoring` for real-time updates
 - [ ] Implement system metrics collection (psutil)
@@ -121,6 +133,7 @@ Build a real-time monitoring dashboard that displays system health, performance 
 - [ ] Add proper error handling
 
 ### Real-Time Updates
+
 - [ ] Set up WebSocket connection from frontend
 - [ ] Implement server-side metric broadcasting
 - [ ] Handle connection drops and reconnection
@@ -151,11 +164,13 @@ Build a real-time monitoring dashboard that displays system health, performance 
 ## 💻 Technical Implementation
 
 ### Libraries/Tools
+
 - **Frontend**: Chart.js for graphs, WebSocket API
 - **Backend**: `psutil` for system metrics, `asyncio` for async operations
 - **Database**: Store historical metrics (rolling 1-hour window)
 
 ### WebSocket Message Format
+
 ```json
 {
   "type": "metrics_update",
@@ -194,6 +209,7 @@ Build a real-time monitoring dashboard that displays system health, performance 
 ---
 
 **Files to Create/Modify**:
+
 - `/app/templates/debug.html` (modify - add Monitoring tab)
 - `/app/routers/debug_monitoring.py` (new)
 - `/app/services/system_metrics.py` (new)

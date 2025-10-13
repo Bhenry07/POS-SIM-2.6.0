@@ -3,7 +3,7 @@ name: Fix Multi-Vertical Management Full Height Layout
 about: Fix layout so inner UI fills full height without extra bottom space
 title: "[BUG] Multi-Vertical Management - Full Height Layout Fix"
 labels: bug, ui, march-horizon, high-priority
-assignees: ''
+assignees: ""
 ---
 
 ## 🐛 Issue Description
@@ -20,6 +20,7 @@ The Multi-Vertical Management page's inner UI section doesn't fill the full heig
 ## 🎯 Current Problem
 
 As shown in the provided screenshot:
+
 1. Content area has unnecessary bottom white space
 2. Vertical list sidebar doesn't extend to full height
 3. Details panel cuts off too soon
@@ -28,6 +29,7 @@ As shown in the provided screenshot:
 ## ✅ Tasks
 
 ### CSS Fixes
+
 - [ ] Calculate proper height for split-view container
 - [ ] Set verticals-sidebar to fill 100% height
 - [ ] Set vertical-details-panel to fill 100% height
@@ -36,12 +38,14 @@ As shown in the provided screenshot:
 - [ ] Ensure stats cards don't affect height calculation
 
 ### Layout Structure
+
 - [ ] Review HTML structure for height inheritance
 - [ ] Ensure parent containers have proper height
 - [ ] Fix flexbox/grid layout if needed
 - [ ] Test with different content amounts
 
 ### Responsive Testing
+
 - [ ] Test on 1080p (1920x1080)
 - [ ] Test on 1440p (2560x1440)
 - [ ] Test on 4K (3840x2160)
@@ -49,6 +53,7 @@ As shown in the provided screenshot:
 - [ ] Test with browser zoom at 80%, 100%, 125%
 
 ### Browser Testing
+
 - [ ] Test on Chrome
 - [ ] Test on Firefox
 - [ ] Test on Edge
@@ -61,7 +66,9 @@ As shown in the provided screenshot:
 ```css
 /* Add to multi-vertical-management.html page_styles */
 .split-view-container {
-  height: calc(100vh - var(--header-height) - var(--stats-height) - var(--padding));
+  height: calc(
+    100vh - var(--header-height) - var(--stats-height) - var(--padding)
+  );
   min-height: 600px;
   display: flex;
   flex-direction: row;
@@ -81,6 +88,7 @@ As shown in the provided screenshot:
 ```
 
 ### Variables to Define
+
 - `--header-height`: Height of the top navigation/header
 - `--stats-height`: Height of the stats cards section
 - `--padding`: Any additional padding/margins
@@ -120,6 +128,7 @@ As shown in the provided screenshot:
 ## 📝 Notes
 
 Consider using CSS Grid or Flexbox with proper height calculations. The layout should handle:
+
 - Variable header heights
 - Variable stats card heights
 - Dynamic content in both sidebar and details panel

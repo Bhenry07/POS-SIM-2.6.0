@@ -3,7 +3,7 @@ name: Implement Session, Terminal, and RTSP Stream Metrics
 about: Build comprehensive status tracking for sessions, terminals, and RTSP streams
 title: "[FEATURE] Session, Terminal & RTSP Metrics System"
 labels: feature, metrics, march-horizon, high-priority
-assignees: ''
+assignees: ""
 ---
 
 ## 📊 Issue Description
@@ -26,12 +26,14 @@ Build complete monitoring system for sessions, terminals, and RTSP streams with 
 ### 🕐 Session Metrics Implementation
 
 #### Frontend UI
+
 - [ ] Create session metrics dashboard section
 - [ ] Design session info card
 - [ ] Create session history table
 - [ ] Style with March Horizon theme
 
 #### Session Tracking Features
+
 - [ ] Current session start time display
 - [ ] Session duration counter (real-time, HH:MM:SS format)
 - [ ] User activity tracking (last action performed)
@@ -43,6 +45,7 @@ Build complete monitoring system for sessions, terminals, and RTSP streams with 
 - [ ] Concurrent users display
 
 #### Backend API
+
 - [ ] Create `/api/metrics/sessions/current` endpoint
 - [ ] Create `/api/metrics/sessions/history` endpoint
 - [ ] Create `/api/metrics/sessions/active` endpoint
@@ -56,6 +59,7 @@ Build complete monitoring system for sessions, terminals, and RTSP streams with 
 ### 🖥️ Terminal Metrics Implementation
 
 #### Frontend UI
+
 - [ ] Create terminal metrics dashboard section
 - [ ] Design terminal status cards/grid
 - [ ] Create terminal list table with status indicators
@@ -64,6 +68,7 @@ Build complete monitoring system for sessions, terminals, and RTSP streams with 
 - [ ] Style with March Horizon theme
 
 #### Terminal Tracking Features
+
 - [ ] Active terminals counter (real-time)
 - [ ] Terminal uptime tracking per terminal (HH:MM:SS)
 - [ ] Terminal status indicators:
@@ -79,6 +84,7 @@ Build complete monitoring system for sessions, terminals, and RTSP streams with 
 - [ ] Terminal start/stop history
 
 #### Terminal List Table
+
 - [ ] Columns: Name, Site, Vertical, Status, Uptime, Health Score, Last Transaction, Actions
 - [ ] Sortable columns
 - [ ] Filter by status
@@ -87,6 +93,7 @@ Build complete monitoring system for sessions, terminals, and RTSP streams with 
 - [ ] Click terminal to open details modal
 
 #### Terminal Details Modal
+
 - [ ] Terminal info (name, site, vertical, IP)
 - [ ] Current status with uptime
 - [ ] Health score breakdown
@@ -96,6 +103,7 @@ Build complete monitoring system for sessions, terminals, and RTSP streams with 
 - [ ] Restart/stop terminal buttons (admin only)
 
 #### Backend API
+
 - [ ] Create `/api/metrics/terminals/overview` endpoint
 - [ ] Create `/api/metrics/terminals/list` endpoint
 - [ ] Create `/api/metrics/terminals/{id}/details` endpoint
@@ -111,6 +119,7 @@ Build complete monitoring system for sessions, terminals, and RTSP streams with 
 ### 📹 RTSP Stream Metrics Implementation
 
 #### Frontend UI
+
 - [ ] Create RTSP stream metrics dashboard section
 - [ ] Design stream status grid/cards
 - [ ] Create stream list table with health indicators
@@ -119,6 +128,7 @@ Build complete monitoring system for sessions, terminals, and RTSP streams with 
 - [ ] Style with March Horizon theme
 
 #### Stream Tracking Features
+
 - [ ] Active RTSP streams counter (real-time)
 - [ ] Stream uptime tracking per stream (HH:MM:SS)
 - [ ] Stream health status indicators:
@@ -136,6 +146,7 @@ Build complete monitoring system for sessions, terminals, and RTSP streams with 
 - [ ] Stream error log
 
 #### Stream List Table
+
 - [ ] Columns: Stream ID, Terminal, Vertical, Status, Uptime, FPS, Bandwidth, Quality, Actions
 - [ ] Sortable columns
 - [ ] Filter by status
@@ -144,6 +155,7 @@ Build complete monitoring system for sessions, terminals, and RTSP streams with 
 - [ ] Click stream to open details modal
 
 #### Stream Details Modal
+
 - [ ] Stream info (ID, URL, terminal, vertical)
 - [ ] Current status with uptime
 - [ ] Connection quality metrics
@@ -154,6 +166,7 @@ Build complete monitoring system for sessions, terminals, and RTSP streams with 
 - [ ] View stream button (opens video player)
 
 #### Backend API
+
 - [ ] Create `/api/metrics/rtsp/overview` endpoint
 - [ ] Create `/api/metrics/rtsp/list` endpoint
 - [ ] Create `/api/metrics/rtsp/{id}/details` endpoint
@@ -167,6 +180,7 @@ Build complete monitoring system for sessions, terminals, and RTSP streams with 
 ---
 
 ### Real-Time Updates
+
 - [ ] Set up WebSocket connections for all three metric types
 - [ ] Implement efficient data broadcasting
 - [ ] Handle connection drops and reconnection
@@ -174,6 +188,7 @@ Build complete monitoring system for sessions, terminals, and RTSP streams with 
 - [ ] Update only changed data (delta updates)
 
 ### Unified Metrics Dashboard
+
 - [ ] Create main metrics page with all three sections
 - [ ] Summary cards at top (session count, terminal count, stream count)
 - [ ] Tabbed interface or scrollable sections
@@ -194,12 +209,14 @@ Build complete monitoring system for sessions, terminals, and RTSP streams with 
 ## ✨ Acceptance Criteria
 
 ### Session Metrics
+
 - [ ] Session duration updates in real-time
 - [ ] Idle warning appears after 5 minutes of inactivity
 - [ ] Session history displays correctly
 - [ ] Active sessions counter is accurate
 
 ### Terminal Metrics
+
 - [ ] Terminal status indicators are accurate and update in real-time
 - [ ] Uptime counters are correct
 - [ ] Health scores are calculated and displayed
@@ -207,6 +224,7 @@ Build complete monitoring system for sessions, terminals, and RTSP streams with 
 - [ ] Terminal details modal shows complete information
 
 ### RTSP Stream Metrics
+
 - [ ] Stream status indicators are accurate
 - [ ] Bandwidth and frame rate metrics are correct
 - [ ] Stream health status reflects actual quality
@@ -214,6 +232,7 @@ Build complete monitoring system for sessions, terminals, and RTSP streams with 
 - [ ] Stream details modal shows complete information
 
 ### General
+
 - [ ] All metrics work in light and dark modes
 - [ ] WebSocket updates are smooth and don't cause UI lag
 - [ ] Performance is good with 50+ terminals and streams
@@ -222,6 +241,7 @@ Build complete monitoring system for sessions, terminals, and RTSP streams with 
 ## 💻 Technical Implementation
 
 ### Session Metrics Data Model
+
 ```python
 {
   "session_id": "uuid",
@@ -237,6 +257,7 @@ Build complete monitoring system for sessions, terminals, and RTSP streams with 
 ```
 
 ### Terminal Metrics Data Model
+
 ```python
 {
   "terminal_id": "T001",
@@ -252,6 +273,7 @@ Build complete monitoring system for sessions, terminals, and RTSP streams with 
 ```
 
 ### RTSP Stream Metrics Data Model
+
 ```python
 {
   "stream_id": "FNBN01_Teller1",
@@ -290,6 +312,7 @@ Build complete monitoring system for sessions, terminals, and RTSP streams with 
 ---
 
 **Files to Create**:
+
 - `/app/templates/metrics_dashboard.html` (new)
 - `/app/routers/metrics.py` (new or extend)
 - `/app/services/session_metrics.py` (new)

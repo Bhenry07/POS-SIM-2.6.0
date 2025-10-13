@@ -3,7 +3,7 @@ name: Build User Profile and User Settings Pages
 about: Create user profile page for account info and user settings page for preferences
 title: "[FEATURE] User Profile & Settings Pages"
 labels: feature, user-management, march-horizon, medium-priority
-assignees: ''
+assignees: ""
 ---
 
 ## 👤 Issue Description
@@ -20,6 +20,7 @@ Implement user profile and user settings pages to allow users to manage their ac
 ## 🎯 Objectives
 
 Build two pages:
+
 1. **User Profile Page** (`/profile`) - View and edit account information, change password, see recent activity
 2. **User Settings Page** (`/user-settings`) - Configure appearance, notifications, session, privacy, and accessibility preferences
 
@@ -28,12 +29,14 @@ Build two pages:
 ### 👤 User Profile Page Implementation
 
 #### Page Setup
+
 - [ ] Create `/profile` route
 - [ ] Create `user_profile.html` template extending March Horizon sidebar layout
 - [ ] Set page icon and title
 - [ ] Style with March Horizon theme
 
 #### Profile Header Section
+
 - [ ] Display user avatar/profile picture
   - Default avatar if no custom picture
   - Upload new avatar button (future enhancement)
@@ -43,6 +46,7 @@ Build two pages:
 - [ ] Display account status indicator (active/inactive)
 
 #### Account Information Section
+
 - [ ] **Username Field**
   - Display only (read-only)
   - Cannot be changed
@@ -67,6 +71,7 @@ Build two pages:
   - Account age (e.g., "Member for 6 months")
 
 #### Change Password Section
+
 - [ ] **Current Password Field**
   - Password input (hidden)
   - Show/hide password toggle
@@ -96,6 +101,7 @@ Build two pages:
   - Logs out user on success (requires re-login)
 
 #### Recent Activity Section
+
 - [ ] **Last 10 Actions Display**
   - Table or list view
   - Columns: Timestamp, Action, Resource
@@ -118,6 +124,7 @@ Build two pages:
 ### ⚙️ User Settings Page Implementation
 
 #### Page Setup
+
 - [ ] Create `/user-settings` route
 - [ ] Create `user_settings.html` template extending March Horizon sidebar layout
 - [ ] Set page icon and title
@@ -125,6 +132,7 @@ Build two pages:
 - [ ] Style with March Horizon theme
 
 #### Appearance Settings Section
+
 - [ ] **Theme Preference**
   - Radio buttons or dropdown
   - Options: Light, Dark, Auto (system)
@@ -140,6 +148,7 @@ Build two pages:
   - Apply immediately
 
 #### Notification Settings Section
+
 - [ ] **Email Notifications Toggle**
   - Enable/disable email notifications
   - Sub-options:
@@ -158,6 +167,7 @@ Build two pages:
   - Notification duration (3s, 5s, 10s)
 
 #### Session Settings Section
+
 - [ ] **Session Timeout Preference**
   - Dropdown or input
   - Options: 15 min, 30 min, 1 hour, 4 hours, 8 hours (default)
@@ -171,6 +181,7 @@ Build two pages:
   - Revoke session button for each
 
 #### Privacy Settings Section
+
 - [ ] **Activity Tracking Toggle**
   - Enable/disable detailed activity tracking
   - Note: Basic audit logging always occurs
@@ -179,6 +190,7 @@ Build two pages:
   - Doesn't affect admin view
 
 #### Accessibility Settings Section
+
 - [ ] **Font Size Adjustment**
   - Slider or buttons (Small, Medium, Large, Extra Large)
   - Apply to entire app
@@ -192,6 +204,7 @@ Build two pages:
   - Additional descriptive text for screen readers
 
 #### Settings Features
+
 - [ ] **Auto-Save Indicators**
   - Show "Saving..." spinner
   - Show "Saved" checkmark
@@ -212,6 +225,7 @@ Build two pages:
 ### Backend API
 
 #### Profile API
+
 - [ ] Create `/api/profile/me` GET endpoint (get current user profile)
 - [ ] Create `/api/profile/me` PUT endpoint (update email, full name)
 - [ ] Create `/api/profile/password` POST endpoint (change password)
@@ -223,6 +237,7 @@ Build two pages:
 - [ ] Create `/api/profile/sessions/{id}` DELETE endpoint (revoke session)
 
 #### Settings API
+
 - [ ] Create `/api/settings/me` GET endpoint (get user settings)
 - [ ] Create `/api/settings/me` PUT endpoint (update settings)
 - [ ] Create `user_settings` table in database
@@ -231,6 +246,7 @@ Build two pages:
 - [ ] Return settings with API responses (for personalization)
 
 ### Database Schema
+
 - [ ] Add `user_settings` table:
   - user_id (FK to users table)
   - theme (light/dark/auto)
@@ -257,6 +273,7 @@ Build two pages:
 ## ✨ Acceptance Criteria
 
 ### User Profile Page
+
 - [ ] Profile displays current user information correctly
 - [ ] Can update email and full name
 - [ ] Password change works and requires re-login
@@ -266,6 +283,7 @@ Build two pages:
 - [ ] Works in light and dark modes
 
 ### User Settings Page
+
 - [ ] All settings can be changed and save correctly
 - [ ] Settings persist across sessions
 - [ ] Theme preference applies immediately
@@ -276,6 +294,7 @@ Build two pages:
 - [ ] Works in light and dark modes
 
 ### General
+
 - [ ] Both pages are responsive (mobile, tablet, desktop)
 - [ ] Auto-save indicators show save status
 - [ ] Success/error notifications display correctly
@@ -284,6 +303,7 @@ Build two pages:
 ## 💻 Technical Implementation
 
 ### User Settings Data Model
+
 ```python
 {
   "user_id": 1,
@@ -300,12 +320,15 @@ Build two pages:
 ```
 
 ### Password Strength Calculation
+
 Use `zxcvbn` library or similar for password strength:
+
 - Score 0-1: Weak (red)
 - Score 2-3: Medium (yellow)
 - Score 4: Strong (green)
 
 ### Settings Application
+
 - Store settings in browser localStorage for immediate access
 - Apply settings on page load
 - Sync with server on change
@@ -335,6 +358,7 @@ Use `zxcvbn` library or similar for password strength:
 ---
 
 **Files to Create**:
+
 - `/app/templates/user_profile.html` (new)
 - `/app/templates/user_settings.html` (new)
 - `/app/routers/profile.py` (new)

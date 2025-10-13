@@ -3,7 +3,7 @@ name: Create March Horizon Design System Cut Sheet
 about: Comprehensive design system documentation for UI consistency
 title: "[DESIGN] Create March Horizon Design System Cut Sheet"
 labels: design, documentation, critical, march-horizon
-assignees: ''
+assignees: ""
 ---
 
 ## 🎨 Issue Description
@@ -24,6 +24,7 @@ Create complete design system documentation that includes all visual design stan
 ## ✅ Tasks
 
 ### Color Palette Documentation
+
 - [ ] Document primary colors (Masitee Blue #0067AB, Cello Navy #283762, Cyan #00AEEF, Persian Green #1F9987, Amber #FFC40C, Red Orange #DD1C1A)
 - [ ] Document gradient definitions (Purple-Pink gradient, Blue gradient)
 - [ ] Define background colors (light and dark modes)
@@ -32,6 +33,7 @@ Create complete design system documentation that includes all visual design stan
 - [ ] Create color usage guidelines (when to use each color)
 
 ### Typography System
+
 - [ ] Define font family stack (San Francisco, Segoe UI, Roboto, etc.)
 - [ ] Document heading sizes (h1: 2.5rem, h2: 2rem, h3: 1.75rem, h4: 1.5rem, h5: 1.25rem, h6: 1rem)
 - [ ] Define body text sizes (14px base, 16px for content)
@@ -40,12 +42,14 @@ Create complete design system documentation that includes all visual design stan
 - [ ] Create typography usage guidelines
 
 ### Spacing System
+
 - [ ] Define spacing scale (4px, 8px, 12px, 16px, 24px, 32px, 48px, 64px)
 - [ ] Document margin standards
 - [ ] Document padding standards
 - [ ] Create spacing usage examples
 
 ### Component Library
+
 - [ ] Document button variants (primary, secondary, success, danger, warning, info)
 - [ ] Document card styles (shadows, borders, backgrounds)
 - [ ] Document form input styles (text, select, checkbox, radio, textarea)
@@ -56,15 +60,18 @@ Create complete design system documentation that includes all visual design stan
 - [ ] Document alert/toast styles (success, error, warning, info)
 
 ### Shadow & Elevation System
+
 - [ ] Define shadow levels (xs, sm, md, lg, xl, 2xl)
 - [ ] Document usage guidelines for each shadow level
 - [ ] Create examples of elevation hierarchy
 
 ### Border Radius Standards
+
 - [ ] Define border radius scale (sm: 0.25rem, md: 0.375rem, lg: 0.5rem, xl: 0.75rem, 2xl: 1rem, full: 9999px)
 - [ ] Document usage guidelines
 
 ### Animation & Transitions
+
 - [ ] Define transition durations (fast: 150ms, normal: 300ms, slow: 500ms)
 - [ ] Document easing functions (ease, ease-in, ease-out, ease-in-out)
 - [ ] Create animation guidelines (when to use, performance considerations)
@@ -72,17 +79,20 @@ Create complete design system documentation that includes all visual design stan
 - [ ] Document loading animations
 
 ### Icon System
+
 - [ ] Define icon library to use (Font Awesome, Heroicons, custom)
 - [ ] Document icon sizes (xs, sm, md, lg, xl)
 - [ ] Create icon usage guidelines
 - [ ] Document icon colors and states
 
 ### Responsive Breakpoints
+
 - [ ] Define breakpoint values (xs: 0px, sm: 640px, md: 768px, lg: 1024px, xl: 1280px, 2xl: 1536px)
 - [ ] Document responsive design guidelines
 - [ ] Create mobile-first approach documentation
 
 ### Dark Theme Specifications
+
 - [ ] Document dark mode color overrides
 - [ ] Define dark mode component adjustments
 - [ ] Create dark mode testing checklist

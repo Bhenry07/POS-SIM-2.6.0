@@ -3,7 +3,7 @@ name: Implement User Audit Log System
 about: Build comprehensive audit logging system to track all user actions in the application
 title: "[FEATURE] User Audit Log System"
 labels: feature, security, audit, march-horizon, high-priority
-assignees: ''
+assignees: ""
 ---
 
 ## 📝 Issue Description
@@ -20,6 +20,7 @@ Implement a comprehensive audit logging system that captures and stores all user
 ## 🎯 Objectives
 
 Build a complete audit system that:
+
 1. Automatically captures all user actions
 2. Stores detailed audit logs with context
 3. Provides searchable, filterable audit log viewer
@@ -29,6 +30,7 @@ Build a complete audit system that:
 ## ✅ Tasks
 
 ### Database Implementation
+
 - [ ] Create `audit_logs` table with schema:
   - id (UUID/INT primary key)
   - timestamp (ISO8601)
@@ -47,6 +49,7 @@ Build a complete audit system that:
 - [ ] Implement database cleanup job (archive logs older than 90 days)
 
 ### Audit Event Capture - Authentication Events
+
 - [ ] Capture user login (success and failure)
 - [ ] Capture user logout
 - [ ] Capture failed login attempts (with count)
@@ -55,6 +58,7 @@ Build a complete audit system that:
 - [ ] Capture token refresh events
 
 ### Audit Event Capture - User Management
+
 - [ ] Capture user creation (with initial profile)
 - [ ] Capture user updates (track field changes)
 - [ ] Capture user deletion
@@ -62,18 +66,21 @@ Build a complete audit system that:
 - [ ] Capture user profile assignment changes
 
 ### Audit Event Capture - Profile & Permissions
+
 - [ ] Capture profile creation
 - [ ] Capture profile updates (track permission changes)
 - [ ] Capture profile deletion
 - [ ] Capture permission changes (added/removed)
 
 ### Audit Event Capture - Vertical Management
+
 - [ ] Capture vertical creation (with all settings)
 - [ ] Capture vertical updates (track changes)
 - [ ] Capture vertical deletion
 - [ ] Capture vertical start/stop actions
 
 ### Audit Event Capture - Terminal Management
+
 - [ ] Capture terminal creation
 - [ ] Capture terminal updates (track changes)
 - [ ] Capture terminal deletion
@@ -81,37 +88,44 @@ Build a complete audit system that:
 - [ ] Capture video file assignment changes
 
 ### Audit Event Capture - Configuration Changes
+
 - [ ] Capture system settings changes (with old/new values)
 - [ ] Capture vertical configuration changes
 - [ ] Capture transaction settings changes
 - [ ] Capture RTSP settings changes
 
 ### Audit Event Capture - Catalog & Products
+
 - [ ] Capture catalog uploads
 - [ ] Capture product additions/updates/deletions
 - [ ] Capture catalog imports/exports
 
 ### Audit Event Capture - Bad Actor Configuration
+
 - [ ] Capture bad actor profile creation/updates/deletion
 - [ ] Capture bad actor enable/disable actions
 - [ ] Capture bad actor schedule changes
 
 ### Audit Event Capture - File Operations
+
 - [ ] Capture file uploads (video files, configs, etc.)
 - [ ] Capture file deletions
 - [ ] Capture file downloads
 
 ### Audit Event Capture - Stream Management
+
 - [ ] Capture stream start actions
 - [ ] Capture stream stop actions
 - [ ] Capture stream configuration changes
 
 ### Audit Event Capture - Transaction Control
+
 - [ ] Capture transaction simulation start
 - [ ] Capture transaction simulation stop
 - [ ] Capture transaction control configuration changes
 
 ### Middleware Implementation
+
 - [ ] Create audit logging middleware
 - [ ] Intercept all state-changing requests (POST, PUT, DELETE, PATCH)
 - [ ] Extract user info from session/token
@@ -121,6 +135,7 @@ Build a complete audit system that:
 - [ ] Store audit log asynchronously (don't block requests)
 
 ### Audit Log Viewer - Frontend UI
+
 - [ ] Create `/audit-logs` page with March Horizon layout
 - [ ] Design filter bar with multiple filter options
 - [ ] Create audit log table with color-coded actions
@@ -129,6 +144,7 @@ Build a complete audit system that:
 - [ ] Style with March Horizon theme
 
 ### Filter & Search System
+
 - [ ] Date range picker (start date, end date)
 - [ ] User selector dropdown (multi-select)
 - [ ] Action type filter (CREATE, UPDATE, DELETE, LOGIN, LOGOUT, ACCESS)
@@ -139,6 +155,7 @@ Build a complete audit system that:
 - [ ] Clear all filters button
 
 ### Audit Log Table
+
 - [ ] Columns: Timestamp, User, Action, Resource, Status, Details
 - [ ] Sortable columns (click header to sort)
 - [ ] Pagination (25, 50, 100, 250 per page)
@@ -153,6 +170,7 @@ Build a complete audit system that:
 - [ ] Click row to open details modal
 
 ### Audit Log Details Modal
+
 - [ ] Log header (ID, timestamp, status badge)
 - [ ] User information (username, ID, IP, user agent)
 - [ ] Action details (action type, resource type, resource ID, resource name)
@@ -165,6 +183,7 @@ Build a complete audit system that:
 - [ ] Close button
 
 ### Export Functionality
+
 - [ ] Export to CSV button
 - [ ] Export to JSON button
 - [ ] Export current filtered results
@@ -173,6 +192,7 @@ Build a complete audit system that:
 - [ ] Support large exports (10K+ rows)
 
 ### Backend API
+
 - [ ] Create `/api/audit-logs/search` endpoint
   - Support all filter parameters
   - Implement pagination
@@ -185,6 +205,7 @@ Build a complete audit system that:
 - [ ] Add proper error handling
 
 ### Security & Permissions
+
 - [ ] Require admin permission to view audit logs
 - [ ] Sanitize sensitive data before logging (passwords, tokens, PII)
 - [ ] Prevent audit log tampering (immutable once written)
@@ -220,6 +241,7 @@ Build a complete audit system that:
 ## 💻 Technical Implementation
 
 ### Audit Log Data Model
+
 ```python
 {
   "id": "uuid",
@@ -248,6 +270,7 @@ Build a complete audit system that:
 ```
 
 ### Middleware Pseudocode
+
 ```python
 @app.middleware("http")
 async def audit_logging_middleware(request: Request, call_next):
@@ -256,13 +279,13 @@ async def audit_logging_middleware(request: Request, call_next):
         user = get_current_user(request)
         ip = request.client.host
         user_agent = request.headers.get("user-agent")
-        
+
         # Capture request
         body = await request.body()
-        
+
         # Process request
         response = await call_next(request)
-        
+
         # Log action (async, non-blocking)
         await log_audit_event(
             user=user,
@@ -273,11 +296,12 @@ async def audit_logging_middleware(request: Request, call_next):
             user_agent=user_agent,
             status="SUCCESS" if response.status_code < 400 else "FAILURE"
         )
-    
+
     return response
 ```
 
 ### Performance Considerations
+
 - Write audit logs asynchronously (don't block requests)
 - Use bulk inserts for multiple logs
 - Index frequently queried columns
@@ -307,6 +331,7 @@ async def audit_logging_middleware(request: Request, call_next):
 ---
 
 **Files to Create**:
+
 - `/app/templates/audit_logs.html` (new)
 - `/app/routers/audit.py` (new)
 - `/app/models/audit.py` (new)

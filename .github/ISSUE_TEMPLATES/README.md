@@ -13,22 +13,26 @@ This directory contains all GitHub issue templates for the March Horizon UI/UX O
 ## 🎯 Sprint 1: Foundation (Weeks 1-2)
 
 ### Critical Priority
+
 1. **[#01 - Design System Cut Sheet](01_design_system_cut_sheet.md)** ⚡ CRITICAL
    - Effort: 6-8 hours
    - Create comprehensive March Horizon design documentation
 
 ### High Priority
+
 2. **[#02 - Custom Scrollbar](02_custom_scrollbar.md)**
+
    - Effort: 2-3 hours
    - Implement custom March Horizon themed scrollbar
 
 3. **[#03 - Multi-Vertical Full Height Fix](03_multivertical_height_fix.md)**
+
    - Effort: 2-3 hours
    - Fix layout so inner UI fills full height
 
-13. **[#13 - Page Conversions (Batch 2)](13_page_conversions.md)**
-    - Effort: 16-20 hours
-    - Convert User Management, Profile Management, Automation, RTSP pages
+4. **[#13 - Page Conversions (Batch 2)](13_page_conversions.md)**
+   - Effort: 16-20 hours
+   - Convert User Management, Profile Management, Automation, RTSP pages
 
 **Sprint 1 Total**: 26-34 hours
 
@@ -37,15 +41,19 @@ This directory contains all GitHub issue templates for the March Horizon UI/UX O
 ## 🛠️ Sprint 2: Debug Console (Weeks 3-4)
 
 ### High Priority - Debug Console Build-Out
+
 4. **[#04 - Debug Console: Network Tools](04_debug_network_tools.md)**
+
    - Effort: 8-10 hours
    - Build Network Tools tab with 10 utilities
 
 5. **[#05 - Debug Console: Monitoring](05_debug_monitoring.md)**
+
    - Effort: 8-10 hours
    - Build Monitoring tab with real-time system metrics
 
 6. **[#06 - Debug Console: Transaction Audit](06_debug_transaction_audit.md)**
+
    - Effort: 6-8 hours
    - Build Transaction Audit tab with searchable logs
 
@@ -60,7 +68,9 @@ This directory contains all GitHub issue templates for the March Horizon UI/UX O
 ## 📈 Sprint 3: Metrics System (Weeks 5-6)
 
 ### High Priority - Status Tracking & Metrics
+
 8. **[#08 - Transaction Metrics Dashboard](08_transaction_metrics.md)**
+
    - Effort: 8-10 hours
    - Build transaction analytics with breakdown by type
 
@@ -75,7 +85,9 @@ This directory contains all GitHub issue templates for the March Horizon UI/UX O
 ## 📝 Sprint 4: Audit & Dashboard (Weeks 7-8)
 
 ### High Priority
+
 10. **[#10 - User Audit Log System](10_user_audit_log.md)**
+
     - Effort: 15-20 hours
     - Build comprehensive audit logging system
 
@@ -90,11 +102,13 @@ This directory contains all GitHub issue templates for the March Horizon UI/UX O
 ## 👤 Sprint 5: User Features & Polish (Weeks 9-10)
 
 ### Medium Priority
+
 12. **[#12 - User Profile & Settings Pages](12_user_profile_settings.md)**
+
     - Effort: 12-15 hours
     - Build user profile and settings pages
 
-14. **[#14 - Component Standardization & UI Polish](14_component_standardization.md)**
+13. **[#14 - Component Standardization & UI Polish](14_component_standardization.md)**
     - Effort: 8-10 hours
     - Standardize all components and apply final polish
 
@@ -105,9 +119,11 @@ This directory contains all GitHub issue templates for the March Horizon UI/UX O
 ## 📋 Issue Priority Summary
 
 ### Critical (1 issue)
+
 - #01 Design System Cut Sheet
 
 ### High Priority (10 issues)
+
 - #02 Custom Scrollbar
 - #03 Multi-Vertical Height Fix
 - #04 Debug Console: Network Tools
@@ -121,6 +137,7 @@ This directory contains all GitHub issue templates for the March Horizon UI/UX O
 - #13 Page Conversions
 
 ### Medium Priority (3 issues)
+
 - #12 User Profile & Settings Pages
 - #14 Component Standardization & UI Polish
 
@@ -129,6 +146,7 @@ This directory contains all GitHub issue templates for the March Horizon UI/UX O
 ## 🏷️ Issue Labels
 
 All issues should be tagged with:
+
 - `march-horizon` - Part of March Horizon epic
 - Priority: `critical`, `high-priority`, or `medium-priority`
 - Type: `design`, `feature`, `bug`, `ui`, `security`, etc.
@@ -139,9 +157,11 @@ All issues should be tagged with:
 ## 📦 Issue Dependencies
 
 ### Must Complete First
+
 1. #01 Design System Cut Sheet (blocks all UI work)
 
 ### Sequential Dependencies
+
 - #01 → #02, #03, #13 (foundation work)
 - #04, #05, #06, #07 can be parallel
 - #08, #09 can be parallel
@@ -166,6 +186,7 @@ All issues should be tagged with:
 ### Linking Issues
 
 When creating issues, link related issues using:
+
 - `Depends on #X` - This issue cannot start until #X is complete
 - `Blocks #X` - Issue #X cannot start until this is complete
 - `Related to #X` - These issues are related but not dependent
@@ -175,6 +196,7 @@ When creating issues, link related issues using:
 ## 🎯 Acceptance Criteria (Epic Level)
 
 This epic is complete when:
+
 - [ ] All 14 issues are closed
 - [ ] All 198+ tasks are complete
 - [ ] Design system is documented and followed
@@ -197,6 +219,7 @@ This epic is complete when:
 ## 📞 Questions or Issues?
 
 If you have questions about any of these issues:
+
 1. Check the related documentation files:
    - `MARCH_HORIZON_UI_EPIC.md` - Full epic details
    - `MARCH_HORIZON_QUICK_REF.md` - Quick reference

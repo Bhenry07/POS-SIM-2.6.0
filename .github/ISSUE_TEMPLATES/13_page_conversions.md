@@ -3,7 +3,7 @@ name: Convert Remaining Pages to March Horizon Layout
 about: Update User Management, Profile Management, Automation Workflows, and RTSP Streams pages
 title: "[UI] Convert Pages to March Horizon Layout"
 labels: ui, march-horizon, high-priority, page-conversion
-assignees: ''
+assignees: ""
 ---
 
 ## 🖼️ Issue Description
@@ -26,6 +26,7 @@ Update all remaining pages to use the March Horizon sidebar layout, applying con
 ### Page 1: User Management (`/users`)
 
 #### Conversion Tasks
+
 - [ ] Extend `sidebar_layout.html` base template
 - [ ] Set page icon (👥 Users icon)
 - [ ] Set page title ("User Management")
@@ -44,6 +45,7 @@ Update all remaining pages to use the March Horizon sidebar layout, applying con
 - [ ] Test responsiveness
 
 #### Specific Elements
+
 - [ ] User table with sortable columns
 - [ ] Status badges (Active/Inactive/Locked)
 - [ ] Action buttons (Edit, Delete)
@@ -58,6 +60,7 @@ Update all remaining pages to use the March Horizon sidebar layout, applying con
 ### Page 2: Profile Management (`/profiles`)
 
 #### Conversion Tasks
+
 - [ ] Extend `sidebar_layout.html` base template
 - [ ] Set page icon (🔐 Shield/Key icon)
 - [ ] Set page title ("Profile Management")
@@ -76,6 +79,7 @@ Update all remaining pages to use the March Horizon sidebar layout, applying con
 - [ ] Test responsiveness
 
 #### Specific Elements
+
 - [ ] Profile cards or table
 - [ ] Permission checklist (28 permissions)
 - [ ] Permission categories/grouping
@@ -89,6 +93,7 @@ Update all remaining pages to use the March Horizon sidebar layout, applying con
 ### Page 3: Automation Workflows (`/automation`)
 
 #### Conversion Tasks
+
 - [ ] Extend `sidebar_layout.html` base template
 - [ ] Set page icon (🤖 Automation icon)
 - [ ] Set page title ("Automation Workflows")
@@ -106,6 +111,7 @@ Update all remaining pages to use the March Horizon sidebar layout, applying con
 - [ ] Test responsiveness
 
 #### Specific Elements
+
 - [ ] Workflow list with status (enabled/disabled)
 - [ ] Workflow name, description, trigger type
 - [ ] Last run timestamp and status
@@ -116,6 +122,7 @@ Update all remaining pages to use the March Horizon sidebar layout, applying con
 - [ ] Search and filter bar
 
 #### Note
+
 If this page doesn't exist yet, create placeholder structure following March Horizon layout for future implementation.
 
 ---
@@ -123,6 +130,7 @@ If this page doesn't exist yet, create placeholder structure following March Hor
 ### Page 4: RTSP Streams (`/streams` or `/rtsp`)
 
 #### Conversion Tasks
+
 - [ ] Extend `sidebar_layout.html` base template
 - [ ] Set page icon (📹 Camera/Video icon)
 - [ ] Set page title ("RTSP Streams")
@@ -141,6 +149,7 @@ If this page doesn't exist yet, create placeholder structure following March Hor
 - [ ] Test responsiveness
 
 #### Specific Elements
+
 - [ ] Stream list with thumbnails (optional)
 - [ ] Status indicators (active/inactive/error)
 - [ ] Stream info (ID, URL, terminal, vertical)
@@ -156,6 +165,7 @@ If this page doesn't exist yet, create placeholder structure following March Hor
 ### Common Conversion Requirements (All Pages)
 
 #### Layout Structure
+
 - [ ] Extend `{% extends "sidebar_layout.html" %}`
 - [ ] Define `{% block page_icon %}` with appropriate icon
 - [ ] Define `{% block page_title %}` with page name
@@ -165,6 +175,7 @@ If this page doesn't exist yet, create placeholder structure following March Hor
 - [ ] Define `{% block page_scripts %}` for page-specific JS
 
 #### Styling Requirements
+
 - [ ] Use March Horizon color palette
 - [ ] White/light cards with subtle shadows in light mode
 - [ ] Dark cards with appropriate contrast in dark mode
@@ -177,6 +188,7 @@ If this page doesn't exist yet, create placeholder structure following March Hor
 - [ ] Proper spacing (use design system spacing scale)
 
 #### Dark Theme Support
+
 - [ ] Test in dark mode
 - [ ] Adjust text colors for readability
 - [ ] Adjust background colors
@@ -184,6 +196,7 @@ If this page doesn't exist yet, create placeholder structure following March Hor
 - [ ] Ensure sufficient contrast (WCAG AA)
 
 #### Responsive Design
+
 - [ ] Test on desktop (1920x1080+)
 - [ ] Test on laptop (1366x768, 1440x900)
 - [ ] Test on tablet (768px - 1024px)
@@ -192,6 +205,7 @@ If this page doesn't exist yet, create placeholder structure following March Hor
 - [ ] Ensure touch-friendly targets (44x44px minimum)
 
 #### Component Consistency
+
 - [ ] Buttons match design system
 - [ ] Forms match design system
 - [ ] Tables match design system
@@ -213,6 +227,7 @@ If this page doesn't exist yet, create placeholder structure following March Hor
 ## ✨ Acceptance Criteria
 
 ### Per Page
+
 - [ ] Page extends sidebar_layout.html correctly
 - [ ] Page icon and title are set
 - [ ] Top actions bar is present and functional
@@ -224,6 +239,7 @@ If this page doesn't exist yet, create placeholder structure following March Hor
 - [ ] No visual glitches or inconsistencies
 
 ### Overall
+
 - [ ] All 4 pages look consistent with each other
 - [ ] All pages match existing converted pages (Debug Console, Multi-Vertical Management, etc.)
 - [ ] Design system is followed consistently
@@ -232,36 +248,24 @@ If this page doesn't exist yet, create placeholder structure following March Hor
 ## 💻 Technical Implementation
 
 ### Template Structure Example
+
 ```html
-{% extends "sidebar_layout.html" %}
-
-{% block page_icon %}
+{% extends "sidebar_layout.html" %} {% block page_icon %}
 <i class="fas fa-users"></i>
-{% endblock %}
-
-{% block page_title %}
-User Management
-{% endblock %}
-
-{% block top_actions %}
+{% endblock %} {% block page_title %} User Management {% endblock %} {% block
+top_actions %}
 <button class="btn btn-primary" onclick="openAddUserModal()">
-    <i class="fas fa-plus"></i> Add User
+  <i class="fas fa-plus"></i> Add User
 </button>
-{% endblock %}
-
-{% block content %}
+{% endblock %} {% block content %}
 <!-- Page content here -->
-{% endblock %}
-
-{% block page_styles %}
+{% endblock %} {% block page_styles %}
 <style>
-    /* Page-specific styles */
+  /* Page-specific styles */
 </style>
-{% endblock %}
-
-{% block page_scripts %}
+{% endblock %} {% block page_scripts %}
 <script>
-    // Page-specific JavaScript
+  // Page-specific JavaScript
 </script>
 {% endblock %}
 ```
@@ -290,6 +294,7 @@ User Management
 ---
 
 **Files to Modify**:
+
 - `/app/templates/user_management.html`
 - `/app/templates/profile_management.html`
 - `/app/templates/automation_workflows.html` (or create if doesn't exist)

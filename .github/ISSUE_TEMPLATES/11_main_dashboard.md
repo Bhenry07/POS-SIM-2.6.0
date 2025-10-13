@@ -3,7 +3,7 @@ name: Build Main Dashboard with All Sections
 about: Create central dashboard with system health, quick stats, activity feed, and analytics
 title: "[FEATURE] Main Dashboard Implementation"
 labels: feature, dashboard, march-horizon, high-priority
-assignees: ''
+assignees: ""
 ---
 
 ## 🏠 Issue Description
@@ -20,6 +20,7 @@ Build a comprehensive main dashboard that serves as the central command center f
 ## 🎯 Objectives
 
 Create an information-rich dashboard that provides:
+
 1. At-a-glance system health status
 2. Key metrics and statistics
 3. Real-time activity monitoring
@@ -30,6 +31,7 @@ Create an information-rich dashboard that provides:
 ## ✅ Tasks
 
 ### Dashboard Page Setup
+
 - [ ] Create `/dashboard` route (set as default landing page after login)
 - [ ] Create `dashboard.html` template extending March Horizon sidebar layout
 - [ ] Design responsive grid layout for dashboard sections
@@ -37,6 +39,7 @@ Create an information-rich dashboard that provides:
 - [ ] Style with March Horizon theme
 
 ### Section 1: System Health Overview (Top Row)
+
 - [ ] Design system health banner/card
 - [ ] **System Status Indicator**
   - Large status icon (🟢 green, 🟡 yellow, 🔴 red)
@@ -59,6 +62,7 @@ Create an information-rich dashboard that provides:
   - Color-coded bars (green/yellow/red)
 
 ### Section 2: Quick Stats Grid (Row 2)
+
 - [ ] Design stat card component (reusable)
 - [ ] **Total Verticals Card**
   - Count of verticals
@@ -92,6 +96,7 @@ Create an information-rich dashboard that provides:
   - Click to navigate to system logs
 
 ### Section 3: Real-Time Activity Feed (Left Column)
+
 - [ ] Design activity feed component with scrollable list
 - [ ] **Recent Transactions (Last 10)**
   - Display: time, terminal, type, amount, status
@@ -119,6 +124,7 @@ Create an information-rich dashboard that provides:
 - [ ] Pause/resume feed button
 
 ### Section 4: Transaction Overview (Center Panel)
+
 - [ ] Design transaction analytics section
 - [ ] **Today's Transaction Graph**
   - Line chart showing transactions over time (hourly buckets)
@@ -141,6 +147,7 @@ Create an information-rich dashboard that provides:
   - Trend indicator
 
 ### Section 5: Vertical Performance (Right Column)
+
 - [ ] Design vertical performance section
 - [ ] **Verticals Ranked by Activity**
   - List of verticals sorted by transaction count
@@ -161,6 +168,7 @@ Create an information-rich dashboard that provides:
   - Click to drill down
 
 ### Section 6: Quick Actions Bar (Bottom)
+
 - [ ] Design quick actions button bar
 - [ ] **Create New Vertical Button**
   - Opens create vertical modal
@@ -179,6 +187,7 @@ Create an information-rich dashboard that provides:
   - Secondary button style
 
 ### Section 7: Alerts & Notifications
+
 - [ ] Design alerts panel (dismissible cards)
 - [ ] **System Warnings Display**
   - Yellow cards for warnings
@@ -202,6 +211,7 @@ Create an information-rich dashboard that provides:
   - Details about maintenance
 
 ### Real-Time Updates
+
 - [ ] Set up WebSocket `/ws/dashboard` endpoint
 - [ ] Subscribe to all relevant event types
 - [ ] Update counters in real-time
@@ -211,6 +221,7 @@ Create an information-rich dashboard that provides:
 - [ ] Handle connection drops gracefully
 
 ### Backend API
+
 - [ ] Create `/api/dashboard/overview` endpoint
   - Return all quick stats
   - System health status
@@ -235,6 +246,7 @@ Create an information-rich dashboard that provides:
 - [ ] Add caching where appropriate (short TTL)
 
 ### Responsiveness & Layout
+
 - [ ] Desktop layout (1920x1080+)
   - 3-column layout
   - All sections visible
@@ -276,6 +288,7 @@ Create an information-rich dashboard that provides:
 ## 💻 Technical Implementation
 
 ### API Response Format (Overview)
+
 ```json
 {
   "system_health": {
@@ -301,6 +314,7 @@ Create an information-rich dashboard that provides:
 ```
 
 ### WebSocket Event Types
+
 ```javascript
 {
   "type": "new_transaction",
@@ -313,6 +327,7 @@ Create an information-rich dashboard that provides:
 ```
 
 ### Performance Optimization
+
 - Cache dashboard data with short TTL (30-60 seconds)
 - Use database views for complex aggregations
 - Limit activity feed to last 20 items
@@ -344,6 +359,7 @@ Create an information-rich dashboard that provides:
 ---
 
 **Files to Create**:
+
 - `/app/templates/dashboard.html` (new)
 - `/app/routers/dashboard.py` (new)
 - `/app/services/dashboard_service.py` (new)

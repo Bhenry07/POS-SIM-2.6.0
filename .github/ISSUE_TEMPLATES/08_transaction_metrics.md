@@ -3,7 +3,7 @@ name: Implement Comprehensive Transaction Metrics Dashboard
 about: Build transaction metrics system with breakdown by type (Sales, Voids, Refunds, Cancellations, Bad Actors)
 title: "[FEATURE] Transaction Metrics Dashboard"
 labels: feature, metrics, march-horizon, high-priority
-assignees: ''
+assignees: ""
 ---
 
 ## 📊 Issue Description
@@ -24,6 +24,7 @@ Build a complete transaction analytics system that provides real-time and histor
 ## ✅ Tasks
 
 ### Frontend UI
+
 - [ ] Create transaction metrics page or dashboard section
 - [ ] Design overview section with summary cards
 - [ ] Create breakdown sections for each transaction type
@@ -33,6 +34,7 @@ Build a complete transaction analytics system that provides real-time and histor
 - [ ] Style with March Horizon theme
 
 ### Overview Section
+
 - [ ] Total transactions counter (today/week/month selector)
 - [ ] Transaction rate display (per minute/hour)
 - [ ] Average transaction value display
@@ -41,6 +43,7 @@ Build a complete transaction analytics system that provides real-time and histor
 - [ ] Trend indicators (up/down compared to previous period)
 
 ### 💰 Sales Transactions Section
+
 - [ ] Sales count display (with trend)
 - [ ] Total sales value display
 - [ ] Average sales value display
@@ -51,6 +54,7 @@ Build a complete transaction analytics system that provides real-time and histor
 - [ ] Sales velocity (transactions per hour)
 
 ### ❌ Void Transactions Section
+
 - [ ] Void count display (with trend)
 - [ ] Total voided value display
 - [ ] Void rate percentage (voids / total transactions)
@@ -61,6 +65,7 @@ Build a complete transaction analytics system that provides real-time and histor
 - [ ] Time-based void pattern analysis
 
 ### 🔄 Refund Transactions Section
+
 - [ ] Refund count display (with trend)
 - [ ] Total refunded value display
 - [ ] Refund rate percentage (refunds / total sales)
@@ -71,6 +76,7 @@ Build a complete transaction analytics system that provides real-time and histor
 - [ ] Refund processing time stats
 
 ### 🚫 Cancellation Transactions Section
+
 - [ ] Cancellation count display (with trend)
 - [ ] Cancellation rate percentage
 - [ ] Cancellation reasons breakdown (pie chart)
@@ -80,6 +86,7 @@ Build a complete transaction analytics system that provides real-time and histor
 - [ ] Average time to cancellation
 
 ### ⚠️ Bad Actor Transactions Section
+
 - [ ] Bad actor transaction count by actor profile
 - [ ] Total fraudulent value display
 - [ ] Detection rate percentage
@@ -90,6 +97,7 @@ Build a complete transaction analytics system that provides real-time and histor
 - [ ] Top detected fraud patterns
 
 ### Visualization Components
+
 - [ ] Line charts for trends over time
 - [ ] Bar charts for comparisons
 - [ ] Pie/donut charts for breakdowns
@@ -99,6 +107,7 @@ Build a complete transaction analytics system that provides real-time and histor
 - [ ] Data tables with sorting
 
 ### Filters & Controls
+
 - [ ] Date range picker (today, yesterday, last 7 days, last 30 days, custom)
 - [ ] Vertical selector (all or specific)
 - [ ] Terminal selector (all or specific)
@@ -108,6 +117,7 @@ Build a complete transaction analytics system that provides real-time and histor
 - [ ] Export to CSV/PDF button
 
 ### Real-Time Updates
+
 - [ ] Create WebSocket connection for live updates
 - [ ] Update counters in real-time
 - [ ] Update graphs incrementally
@@ -115,6 +125,7 @@ Build a complete transaction analytics system that provides real-time and histor
 - [ ] Throttle updates to prevent UI jank
 
 ### Backend API
+
 - [ ] Create `/api/metrics/transactions/overview` endpoint
 - [ ] Create `/api/metrics/transactions/sales` endpoint
 - [ ] Create `/api/metrics/transactions/voids` endpoint
@@ -128,6 +139,7 @@ Build a complete transaction analytics system that provides real-time and histor
 - [ ] Support vertical/terminal filtering
 
 ### Database Optimization
+
 - [ ] Add indexes on transaction tables for fast aggregation
 - [ ] Create materialized views for common queries (optional)
 - [ ] Implement query result caching
@@ -161,6 +173,7 @@ Build a complete transaction analytics system that provides real-time and histor
 ## 💻 Technical Implementation
 
 ### API Response Format (Overview)
+
 ```json
 {
   "period": "today",
@@ -205,6 +218,7 @@ Build a complete transaction analytics system that provides real-time and histor
 ```
 
 ### Chart Library
+
 - Use Chart.js or similar for graphs
 - Ensure charts are responsive
 - Use March Horizon color palette
@@ -233,6 +247,7 @@ Build a complete transaction analytics system that provides real-time and histor
 ---
 
 **Files to Create**:
+
 - `/app/templates/transaction_metrics.html` (new) or add to dashboard
 - `/app/routers/metrics.py` (new or extend existing)
 - `/app/services/transaction_metrics.py` (new)

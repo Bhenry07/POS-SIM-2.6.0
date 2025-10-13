@@ -24,17 +24,17 @@ This epic represents a comprehensive transformation of the POS Simulator UI to t
 
 ## 📊 Progress Overview
 
-| Category | Total Tasks | Completed | In Progress | Not Started | % Complete |
-|----------|-------------|-----------|-------------|-------------|------------|
-| Design System | 1 | 0 | 0 | 1 | 0% |
-| Page Conversions | 12 | 5 | 0 | 7 | 42% |
-| Debug Console | 35 | 1 | 0 | 34 | 3% |
-| Metrics System | 45 | 0 | 0 | 45 | 0% |
-| Audit Logging | 25 | 0 | 0 | 25 | 0% |
-| Dashboard | 30 | 0 | 0 | 30 | 0% |
-| User Pages | 25 | 0 | 0 | 25 | 0% |
-| UI Polish | 30 | 0 | 0 | 30 | 0% |
-| **TOTAL** | **203** | **6** | **0** | **197** | **~3%** |
+| Category         | Total Tasks | Completed | In Progress | Not Started | % Complete |
+| ---------------- | ----------- | --------- | ----------- | ----------- | ---------- |
+| Design System    | 1           | 0         | 0           | 1           | 0%         |
+| Page Conversions | 12          | 5         | 0           | 7           | 42%        |
+| Debug Console    | 35          | 1         | 0           | 34          | 3%         |
+| Metrics System   | 45          | 0         | 0           | 45          | 0%         |
+| Audit Logging    | 25          | 0         | 0           | 25          | 0%         |
+| Dashboard        | 30          | 0         | 0           | 30          | 0%         |
+| User Pages       | 25          | 0         | 0           | 25          | 0%         |
+| UI Polish        | 30          | 0         | 0           | 30          | 0%         |
+| **TOTAL**        | **203**     | **6**     | **0**       | **197**     | **~3%**    |
 
 ---
 
@@ -49,6 +49,7 @@ This epic represents a comprehensive transformation of the POS Simulator UI to t
 **Deliverable**: Complete design system documentation
 
 **Contents**:
+
 - ✅ Color palette (Masitee Blue #0067AB, Cello Navy #283762, Cyan #00AEEF, Persian Green #1F9987, Amber #FFC40C, Red Orange #DD1C1A)
 - ✅ Typography system (system font stack, heading sizes, weights)
 - ✅ Spacing system (margins, padding scale)
@@ -73,6 +74,7 @@ This epic represents a comprehensive transformation of the POS Simulator UI to t
 **Remaining**: 7 (58%)
 
 #### ✅ Completed Pages
+
 - Debug Console
 - Multi-Vertical Management
 - Login Page
@@ -80,6 +82,7 @@ This epic represents a comprehensive transformation of the POS Simulator UI to t
 - Vertical Config Editor
 
 #### ⏳ Pages to Convert
+
 - [ ] **Dashboard** (needs definition first)
 - [ ] **User Management** (needs March Horizon update)
 - [ ] **Profile Management** (needs March Horizon update)
@@ -89,6 +92,7 @@ This epic represents a comprehensive transformation of the POS Simulator UI to t
 - [ ] **User Settings Page** (NEW)
 
 **Requirements for Each Page**:
+
 - Extend `sidebar_layout.html`
 - Use proper blocks (page_icon, page_title, top_actions, content, page_styles, page_scripts)
 - Apply March Horizon color scheme
@@ -227,6 +231,7 @@ This epic represents a comprehensive transformation of the POS Simulator UI to t
 **Effort**: 8-10 hours
 
 #### Overview Section (5 tasks)
+
 - [ ] Total transactions (today/week/month)
 - [ ] Transaction rate (per minute/hour)
 - [ ] Average transaction value
@@ -236,29 +241,34 @@ This epic represents a comprehensive transformation of the POS Simulator UI to t
 #### Breakdown by Type (19 tasks)
 
 **💰 Sales Transactions** (4 tasks)
+
 - [ ] Count display
 - [ ] Total value
 - [ ] Average value
 - [ ] Trend graph
 
 **❌ Void Transactions** (4 tasks)
+
 - [ ] Count display
 - [ ] Total voided value
 - [ ] Void rate percentage
 - [ ] Top void reasons
 
 **🔄 Refund Transactions** (4 tasks)
+
 - [ ] Count display
 - [ ] Total refunded value
 - [ ] Refund rate percentage
 - [ ] Average refund value
 
 **🚫 Cancellation Transactions** (3 tasks)
+
 - [ ] Count display
 - [ ] Cancellation rate
 - [ ] Cancellation reasons
 
 **⚠️ Bad Actor Transactions** (4 tasks)
+
 - [ ] Count by actor
 - [ ] Total fraudulent value
 - [ ] Detection rate
@@ -278,6 +288,7 @@ This epic represents a comprehensive transformation of the POS Simulator UI to t
 **Effort**: 8-10 hours
 
 Events to Track:
+
 - [ ] User login/logout
 - [ ] User creation/deletion/modification
 - [ ] Profile creation/deletion/modification
@@ -430,21 +441,25 @@ Events to Track:
 **Effort**: 6-7 hours
 
 **Appearance Settings** (3 tasks)
+
 - [ ] Theme preference (light/dark/auto)
 - [ ] Compact mode toggle
 - [ ] Animation preferences
 
 **Notification Settings** (3 tasks)
+
 - [ ] Email notifications toggle
 - [ ] In-app notifications toggle
 - [ ] Alert preferences
 
 **Session Settings** (3 tasks)
+
 - [ ] Session timeout preference
 - [ ] Remember me default
 - [ ] Multi-device sessions
 
 **Privacy & Accessibility** (3 tasks)
+
 - [ ] Activity tracking toggle
 - [ ] Font size adjustment
 - [ ] High contrast mode
@@ -483,6 +498,7 @@ Events to Track:
 **Effort**: 8-10 hours
 
 **Modals** (5 tasks)
+
 - [ ] Consistent header styling
 - [ ] Backdrop blur effect
 - [ ] Open/close animations
@@ -490,6 +506,7 @@ Events to Track:
 - [ ] Dark theme support
 
 **Forms** (5 tasks)
+
 - [ ] Label styling
 - [ ] Input focus states
 - [ ] Validation styling
@@ -497,6 +514,7 @@ Events to Track:
 - [ ] Success indicators
 
 **Tables** (5 tasks)
+
 - [ ] Hover states
 - [ ] Sortable headers
 - [ ] Row selection styling
@@ -504,6 +522,7 @@ Events to Track:
 - [ ] Pagination styling
 
 **Buttons** (5 tasks)
+
 - [ ] Variant styles (primary, secondary, success, danger)
 - [ ] Hover and active states
 - [ ] Loading states
@@ -511,12 +530,14 @@ Events to Track:
 - [ ] Button groups
 
 **Cards** (4 tasks)
+
 - [ ] Shadow/border consistency
 - [ ] Hover lift effect
 - [ ] Header gradient
 - [ ] Dark theme support
 
 **Tabs & Badges** (4 tasks)
+
 - [ ] Tab active state styling
 - [ ] Tab hover effects
 - [ ] Badge color variants
@@ -527,6 +548,7 @@ Events to Track:
 ## 📅 Timeline & Milestones
 
 ### Sprint 1 (Weeks 1-2): Foundation
+
 **Duration**: 2 weeks  
 **Focus**: Design system and layout conversions
 
@@ -540,6 +562,7 @@ Events to Track:
 ---
 
 ### Sprint 2 (Weeks 3-4): Debug Console
+
 **Duration**: 2 weeks  
 **Focus**: Complete debug tools build-out
 
@@ -554,6 +577,7 @@ Events to Track:
 ---
 
 ### Sprint 3 (Weeks 5-6): Metrics System
+
 **Duration**: 2 weeks  
 **Focus**: Status tracking and analytics
 
@@ -568,6 +592,7 @@ Events to Track:
 ---
 
 ### Sprint 4 (Weeks 7-8): Audit & Dashboard
+
 **Duration**: 2 weeks  
 **Focus**: User audit logging and main dashboard
 
@@ -582,6 +607,7 @@ Events to Track:
 ---
 
 ### Sprint 5 (Weeks 9-10): User Features & Polish
+
 **Duration**: 2 weeks  
 **Focus**: User pages and final polish
 
@@ -599,6 +625,7 @@ Events to Track:
 ## 🎯 Success Criteria
 
 ### Must Have (Critical)
+
 - ✅ March Horizon design system fully documented
 - ✅ All pages converted to new layout
 - ✅ Debug console fully functional (all 4 tabs)
@@ -608,6 +635,7 @@ Events to Track:
 - ✅ Custom scrollbar and layout fixes
 
 ### Should Have (High Priority)
+
 - ✅ User profile page
 - ✅ User settings page
 - ✅ Component standardization
@@ -615,6 +643,7 @@ Events to Track:
 - ✅ Export functionality for logs/transactions
 
 ### Nice to Have (Medium Priority)
+
 - Dark theme perfection on all pages
 - Advanced filtering on all tables
 - Keyboard shortcuts
@@ -625,6 +654,7 @@ Events to Track:
 ## 🚨 Risks & Dependencies
 
 ### Technical Risks
+
 1. **Performance**: Real-time updates for metrics may impact performance
    - Mitigation: Use WebSocket with throttling, caching
 2. **Database Load**: Audit logging may generate large amounts of data
@@ -633,6 +663,7 @@ Events to Track:
    - Mitigation: Progressive enhancement, fallbacks
 
 ### Dependencies
+
 1. WebSocket infrastructure for real-time updates
 2. Database schema changes for audit logging
 3. Backend API development for debug tools
@@ -643,12 +674,14 @@ Events to Track:
 ## 📦 Deliverables Checklist
 
 - [ ] **Documentation**
+
   - [ ] March Horizon Design System Cut Sheet
   - [ ] Updated README with new features
   - [ ] User guide for new pages
   - [ ] API documentation for new endpoints
 
 - [ ] **Code**
+
   - [ ] All 12 pages converted to March Horizon
   - [ ] Debug console (4 tabs fully implemented)
   - [ ] Metrics system (session, terminal, stream, transaction)
@@ -658,6 +691,7 @@ Events to Track:
   - [ ] Custom CSS for scrollbar and components
 
 - [ ] **Testing**
+
   - [ ] Unit tests for new backend functions
   - [ ] Integration tests for audit logging
   - [ ] E2E tests for critical user flows
@@ -693,16 +727,20 @@ Events to Track:
 **Overall Progress**: [X]%
 
 **Completed This Week**:
+
 - Task 1
 - Task 2
 
 **In Progress**:
+
 - Task 3
 
 **Blockers**:
+
 - None / [Blocker description]
 
 **Next Week Plan**:
+
 - Task 4
 - Task 5
 

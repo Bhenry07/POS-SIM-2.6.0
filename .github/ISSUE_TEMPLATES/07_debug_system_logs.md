@@ -3,7 +3,7 @@ name: Debug Console - System Logs Tab Implementation
 about: Build System Logs tab with live log streaming and advanced filtering
 title: "[FEATURE] Debug Console - System Logs Tab"
 labels: feature, debug-console, march-horizon, high-priority
-assignees: ''
+assignees: ""
 ---
 
 ## 📋 Issue Description
@@ -24,6 +24,7 @@ Build a powerful log viewing system that allows administrators to view live logs
 ## ✅ Tasks
 
 ### Frontend UI
+
 - [ ] Create System Logs tab in debug.html
 - [ ] Design filter/control bar
 - [ ] Create log viewer area with auto-scroll
@@ -33,6 +34,7 @@ Build a powerful log viewing system that allows administrators to view live logs
 - [ ] Style with March Horizon theme
 
 ### Live Log Streaming
+
 - [ ] Create WebSocket connection for live logs
 - [ ] Display logs in real-time as they arrive
 - [ ] Auto-scroll to bottom (with toggle option)
@@ -42,6 +44,7 @@ Build a powerful log viewing system that allows administrators to view live logs
 - [ ] Buffer logs when paused
 
 ### Log Level Filtering
+
 - [ ] Show all logs by default
 - [ ] Filter by DEBUG (gray/muted)
 - [ ] Filter by INFO (blue)
@@ -52,6 +55,7 @@ Build a powerful log viewing system that allows administrators to view live logs
 - [ ] Filter counter (X of Y logs shown)
 
 ### Search Functionality
+
 - [ ] Search input field
 - [ ] Search through displayed logs (client-side)
 - [ ] Highlight matching text in logs
@@ -62,12 +66,14 @@ Build a powerful log viewing system that allows administrators to view live logs
 - [ ] Clear search button
 
 ### Source Filtering
+
 - [ ] Filter by source/logger name
 - [ ] Predefined sources: app, database, rtsp, api, auth, transaction, system
 - [ ] Multi-select source filter
 - [ ] Show/hide source in log display
 
 ### Timestamp Filtering
+
 - [ ] Filter by date range
 - [ ] Filter by time range
 - [ ] Last 5 minutes quick filter
@@ -77,6 +83,7 @@ Build a powerful log viewing system that allows administrators to view live logs
 - [ ] Custom range selector
 
 ### Log Display
+
 - [ ] Color-coded log levels
   - DEBUG: Gray (#6b7280)
   - INFO: Blue (#3b82f6)
@@ -92,6 +99,7 @@ Build a powerful log viewing system that allows administrators to view live logs
 - [ ] Line numbers (optional toggle)
 
 ### Log File Viewer
+
 - [ ] List available log files
 - [ ] Show file size and last modified
 - [ ] Select log file to view
@@ -101,12 +109,14 @@ Build a powerful log viewing system that allows administrators to view live logs
 - [ ] Download log file button
 
 ### Auto-Refresh Controls
+
 - [ ] Auto-refresh toggle (on/off)
 - [ ] Refresh interval selector (1s, 2s, 5s, 10s, 30s)
 - [ ] Manual refresh button
 - [ ] Last updated timestamp display
 
 ### Download Functionality
+
 - [ ] Download current filtered logs button
 - [ ] Download specific log file
 - [ ] Download all logs (ZIP)
@@ -114,6 +124,7 @@ Build a powerful log viewing system that allows administrators to view live logs
 - [ ] Include timestamp in filename
 
 ### Backend API
+
 - [ ] Create WebSocket `/ws/logs` for live streaming
   - Send logs as they occur
   - Support filtering on server side
@@ -126,6 +137,7 @@ Build a powerful log viewing system that allows administrators to view live logs
 - [ ] Add proper error handling
 
 ### Logging Configuration
+
 - [ ] Ensure all app components use proper logging
 - [ ] Configure log format (timestamp, level, source, message)
 - [ ] Set up log rotation (size-based and time-based)
@@ -163,6 +175,7 @@ Build a powerful log viewing system that allows administrators to view live logs
 ## 💻 Technical Implementation
 
 ### WebSocket Log Message Format
+
 ```json
 {
   "timestamp": "2025-10-12T14:30:45.123Z",
@@ -171,18 +184,20 @@ Build a powerful log viewing system that allows administrators to view live logs
   "message": "Transaction TXN-123456 completed successfully",
   "extra": {
     "transaction_id": "TXN-123456",
-    "amount": 125.50
+    "amount": 125.5
   }
 }
 ```
 
 ### Log Format in Files
+
 ```
 2025-10-12 14:30:45,123 [INFO] app.routers.transactions - Transaction TXN-123456 completed successfully
 2025-10-12 14:30:46,234 [ERROR] app.services.rtsp - Failed to connect to stream FNBN01_Teller1: Connection timeout
 ```
 
 ### Performance Considerations
+
 - Limit displayed logs to last 1000 entries (configurable)
 - Use virtual scrolling for large log lists
 - Throttle WebSocket messages if too many logs generated
@@ -190,6 +205,7 @@ Build a powerful log viewing system that allows administrators to view live logs
 - Lazy-load log files (paginated)
 
 ### Security Considerations
+
 - Sanitize log content before displaying (prevent XSS)
 - Require admin/debug permission to access
 - Don't log sensitive data (passwords, tokens, PII)
@@ -203,11 +219,13 @@ Build a powerful log viewing system that allows administrators to view live logs
 ## 📝 Notes
 
 Python logging libraries:
+
 - Use standard `logging` module
 - Consider `logging.handlers.RotatingFileHandler` for log rotation
 - Use `logging.handlers.QueueHandler` for async logging
 
 Frontend considerations:
+
 - Use ANSI color code parsing if logs include colors
 - Consider virtual scrolling library for performance (e.g., `react-virtualized` equivalent)
 - Implement efficient DOM updates for streaming logs
@@ -222,6 +240,7 @@ Frontend considerations:
 ---
 
 **Files to Create/Modify**:
+
 - `/app/templates/debug.html` (modify - add System Logs tab)
 - `/app/routers/debug_logs.py` (new)
 - `/app/services/log_handler.py` (new)

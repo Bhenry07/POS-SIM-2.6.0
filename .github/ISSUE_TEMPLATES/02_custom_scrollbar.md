@@ -3,7 +3,7 @@ name: Implement Custom March Horizon Scrollbar
 about: Replace default browser scrollbar with themed custom scrollbar
 title: "[UI] Implement Custom March Horizon Scrollbar"
 labels: ui, enhancement, march-horizon, high-priority
-assignees: ''
+assignees: ""
 ---
 
 ## 🎨 Issue Description
@@ -20,6 +20,7 @@ Implement custom scrollbar styling across the entire application to match the Ma
 ## 🎯 Objectives
 
 Create a custom scrollbar that:
+
 - Matches March Horizon purple-pink gradient theme
 - Works in both light and dark modes
 - Is cross-browser compatible
@@ -29,6 +30,7 @@ Create a custom scrollbar that:
 ## ✅ Tasks
 
 ### CSS Implementation
+
 - [ ] Create scrollbar CSS file (`/app/static/css/march_horizon_scrollbar.css`)
 - [ ] Define WebKit scrollbar styles (Chrome, Safari, Edge)
 - [ ] Define Firefox scrollbar styles
@@ -38,6 +40,7 @@ Create a custom scrollbar that:
 - [ ] Test smooth scrolling behavior
 
 ### Integration
+
 - [ ] Include scrollbar CSS in `sidebar_layout.html`
 - [ ] Apply to all modal scrollbars
 - [ ] Apply to all table scrollbars
@@ -45,6 +48,7 @@ Create a custom scrollbar that:
 - [ ] Test on all existing pages
 
 ### Cross-Browser Testing
+
 - [ ] Test on Chrome/Edge (WebKit)
 - [ ] Test on Firefox
 - [ ] Test on Safari (if available)
@@ -57,10 +61,12 @@ Create a custom scrollbar that:
 **Width/Height**: 8px
 
 **Track Colors**:
+
 - Light mode: `#f3f4f6`
 - Dark mode: `#1f2937`
 
 **Thumb Colors**:
+
 - Normal: `linear-gradient(135deg, #667eea, #764ba2)`
 - Hover: `linear-gradient(135deg, #764ba2, #f093fb)`
 
@@ -70,14 +76,20 @@ Create a custom scrollbar that:
 
 ```css
 /* WebKit browsers (Chrome, Safari, Edge) */
-::-webkit-scrollbar { }
-::-webkit-scrollbar-track { }
-::-webkit-scrollbar-thumb { }
-::-webkit-scrollbar-thumb:hover { }
+::-webkit-scrollbar {
+}
+::-webkit-scrollbar-track {
+}
+::-webkit-scrollbar-thumb {
+}
+::-webkit-scrollbar-thumb:hover {
+}
 
 /* Dark theme overrides */
-body.dark-theme ::-webkit-scrollbar-track { }
-body.dark-theme ::-webkit-scrollbar-thumb { }
+body.dark-theme ::-webkit-scrollbar-track {
+}
+body.dark-theme ::-webkit-scrollbar-thumb {
+}
 
 /* Firefox */
 * {
@@ -124,6 +136,7 @@ body.dark-theme * {
 ---
 
 **Files to Create/Modify**:
+
 - `/app/static/css/march_horizon_scrollbar.css` (new)
 - `/app/templates/sidebar_layout.html` (modify to include CSS)
 - **Branch**: `feature/custom-scrollbar`

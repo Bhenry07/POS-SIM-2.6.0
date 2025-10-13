@@ -3,7 +3,7 @@ name: Component Standardization and UI Polish
 about: Standardize all UI components and apply final polish to match March Horizon design
 title: "[UI] Component Standardization & UI Polish"
 labels: ui, march-horizon, polish, medium-priority
-assignees: ''
+assignees: ""
 ---
 
 ## ✨ Issue Description
@@ -58,7 +58,7 @@ Standardize all UI components (modals, forms, tables, buttons, cards, tabs, badg
   - Font weight: 600 (semibold)
   - Color: #374151 (light), rgba(255,255,255,0.87) (dark)
   - Margin bottom: 0.5rem
-  - Required indicator (*) styling
+  - Required indicator (\*) styling
 - [ ] **Input Focus States**
   - Border color changes to cyan (#00AEEF)
   - Box shadow glow effect
@@ -278,17 +278,22 @@ Standardize all UI components (modals, forms, tables, buttons, cards, tabs, badg
 ## 💻 Technical Implementation
 
 ### Create Component CSS File
+
 Create `/app/static/css/march_horizon_components.css` with all standardized component styles.
 
 ### Component Class Naming Convention
+
 Use BEM (Block Element Modifier) naming:
+
 - `.mh-modal` (March Horizon modal)
 - `.mh-btn-primary` (March Horizon primary button)
 - `.mh-card` (March Horizon card)
 - etc.
 
 ### CSS Variables
+
 Use CSS variables for theming:
+
 ```css
 :root {
   --mh-primary: #667eea;
@@ -297,20 +302,20 @@ Use CSS variables for theming:
   --mh-success: #10b981;
   --mh-danger: #ef4444;
   --mh-warning: #f59e0b;
-  --mh-info: #00AEEF;
-  
+  --mh-info: #00aeef;
+
   --mh-card-bg: #ffffff;
-  --mh-card-shadow: 0 1px 3px rgba(0,0,0,0.12);
+  --mh-card-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
   --mh-text: #111827;
-  
+
   --mh-transition: 300ms ease;
 }
 
 body.dark-theme {
   --mh-card-bg: #2a2d35;
   --mh-card-shadow: none;
-  --mh-card-border: 1px solid rgba(255,255,255,0.1);
-  --mh-text: rgba(255,255,255,0.87);
+  --mh-card-border: 1px solid rgba(255, 255, 255, 0.1);
+  --mh-text: rgba(255, 255, 255, 0.87);
 }
 ```
 
@@ -335,6 +340,7 @@ body.dark-theme {
 ---
 
 **Files to Create/Modify**:
+
 - `/app/static/css/march_horizon_components.css` (new)
 - All template files (apply standardized classes)
 - **Branch**: `feature/ui-polish`

@@ -3,7 +3,7 @@ name: Debug Console - Network Tools Tab Implementation
 about: Build complete Network Tools tab with ping, traceroute, port scanner, etc.
 title: "[FEATURE] Debug Console - Network Tools Tab"
 labels: feature, debug-console, march-horizon, high-priority
-assignees: ''
+assignees: ""
 ---
 
 ## 🛠️ Issue Description
@@ -24,6 +24,7 @@ Build a full-featured Network Tools tab that provides network diagnostics and te
 ## ✅ Tasks
 
 ### Frontend UI
+
 - [ ] Create Network Tools tab in debug.html
 - [ ] Design tool selector interface (buttons or dropdown)
 - [ ] Create input forms for each tool
@@ -32,6 +33,7 @@ Build a full-featured Network Tools tab that provides network diagnostics and te
 - [ ] Style with March Horizon theme
 
 ### Tool 1: Ping Utility
+
 - [ ] Input field for target host/IP
 - [ ] Number of packets option
 - [ ] Timeout setting
@@ -40,6 +42,7 @@ Build a full-featured Network Tools tab that provides network diagnostics and te
 - [ ] Show statistics summary
 
 ### Tool 2: Traceroute
+
 - [ ] Input field for target host/IP
 - [ ] Max hops setting
 - [ ] Execute button
@@ -48,6 +51,7 @@ Build a full-featured Network Tools tab that provides network diagnostics and te
 - [ ] Format output in readable table
 
 ### Tool 3: Port Scanner
+
 - [ ] Input field for target host/IP
 - [ ] Port range inputs (start, end)
 - [ ] Common ports quick select (80, 443, 8080, etc.)
@@ -56,6 +60,7 @@ Build a full-featured Network Tools tab that provides network diagnostics and te
 - [ ] Show service names if known
 
 ### Tool 4: DNS Lookup
+
 - [ ] Input field for domain/IP
 - [ ] Record type selector (A, AAAA, MX, TXT, CNAME, NS, SOA)
 - [ ] Lookup button
@@ -63,6 +68,7 @@ Build a full-featured Network Tools tab that provides network diagnostics and te
 - [ ] Show response time
 
 ### Tool 5: HTTP/HTTPS Tester
+
 - [ ] URL input field
 - [ ] Method selector (GET, POST, PUT, DELETE)
 - [ ] Headers input (key-value pairs)
@@ -72,6 +78,7 @@ Build a full-featured Network Tools tab that provides network diagnostics and te
 - [ ] Show response time
 
 ### Tool 6: WebSocket Connection Tester
+
 - [ ] WebSocket URL input
 - [ ] Connect/Disconnect button
 - [ ] Message input and send button
@@ -80,6 +87,7 @@ Build a full-featured Network Tools tab that provides network diagnostics and te
 - [ ] Display connection errors
 
 ### Tool 7: Bandwidth Monitor
+
 - [ ] Interface selector (if multiple)
 - [ ] Start/Stop monitoring button
 - [ ] Real-time upload/download speed display
@@ -87,6 +95,7 @@ Build a full-featured Network Tools tab that provides network diagnostics and te
 - [ ] Total data transferred
 
 ### Tool 8: Packet Capture Viewer
+
 - [ ] Start/Stop capture button
 - [ ] Filter options (protocol, port, IP)
 - [ ] Display captured packets in table
@@ -94,6 +103,7 @@ Build a full-featured Network Tools tab that provides network diagnostics and te
 - [ ] Export captured data
 
 ### Tool 9: Connection Pool Status
+
 - [ ] Display active connections count
 - [ ] Show connection details (source, destination, protocol, state)
 - [ ] Filter by protocol (HTTP, WebSocket, Database)
@@ -101,6 +111,7 @@ Build a full-featured Network Tools tab that provides network diagnostics and te
 - [ ] Auto-refresh option
 
 ### Tool 10: Active Connections List
+
 - [ ] Display all active connections
 - [ ] Show local and remote addresses
 - [ ] Display protocol and state
@@ -108,6 +119,7 @@ Build a full-featured Network Tools tab that provides network diagnostics and te
 - [ ] Kill connection option (admin only)
 
 ### Backend API
+
 - [ ] Create `/api/debug/network/ping` endpoint
 - [ ] Create `/api/debug/network/traceroute` endpoint
 - [ ] Create `/api/debug/network/portscan` endpoint
@@ -121,6 +133,7 @@ Build a full-featured Network Tools tab that provides network diagnostics and te
 - [ ] Add rate limiting for intensive operations
 
 ### Security & Permissions
+
 - [ ] Require admin/debug permission to access
 - [ ] Validate and sanitize all inputs
 - [ ] Rate limit network operations
@@ -162,6 +175,7 @@ Build a full-featured Network Tools tab that provides network diagnostics and te
 ## 📝 Notes
 
 Python libraries to consider:
+
 - `ping3` for ping functionality
 - `scapy` for packet capture and network operations
 - `dnspython` for DNS lookups
@@ -177,6 +191,7 @@ Python libraries to consider:
 ---
 
 **Files to Create/Modify**:
+
 - `/app/templates/debug.html` (modify - add Network Tools tab)
 - `/app/routers/debug_tools.py` (new)
 - `/app/static/js/debug_network_tools.js` (new)

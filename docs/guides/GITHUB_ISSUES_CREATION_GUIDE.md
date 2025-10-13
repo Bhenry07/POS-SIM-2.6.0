@@ -9,17 +9,21 @@ This guide shows you how to automatically create all 14 March Horizon UI/UX Epic
 ### 1. Install GitHub CLI
 
 **Windows:**
+
 ```powershell
 winget install --id GitHub.cli
 ```
+
 Or download from: https://cli.github.com/
 
 **Mac:**
+
 ```bash
 brew install gh
 ```
 
 **Linux:**
+
 ```bash
 # Debian/Ubuntu
 sudo apt install gh
@@ -31,11 +35,13 @@ sudo dnf install gh
 ### 2. Authenticate with GitHub
 
 After installing, authenticate:
+
 ```bash
 gh auth login
 ```
 
 Follow the prompts:
+
 1. Choose "GitHub.com"
 2. Choose "HTTPS"
 3. Choose "Login with a web browser"
@@ -44,6 +50,7 @@ Follow the prompts:
 6. Paste code and authorize
 
 Verify authentication:
+
 ```bash
 gh auth status
 ```
@@ -63,6 +70,7 @@ gh auth status
 ### Linux/Mac (Bash)
 
 1. Make the script executable:
+
    ```bash
    chmod +x create-github-issues.sh
    ```
@@ -94,6 +102,7 @@ If the automated script doesn't work, you can create issues manually:
 Go to: https://github.com/Bhenry07/pos-sim-ui/milestones
 
 Click "New milestone":
+
 - **Title**: v2.1.0 March Horizon
 - **Due date**: March 31, 2025
 - **Description**: March Horizon UI/UX Overhaul - Complete transformation to March Horizon design system with comprehensive feature additions (180-220 hours, 198+ tasks)
@@ -113,55 +122,68 @@ For each of the 14 issue template files in `.github/ISSUE_TEMPLATES/`:
 
 ### Issue List for Manual Creation
 
-1. **[DESIGN] Create March Horizon Design System Cut Sheet** 
+1. **[DESIGN] Create March Horizon Design System Cut Sheet**
+
    - File: `01_design_system_cut_sheet.md`
    - Labels: `design`, `documentation`, `critical`, `march-horizon`, `sprint-1`
 
 2. **[UI] Implement Custom March Horizon Scrollbar**
+
    - File: `02_custom_scrollbar.md`
    - Labels: `ui`, `enhancement`, `march-horizon`, `high-priority`, `sprint-1`
 
 3. **[BUG] Multi-Vertical Management - Full Height Layout Fix**
+
    - File: `03_multivertical_height_fix.md`
    - Labels: `bug`, `ui`, `march-horizon`, `high-priority`, `sprint-1`
 
 4. **[FEATURE] Debug Console - Network Tools Tab**
+
    - File: `04_debug_network_tools.md`
    - Labels: `feature`, `debug-console`, `march-horizon`, `high-priority`, `sprint-2`
 
 5. **[FEATURE] Debug Console - Monitoring Tab**
+
    - File: `05_debug_monitoring.md`
    - Labels: `feature`, `debug-console`, `march-horizon`, `high-priority`, `sprint-2`
 
 6. **[FEATURE] Debug Console - Transaction Audit Tab**
+
    - File: `06_debug_transaction_audit.md`
    - Labels: `feature`, `debug-console`, `march-horizon`, `high-priority`, `sprint-2`
 
 7. **[FEATURE] Debug Console - System Logs Tab**
+
    - File: `07_debug_system_logs.md`
    - Labels: `feature`, `debug-console`, `march-horizon`, `high-priority`, `sprint-2`
 
 8. **[FEATURE] Transaction Metrics Dashboard**
+
    - File: `08_transaction_metrics.md`
    - Labels: `feature`, `metrics`, `march-horizon`, `high-priority`, `sprint-3`
 
 9. **[FEATURE] Session, Terminal & RTSP Metrics System**
+
    - File: `09_session_terminal_rtsp_metrics.md`
    - Labels: `feature`, `metrics`, `march-horizon`, `high-priority`, `sprint-3`
 
 10. **[FEATURE] User Audit Log System**
+
     - File: `10_user_audit_log.md`
     - Labels: `feature`, `security`, `audit`, `march-horizon`, `high-priority`, `sprint-4`
 
 11. **[FEATURE] Main Dashboard Implementation**
+
     - File: `11_main_dashboard.md`
     - Labels: `feature`, `dashboard`, `march-horizon`, `high-priority`, `sprint-4`
 
 12. **[FEATURE] User Profile & Settings Pages**
+
     - File: `12_user_profile_settings.md`
     - Labels: `feature`, `user-management`, `march-horizon`, `medium-priority`, `sprint-5`
 
 13. **[UI] Convert Pages to March Horizon Layout**
+
     - File: `13_page_conversions.md`
     - Labels: `ui`, `march-horizon`, `high-priority`, `page-conversion`, `sprint-1`
 
@@ -218,6 +240,7 @@ You should see all 14 issues.
 #### Organize by Sprint:
 
 Create columns or views:
+
 - **Sprint 1 - Foundation** (Issues #1, #2, #3, #13)
 - **Sprint 2 - Debug Console** (Issues #4, #5, #6, #7)
 - **Sprint 3 - Metrics** (Issues #8, #9)
@@ -229,6 +252,7 @@ Create columns or views:
 Go to: https://github.com/Bhenry07/pos-sim-ui/labels
 
 Create labels if they don't exist:
+
 - `march-horizon` (color: purple)
 - `critical` (color: red)
 - `high-priority` (color: orange)
@@ -244,27 +268,35 @@ Create labels if they don't exist:
 ## ⚠️ Troubleshooting
 
 ### Issue: "gh: command not found"
+
 **Solution**: Install GitHub CLI (see Prerequisites)
 
 ### Issue: "Not authenticated"
+
 **Solution**: Run `gh auth login` and follow prompts
 
 ### Issue: "Milestone not found"
+
 **Solution**: Create milestone manually first, then run script again
 
 ### Issue: Script execution policy error (Windows)
+
 **Solution**: Run PowerShell as Administrator and execute:
+
 ```powershell
 Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned
 ```
 
 ### Issue: Permission denied (Linux/Mac)
+
 **Solution**: Make script executable:
+
 ```bash
 chmod +x create-github-issues.sh
 ```
 
 ### Issue: Template file not found
+
 **Solution**: Make sure you're running the script from the repository root directory where `.github/ISSUE_TEMPLATES/` exists
 
 ---
@@ -274,6 +306,7 @@ chmod +x create-github-issues.sh
 ### Change Repository
 
 Edit the script and change:
+
 ```powershell
 $repo = "Bhenry07/pos-sim-ui"  # Change to your repo
 ```
@@ -281,6 +314,7 @@ $repo = "Bhenry07/pos-sim-ui"  # Change to your repo
 ### Change Milestone Name
 
 Edit the script and change:
+
 ```powershell
 $milestone = "v2.1.0 March Horizon"  # Change to your milestone name
 ```
@@ -294,6 +328,7 @@ Edit each `gh issue create` command and change the `--label` parameter.
 ## ✅ Success Checklist
 
 After running the script, verify:
+
 - [ ] All 14 issues created
 - [ ] Milestone "v2.1.0 March Horizon" exists
 - [ ] All issues linked to milestone
