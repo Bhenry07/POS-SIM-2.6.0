@@ -3,246 +3,208 @@ POS Console{% endblock %} {% block page_icon %}<i class="bi bi-people-fill"></i
 >{% endblock %} {% block page_title %}User Management{% endblock %} {% block
 top_actions %}
 <button
-  id="createUserBtn"
   class="action-btn primary"
   data-bs-toggle="modal"
   data-bs-target="#createUserModal"
 >
-  <i class="bi bi-person-plus-fill"></i> Add User
+  <i class="bi bi-person-plus-fill"></i>
+  Add User
 </button>
-<button
-  id="createProfileBtn"
-  class="action-btn"
-  onclick="showCreateProfileModal()"
-  style="display: none"
->
-  <i class="bi bi-plus-circle"></i> Add Profile
+<button class="action-btn" onclick="location.reload()">
+  <i class="bi bi-arrow-clockwise"></i>
+  Refresh
 </button>
 {% endblock %} {% block content %}
-<!-- Tabs -->
-<ul class="nav nav-tabs mb-4" id="managementTabs" role="tablist">
-  <li class="nav-item" role="presentation">
+<!-- User Management Navigation Tabs -->
+<div class="debug-tabs-container">
+  <div class="debug-tabs">
     <button
-      class="nav-link active"
-      id="users-tab"
-      data-bs-toggle="tab"
-      data-bs-target="#users-pane"
-      type="button"
-      role="tab"
+      class="debug-tab active"
+      data-section="users"
+      onclick="switchSection('users')"
     >
       <i class="bi bi-people-fill"></i> Users
     </button>
-  </li>
-  <li class="nav-item" role="presentation">
     <button
-      class="nav-link"
-      id="profiles-tab"
-      data-bs-toggle="tab"
-      data-bs-target="#profiles-pane"
-      type="button"
-      role="tab"
+      class="debug-tab"
+      data-section="profiles"
+      onclick="switchSection('profiles')"
     >
       <i class="bi bi-shield-check"></i> Profiles
     </button>
-  </li>
-</ul>
-
-<div class="tab-content" id="managementTabContent">
-  <!-- Users Tab Pane -->
-  <div class="tab-pane fade show active" id="users-pane" role="tabpanel">
-    <!-- Statistics Overview -->
-    <div class="row g-3 mb-4">
-      <div class="col-md-3">
-        <div class="stats-card">
-          <div class="stats-label">
-            <i class="bi bi-people"></i> Total Users
-          </div>
-          <div class="stats-value" id="totalUsers">0</div>
-        </div>
-      </div>
-      <div class="col-md-3">
-        <div class="stats-card">
-          <div class="stats-label">
-            <i class="bi bi-check-circle"></i> Active Users
-          </div>
-          <div class="stats-value text-success" id="activeUsers">0</div>
-        </div>
-      </div>
-      <div class="col-md-3">
-        <div class="stats-card">
-          <div class="stats-label">
-            <i class="bi bi-lock"></i> Locked Accounts
-          </div>
-          <div class="stats-value text-warning" id="lockedUsers">0</div>
-        </div>
-      </div>
-      <div class="col-md-3">
-        <div class="stats-card">
-          <div class="stats-label">
-            <i class="bi bi-shield-check"></i> Profiles
-          </div>
-          <div class="stats-value text-primary" id="totalRoles">0</div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Split View Layout -->
-    <div class="split-view-container">
-      <!-- Left Sidebar: User List -->
-      <div class="list-sidebar">
-        <div class="list-sidebar-header">
-          <h5><i class="bi bi-list-ul"></i> Users</h5>
-        </div>
-        <div class="list-sidebar-content">
-          <div id="userList">
-            <div class="text-center py-4">
-              <div class="spinner-border text-primary" role="status">
-                <span class="visually-hidden">Loading...</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Right Panel: User Details -->
-      <div class="details-panel">
-        <div class="details-panel-header">
-          <h3 id="userDetailsTitle">
-            <i class="bi bi-info-circle"></i> Select a user
-          </h3>
-          <div id="userActions" style="display: none">
-            <button
-              class="btn btn-sm btn-outline-primary"
-              onclick="editCurrentUser()"
-            >
-              <i class="bi bi-pencil"></i> Edit
-            </button>
-            <button
-              class="btn btn-sm btn-warning"
-              id="unlockUserBtn"
-              onclick="unlockCurrentUser()"
-              style="display: none"
-            >
-              <i class="bi bi-unlock"></i> Unlock
-            </button>
-            <button
-              class="btn btn-sm btn-danger"
-              id="deleteUserBtn"
-              onclick="deleteCurrentUser()"
-            >
-              <i class="bi bi-trash"></i> Delete
-            </button>
-          </div>
-        </div>
-        <div class="details-panel-content">
-          <div id="userDetailsContent" class="empty-state">
-            <i
-              class="bi bi-person-circle"
-              style="font-size: 4rem; opacity: 0.3"
-            ></i>
-            <p>
-              Select a user from the list to view their details and permissions.
-            </p>
-          </div>
-        </div>
-      </div>
-    </div>
+    <button
+      class="debug-tab"
+      data-section="permissions"
+      onclick="switchSection('permissions')"
+    >
+      <i class="bi bi-key-fill"></i> Permissions
+    </button>
+    <button
+      class="debug-tab"
+      data-section="activity"
+      onclick="switchSection('activity')"
+    >
+      <i class="bi bi-activity"></i> Activity Log
+    </button>
   </div>
-  <!-- End Users Tab Pane -->
-
-  <!-- Profiles Tab Pane -->
-  <div class="tab-pane fade" id="profiles-pane" role="tabpanel">
-    <!-- Statistics Overview -->
-    <div class="row g-3 mb-4">
-      <div class="col-md-4">
-        <div class="stats-card">
-          <div class="stats-label">
-            <i class="bi bi-shield-check"></i> Total Profiles
-          </div>
-          <div class="stats-value text-primary" id="totalProfiles">0</div>
-        </div>
-      </div>
-      <div class="col-md-4">
-        <div class="stats-card">
-          <div class="stats-label">
-            <i class="bi bi-people"></i> Assigned Users
-          </div>
-          <div class="stats-value text-success" id="assignedUsers">0</div>
-        </div>
-      </div>
-      <div class="col-md-4">
-        <div class="stats-card">
-          <div class="stats-label">
-            <i class="bi bi-key"></i> Total Permissions
-          </div>
-          <div class="stats-value" id="totalPermissions">0</div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Split View Layout -->
-    <div class="split-view-container">
-      <!-- Left Sidebar: Profile List -->
-      <div class="list-sidebar">
-        <div class="list-sidebar-header">
-          <h5><i class="bi bi-list-ul"></i> Profiles</h5>
-        </div>
-        <div class="list-sidebar-content">
-          <div id="profileList">
-            <div class="text-center py-4">
-              <div class="spinner-border text-primary" role="status">
-                <span class="visually-hidden">Loading...</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Right Panel: Profile Details -->
-      <div class="details-panel">
-        <div class="details-panel-header">
-          <h3 id="profileDetailsTitle">
-            <i class="bi bi-info-circle"></i> Select a profile
-          </h3>
-          <div id="profileActions" style="display: none">
-            <button
-              class="btn btn-sm btn-outline-primary"
-              onclick="cloneCurrentProfile()"
-            >
-              <i class="bi bi-files"></i> Clone
-            </button>
-            <button
-              class="btn btn-sm btn-success"
-              onclick="saveProfilePermissions()"
-            >
-              <i class="bi bi-save"></i> Save Changes
-            </button>
-            <button
-              class="btn btn-sm btn-danger"
-              id="deleteProfileBtn"
-              onclick="deleteCurrentProfile()"
-            >
-              <i class="bi bi-trash"></i> Delete
-            </button>
-          </div>
-        </div>
-        <div class="details-panel-content">
-          <div id="profileDetailsContent" class="empty-state">
-            <i
-              class="bi bi-shield-check"
-              style="font-size: 4rem; opacity: 0.3"
-            ></i>
-            <p>
-              Select a profile from the list to view and edit its permissions.
-            </p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-  <!-- End Profiles Tab Pane -->
 </div>
-<!-- End Tab Content -->
+
+<!-- Stats Row -->
+<div class="stats-row">
+  <div class="stat-card">
+    <div class="stat-header">
+      <span class="stat-title">Total Users</span>
+      <div class="stat-icon icon-blue">
+        <i class="bi bi-people"></i>
+      </div>
+    </div>
+    <div class="stat-value" id="statTotalUsers">0</div>
+    <div class="stat-label"><i class="bi bi-graph-up"></i> All accounts</div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-header">
+      <span class="stat-title">Active Users</span>
+      <div class="stat-icon icon-green">
+        <i class="bi bi-check-circle"></i>
+      </div>
+    </div>
+    <div class="stat-value" id="statActiveUsers">0</div>
+    <div class="stat-label">
+      <i class="bi bi-arrow-up"></i> Currently active
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-header">
+      <span class="stat-title">Locked Accounts</span>
+      <div class="stat-icon icon-amber">
+        <i class="bi bi-lock"></i>
+      </div>
+    </div>
+    <div class="stat-value" id="statLockedUsers">0</div>
+    <div class="stat-label">
+      <i class="bi bi-exclamation-triangle"></i> Need attention
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-header">
+      <span class="stat-title">Total Profiles</span>
+      <div class="stat-icon icon-blue">
+        <i class="bi bi-shield-check"></i>
+      </div>
+    </div>
+    <div class="stat-value" id="statTotalProfiles">0</div>
+    <div class="stat-label"><i class="bi bi-layers"></i> Role profiles</div>
+  </div>
+</div>
+
+<!-- Users Section -->
+<div class="content-section" id="section-users">
+  <div class="content-card">
+    <div class="card-header">
+      <h3 class="card-title"><i class="bi bi-people-fill"></i> User List</h3>
+      <button
+        class="action-btn primary"
+        data-bs-toggle="modal"
+        data-bs-target="#createUserModal"
+      >
+        <i class="bi bi-person-plus-fill"></i>
+        Add User
+      </button>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table table-hover" id="usersTable">
+        <thead>
+          <tr>
+            <th>Username</th>
+            <th>Email</th>
+            <th>Profile</th>
+            <th>Status</th>
+            <th>Last Login</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="usersTableBody">
+          <tr>
+            <td colspan="6" class="text-center">
+              <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Profiles Section -->
+<div class="content-section" id="section-profiles" style="display: none">
+  <div class="content-card">
+    <div class="card-header">
+      <h3 class="card-title">
+        <i class="bi bi-shield-check"></i> Security Profiles
+      </h3>
+      <button
+        class="action-btn primary"
+        data-bs-toggle="modal"
+        data-bs-target="#createProfileModal"
+      >
+        <i class="bi bi-plus-circle"></i>
+        Add Profile
+      </button>
+    </div>
+
+    <div class="profile-grid" id="profilesGrid">
+      <div class="text-center py-4">
+        <div class="spinner-border text-primary" role="status">
+          <span class="visually-hidden">Loading...</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Permissions Section -->
+<div class="content-section" id="section-permissions" style="display: none">
+  <div class="content-card">
+    <div class="card-header">
+      <h3 class="card-title">
+        <i class="bi bi-key-fill"></i> Available Permissions
+      </h3>
+    </div>
+
+    <div id="permissionsContent">
+      <p style="color: #6b7280">Loading permissions...</p>
+    </div>
+  </div>
+</div>
+
+<!-- Activity Log Section -->
+<div class="content-section" id="section-activity" style="display: none">
+  <div class="content-card">
+    <div class="card-header">
+      <h3 class="card-title">
+        <i class="bi bi-activity"></i> User Activity Log
+      </h3>
+      <button class="action-btn" onclick="clearActivityLog()">
+        <i class="bi bi-trash"></i>
+        Clear
+      </button>
+    </div>
+
+    <div class="activity-log" id="activityLog">
+      <div class="activity-entry">
+        <span class="activity-timestamp">[12:34:56]</span>
+        <span class="activity-user">admin</span>
+        <span class="activity-action">logged in</span>
+      </div>
+    </div>
+  </div>
+</div>
 
 <!-- Create User Modal -->
 <div class="modal fade" id="createUserModal" tabindex="-1">
@@ -285,8 +247,8 @@ top_actions %}
             />
           </div>
           <div class="mb-3">
-            <label for="createRole" class="form-label">Profile *</label>
-            <select class="form-select" id="createRole" required>
+            <label for="createProfile" class="form-label">Profile *</label>
+            <select class="form-select" id="createProfile" required>
               <option value="">Loading profiles...</option>
             </select>
           </div>
@@ -349,8 +311,8 @@ top_actions %}
             <input type="password" class="form-control" id="editPassword" />
           </div>
           <div class="mb-3">
-            <label for="editRole" class="form-label">Profile</label>
-            <select class="form-select" id="editRole">
+            <label for="editProfile" class="form-label">Profile</label>
+            <select class="form-select" id="editProfile">
               <option value="">Loading profiles...</option>
             </select>
           </div>
@@ -424,15 +386,6 @@ top_actions %}
               </label>
             </div>
           </div>
-          <div class="mb-3">
-            <label class="form-label">Base Template (Optional)</label>
-            <select class="form-select" id="createProfileTemplate">
-              <option value="">Start with no permissions</option>
-            </select>
-            <small class="text-muted"
-              >Select a profile to copy permissions from</small
-            >
-          </div>
         </form>
       </div>
       <div class="modal-footer">
@@ -447,784 +400,680 @@ top_actions %}
   </div>
 </div>
 
-<!-- Clone Profile Modal -->
-<div class="modal fade" id="cloneProfileModal" tabindex="-1">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title">Clone Profile</h5>
-        <button
-          type="button"
-          class="btn-close"
-          data-bs-dismiss="modal"
-        ></button>
-      </div>
-      <div class="modal-body">
-        <form id="cloneProfileForm">
-          <input type="hidden" id="cloneSourceProfileId" />
-          <div class="mb-3">
-            <label class="form-label">Cloning from:</label>
-            <p class="fw-bold" id="cloneSourceProfileName"></p>
-          </div>
-          <div class="mb-3">
-            <label for="cloneProfileName" class="form-label"
-              >New Profile Name *</label
-            >
-            <input
-              type="text"
-              class="form-control"
-              id="cloneProfileName"
-              required
-            />
-          </div>
-        </form>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
-          Cancel
-        </button>
-        <button type="button" class="btn btn-primary" onclick="cloneProfile()">
-          Clone Profile
-        </button>
-      </div>
-    </div>
-  </div>
-</div>
-
 {% endblock %} {% block page_styles %}
 <style>
-  /* Stats Cards */
-  .stats-card {
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 12px;
-    padding: 1.5rem;
-    text-align: center;
-    transition: all 0.3s ease;
-  }
-
-  .stats-card:hover {
-    background: rgba(255, 255, 255, 0.08);
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-  }
-
-  .stats-label {
-    color: rgba(255, 255, 255, 0.7);
-    font-size: 0.75rem;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    margin-bottom: 0.5rem;
-  }
-
-  .stats-value {
-    font-size: 2rem;
-    font-weight: 800;
-    color: #ffffff;
-  }
-
-  /* Tabs Styling */
-  .nav-tabs {
-    border-bottom: 2px solid rgba(102, 126, 234, 0.3);
-  }
-
-  .nav-tabs .nav-link {
-    color: rgba(255, 255, 255, 0.7);
-    border: none;
+  /* Debug Tabs Container */
+  .debug-tabs-container {
     background: transparent;
-    transition: all 0.3s ease;
+    padding: 0;
+    margin-bottom: 3.5rem;
   }
 
-  .nav-tabs .nav-link:hover {
-    color: #ffffff;
-    background: rgba(255, 255, 255, 0.05);
-  }
-
-  .nav-tabs .nav-link.active {
-    color: #ffffff;
-    border-bottom: 3px solid #667eea;
-    background: rgba(102, 126, 234, 0.1);
-  }
-
-  /* Split View Layout */
-  .split-view-container {
+  .debug-tabs {
     display: flex;
-    gap: 1.5rem;
-    height: calc(100vh - 400px);
-    min-height: 500px;
-    max-height: 700px;
+    gap: 1rem;
+    flex-wrap: wrap;
   }
 
-  .list-sidebar {
-    width: 350px;
-    flex-shrink: 0;
-    background: rgba(255, 255, 255, 0.03);
-    backdrop-filter: blur(20px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 16px;
-    overflow: hidden;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+  .debug-tab {
     display: flex;
-    flex-direction: column;
-  }
-
-  .list-sidebar-header {
-    padding: 1.5rem;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-  }
-
-  .list-sidebar-header h5 {
-    color: #ffffff;
-    font-weight: 700;
-    margin: 0;
-  }
-
-  .list-sidebar-content {
-    flex: 1;
-    overflow-y: auto;
-    padding: 1rem;
-  }
-
-  /* List Items */
-  .list-item {
-    padding: 1rem;
-    margin-bottom: 0.75rem;
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 12px;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    text-decoration: none;
-    display: block;
-    color: inherit;
-  }
-
-  .list-item:hover {
-    background: rgba(255, 255, 255, 0.08);
-    border-color: rgba(102, 126, 234, 0.3);
-    transform: translateX(4px);
-  }
-
-  .list-item.active {
-    background: linear-gradient(
-      135deg,
-      rgba(102, 126, 234, 0.2),
-      rgba(118, 75, 162, 0.2)
-    );
-    border-color: rgba(102, 126, 234, 0.5);
-    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
-  }
-
-  .list-item-name {
-    color: #ffffff;
-    font-weight: 600;
-    font-size: 0.95rem;
-    margin-bottom: 0.25rem;
-  }
-
-  .list-item-meta {
-    color: rgba(255, 255, 255, 0.6);
-    font-size: 0.75rem;
-    display: flex;
+    align-items: center;
     gap: 0.5rem;
-    align-items: center;
+    padding: 0.75rem 1.5rem;
+    border-radius: 8px;
+    background: transparent;
+    border: 1px solid #e5e7eb;
+    color: #4b5563;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
   }
 
-  /* Details Panel */
-  .details-panel {
-    flex: 1;
-    background: rgba(255, 255, 255, 0.03);
-    backdrop-filter: blur(20px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 16px;
-    overflow: hidden;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
-    display: flex;
-    flex-direction: column;
+  .debug-tab:hover {
+    background: #f3f4f6;
+    border-color: var(--masitee-blue);
+    color: var(--masitee-blue);
   }
 
-  .details-panel-header {
-    padding: 1.5rem;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+  body.dark-theme .debug-tab {
+    border-color: rgba(255, 255, 255, 0.1);
+    color: rgba(255, 255, 255, 0.7);
   }
 
-  .details-panel-header h3 {
-    color: #ffffff;
-    font-weight: 700;
-    font-size: 1.5rem;
-    margin: 0;
-  }
-
-  .details-panel-content {
-    flex: 1;
-    overflow-y: auto;
-    padding: 2rem;
-  }
-
-  /* Empty State */
-  .empty-state {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    height: 100%;
-    text-align: center;
-    color: rgba(255, 255, 255, 0.5);
-  }
-
-  /* Info Cards */
-  .info-card {
+  body.dark-theme .debug-tab:hover {
     background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-color: var(--cyan);
+    color: var(--cyan);
+  }
+
+  .debug-tab.active {
+    background: linear-gradient(135deg, var(--masitee-blue), var(--cyan));
+    border-color: transparent;
+    color: white;
+    font-weight: 600;
+  }
+
+  body.dark-theme .debug-tab.active {
+    background: linear-gradient(135deg, var(--cyan), var(--masitee-blue));
+  }
+
+  .debug-tab i {
+    font-size: 1.125rem;
+  }
+
+  /* Stats Cards */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+    margin-top: 3rem;
+    margin-bottom: 2rem;
+  }
+
+  .stat-card {
+    background: white;
     border-radius: 12px;
     padding: 1.5rem;
-    margin-bottom: 1.5rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
   }
 
-  .info-card h6 {
-    color: #ffffff;
-    font-weight: 600;
-    margin-bottom: 1rem;
+  body.dark-theme .stat-card {
+    background: #2a2d35;
   }
 
-  .info-row {
+  .stat-header {
     display: flex;
     justify-content: space-between;
-    padding: 0.5rem 0;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    align-items: center;
+    margin-bottom: 0.75rem;
   }
 
-  .info-row:last-child {
-    border-bottom: none;
-  }
-
-  .info-label {
-    color: rgba(255, 255, 255, 0.7);
+  .stat-title {
     font-size: 0.875rem;
-  }
-
-  .info-value {
-    color: #ffffff;
+    color: #6b7280;
     font-weight: 500;
   }
 
-  /* Role Badges */
-  .badge-role {
-    font-size: 0.7rem;
-    padding: 0.25rem 0.5rem;
-    border-radius: 6px;
+  body.dark-theme .stat-title {
+    color: rgba(255, 255, 255, 0.6);
+  }
+
+  .stat-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    color: white;
+  }
+
+  .icon-blue {
+    background: linear-gradient(135deg, var(--masitee-blue), var(--cyan));
+  }
+  .icon-green {
+    background: linear-gradient(135deg, var(--persian-green), #2ecc71);
+  }
+  .icon-amber {
+    background: linear-gradient(135deg, var(--amber), #f39c12);
+  }
+  .icon-red {
+    background: linear-gradient(135deg, var(--red-orange), #c0392b);
+  }
+
+  .stat-value {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--cello-navy);
+    margin-bottom: 0.25rem;
+  }
+
+  body.dark-theme .stat-value {
+    color: rgba(255, 255, 255, 0.87);
+  }
+
+  .stat-label {
+    font-size: 0.75rem;
+    color: #10b981;
+    font-weight: 500;
+  }
+
+  /* Content Cards */
+  .content-card {
+    background: white;
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    margin-bottom: 1.5rem;
+  }
+
+  body.dark-theme .content-card {
+    background: #2a2d35;
+  }
+
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid #e5e7eb;
+  }
+
+  body.dark-theme .card-header {
+    border-bottom-color: rgba(255, 255, 255, 0.1);
+  }
+
+  .card-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--cello-navy);
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  body.dark-theme .card-title {
+    color: rgba(255, 255, 255, 0.87);
+  }
+
+  /* Table Styles */
+  .table {
+    color: #1f2937;
+  }
+
+  body.dark-theme .table {
+    color: rgba(255, 255, 255, 0.87);
+  }
+
+  .table thead th {
+    background: #f9fafb;
+    border-bottom: 2px solid #e5e7eb;
+    color: #374151;
+    font-weight: 600;
+    padding: 1rem;
+  }
+
+  body.dark-theme .table thead th {
+    background: rgba(255, 255, 255, 0.05);
+    border-bottom-color: rgba(255, 255, 255, 0.1);
+    color: rgba(255, 255, 255, 0.8);
+  }
+
+  .table tbody td {
+    padding: 0.875rem 1rem;
+    vertical-align: middle;
+  }
+
+  .table tbody tr:hover {
+    background: #f9fafb;
+  }
+
+  body.dark-theme .table tbody tr:hover {
+    background: rgba(255, 255, 255, 0.03);
+  }
+
+  /* Profile Grid */
+  .profile-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .profile-card {
+    background: #f9fafb;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 1.5rem;
+    transition: all 0.2s ease;
+  }
+
+  body.dark-theme .profile-card {
+    background: rgba(255, 255, 255, 0.03);
+    border-color: rgba(255, 255, 255, 0.1);
+  }
+
+  .profile-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  }
+
+  .profile-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+  }
+
+  .profile-card-title {
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--cello-navy);
+  }
+
+  body.dark-theme .profile-card-title {
+    color: rgba(255, 255, 255, 0.87);
+  }
+
+  .profile-card-meta {
+    font-size: 0.875rem;
+    color: #6b7280;
+    margin-bottom: 0.5rem;
+  }
+
+  body.dark-theme .profile-card-meta {
+    color: rgba(255, 255, 255, 0.6);
+  }
+
+  /* Activity Log */
+  .activity-log {
+    background: #1e1e1e;
+    border-radius: 8px;
+    padding: 1rem;
+    max-height: 400px;
+    overflow-y: auto;
+    font-family: "Consolas", "Monaco", monospace;
+    font-size: 0.875rem;
+  }
+
+  .activity-entry {
+    display: flex;
+    gap: 0.75rem;
+    padding: 0.5rem;
+    color: #e5e7eb;
+    margin-bottom: 0.25rem;
+  }
+
+  .activity-timestamp {
+    color: #6b7280;
     font-weight: 600;
   }
 
-  .badge-admin {
-    background: linear-gradient(135deg, #dc3545, #c82333);
-    color: white;
+  .activity-user {
+    color: var(--cyan);
+    font-weight: 600;
   }
 
-  .badge-manager,
-  .badge-advanced {
-    background: linear-gradient(135deg, #0dcaf0, #0aa2c0);
-    color: #1a2a3a;
+  .activity-action {
+    color: #e5e7eb;
   }
 
-  .badge-operator,
-  .badge-basic {
-    background: linear-gradient(135deg, #198754, #157347);
-    color: white;
-  }
-
-  .badge-viewer,
-  .badge-guest {
-    background: linear-gradient(135deg, #6c757d, #5a6268);
-    color: white;
-  }
-
-  /* Status Indicators */
-  .status-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    display: inline-block;
+  /* Status Badges */
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.25rem 0.75rem;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 600;
   }
 
   .status-active {
-    background-color: #56ab2f;
-    box-shadow: 0 0 8px rgba(86, 171, 47, 0.6);
-    animation: pulse 2s infinite;
+    background: rgba(31, 153, 135, 0.2);
+    color: var(--persian-green);
   }
 
   .status-inactive {
-    background-color: #dc3545;
+    background: rgba(107, 114, 128, 0.2);
+    color: #6b7280;
   }
 
   .status-locked {
-    background-color: #ffc107;
-  }
-
-  @keyframes pulse {
-    0%,
-    100% {
-      opacity: 1;
-    }
-    50% {
-      opacity: 0.5;
-    }
+    background: rgba(255, 196, 12, 0.2);
+    color: var(--amber);
   }
 
   /* Permission Categories */
   .permission-category {
-    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-    padding-bottom: 0.75rem;
-    margin-bottom: 0.75rem;
-  }
-
-  .permission-category:last-child {
-    border-bottom: none;
+    background: rgba(255, 255, 255, 0.02);
+    border-radius: 12px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+    border: 1px solid rgba(255, 255, 255, 0.05);
   }
 
   .permission-category h6 {
-    color: rgba(255, 255, 255, 0.7);
-    font-weight: 600;
-    font-size: 0.7rem;
+    color: var(--masitee-blue);
+    font-weight: 700;
+    font-size: 0.875rem;
     text-transform: uppercase;
     letter-spacing: 1px;
-    margin-bottom: 0.6rem;
+    margin-bottom: 0.75rem;
     display: flex;
     align-items: center;
     gap: 0.5rem;
   }
 
-  /* Permission Grid */
-  .permission-grid {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
+  body.dark-theme .permission-category h6 {
+    color: var(--cyan);
   }
 
-  .permission-checkbox-label {
-    margin-bottom: 0;
-    padding: 0.4rem 0.7rem;
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 6px;
-    transition: all 0.2s ease;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
+  .permission-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 0.5rem;
   }
 
-  .permission-checkbox-label:hover {
-    background: rgba(102, 126, 234, 0.1);
-    border-color: rgba(102, 126, 234, 0.3);
-    transform: translateY(-1px);
-  }
-
-  .permission-checkbox-label:has(.form-check-input:checked) {
-    background: linear-gradient(
-      135deg,
-      rgba(102, 126, 234, 0.3),
-      rgba(118, 75, 162, 0.3)
-    );
-    border-color: #667eea;
-    box-shadow: 0 2px 8px rgba(102, 126, 234, 0.2);
-  }
-
-  .permission-checkbox-label .form-check-input {
-    position: absolute;
-    opacity: 0;
-    width: 0;
-    height: 0;
-    margin: 0;
-  }
-
-  .permission-checkbox-label .form-check-label {
-    color: rgba(255, 255, 255, 0.85);
-    font-size: 0.75rem;
-    font-weight: 400;
-    margin-bottom: 0;
-    cursor: pointer;
-  }
-
-  .permission-checkbox-label:has(.form-check-input:checked) .form-check-label {
-    color: #ffffff;
-    font-weight: 500;
-  }
-
-  /* Permission Items (Read-only) */
   .permission-item {
-    color: rgba(255, 255, 255, 0.8);
-    font-size: 0.875rem;
-    padding: 0.5rem;
-    background: rgba(255, 255, 255, 0.03);
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 0.8rem;
+    padding: 0.5rem 0.75rem;
+    background: rgba(31, 153, 135, 0.1);
+    border: 1px solid rgba(31, 153, 135, 0.2);
     border-radius: 6px;
     display: flex;
     align-items: center;
     gap: 0.5rem;
-  }
-
-  .permission-item i {
-    color: #56ab2f;
   }
 
   /* Responsive */
-  @media (max-width: 992px) {
-    .split-view-container {
-      flex-direction: column;
-      height: auto;
+  @media (max-width: 768px) {
+    .debug-tabs {
+      overflow-x: auto;
+      flex-wrap: nowrap;
+      -webkit-overflow-scrolling: touch;
     }
 
-    .list-sidebar {
-      width: 100%;
-      max-height: 400px;
+    .debug-tab {
+      flex-shrink: 0;
+    }
+
+    .stats-row {
+      grid-template-columns: 1fr;
+    }
+
+    .profile-grid {
+      grid-template-columns: 1fr;
     }
   }
 </style>
 {% endblock %} {% block page_scripts %}
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script>
-  let roles = [];
-  let profiles = [];
-  let permissions = [];
-  let permissionsByCategory = {};
-  let currentProfileId = null;
-  let profilesLoaded = false;
-  let currentUserId = null;
-  let allUsers = [];
+  console.log("✨ User Management Page Loaded - " + new Date().toISOString());
 
-  // Load roles and users on page load
+  let allUsers = [];
+  let allProfiles = [];
+  let allPermissions = [];
+
+  // Load data on page load
   document.addEventListener("DOMContentLoaded", function () {
-    loadRoles();
-    loadUsers();
     loadStatistics();
+    loadUsers();
+    loadProfiles();
+    loadPermissions();
   });
 
-  // Select and display user details
-  async function selectUser(userId) {
-    try {
-      currentUserId = userId;
+  // Switch between sections
+  function switchSection(sectionName) {
+    // Hide all sections
+    document.querySelectorAll(".content-section").forEach((section) => {
+      section.style.display = "none";
+    });
 
-      // Update active state in list
-      document.querySelectorAll("#userList .list-item").forEach((item) => {
-        item.classList.remove("active");
-      });
-      event?.currentTarget?.classList.add("active");
+    // Remove active class from all tabs
+    document.querySelectorAll(".debug-tab").forEach((tab) => {
+      tab.classList.remove("active");
+    });
 
-      // Fetch user details
-      const response = await fetch(`/api/users/${userId}`);
-      if (!response.ok) throw new Error("Failed to load user details");
+    // Show selected section
+    document.getElementById("section-" + sectionName).style.display = "block";
 
-      const user = await response.json();
+    // Add active class to clicked tab
+    document
+      .querySelector(`.debug-tab[data-section="${sectionName}"]`)
+      .classList.add("active");
 
-      // Update header
-      document.getElementById("userDetailsTitle").innerHTML = `
-        <i class="bi bi-person-circle"></i> ${user.username}
-        ${
-          user.full_name
-            ? `<small style="opacity: 0.7; font-size: 0.9rem; font-weight: 400;"> (${user.full_name})</small>`
-            : ""
-        }
-      `;
-
-      // Show/update action buttons
-      document.getElementById("userActions").style.display = "block";
-      document.getElementById("unlockUserBtn").style.display = user.is_locked
-        ? "inline-block"
-        : "none";
-
-      // Render user details
-      renderUserDetails(user);
-    } catch (error) {
-      console.error("Error selecting user:", error);
-      showToast("Failed to load user details", "error");
-    }
-  }
-
-  // Render user details panel
-  function renderUserDetails(user) {
-    const statusColor = user.is_locked
-      ? "#ffc107"
-      : user.is_active
-      ? "#56ab2f"
-      : "#dc3545";
-    const statusText = user.is_locked
-      ? "Locked"
-      : user.is_active
-      ? "Active"
-      : "Inactive";
-
-    let html = `
-      <!-- User Information Card -->
-      <div class="info-card">
-        <h6><i class="bi bi-person-badge"></i> User Information</h6>
-        <div class="info-row">
-          <span class="info-label">Username</span>
-          <span class="info-value">${user.username}</span>
-        </div>
-        <div class="info-row">
-          <span class="info-label">Email</span>
-          <span class="info-value">${user.email || "Not provided"}</span>
-        </div>
-        <div class="info-row">
-          <span class="info-label">Full Name</span>
-          <span class="info-value">${user.full_name || "Not provided"}</span>
-        </div>
-        <div class="info-row">
-          <span class="info-label">Profile</span>
-          <span class="info-value">
-            <span class="badge-role badge-${
-              user.profile_name
-                ? user.profile_name.toLowerCase().replace(/\s+/g, "-")
-                : "guest"
-            }">
-              ${user.profile_name || "No Profile"}
-            </span>
-          </span>
-        </div>
-        <div class="info-row">
-          <span class="info-label">Status</span>
-          <span class="info-value">
-            <span class="status-dot status-${
-              user.is_locked ? "locked" : user.is_active ? "active" : "inactive"
-            }"></span>
-            <span style="color: ${statusColor};">${statusText}</span>
-          </span>
-        </div>
-        <div class="info-row">
-          <span class="info-label">Failed Login Attempts</span>
-          <span class="info-value" style="color: ${
-            user.failed_login_attempts > 0 ? "#dc3545" : "inherit"
-          };">
-            ${user.failed_login_attempts}
-          </span>
-        </div>
-        <div class="info-row">
-          <span class="info-label">Created</span>
-          <span class="info-value">${new Date(
-            user.created_at
-          ).toLocaleString()}</span>
-        </div>
-        ${
-          user.last_login
-            ? `
-        <div class="info-row">
-          <span class="info-label">Last Login</span>
-          <span class="info-value">${new Date(
-            user.last_login
-          ).toLocaleString()}</span>
-        </div>
-        `
-            : ""
-        }
-      </div>
-    `;
-
-    // Add permissions if available
-    if (user.permissions && user.permissions.length > 0) {
-      // Group permissions by category
-      const permissionsByCategory = user.permissions.reduce((acc, perm) => {
-        if (!acc[perm.category]) acc[perm.category] = [];
-        acc[perm.category].push(perm);
-        return acc;
-      }, {});
-
-      html += `
-        <h5 style="color: #ffffff; font-weight: 600; margin-bottom: 1rem; margin-top: 2rem;">
-          <i class="bi bi-list-check"></i> Permissions (${user.permissions.length})
-        </h5>
-      `;
-
-      for (const [category, perms] of Object.entries(permissionsByCategory)) {
-        html += `
-          <div class="permission-category">
-            <h6><i class="bi bi-folder"></i> ${category} <small style="opacity: 0.5;">(${
-          perms.length
-        })</small></h6>
-            <div class="permission-grid">
-              ${perms
-                .map(
-                  (perm) => `
-                <div class="permission-item">
-                  <i class="bi bi-check-circle-fill"></i>
-                  <span>${perm.name}</span>
-                </div>
-              `
-                )
-                .join("")}
-            </div>
-          </div>
-        `;
-      }
-    } else {
-      html += `
-        <div class="info-card">
-          <h6><i class="bi bi-exclamation-triangle"></i> No Permissions</h6>
-          <p style="color: rgba(255,255,255,0.6); margin: 0;">This user has no permissions assigned. Assign a profile to grant permissions.</p>
-        </div>
-      `;
-    }
-
-    document.getElementById("userDetailsContent").innerHTML = html;
-  }
-
-  // Edit current user
-  function editCurrentUser() {
-    if (currentUserId) {
-      editUser(currentUserId);
-    }
-  }
-
-  // Unlock current user
-  async function unlockCurrentUser() {
-    if (currentUserId) {
-      await unlockUser(currentUserId);
-      await selectUser(currentUserId); // Refresh details
-    }
-  }
-
-  // Delete current user
-  async function deleteCurrentUser() {
-    if (currentUserId) {
-      const user = allUsers.find((u) => u.id === currentUserId);
-      if (user) {
-        await deleteUser(currentUserId, user.username);
-      }
-    }
-  }
-
-  // Load profiles from API
-  async function loadRoles() {
-    try {
-      const response = await fetch("/api/profiles/");
-      if (!response.ok) throw new Error("Failed to load profiles");
-
-      roles = await response.json();
-
-      // Populate profile dropdowns
-      const createRoleSelect = document.getElementById("createRole");
-      const editRoleSelect = document.getElementById("editRole");
-
-      const roleOptions = roles
-        .map(
-          (role) =>
-            `<option value="${role.id}">${role.name} (${role.permission_count} permissions)</option>`
-        )
-        .join("");
-
-      createRoleSelect.innerHTML = roleOptions;
-      editRoleSelect.innerHTML = roleOptions;
-
-      document.getElementById("totalRoles").textContent = roles.length;
-    } catch (error) {
-      console.error("Error loading profiles:", error);
-      showToast("Failed to load profiles", "error");
-    }
-  }
-
-  // Load users from API
-  async function loadUsers() {
-    try {
-      const response = await fetch("/api/users/");
-      if (!response.ok) throw new Error("Failed to load users");
-
-      const users = await response.json();
-      allUsers = users; // Store for later use
-
-      // Update user list
-      const userListContainer = document.getElementById("userList");
-
-      if (users.length === 0) {
-        userListContainer.innerHTML =
-          '<div class="text-center py-4" style="color: rgba(255,255,255,0.5);">No users found</div>';
-        return;
-      }
-
-      userListContainer.innerHTML = users
-        .map(
-          (user) => `
-            <a href="#" class="list-item ${
-              currentUserId === user.id ? "active" : ""
-            }" 
-               onclick="selectUser(${user.id}); return false;">
-              <div class="d-flex justify-content-between align-items-center mb-2">
-                <div class="list-item-name">${user.username}</div>
-                <span class="badge-role badge-${
-                  user.profile_name
-                    ? user.profile_name.toLowerCase().replace(/\s+/g, "-")
-                    : "guest"
-                }">
-                  ${user.profile_name || "No Profile"}
-                </span>
-              </div>
-              <div class="list-item-meta">
-                <span class="status-dot status-${
-                  user.is_locked
-                    ? "locked"
-                    : user.is_active
-                    ? "active"
-                    : "inactive"
-                }"></span>
-                <span>${
-                  user.is_locked
-                    ? "Locked"
-                    : user.is_active
-                    ? "Active"
-                    : "Inactive"
-                }</span>
-                ${
-                  user.failed_login_attempts > 0
-                    ? `<span>• ${user.failed_login_attempts} failed logins</span>`
-                    : ""
-                }
-              </div>
-            </a>
-        `
-        )
-        .join("");
-
-      // Auto-select first user
-      if (users.length > 0 && !currentUserId) {
-        selectUser(users[0].id);
-      }
-    } catch (error) {
-      console.error("Error loading users:", error);
-      document.getElementById("userList").innerHTML =
-        '<div class="text-center py-4" style="color: rgba(255,0,0,0.7);">Failed to load users</div>';
+    // Load data if needed
+    if (sectionName === "profiles" && allProfiles.length === 0) {
+      loadProfiles();
+    } else if (sectionName === "permissions" && allPermissions.length === 0) {
+      loadPermissions();
     }
   }
 
   // Load statistics
   async function loadStatistics() {
     try {
-      const response = await fetch("/api/users/");
-      if (!response.ok) throw new Error("Failed to load users");
+      const [usersRes, profilesRes] = await Promise.all([
+        fetch("/api/users/"),
+        fetch("/api/profiles/"),
+      ]);
 
-      const users = await response.json();
+      if (usersRes.ok) {
+        const users = await usersRes.json();
+        document.getElementById("statTotalUsers").textContent = users.length;
+        document.getElementById("statActiveUsers").textContent = users.filter(
+          (u) => u.is_active && !u.is_locked
+        ).length;
+        document.getElementById("statLockedUsers").textContent = users.filter(
+          (u) => u.is_locked
+        ).length;
+      }
 
-      document.getElementById("totalUsers").textContent = users.length;
-      document.getElementById("activeUsers").textContent = users.filter(
-        (u) => u.is_active && !u.is_locked
-      ).length;
-      document.getElementById("lockedUsers").textContent = users.filter(
-        (u) => u.is_locked
-      ).length;
+      if (profilesRes.ok) {
+        const profiles = await profilesRes.json();
+        document.getElementById("statTotalProfiles").textContent =
+          profiles.length;
+      }
     } catch (error) {
       console.error("Error loading statistics:", error);
     }
   }
 
-  // Create new user
+  // Load users
+  async function loadUsers() {
+    try {
+      const response = await fetch("/api/users/");
+      if (!response.ok) throw new Error("Failed to load users");
+
+      allUsers = await response.json();
+      renderUsersTable();
+    } catch (error) {
+      console.error("Error loading users:", error);
+      document.getElementById("usersTableBody").innerHTML =
+        '<tr><td colspan="6" class="text-center text-danger">Failed to load users</td></tr>';
+    }
+  }
+
+  // Render users table
+  function renderUsersTable() {
+    const tbody = document.getElementById("usersTableBody");
+
+    if (allUsers.length === 0) {
+      tbody.innerHTML =
+        '<tr><td colspan="6" class="text-center">No users found</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = allUsers
+      .map((user) => {
+        const statusClass = user.is_locked
+          ? "locked"
+          : user.is_active
+          ? "active"
+          : "inactive";
+        const statusText = user.is_locked
+          ? "Locked"
+          : user.is_active
+          ? "Active"
+          : "Inactive";
+        const lastLogin = user.last_login
+          ? new Date(user.last_login).toLocaleString()
+          : "Never";
+
+        return `
+        <tr>
+          <td><strong>${user.username}</strong></td>
+          <td>${user.email || "-"}</td>
+          <td><span class="badge bg-primary">${
+            user.profile_name || "No Profile"
+          }</span></td>
+          <td><span class="status-badge status-${statusClass}">${statusText}</span></td>
+          <td>${lastLogin}</td>
+          <td>
+            <button class="btn btn-sm btn-outline-primary" onclick="editUser(${
+              user.id
+            })">
+              <i class="bi bi-pencil"></i>
+            </button>
+            ${
+              user.is_locked
+                ? `
+              <button class="btn btn-sm btn-warning" onclick="unlockUser(${user.id})">
+                <i class="bi bi-unlock"></i>
+              </button>
+            `
+                : ""
+            }
+            <button class="btn btn-sm btn-danger" onclick="deleteUser(${
+              user.id
+            }, '${user.username}')">
+              <i class="bi bi-trash"></i>
+            </button>
+          </td>
+        </tr>
+      `;
+      })
+      .join("");
+  }
+
+  // Load profiles
+  async function loadProfiles() {
+    try {
+      const response = await fetch("/api/profiles/");
+      if (!response.ok) throw new Error("Failed to load profiles");
+
+      allProfiles = await response.json();
+
+      // Populate dropdowns
+      const createSelect = document.getElementById("createProfile");
+      const editSelect = document.getElementById("editProfile");
+
+      const options = allProfiles
+        .map(
+          (p) =>
+            `<option value="${p.id}">${p.name} (${p.permission_count} permissions)</option>`
+        )
+        .join("");
+
+      createSelect.innerHTML = options;
+      editSelect.innerHTML = options;
+
+      // Render profiles grid
+      renderProfilesGrid();
+    } catch (error) {
+      console.error("Error loading profiles:", error);
+    }
+  }
+
+  // Render profiles grid
+  function renderProfilesGrid() {
+    const grid = document.getElementById("profilesGrid");
+
+    if (allProfiles.length === 0) {
+      grid.innerHTML = '<p class="text-center">No profiles found</p>';
+      return;
+    }
+
+    grid.innerHTML = allProfiles
+      .map(
+        (profile) => `
+      <div class="profile-card">
+        <div class="profile-card-header">
+          <h6 class="profile-card-title">
+            ${profile.name}
+            ${
+              profile.is_admin
+                ? '<span class="badge bg-danger ms-2">Admin</span>'
+                : ""
+            }
+          </h6>
+        </div>
+        <p class="profile-card-meta">
+          <i class="bi bi-key"></i> ${profile.permission_count} permissions
+        </p>
+        <p class="profile-card-meta">
+          <i class="bi bi-people"></i> ${profile.user_count} users
+        </p>
+        <div class="mt-2">
+          <button class="btn btn-sm btn-outline-primary" onclick="viewProfile(${
+            profile.id
+          })">
+            <i class="bi bi-eye"></i> View
+          </button>
+        </div>
+      </div>
+    `
+      )
+      .join("");
+  }
+
+  // Load permissions
+  async function loadPermissions() {
+    try {
+      const response = await fetch("/api/users/permissions/");
+      if (!response.ok) throw new Error("Failed to load permissions");
+
+      allPermissions = await response.json();
+      renderPermissions();
+    } catch (error) {
+      console.error("Error loading permissions:", error);
+      document.getElementById("permissionsContent").innerHTML =
+        '<p class="text-danger">Failed to load permissions</p>';
+    }
+  }
+
+  // Render permissions
+  function renderPermissions() {
+    const content = document.getElementById("permissionsContent");
+
+    // Group by category
+    const byCategory = allPermissions.reduce((acc, perm) => {
+      if (!acc[perm.category]) acc[perm.category] = [];
+      acc[perm.category].push(perm);
+      return acc;
+    }, {});
+
+    content.innerHTML = Object.entries(byCategory)
+      .map(
+        ([category, perms]) => `
+      <div class="permission-category">
+        <h6><i class="bi bi-folder"></i> ${category} (${perms.length})</h6>
+        <div class="permission-list">
+          ${perms
+            .map(
+              (p) => `
+            <div class="permission-item">
+              <i class="bi bi-check-circle"></i>
+              <span>${p.name}</span>
+            </div>
+          `
+            )
+            .join("")}
+        </div>
+      </div>
+    `
+      )
+      .join("");
+  }
+
+  // Create user
   async function createUser() {
     const username = document.getElementById("createUsername").value;
     const email = document.getElementById("createEmail").value;
     const fullName = document.getElementById("createFullName").value;
     const password = document.getElementById("createPassword").value;
-    const profileId = parseInt(document.getElementById("createRole").value);
+    const profileId = parseInt(document.getElementById("createProfile").value);
     const isActive = document.getElementById("createIsActive").checked;
 
     if (!username || !password || !profileId) {
-      showToast("Please fill in all required fields", "warning");
+      alert("Please fill in all required fields");
       return;
     }
 
@@ -1247,7 +1096,7 @@ top_actions %}
         throw new Error(error.detail || "Failed to create user");
       }
 
-      showToast("User created successfully", "success");
+      alert("User created successfully!");
       bootstrap.Modal.getInstance(
         document.getElementById("createUserModal")
       ).hide();
@@ -1256,7 +1105,7 @@ top_actions %}
       loadStatistics();
     } catch (error) {
       console.error("Error creating user:", error);
-      showToast(error.message, "error");
+      alert("Error: " + error.message);
     }
   }
 
@@ -1272,14 +1121,14 @@ top_actions %}
       document.getElementById("editUsername").value = user.username;
       document.getElementById("editEmail").value = user.email || "";
       document.getElementById("editFullName").value = user.full_name || "";
-      document.getElementById("editRole").value = user.profile_id;
+      document.getElementById("editProfile").value = user.profile_id;
       document.getElementById("editIsActive").checked = user.is_active;
       document.getElementById("editPassword").value = "";
 
       new bootstrap.Modal(document.getElementById("editUserModal")).show();
     } catch (error) {
       console.error("Error loading user:", error);
-      showToast("Failed to load user details", "error");
+      alert("Failed to load user details");
     }
   }
 
@@ -1290,7 +1139,7 @@ top_actions %}
     const email = document.getElementById("editEmail").value;
     const fullName = document.getElementById("editFullName").value;
     const password = document.getElementById("editPassword").value;
-    const profileId = parseInt(document.getElementById("editRole").value);
+    const profileId = parseInt(document.getElementById("editProfile").value);
     const isActive = document.getElementById("editIsActive").checked;
 
     try {
@@ -1318,18 +1167,15 @@ top_actions %}
         throw new Error(error.detail || "Failed to update user");
       }
 
-      showToast("User updated successfully", "success");
+      alert("User updated successfully!");
       bootstrap.Modal.getInstance(
         document.getElementById("editUserModal")
       ).hide();
       loadUsers();
       loadStatistics();
-      if (currentUserId === parseInt(userId)) {
-        selectUser(parseInt(userId)); // Refresh details
-      }
     } catch (error) {
       console.error("Error updating user:", error);
-      showToast(error.message, "error");
+      alert("Error: " + error.message);
     }
   }
 
@@ -1353,18 +1199,12 @@ top_actions %}
         throw new Error(error.detail || "Failed to delete user");
       }
 
-      showToast("User deleted successfully", "success");
-      currentUserId = null;
-      document.getElementById("userDetailsContent").innerHTML =
-        '<div class="empty-state"><i class="bi bi-person-circle" style="font-size: 4rem; opacity: 0.3;"></i><p>Select a user from the list to view their details.</p></div>';
-      document.getElementById("userDetailsTitle").innerHTML =
-        '<i class="bi bi-info-circle"></i> Select a user';
-      document.getElementById("userActions").style.display = "none";
+      alert("User deleted successfully!");
       loadUsers();
       loadStatistics();
     } catch (error) {
       console.error("Error deleting user:", error);
-      showToast(error.message, "error");
+      alert("Error: " + error.message);
     }
   }
 
@@ -1377,237 +1217,29 @@ top_actions %}
 
       if (!response.ok) throw new Error("Failed to unlock user");
 
-      showToast("User unlocked successfully", "success");
+      alert("User unlocked successfully!");
       loadUsers();
       loadStatistics();
     } catch (error) {
       console.error("Error unlocking user:", error);
-      showToast("Failed to unlock user", "error");
+      alert("Failed to unlock user");
     }
   }
 
-  // ===== PROFILE MANAGEMENT FUNCTIONS =====
-
-  // Load all profiles
-  async function loadProfiles() {
-    try {
-      const response = await fetch("/api/profiles/");
-      if (!response.ok) throw new Error("Failed to load profiles");
-
-      profiles = await response.json();
-      renderProfileList();
-
-      // Update statistics
-      document.getElementById("totalProfiles").textContent = profiles.length;
-      const totalUsers = profiles.reduce(
-        (sum, p) => sum + (p.user_count || 0),
-        0
-      );
-      document.getElementById("assignedUsers").textContent = totalUsers;
-
-      // Populate template dropdown
-      const templateSelect = document.getElementById("createProfileTemplate");
-      templateSelect.innerHTML =
-        '<option value="">Start with no permissions</option>';
-      profiles.forEach((profile) => {
-        const option = document.createElement("option");
-        option.value = profile.id;
-        option.textContent = `${profile.name} (${profile.permission_count} permissions)`;
-        templateSelect.appendChild(option);
-      });
-    } catch (error) {
-      console.error("Error loading profiles:", error);
-      showToast("Failed to load profiles", "error");
-    }
-  }
-
-  // Render profile list
-  function renderProfileList() {
-    const profileList = document.getElementById("profileList");
-
-    if (profiles.length === 0) {
-      profileList.innerHTML =
-        '<div class="p-3 text-muted text-center">No profiles found.</div>';
-      return;
-    }
-
-    profileList.innerHTML = profiles
-      .map(
-        (profile) => `
-      <a href="#" class="list-item ${
-        currentProfileId === profile.id ? "active" : ""
-      }" 
-         onclick="selectProfile(${profile.id}); return false;">
-        <div class="d-flex justify-content-between align-items-center">
-          <div>
-            <div class="list-item-name">${profile.name} ${
-          profile.is_admin ? "⭐" : ""
-        }</div>
-            <div class="list-item-meta">${
-              profile.permission_count
-            } permissions • ${profile.user_count} users</div>
-          </div>
-          ${
-            profile.is_admin
-              ? '<span class="badge bg-primary">Admin</span>'
-              : ""
-          }
-        </div>
-      </a>
-    `
-      )
-      .join("");
-  }
-
-  // Load all permissions
-  async function loadProfilePermissions() {
-    try {
-      const response = await fetch("/api/users/permissions/");
-      if (!response.ok) throw new Error("Failed to load permissions");
-
-      permissions = await response.json();
-
-      // Update total permissions count
-      document.getElementById("totalPermissions").textContent =
-        permissions.length;
-
-      // Group by category
-      permissionsByCategory = permissions.reduce((acc, perm) => {
-        if (!acc[perm.category]) acc[perm.category] = [];
-        acc[perm.category].push(perm);
-        return acc;
-      }, {});
-    } catch (error) {
-      console.error("Error loading permissions:", error);
-      showToast("Failed to load permissions", "error");
-    }
-  }
-
-  // Select and display profile details
-  async function selectProfile(profileId) {
-    try {
-      currentProfileId = profileId;
-      renderProfileList(); // Update active state
-
-      const response = await fetch(`/api/profiles/${profileId}`);
-      if (!response.ok) throw new Error("Failed to load profile details");
-
-      const profile = await response.json();
-
-      // Update header
-      document.getElementById("profileDetailsTitle").innerHTML = `
-        <i class="bi bi-shield-check"></i> ${profile.name}
-        ${
-          profile.is_admin
-            ? '<span class="badge bg-primary ms-2">Administrator</span>'
-            : ""
-        }
-      `;
-
-      // Show actions
-      document.getElementById("profileActions").style.display = "block";
-
-      // Hide/disable delete button for system or admin profiles
-      const deleteBtn = document.getElementById("deleteProfileBtn");
-      if (profile.is_system || profile.is_admin) {
-        deleteBtn.disabled = true;
-        deleteBtn.title = profile.is_admin
-          ? "Administrator profiles cannot be removed"
-          : "System profiles cannot be deleted";
-      } else {
-        deleteBtn.disabled = false;
-        deleteBtn.title = "";
-      }
-
-      // Render permissions
-      renderProfilePermissions(profile);
-    } catch (error) {
-      console.error("Error selecting profile:", error);
-      showToast("Failed to load profile details", "error");
-    }
-  }
-
-  // Render profile permissions with checkboxes
-  function renderProfilePermissions(profile) {
-    const profilePermissionIds = new Set(profile.permissions.map((p) => p.id));
-
-    let html = `
-      <div class="info-card mb-3">
-        <p class="text-muted mb-1" style="font-size: 0.9rem;">${
-          profile.description || "No description"
-        }</p>
-        <p class="mb-0" style="font-size: 0.9rem;"><strong>Permissions:</strong> ${
-          profile.permission_count
-        } • <strong>Users:</strong> ${profile.user_count}</p>
-      </div>
-      <h5 style="color: #ffffff; font-weight: 600; margin-bottom: 1rem;">Permissions</h5>
-    `;
-
-    // Render permissions by category
-    for (const [category, perms] of Object.entries(permissionsByCategory)) {
-      html += `
-        <div class="permission-category">
-          <h6>
-            <i class="bi bi-folder"></i> ${category}
-            <small style="opacity: 0.5;">(${
-              perms.filter((p) => profilePermissionIds.has(p.id)).length
-            }/${perms.length})</small>
-          </h6>
-          <div class="permission-grid">
-      `;
-
-      perms.forEach((perm) => {
-        const checked = profilePermissionIds.has(perm.id) ? "checked" : "";
-        html += `
-          <div class="form-check permission-checkbox-label">
-            <input class="form-check-input permission-checkbox" 
-                   type="checkbox" 
-                   value="${perm.id}" 
-                   id="perm_${perm.id}" 
-                   ${checked}>
-            <label class="form-check-label" for="perm_${perm.id}" title="${
-          perm.description || perm.name
-        }">
-              ${perm.name}
-            </label>
-          </div>
-        `;
-      });
-
-      html += `
-          </div>
-        </div>
-      `;
-    }
-
-    document.getElementById("profileDetailsContent").innerHTML = html;
-  }
-
-  // Create new profile
+  // Create profile
   async function createProfile() {
     const name = document.getElementById("createProfileName").value;
     const description = document.getElementById(
       "createProfileDescription"
     ).value;
     const isAdmin = document.getElementById("createProfileIsAdmin").checked;
-    const templateId = document.getElementById("createProfileTemplate").value;
 
     if (!name) {
-      showToast("Please enter a profile name", "warning");
+      alert("Please enter a profile name");
       return;
     }
 
     try {
-      // Get permission IDs from template if selected
-      let permission_ids = [];
-      if (templateId) {
-        const response = await fetch(`/api/profiles/${templateId}`);
-        if (response.ok) {
-          const template = await response.json();
-          permission_ids = template.permissions.map((p) => p.id);
-        }
-      }
-
       const response = await fetch("/api/profiles/", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -1615,7 +1247,7 @@ top_actions %}
           name,
           description: description || null,
           is_admin: isAdmin,
-          permission_ids,
+          permission_ids: [],
         }),
       });
 
@@ -1624,216 +1256,30 @@ top_actions %}
         throw new Error(error.detail || "Failed to create profile");
       }
 
-      showToast("Profile created successfully", "success");
+      alert("Profile created successfully!");
       bootstrap.Modal.getInstance(
         document.getElementById("createProfileModal")
       ).hide();
       document.getElementById("createProfileForm").reset();
-
-      // Reload profiles
-      await loadProfiles();
-
-      // Select the new profile
-      const newProfile = await response.json();
-      selectProfile(newProfile.id);
+      loadProfiles();
+      loadStatistics();
     } catch (error) {
       console.error("Error creating profile:", error);
-      showToast(error.message, "error");
+      alert("Error: " + error.message);
     }
   }
 
-  // Show create profile modal
-  function showCreateProfileModal() {
-    new bootstrap.Modal(document.getElementById("createProfileModal")).show();
+  // View profile
+  function viewProfile(profileId) {
+    // TODO: Implement profile details view
+    alert("Profile details view - Coming soon!");
   }
 
-  // Clone profile
-  function cloneCurrentProfile() {
-    if (!currentProfileId) return;
-
-    const profile = profiles.find((p) => p.id === currentProfileId);
-    if (!profile) return;
-
-    document.getElementById("cloneSourceProfileId").value = profile.id;
-    document.getElementById("cloneSourceProfileName").textContent =
-      profile.name;
-    document.getElementById(
-      "cloneProfileName"
-    ).value = `${profile.name} (Copy)`;
-
-    new bootstrap.Modal(document.getElementById("cloneProfileModal")).show();
-  }
-
-  async function cloneProfile() {
-    const sourceId = document.getElementById("cloneSourceProfileId").value;
-    const newName = document.getElementById("cloneProfileName").value;
-
-    if (!newName) {
-      showToast("Please enter a name for the cloned profile", "warning");
-      return;
-    }
-
-    try {
-      const response = await fetch(
-        `/api/profiles/${sourceId}/clone?new_name=${encodeURIComponent(
-          newName
-        )}`,
-        {
-          method: "POST",
-        }
-      );
-
-      if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error.detail || "Failed to clone profile");
-      }
-
-      showToast("Profile cloned successfully", "success");
-      bootstrap.Modal.getInstance(
-        document.getElementById("cloneProfileModal")
-      ).hide();
-
-      // Reload and select new profile
-      await loadProfiles();
-      const newProfile = await response.json();
-      selectProfile(newProfile.id);
-    } catch (error) {
-      console.error("Error cloning profile:", error);
-      showToast(error.message, "error");
-    }
-  }
-
-  // Save profile permissions
-  async function saveProfilePermissions() {
-    if (!currentProfileId) return;
-
-    // Get checked permission IDs
-    const checkboxes = document.querySelectorAll(
-      ".permission-checkbox:checked"
-    );
-    const permission_ids = Array.from(checkboxes).map((cb) =>
-      parseInt(cb.value)
-    );
-
-    try {
-      const response = await fetch(`/api/profiles/${currentProfileId}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ permission_ids }),
-      });
-
-      if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error.detail || "Failed to save permissions");
-      }
-
-      showToast("Permissions saved successfully", "success");
-
-      // Reload profiles and reselect current
-      await loadProfiles();
-      selectProfile(currentProfileId);
-    } catch (error) {
-      console.error("Error saving permissions:", error);
-      showToast(error.message, "error");
-    }
-  }
-
-  // Delete profile
-  async function deleteCurrentProfile() {
-    if (!currentProfileId) return;
-
-    const profile = profiles.find((p) => p.id === currentProfileId);
-    if (!profile) return;
-
-    if (profile.is_admin) {
-      showToast("Administrator profiles cannot be removed", "error");
-      return;
-    }
-
-    if (profile.is_system) {
-      showToast("System profiles cannot be deleted", "error");
-      return;
-    }
-
-    if (
-      !confirm(
-        `Are you sure you want to delete profile "${profile.name}"?\n\nThis action cannot be undone.`
-      )
-    ) {
-      return;
-    }
-
-    try {
-      const response = await fetch(`/api/profiles/${currentProfileId}`, {
-        method: "DELETE",
-      });
-
-      if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error.detail || "Failed to delete profile");
-      }
-
-      showToast("Profile deleted successfully", "success");
-
-      // Clear current selection
-      currentProfileId = null;
-      document.getElementById("profileDetailsContent").innerHTML =
-        '<div class="empty-state"><i class="bi bi-shield-check" style="font-size: 4rem; opacity: 0.3;"></i><p>Select a profile from the list to view and edit its permissions.</p></div>';
-      document.getElementById("profileDetailsTitle").innerHTML =
-        '<i class="bi bi-info-circle"></i> Select a profile';
-      document.getElementById("profileActions").style.display = "none";
-
-      // Reload profiles
-      await loadProfiles();
-    } catch (error) {
-      console.error("Error deleting profile:", error);
-      showToast(error.message, "error");
-    }
-  }
-
-  // Tab switching logic
-  document.getElementById("users-tab").addEventListener("click", function () {
-    document.getElementById("createUserBtn").style.display = "inline-block";
-    document.getElementById("createProfileBtn").style.display = "none";
-  });
-
-  document
-    .getElementById("profiles-tab")
-    .addEventListener("click", function () {
-      document.getElementById("createUserBtn").style.display = "none";
-      document.getElementById("createProfileBtn").style.display =
-        "inline-block";
-      if (!profilesLoaded) {
-        loadProfiles();
-        loadProfilePermissions();
-        profilesLoaded = true;
-      }
-    });
-
-  // Toast notification
-  function showToast(message, type = "info") {
-    console.log(`[${type.toUpperCase()}] ${message}`);
-    const toast = document.createElement("div");
-    toast.className = "position-fixed top-0 end-0 p-3";
-    toast.style.zIndex = "9999";
-    toast.innerHTML = `
-      <div class="toast show align-items-center text-white bg-${
-        type === "error"
-          ? "danger"
-          : type === "success"
-          ? "success"
-          : type === "warning"
-          ? "warning"
-          : "primary"
-      } border-0" role="alert">
-        <div class="d-flex">
-          <div class="toast-body">${message}</div>
-          <button type="button" class="btn-close btn-close-white me-2 m-auto" onclick="this.parentElement.parentElement.parentElement.remove()"></button>
-        </div>
-      </div>
-    `;
-    document.body.appendChild(toast);
-    setTimeout(() => toast.remove(), 3000);
+  // Clear activity log
+  function clearActivityLog() {
+    const log = document.getElementById("activityLog");
+    log.innerHTML =
+      '<div class="activity-entry"><span class="activity-action">Activity log cleared</span></div>';
   }
 </script>
 {% endblock %}

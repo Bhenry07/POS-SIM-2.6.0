@@ -1,18 +1,13 @@
-{% extends "layouts/sidebar_layout.html" %}
-
-{% block title %}Profile Management - POS Console{% endblock %}
-
-{% block page_icon %}<i class="bi bi-shield-check"></i>{% endblock %}
-
-{% block page_title %}Profile Management{% endblock %}
-
-{% block top_actions %}
+{% extends "layouts/sidebar_layout.html" %} {% block title %}Profile Management
+- POS Console{% endblock %} {% block page_icon %}<i
+  class="bi bi-shield-check"
+></i
+>{% endblock %} {% block page_title %}Profile Management{% endblock %} {% block
+top_actions %}
 <button class="action-btn primary" onclick="showCreateProfileModal()">
   <i class="bi bi-plus-circle"></i> Create Profile
 </button>
-{% endblock %}
-
-{% block content %}
+{% endblock %} {% block content %}
 <!-- Split View Layout -->
 <div class="split-view-container">
   <!-- Left Sidebar: Profile List -->
@@ -37,21 +32,31 @@
       <h3 id="profileDetailsTitle">
         <i class="bi bi-info-circle"></i> Select a profile
       </h3>
-      <div id="profileActions" style="display: none;">
-        <button class="btn btn-sm btn-outline-primary" onclick="cloneCurrentProfile()">
+      <div id="profileActions" style="display: none">
+        <button
+          class="btn btn-sm btn-outline-primary"
+          onclick="cloneCurrentProfile()"
+        >
           <i class="bi bi-files"></i> Clone
         </button>
-        <button class="btn btn-sm btn-success" onclick="saveProfilePermissions()">
+        <button
+          class="btn btn-sm btn-success"
+          onclick="saveProfilePermissions()"
+        >
           <i class="bi bi-save"></i> Save Changes
         </button>
-        <button class="btn btn-sm btn-danger" id="deleteProfileBtn" onclick="deleteCurrentProfile()">
+        <button
+          class="btn btn-sm btn-danger"
+          id="deleteProfileBtn"
+          onclick="deleteCurrentProfile()"
+        >
           <i class="bi bi-trash"></i> Delete
         </button>
       </div>
     </div>
     <div class="details-panel-content">
       <div id="profileDetailsContent" class="empty-state">
-        <i class="bi bi-shield-check" style="font-size: 4rem; opacity: 0.3;"></i>
+        <i class="bi bi-shield-check" style="font-size: 4rem; opacity: 0.3"></i>
         <p>Select a profile from the list to view and edit its permissions.</p>
       </div>
     </div>
@@ -64,24 +69,47 @@
     <div class="modal-content">
       <div class="modal-header">
         <h5 class="modal-title">Create New Profile</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="modal"
+        ></button>
       </div>
       <div class="modal-body">
         <form id="createProfileForm">
           <div class="mb-3">
-            <label for="createProfileName" class="form-label">Profile Name *</label>
-            <input type="text" class="form-control" id="createProfileName" required>
+            <label for="createProfileName" class="form-label"
+              >Profile Name *</label
+            >
+            <input
+              type="text"
+              class="form-control"
+              id="createProfileName"
+              required
+            />
           </div>
           <div class="mb-3">
-            <label for="createProfileDescription" class="form-label">Description</label>
-            <textarea class="form-control" id="createProfileDescription" rows="3"></textarea>
+            <label for="createProfileDescription" class="form-label"
+              >Description</label
+            >
+            <textarea
+              class="form-control"
+              id="createProfileDescription"
+              rows="3"
+            ></textarea>
           </div>
           <div class="mb-3">
             <div class="form-check">
-              <input class="form-check-input" type="checkbox" id="createProfileIsAdmin">
+              <input
+                class="form-check-input"
+                type="checkbox"
+                id="createProfileIsAdmin"
+              />
               <label class="form-check-label" for="createProfileIsAdmin">
                 <strong>👑 Administrator Profile</strong>
-                <small class="text-muted d-block">Administrator profiles cannot be deleted.</small>
+                <small class="text-muted d-block"
+                  >Administrator profiles cannot be deleted.</small
+                >
               </label>
             </div>
           </div>
@@ -90,13 +118,19 @@
             <select class="form-select" id="createProfileTemplate">
               <option value="">Start with no permissions</option>
             </select>
-            <small class="text-muted">Select a profile to copy permissions from</small>
+            <small class="text-muted"
+              >Select a profile to copy permissions from</small
+            >
           </div>
         </form>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-        <button type="button" class="btn btn-primary" onclick="createProfile()">Create Profile</button>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+          Cancel
+        </button>
+        <button type="button" class="btn btn-primary" onclick="createProfile()">
+          Create Profile
+        </button>
       </div>
     </div>
   </div>
@@ -108,32 +142,45 @@
     <div class="modal-content">
       <div class="modal-header">
         <h5 class="modal-title">Clone Profile</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="modal"
+        ></button>
       </div>
       <div class="modal-body">
         <form id="cloneProfileForm">
-          <input type="hidden" id="cloneSourceProfileId">
+          <input type="hidden" id="cloneSourceProfileId" />
           <div class="mb-3">
             <label class="form-label">Cloning from:</label>
             <p class="fw-bold" id="cloneSourceProfileName"></p>
           </div>
           <div class="mb-3">
-            <label for="cloneProfileName" class="form-label">New Profile Name *</label>
-            <input type="text" class="form-control" id="cloneProfileName" required>
+            <label for="cloneProfileName" class="form-label"
+              >New Profile Name *</label
+            >
+            <input
+              type="text"
+              class="form-control"
+              id="cloneProfileName"
+              required
+            />
           </div>
         </form>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-        <button type="button" class="btn btn-primary" onclick="cloneProfile()">Clone Profile</button>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+          Cancel
+        </button>
+        <button type="button" class="btn btn-primary" onclick="cloneProfile()">
+          Clone Profile
+        </button>
       </div>
     </div>
   </div>
 </div>
 
-{% endblock %}
-
-{% block page_styles %}
+{% endblock %} {% block page_styles %}
 <style>
   /* Split View Layout */
   .split-view-container {
@@ -195,7 +242,11 @@
   }
 
   .list-item.active {
-    background: linear-gradient(135deg, rgba(102, 126, 234, 0.2), rgba(118, 75, 162, 0.2));
+    background: linear-gradient(
+      135deg,
+      rgba(102, 126, 234, 0.2),
+      rgba(118, 75, 162, 0.2)
+    );
     border-color: rgba(102, 126, 234, 0.5);
     box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
   }
@@ -324,7 +375,11 @@
   }
 
   .permission-checkbox-label:has(.form-check-input:checked) {
-    background: linear-gradient(135deg, rgba(102, 126, 234, 0.3), rgba(118, 75, 162, 0.3));
+    background: linear-gradient(
+      135deg,
+      rgba(102, 126, 234, 0.3),
+      rgba(118, 75, 162, 0.3)
+    );
     border-color: #667eea;
     box-shadow: 0 2px 8px rgba(102, 126, 234, 0.2);
   }
@@ -356,16 +411,14 @@
       flex-direction: column;
       height: auto;
     }
-    
+
     .list-sidebar {
       width: 100%;
       max-height: 400px;
     }
   }
 </style>
-{% endblock %}
-
-{% block page_scripts %}
+{% endblock %} {% block page_scripts %}
 <script>
   let profiles = [];
   let permissions = [];
@@ -381,58 +434,74 @@
   // Load all profiles
   async function loadProfiles() {
     try {
-      const response = await fetch('/api/profiles/');
-      if (!response.ok) throw new Error('Failed to load profiles');
-      
+      const response = await fetch("/api/profiles/");
+      if (!response.ok) throw new Error("Failed to load profiles");
+
       profiles = await response.json();
       renderProfileList();
-      
+
       // Populate template dropdown
-      const templateSelect = document.getElementById('createProfileTemplate');
-      templateSelect.innerHTML = '<option value="">Start with no permissions</option>';
-      profiles.forEach(profile => {
-        const option = document.createElement('option');
+      const templateSelect = document.getElementById("createProfileTemplate");
+      templateSelect.innerHTML =
+        '<option value="">Start with no permissions</option>';
+      profiles.forEach((profile) => {
+        const option = document.createElement("option");
         option.value = profile.id;
         option.textContent = `${profile.name} (${profile.permission_count} permissions)`;
         templateSelect.appendChild(option);
       });
     } catch (error) {
-      console.error('Error loading profiles:', error);
-      showToast('Failed to load profiles', 'error');
+      console.error("Error loading profiles:", error);
+      showToast("Failed to load profiles", "error");
     }
   }
 
   // Render profile list
   function renderProfileList() {
-    const profileList = document.getElementById('profileList');
-    
+    const profileList = document.getElementById("profileList");
+
     if (profiles.length === 0) {
-      profileList.innerHTML = '<div class="p-3 text-muted text-center">No profiles found.</div>';
+      profileList.innerHTML =
+        '<div class="p-3 text-muted text-center">No profiles found.</div>';
       return;
     }
-    
-    profileList.innerHTML = profiles.map(profile => `
-      <a href="#" class="list-item ${currentProfileId === profile.id ? 'active' : ''}" 
+
+    profileList.innerHTML = profiles
+      .map(
+        (profile) => `
+      <a href="#" class="list-item ${
+        currentProfileId === profile.id ? "active" : ""
+      }" 
          onclick="selectProfile(${profile.id}); return false;">
         <div class="d-flex justify-content-between align-items-center">
           <div>
-            <div class="list-item-name">${profile.name} ${profile.is_admin ? '⭐' : ''}</div>
-            <div class="list-item-meta">${profile.permission_count} permissions • ${profile.user_count} users</div>
+            <div class="list-item-name">${profile.name} ${
+          profile.is_admin ? "⭐" : ""
+        }</div>
+            <div class="list-item-meta">${
+              profile.permission_count
+            } permissions • ${profile.user_count} users</div>
           </div>
-          ${profile.is_admin ? '<span class="badge bg-primary">Admin</span>' : ''}
+          ${
+            profile.is_admin
+              ? '<span class="badge bg-primary">Admin</span>'
+              : ""
+          }
         </div>
       </a>
-    `).join('');
+    `
+      )
+      .join("");
   }
 
   // Load all permissions
   async function loadPermissions() {
     try {
-      const response = await fetch('/api/users/permissions/');
-      if (!response.ok) throw new Error('Failed to load permissions');
-      
+      const response = await fetch("/api/users/permissions/");
+      if (!response.ok) throw new Error("Failed to load permissions");
+
       permissions = await response.json();
-      
+
       // Group by category
       permissionsByCategory = permissions.reduce((acc, perm) => {
         if (!acc[perm.category]) acc[perm.category] = [];
@@ -440,8 +509,8 @@
         return acc;
       }, {});
     } catch (error) {
-      console.error('Error loading permissions:', error);
-      showToast('Failed to load permissions', 'error');
+      console.error("Error loading permissions:", error);
+      showToast("Failed to load permissions", "error");
     }
   }
 
@@ -450,65 +519,76 @@
     try {
       currentProfileId = profileId;
       renderProfileList(); // Update active state
-      
+
       const response = await fetch(`/api/profiles/${profileId}`);
-      if (!response.ok) throw new Error('Failed to load profile details');
-      
+      if (!response.ok) throw new Error("Failed to load profile details");
+
       const profile = await response.json();
-      
+
       // Update header
-      document.getElementById('profileDetailsTitle').innerHTML = `
+      document.getElementById("profileDetailsTitle").innerHTML = `
         <i class="bi bi-shield-check"></i> ${profile.name}
-        ${profile.is_admin ? '<span class="badge bg-primary ms-2">Administrator</span>' : ''}
+        ${
+          profile.is_admin
+            ? '<span class="badge bg-primary ms-2">Administrator</span>'
+            : ""
+        }
       `;
-      
+
       // Show actions
-      document.getElementById('profileActions').style.display = 'block';
-      
+      document.getElementById("profileActions").style.display = "block";
+
       // Hide/disable delete button for system or admin profiles
-      const deleteBtn = document.getElementById('deleteProfileBtn');
+      const deleteBtn = document.getElementById("deleteProfileBtn");
       if (profile.is_system || profile.is_admin) {
         deleteBtn.disabled = true;
-        deleteBtn.title = profile.is_admin ? 'Administrator profiles cannot be removed' : 'System profiles cannot be deleted';
+        deleteBtn.title = profile.is_admin
+          ? "Administrator profiles cannot be removed"
+          : "System profiles cannot be deleted";
       } else {
         deleteBtn.disabled = false;
-        deleteBtn.title = '';
+        deleteBtn.title = "";
       }
-      
+
       // Render permissions
       renderProfilePermissions(profile);
-      
     } catch (error) {
-      console.error('Error selecting profile:', error);
-      showToast('Failed to load profile details', 'error');
+      console.error("Error selecting profile:", error);
+      showToast("Failed to load profile details", "error");
     }
   }
 
   // Render profile permissions with checkboxes
   function renderProfilePermissions(profile) {
-    const profilePermissionIds = new Set(profile.permissions.map(p => p.id));
-    
+    const profilePermissionIds = new Set(profile.permissions.map((p) => p.id));
+
     let html = `
       <div class="info-card mb-3">
-        <p class="text-muted mb-1" style="font-size: 0.9rem;">${profile.description || 'No description'}</p>
-        <p class="mb-0" style="font-size: 0.9rem;"><strong>Permissions:</strong> ${profile.permission_count} • <strong>Users:</strong> ${profile.user_count}</p>
+        <p class="text-muted mb-1" style="font-size: 0.9rem;">${
+          profile.description || "No description"
+        }</p>
+        <p class="mb-0" style="font-size: 0.9rem;"><strong>Permissions:</strong> ${
+          profile.permission_count
+        } • <strong>Users:</strong> ${profile.user_count}</p>
       </div>
       <h5 style="color: #ffffff; font-weight: 600; margin-bottom: 1rem;">Permissions</h5>
     `;
-    
+
     // Render permissions by category
     for (const [category, perms] of Object.entries(permissionsByCategory)) {
       html += `
         <div class="permission-category">
           <h6>
             <i class="bi bi-folder"></i> ${category}
-            <small style="opacity: 0.5;">(${perms.filter(p => profilePermissionIds.has(p.id)).length}/${perms.length})</small>
+            <small style="opacity: 0.5;">(${
+              perms.filter((p) => profilePermissionIds.has(p.id)).length
+            }/${perms.length})</small>
           </h6>
           <div class="permission-grid">
       `;
-      
-      perms.forEach(perm => {
-        const checked = profilePermissionIds.has(perm.id) ? 'checked' : '';
+
+      perms.forEach((perm) => {
+        const checked = profilePermissionIds.has(perm.id) ? "checked" : "";
         html += `
           <div class="form-check permission-checkbox-label">
             <input class="form-check-input permission-checkbox" 
@@ -516,34 +596,38 @@
                    value="${perm.id}" 
                    id="perm_${perm.id}" 
                    ${checked}>
-            <label class="form-check-label" for="perm_${perm.id}" title="${perm.description || perm.name}">
+            <label class="form-check-label" for="perm_${perm.id}" title="${
+          perm.description || perm.name
+        }">
               ${perm.name}
             </label>
           </div>
         `;
       });
-      
+
       html += `
           </div>
         </div>
       `;
     }
-    
-    document.getElementById('profileDetailsContent').innerHTML = html;
+
+    document.getElementById("profileDetailsContent").innerHTML = html;
   }
 
   // Create new profile
   async function createProfile() {
-    const name = document.getElementById('createProfileName').value;
-    const description = document.getElementById('createProfileDescription').value;
-    const isAdmin = document.getElementById('createProfileIsAdmin').checked;
-    const templateId = document.getElementById('createProfileTemplate').value;
-    
+    const name = document.getElementById("createProfileName").value;
+    const description = document.getElementById(
+      "createProfileDescription"
+    ).value;
+    const isAdmin = document.getElementById("createProfileIsAdmin").checked;
+    const templateId = document.getElementById("createProfileTemplate").value;
+
     if (!name) {
-      showToast('Please enter a profile name', 'warning');
+      showToast("Please enter a profile name", "warning");
       return;
     }
-    
+
     try {
       // Get permission IDs from template if selected
       let permission_ids = [];
@@ -551,183 +635,209 @@
         const response = await fetch(`/api/profiles/${templateId}`);
         if (response.ok) {
           const template = await response.json();
-          permission_ids = template.permissions.map(p => p.id);
+          permission_ids = template.permissions.map((p) => p.id);
         }
       }
-      
-      const response = await fetch('/api/profiles/', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+
+      const response = await fetch("/api/profiles/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name,
           description: description || null,
           is_admin: isAdmin,
-          permission_ids
-        })
+          permission_ids,
+        }),
       });
-      
+
       if (!response.ok) {
         const error = await response.json();
-        throw new Error(error.detail || 'Failed to create profile');
+        throw new Error(error.detail || "Failed to create profile");
       }
-      
-      showToast('Profile created successfully', 'success');
-      bootstrap.Modal.getInstance(document.getElementById('createProfileModal')).hide();
-      document.getElementById('createProfileForm').reset();
-      
+
+      showToast("Profile created successfully", "success");
+      bootstrap.Modal.getInstance(
+        document.getElementById("createProfileModal")
+      ).hide();
+      document.getElementById("createProfileForm").reset();
+
       // Reload profiles
       await loadProfiles();
-      
+
       // Select the new profile
       const newProfile = await response.json();
       selectProfile(newProfile.id);
-      
     } catch (error) {
-      console.error('Error creating profile:', error);
-      showToast(error.message, 'error');
+      console.error("Error creating profile:", error);
+      showToast(error.message, "error");
     }
   }
 
   // Show create profile modal
   function showCreateProfileModal() {
-    new bootstrap.Modal(document.getElementById('createProfileModal')).show();
+    new bootstrap.Modal(document.getElementById("createProfileModal")).show();
   }
 
   // Clone profile
   function cloneCurrentProfile() {
     if (!currentProfileId) return;
-    
-    const profile = profiles.find(p => p.id === currentProfileId);
+
+    const profile = profiles.find((p) => p.id === currentProfileId);
     if (!profile) return;
-    
-    document.getElementById('cloneSourceProfileId').value = profile.id;
-    document.getElementById('cloneSourceProfileName').textContent = profile.name;
-    document.getElementById('cloneProfileName').value = `${profile.name} (Copy)`;
-    
-    new bootstrap.Modal(document.getElementById('cloneProfileModal')).show();
+
+    document.getElementById("cloneSourceProfileId").value = profile.id;
+    document.getElementById("cloneSourceProfileName").textContent =
+      profile.name;
+    document.getElementById(
+      "cloneProfileName"
+    ).value = `${profile.name} (Copy)`;
+
+    new bootstrap.Modal(document.getElementById("cloneProfileModal")).show();
   }
 
   async function cloneProfile() {
-    const sourceId = document.getElementById('cloneSourceProfileId').value;
-    const newName = document.getElementById('cloneProfileName').value;
-    
+    const sourceId = document.getElementById("cloneSourceProfileId").value;
+    const newName = document.getElementById("cloneProfileName").value;
+
     if (!newName) {
-      showToast('Please enter a name for the cloned profile', 'warning');
+      showToast("Please enter a name for the cloned profile", "warning");
       return;
     }
-    
+
     try {
-      const response = await fetch(`/api/profiles/${sourceId}/clone?new_name=${encodeURIComponent(newName)}`, {
-        method: 'POST'
-      });
-      
+      const response = await fetch(
+        `/api/profiles/${sourceId}/clone?new_name=${encodeURIComponent(
+          newName
+        )}`,
+        {
+          method: "POST",
+        }
+      );
+
       if (!response.ok) {
         const error = await response.json();
-        throw new Error(error.detail || 'Failed to clone profile');
+        throw new Error(error.detail || "Failed to clone profile");
       }
-      
-      showToast('Profile cloned successfully', 'success');
-      bootstrap.Modal.getInstance(document.getElementById('cloneProfileModal')).hide();
-      
+
+      showToast("Profile cloned successfully", "success");
+      bootstrap.Modal.getInstance(
+        document.getElementById("cloneProfileModal")
+      ).hide();
+
       // Reload and select new profile
       await loadProfiles();
       const newProfile = await response.json();
       selectProfile(newProfile.id);
-      
     } catch (error) {
-      console.error('Error cloning profile:', error);
-      showToast(error.message, 'error');
+      console.error("Error cloning profile:", error);
+      showToast(error.message, "error");
     }
   }
 
   // Save profile permissions
   async function saveProfilePermissions() {
     if (!currentProfileId) return;
-    
+
     // Get checked permission IDs
-    const checkboxes = document.querySelectorAll('.permission-checkbox:checked');
-    const permission_ids = Array.from(checkboxes).map(cb => parseInt(cb.value));
-    
+    const checkboxes = document.querySelectorAll(
+      ".permission-checkbox:checked"
+    );
+    const permission_ids = Array.from(checkboxes).map((cb) =>
+      parseInt(cb.value)
+    );
+
     try {
       const response = await fetch(`/api/profiles/${currentProfileId}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ permission_ids })
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ permission_ids }),
       });
-      
+
       if (!response.ok) {
         const error = await response.json();
-        throw new Error(error.detail || 'Failed to save permissions');
+        throw new Error(error.detail || "Failed to save permissions");
       }
-      
-      showToast('Permissions saved successfully', 'success');
-      
+
+      showToast("Permissions saved successfully", "success");
+
       // Reload profiles and reselect current
       await loadProfiles();
       selectProfile(currentProfileId);
-      
     } catch (error) {
-      console.error('Error saving permissions:', error);
-      showToast(error.message, 'error');
+      console.error("Error saving permissions:", error);
+      showToast(error.message, "error");
     }
   }
 
   // Delete profile
   async function deleteCurrentProfile() {
     if (!currentProfileId) return;
-    
-    const profile = profiles.find(p => p.id === currentProfileId);
+
+    const profile = profiles.find((p) => p.id === currentProfileId);
     if (!profile) return;
-    
+
     if (profile.is_admin) {
-      showToast('Administrator profiles cannot be removed', 'error');
+      showToast("Administrator profiles cannot be removed", "error");
       return;
     }
-    
+
     if (profile.is_system) {
-      showToast('System profiles cannot be deleted', 'error');
+      showToast("System profiles cannot be deleted", "error");
       return;
     }
-    
-    if (!confirm(`Are you sure you want to delete profile "${profile.name}"?\n\nThis action cannot be undone.`)) {
+
+    if (
+      !confirm(
+        `Are you sure you want to delete profile "${profile.name}"?\n\nThis action cannot be undone.`
+      )
+    ) {
       return;
     }
-    
+
     try {
       const response = await fetch(`/api/profiles/${currentProfileId}`, {
-        method: 'DELETE'
+        method: "DELETE",
       });
-      
+
       if (!response.ok) {
         const error = await response.json();
-        throw new Error(error.detail || 'Failed to delete profile');
+        throw new Error(error.detail || "Failed to delete profile");
       }
-      
-      showToast('Profile deleted successfully', 'success');
-      
+
+      showToast("Profile deleted successfully", "success");
+
       // Clear current selection
       currentProfileId = null;
-      document.getElementById('profileDetailsContent').innerHTML = '<div class="empty-state"><i class="bi bi-shield-check" style="font-size: 4rem; opacity: 0.3;"></i><p>Select a profile from the list to view and edit its permissions.</p></div>';
-      document.getElementById('profileDetailsTitle').innerHTML = '<i class="bi bi-info-circle"></i> Select a profile';
-      document.getElementById('profileActions').style.display = 'none';
-      
+      document.getElementById("profileDetailsContent").innerHTML =
+        '<div class="empty-state"><i class="bi bi-shield-check" style="font-size: 4rem; opacity: 0.3;"></i><p>Select a profile from the list to view and edit its permissions.</p></div>';
+      document.getElementById("profileDetailsTitle").innerHTML =
+        '<i class="bi bi-info-circle"></i> Select a profile';
+      document.getElementById("profileActions").style.display = "none";
+
       // Reload profiles
       await loadProfiles();
-      
     } catch (error) {
-      console.error('Error deleting profile:', error);
-      showToast(error.message, 'error');
+      console.error("Error deleting profile:", error);
+      showToast(error.message, "error");
     }
   }
 
   // Toast notification
   function showToast(message, type = "info") {
     console.log(`[${type.toUpperCase()}] ${message}`);
-    const toast = document.createElement('div');
-    toast.className = 'position-fixed top-0 end-0 p-3';
-    toast.style.zIndex = '9999';
+    const toast = document.createElement("div");
+    toast.className = "position-fixed top-0 end-0 p-3";
+    toast.style.zIndex = "9999";
     toast.innerHTML = `
-      <div class="toast show align-items-center text-white bg-${type === 'error' ? 'danger' : type === 'success' ? 'success' : type === 'warning' ? 'warning' : 'primary'} border-0" role="alert">
+      <div class="toast show align-items-center text-white bg-${
+        type === "error"
+          ? "danger"
+          : type === "success"
+          ? "success"
+          : type === "warning"
+          ? "warning"
+          : "primary"
+      } border-0" role="alert">
         <div class="d-flex">
           <div class="toast-body">${message}</div>
           <button type="button" class="btn-close btn-close-white me-2 m-auto" onclick="this.parentElement.parentElement.parentElement.remove()"></button>

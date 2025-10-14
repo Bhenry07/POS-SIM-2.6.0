@@ -23,13 +23,13 @@
   <style>
     /* Multi-Vertical Management Page Styles */
   .verticals-hero {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+    background: linear-gradient(135deg, var(--masitee-blue) 0%, var(--cyan) 50%, var(--persian-green) 100%);
     padding: 3rem 2rem;
     border-radius: 20px;
     margin-bottom: 2rem;
     position: relative;
     overflow: hidden;
-    box-shadow: 0 8px 32px rgba(102, 126, 234, 0.3);
+    box-shadow: 0 8px 32px rgba(0, 103, 171, 0.3);
   }
 
   .verticals-hero::before {
@@ -100,11 +100,11 @@
   .vertical-card:hover {
     transform: translateY(-4px);
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
-    border-color: rgba(102, 126, 234, 0.3);
+    border-color: rgba(0, 174, 239, 0.3);
   }
 
   .vertical-card-header {
-    background: linear-gradient(135deg, rgba(102, 126, 234, 0.15), rgba(118, 75, 162, 0.15));
+    background: linear-gradient(135deg, rgba(0, 103, 171, 0.15), rgba(0, 174, 239, 0.15));
     padding: 1.25rem 1.5rem;
     border-bottom: 1px solid rgba(255, 255, 255, 0.1);
   }
@@ -124,14 +124,16 @@
   }
 
   .badge-banking {
-    background: linear-gradient(135deg, #667eea, #764ba2);
+    background: linear-gradient(135deg, var(--masitee-blue), var(--cyan));
+    color: white;
   }
   .badge-qsr {
-    background: linear-gradient(135deg, #f2994a, #f2c94c);
-    color: #1a2a3a;
+    background: linear-gradient(135deg, var(--amber), #f2c94c);
+    color: var(--cello-navy);
   }
   .badge-retail {
-    background: linear-gradient(135deg, #eb3349, #f45c43);
+    background: linear-gradient(135deg, var(--red-orange), #f45c43);
+    color: white;
   }
 
   .status-indicator {
@@ -171,9 +173,8 @@
   .split-view-container {
     display: flex;
     gap: 1.5rem;
-    height: calc(100vh - 450px);
-    min-height: 500px;
-    max-height: 700px;
+    height: auto;
+    min-height: 600px;
   }
 
   .verticals-sidebar {
@@ -193,7 +194,7 @@
     font-weight: 700;
     margin-bottom: 1rem;
     padding-bottom: 0.75rem;
-    border-bottom: 2px solid rgba(102, 126, 234, 0.3);
+    border-bottom: 2px solid rgba(0, 174, 239, 0.3);
   }
 
   .vertical-list-item {
@@ -208,14 +209,14 @@
 
   .vertical-list-item:hover {
     background: rgba(255, 255, 255, 0.08);
-    border-color: rgba(102, 126, 234, 0.3);
+    border-color: rgba(0, 174, 239, 0.3);
     transform: translateX(4px);
   }
 
   .vertical-list-item.active {
-    background: linear-gradient(135deg, rgba(102, 126, 234, 0.2), rgba(118, 75, 162, 0.2));
-    border-color: rgba(102, 126, 234, 0.5);
-    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+    background: linear-gradient(135deg, rgba(0, 103, 171, 0.2), rgba(0, 174, 239, 0.2));
+    border-color: rgba(0, 174, 239, 0.5);
+    box-shadow: 0 4px 12px rgba(0, 174, 239, 0.3);
   }
 
   .vertical-list-item .vertical-name {
@@ -324,14 +325,14 @@
 
   .debug-section-card:hover {
     transform: translateY(-2px);
-    border-color: rgba(102, 126, 234, 0.3);
+    border-color: rgba(0, 174, 239, 0.3);
     box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
   }
 
   /* Filter buttons */
   .btn-group .btn-outline-light.active {
-    background: linear-gradient(135deg, #667eea, #764ba2);
-    border-color: #667eea;
+    background: linear-gradient(135deg, var(--masitee-blue), var(--cyan));
+    border-color: var(--cyan);
   }
 
   /* Override container background */
@@ -369,7 +370,7 @@
 
   .terminal-stream-card:hover {
     background: rgba(255, 255, 255, 0.08);
-    border-color: rgba(102, 126, 234, 0.3);
+    border-color: rgba(0, 174, 239, 0.3);
     transform: translateY(-2px);
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
   }
@@ -531,6 +532,511 @@
   .stats-card-value.primary {
     color: var(--masitee-blue);
   }
+
+  /* ============================================
+     LIGHT MODE OVERRIDES
+     ============================================ */
+  
+  /* Override dark background for light mode */
+  body:not(.dark-theme) {
+    background: #f5f7fa !important;
+  }
+
+  /* Hero section - lighter gradient with better contrast */
+  body:not(.dark-theme) .verticals-hero {
+    background: linear-gradient(135deg, var(--masitee-blue) 0%, var(--cyan) 50%, var(--persian-green) 100%);
+    box-shadow: 0 4px 20px rgba(0, 103, 171, 0.2);
+  }
+
+  body:not(.dark-theme) .verticals-hero h1,
+  body:not(.dark-theme) .verticals-hero p,
+  body:not(.dark-theme) .verticals-hero-content {
+    color: white;
+  }
+
+  /* Stats cards - white background with subtle shadow */
+  body:not(.dark-theme) .stats-card {
+    background: white;
+    border: 1px solid rgba(0, 103, 171, 0.1);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  }
+
+  body:not(.dark-theme) .stats-card:hover {
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+    border-color: var(--cyan);
+  }
+
+  body:not(.dark-theme) .stats-card-icon {
+    color: var(--masitee-blue);
+    opacity: 1;
+  }
+
+  body:not(.dark-theme) .stats-card-value {
+    color: var(--cello-navy);
+  }
+
+  /* Split view container */
+  body:not(.dark-theme) .split-view-container {
+    background: white;
+    border: 1px solid rgba(0, 103, 171, 0.15);
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+  }
+
+  /* Sidebar */
+  body:not(.dark-theme) .verticals-sidebar {
+    background: #f8f9fa;
+    border-right: 1px solid rgba(0, 103, 171, 0.15);
+  }
+
+  body:not(.dark-theme) .verticals-sidebar h5 {
+    color: var(--cello-navy);
+    border-bottom: 2px solid rgba(0, 174, 239, 0.3);
+  }
+
+  /* Filter buttons */
+  body:not(.dark-theme) .btn-group {
+    background: white;
+    border: 1px solid rgba(0, 103, 171, 0.2);
+    border-radius: 8px;
+    padding: 0.25rem;
+  }
+
+  body:not(.dark-theme) .btn-group .btn-outline-light {
+    color: var(--cello-navy);
+    border-color: transparent;
+    background: transparent;
+  }
+
+  body:not(.dark-theme) .btn-group .btn-outline-light:hover {
+    background: rgba(0, 174, 239, 0.1);
+    color: var(--masitee-blue);
+  }
+
+  body:not(.dark-theme) .btn-group .btn-outline-light.active {
+    background: linear-gradient(135deg, var(--masitee-blue), var(--cyan));
+    color: white;
+    border-color: var(--cyan);
+  }
+
+  /* Vertical list items */
+  body:not(.dark-theme) .vertical-list-item {
+    background: white;
+    border: 1px solid rgba(0, 103, 171, 0.1);
+  }
+
+  body:not(.dark-theme) .vertical-list-item:hover {
+    background: rgba(0, 174, 239, 0.05);
+    border-color: var(--cyan);
+  }
+
+  body:not(.dark-theme) .vertical-list-item.active {
+    background: linear-gradient(135deg, rgba(0, 103, 171, 0.1), rgba(0, 174, 239, 0.1));
+    border-color: var(--cyan);
+    box-shadow: 0 2px 8px rgba(0, 174, 239, 0.2);
+  }
+
+  body:not(.dark-theme) .vertical-name {
+    color: var(--cello-navy);
+  }
+
+  body:not(.dark-theme) .vertical-type {
+    color: var(--masitee-blue);
+    opacity: 0.8;
+  }
+
+  body:not(.dark-theme) .terminal-count {
+    color: var(--cyan);
+  }
+
+  /* Details panel */
+  body:not(.dark-theme) .vertical-details-panel {
+    background: white;
+  }
+
+  body:not(.dark-theme) .vertical-details-panel h3,
+  body:not(.dark-theme) .vertical-details-panel h4,
+  body:not(.dark-theme) .vertical-details-panel h5,
+  body:not(.dark-theme) .vertical-details-panel h6 {
+    color: var(--cello-navy) !important;
+  }
+
+  body:not(.dark-theme) .vertical-details-panel .info-label,
+  body:not(.dark-theme) .vertical-details-panel .status-label,
+  body:not(.dark-theme) .vertical-details-panel label {
+    color: var(--masitee-blue) !important;
+  }
+
+  body:not(.dark-theme) .vertical-details-panel .info-value,
+  body:not(.dark-theme) .vertical-details-panel .status-value,
+  body:not(.dark-theme) .vertical-details-panel span:not(.badge):not(.status-dot) {
+    color: var(--cello-navy) !important;
+  }
+
+  body:not(.dark-theme) .vertical-details-panel strong {
+    color: var(--cello-navy) !important;
+  }
+
+  body:not(.dark-theme) .no-selection-message,
+  body:not(.dark-theme) .no-selection-icon {
+    color: rgba(40, 55, 98, 0.4);
+  }
+
+  /* Status section */
+  body:not(.dark-theme) .status-section {
+    background: transparent;
+    border: none;
+  }
+
+  body:not(.dark-theme) .status-indicator {
+    background: #f8f9fa;
+    border: 1px solid rgba(0, 103, 171, 0.15);
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+  }
+
+  body:not(.dark-theme) .status-item {
+    background: #f8f9fa;
+    border: 1px solid rgba(0, 103, 171, 0.15);
+  }
+
+  body:not(.dark-theme) .status-label {
+    color: var(--masitee-blue) !important;
+  }
+
+  body:not(.dark-theme) .status-value {
+    color: var(--cello-navy) !important;
+  }
+
+  /* Overview section */
+  body:not(.dark-theme) .overview-section {
+    background: #f8f9fa;
+    border: 1px solid rgba(0, 103, 171, 0.1);
+  }
+
+  body:not(.dark-theme) .info-grid {
+    background: transparent;
+    border: none;
+  }
+
+  body:not(.dark-theme) .info-item {
+    background: #f8f9fa;
+    border: 1px solid rgba(0, 103, 171, 0.15);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  }
+
+  body:not(.dark-theme) .info-label {
+    color: var(--masitee-blue);
+    opacity: 0.9;
+  }
+
+  body:not(.dark-theme) .info-value {
+    color: var(--cello-navy);
+  }
+
+  /* Quick actions */
+  body:not(.dark-theme) .quick-actions-section {
+    background: #f8f9fa;
+    border: 1px solid rgba(0, 103, 171, 0.1);
+  }
+
+  /* Action buttons in light mode - fix text color */
+  body:not(.dark-theme) .btn-outline-light {
+    background: white;
+    border: 1px solid rgba(0, 103, 171, 0.3);
+    color: var(--masitee-blue);
+  }
+
+  body:not(.dark-theme) .btn-outline-light:hover {
+    background: var(--masitee-blue);
+    border-color: var(--masitee-blue);
+    color: white;
+  }
+
+  body:not(.dark-theme) .btn-outline-primary,
+  body:not(.dark-theme) .btn-outline-success,
+  body:not(.dark-theme) .btn-outline-info,
+  body:not(.dark-theme) .btn-outline-secondary {
+    background: white;
+    border-color: var(--masitee-blue);
+    color: var(--masitee-blue);
+  }
+
+  body:not(.dark-theme) .btn-outline-primary:hover {
+    background: var(--masitee-blue);
+    color: white;
+  }
+
+  body:not(.dark-theme) .btn-outline-success {
+    border-color: var(--persian-green);
+    color: var(--persian-green);
+  }
+
+  body:not(.dark-theme) .btn-outline-success:hover {
+    background: var(--persian-green);
+    color: white;
+  }
+
+  body:not(.dark-theme) .btn-outline-info {
+    border-color: var(--cyan);
+    color: var(--cyan);
+  }
+
+  body:not(.dark-theme) .btn-outline-info:hover {
+    background: var(--cyan);
+    color: white;
+  }
+
+  /* Stream controls */
+  body:not(.dark-theme) .stream-controls-section {
+    background: #f8f9fa;
+    border: 1px solid rgba(0, 103, 171, 0.1);
+  }
+
+  body:not(.dark-theme) .btn-success {
+    background: linear-gradient(135deg, var(--persian-green), #2ecc71);
+    border-color: var(--persian-green);
+    color: white;
+  }
+
+  body:not(.dark-theme) .btn-success:hover {
+    background: linear-gradient(135deg, #1a8070, var(--persian-green));
+    border-color: #1a8070;
+    color: white;
+  }
+
+  body:not(.dark-theme) .btn-danger {
+    background: linear-gradient(135deg, var(--red-orange), #e74c3c);
+    border-color: var(--red-orange);
+    color: white;
+  }
+
+  body:not(.dark-theme) .btn-danger:hover {
+    background: linear-gradient(135deg, #c41513, var(--red-orange));
+    border-color: #c41513;
+    color: white;
+  }
+
+  body:not(.dark-theme) .btn-info {
+    background: linear-gradient(135deg, var(--cyan), #17a2b8);
+    border-color: var(--cyan);
+    color: white;
+  }
+
+  body:not(.dark-theme) .btn-info:hover {
+    background: linear-gradient(135deg, #008fc4, var(--cyan));
+    border-color: #008fc4;
+    color: white;
+  }
+
+  /* Terminal stream cards */
+  body:not(.dark-theme) .terminal-stream-card {
+    background: white;
+    border: 1px solid rgba(0, 103, 171, 0.15);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+  }
+
+  body:not(.dark-theme) .terminal-stream-card:hover {
+    background: #f8f9fa;
+    border-color: var(--cyan);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  }
+
+  body:not(.dark-theme) .terminal-stream-card .terminal-id {
+    color: var(--cello-navy);
+  }
+
+  body:not(.dark-theme) .terminal-stream-card .terminal-status .status-text {
+    color: rgba(40, 55, 98, 0.6);
+  }
+
+  body:not(.dark-theme) .terminal-stream-card.streaming .terminal-status .status-text {
+    color: var(--persian-green);
+  }
+
+  body:not(.dark-theme) .terminal-stream-card .btn-sm {
+    background: white;
+    border: 1px solid rgba(0, 103, 171, 0.2);
+    color: var(--masitee-blue);
+  }
+
+  body:not(.dark-theme) .terminal-stream-card .btn-sm:hover {
+    background: var(--masitee-blue);
+    color: white;
+    border-color: var(--masitee-blue);
+  }
+
+  /* Individual stream control buttons - make visible in light mode */
+  body:not(.dark-theme) .terminal-stream-card .btn-stream-start {
+    color: var(--persian-green);
+    opacity: 0.7;
+  }
+
+  body:not(.dark-theme) .terminal-stream-card .btn-stream-start:hover {
+    color: var(--persian-green);
+    opacity: 1;
+    transform: scale(1.15);
+  }
+
+  body:not(.dark-theme) .terminal-stream-card .btn-stream-stop {
+    color: var(--red-orange);
+    opacity: 0.7;
+  }
+
+  body:not(.dark-theme) .terminal-stream-card .btn-stream-stop:hover {
+    color: var(--red-orange);
+    opacity: 1;
+    transform: scale(1.15);
+  }
+
+  body:not(.dark-theme) .terminal-stream-card.streaming .btn-stream-start {
+    color: var(--persian-green);
+    opacity: 0.4;
+  }
+
+  body:not(.dark-theme) .terminal-stream-card.streaming .btn-stream-stop {
+    color: var(--red-orange);
+    opacity: 1;
+  }
+
+  body:not(.dark-theme) .terminal-actions {
+    display: flex;
+    gap: 0.5rem;
+    justify-content: center;
+    margin-top: 0.5rem;
+  }
+
+  /* Modals */
+  body:not(.dark-theme) .modal-content {
+    background: white;
+    color: var(--cello-navy);
+    border: 1px solid rgba(0, 103, 171, 0.2);
+  }
+
+  body:not(.dark-theme) .modal-header {
+    background: linear-gradient(135deg, var(--masitee-blue), var(--cyan));
+    color: white;
+    border-bottom: none;
+  }
+
+  body:not(.dark-theme) .modal-body {
+    background: white;
+  }
+
+  body:not(.dark-theme) .form-label {
+    color: var(--cello-navy);
+  }
+
+  body:not(.dark-theme) .form-control,
+  body:not(.dark-theme) .form-select {
+    background: white;
+    border: 1px solid rgba(0, 103, 171, 0.2);
+    color: var(--cello-navy);
+  }
+
+  body:not(.dark-theme) .form-control:focus,
+  body:not(.dark-theme) .form-select:focus {
+    background: white;
+    border-color: var(--cyan);
+    box-shadow: 0 0 0 0.2rem rgba(0, 174, 239, 0.15);
+    color: var(--cello-navy);
+  }
+
+  body:not(.dark-theme) .form-select option {
+    background: white;
+    color: var(--cello-navy);
+  }
+
+  body:not(.dark-theme) .form-select-sm {
+    background: white;
+    border: 1px solid rgba(0, 103, 171, 0.2);
+    color: var(--cello-navy);
+  }
+
+  /* Debug section cards */
+  body:not(.dark-theme) .debug-section-card {
+    background: white;
+    border: 1px solid rgba(0, 103, 171, 0.15);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  }
+
+  body:not(.dark-theme) .debug-section-card:hover {
+    border-color: var(--cyan);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  }
+
+  body:not(.dark-theme) .debug-section-card h4 {
+    color: var(--cello-navy);
+  }
+
+  /* Vertical cards */
+  body:not(.dark-theme) .vertical-card {
+    background: white;
+    border: 1px solid rgba(0, 103, 171, 0.15);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  }
+
+  body:not(.dark-theme) .vertical-card:hover {
+    border-color: var(--cyan);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  }
+
+  body:not(.dark-theme) .vertical-card-header {
+    background: linear-gradient(135deg, rgba(0, 103, 171, 0.08), rgba(0, 174, 239, 0.08));
+    border-bottom: 1px solid rgba(0, 103, 171, 0.15);
+  }
+
+  body:not(.dark-theme) .vertical-card-title {
+    color: var(--cello-navy);
+  }
+
+  body:not(.dark-theme) .vertical-card-body {
+    color: var(--cello-navy);
+  }
+
+  /* Text colors */
+  body:not(.dark-theme) .text-white-50 {
+    color: rgba(40, 55, 98, 0.6) !important;
+  }
+
+  body:not(.dark-theme) h1,
+  body:not(.dark-theme) h2,
+  body:not(.dark-theme) h3,
+  body:not(.dark-theme) h4,
+  body:not(.dark-theme) h5,
+  body:not(.dark-theme) h6 {
+    color: var(--cello-navy);
+  }
+
+  body:not(.dark-theme) p,
+  body:not(.dark-theme) span:not(.badge) {
+    color: var(--cello-navy);
+  }
+
+  /* Badges remain vibrant in light mode */
+  body:not(.dark-theme) .badge-banking,
+  body:not(.dark-theme) .badge-qsr,
+  body:not(.dark-theme) .badge-retail {
+    color: white;
+  }
+
+  /* Ensure all inline styled elements respect light mode */
+  body:not(.dark-theme) [style*="color: #ffffff"],
+  body:not(.dark-theme) [style*="color: rgba(255, 255, 255"] {
+    color: var(--cello-navy) !important;
+  }
+
+  body:not(.dark-theme) [style*="color: rgba(255,255,255"] {
+    color: var(--cello-navy) !important;
+  }
+
+  /* Terminal status text in light mode */
+  body:not(.dark-theme) .vertical-details-panel [style*="color: rgba(255,255,255,0.7)"] {
+    color: rgba(40, 55, 98, 0.7) !important;
+  }
+
+  body:not(.dark-theme) .vertical-details-panel [style*="color: rgba(255, 255, 255, 0.7)"] {
+    color: rgba(40, 55, 98, 0.7) !important;
+  }
   </style>
 {% endblock %}
 
@@ -565,7 +1071,7 @@
         <div class="stats-card-icon">
           <i class="bi bi-camera-video"></i> RTSP Streams
         </div>
-        <div class="stats-card-value" id="stat-total-streams" style="color: #f093fb;">0</div>
+        <div class="stats-card-value" id="stat-total-streams" style="color: var(--cyan);">0</div>
       </div>
     </div>
   </div>

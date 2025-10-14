@@ -37,7 +37,11 @@ def get_app_base_path():
         # Running as script - use environment override or parent directory
         return os.getenv('APP_BASE_PATH', os.path.dirname(os.path.dirname(__file__)))
 
-env = Environment(loader=FileSystemLoader(os.path.join(get_app_base_path(), "app/templates")))
+env = Environment(
+    loader=FileSystemLoader(os.path.join(get_app_base_path(), "app/templates")),
+    auto_reload=True,
+    cache_size=0  # Disable template caching for development
+)
 def render(name: str, **kwargs):
     tpl = env.get_template(name)
     return HTMLResponse(tpl.render(**kwargs))
@@ -216,6 +220,11 @@ def dashboard_page(request: Request):
 def users_page(request: Request):
     return render("pages/users.html", page="users", cfg=_effective_cfg())
 
+# User Management page v2 - REDESIGNED
+@app.get("/users2")
+def users2_page(request: Request):
+    return render("pages/users2.html", page="users", cfg=_effective_cfg())
+
 # RTSP Stream Manager UI
 @app.get("/rtsp")
 def rtsp_page(request: Request):
@@ -230,6 +239,11 @@ def automation_page(request: Request):
 @app.get("/multi-vertical-management")
 def multi_vertical_management_page(request: Request):
     return render("pages/multi-vertical-management.html", page="multi-vertical-management", cfg=_effective_cfg())
+
+# Old Multi-Vertical Management UI (for comparison)
+@app.get("/multi-vertical-management-old")
+def multi_vertical_management_old_page(request: Request):
+    return render("pages/old-multi-vertical-management.html", page="multi-vertical-management", cfg=_effective_cfg())
 
 # Legacy verticals route (redirect to new name)
 @app.get("/verticals")

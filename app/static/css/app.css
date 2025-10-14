@@ -1,5 +1,15 @@
 ﻿@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap");
 
+/* ===== MARCH HORIZON DESIGN SYSTEM ===== */
+:root {
+  --masitee-blue: #0067ab;
+  --cello-navy: #283762;
+  --cyan: #00aeef;
+  --persian-green: #1f9987;
+  --amber: #ffc40c;
+  --red-orange: #dd1c1a;
+}
+
 /* ===== GLOBAL STYLES ===== */
 * {
   box-sizing: border-box;
@@ -15,7 +25,7 @@ body {
   overflow-x: hidden;
 }
 
-/* Animated gradient background overlay - matches login page */
+/* Animated gradient background overlay - March Horizon colors */
 body::before {
   content: "";
   position: fixed;
@@ -25,11 +35,11 @@ body::before {
   bottom: 0;
   background: radial-gradient(
       circle at 20% 50%,
-      rgba(120, 119, 198, 0.3),
+      rgba(0, 103, 171, 0.2),
       transparent 50%
     ),
-    radial-gradient(circle at 80% 80%, rgba(74, 86, 226, 0.3), transparent 50%),
-    radial-gradient(circle at 40% 20%, rgba(139, 92, 246, 0.2), transparent 50%);
+    radial-gradient(circle at 80% 80%, rgba(40, 55, 98, 0.3), transparent 50%),
+    radial-gradient(circle at 40% 20%, rgba(31, 153, 135, 0.2), transparent 50%);
   animation: gradientPulse 15s ease infinite;
   pointer-events: none;
   z-index: 0;
@@ -89,7 +99,7 @@ body::after {
 .navbar {
   background: rgba(15, 23, 42, 0.85) !important;
   backdrop-filter: blur(30px);
-  border-bottom: 1px solid rgba(102, 126, 234, 0.2);
+  border-bottom: 1px solid rgba(0, 103, 171, 0.2);
   box-shadow: 0 4px 24px rgba(0, 0, 0, 0.4),
     inset 0 -1px 0 rgba(255, 255, 255, 0.05);
   position: relative;
@@ -106,7 +116,7 @@ body::after {
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(102, 126, 234, 0.5) 50%,
+    rgba(0, 103, 171, 0.5) 50%,
     transparent 100%
   );
 }
@@ -143,14 +153,14 @@ body::after {
   left: 1rem;
   right: 1rem;
   height: 2px;
-  background: linear-gradient(90deg, #667eea, #764ba2);
+  background: linear-gradient(90deg, var(--masitee-blue), var(--cyan));
   border-radius: 2px;
 }
 
 .navbar .dropdown-menu {
   background: rgba(15, 23, 42, 0.95);
   backdrop-filter: blur(20px);
-  border: 1px solid rgba(102, 126, 234, 0.3);
+  border: 1px solid rgba(0, 103, 171, 0.3);
   border-radius: 12px;
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
   margin-top: 0.5rem;
@@ -163,7 +173,7 @@ body::after {
 }
 
 .navbar .dropdown-item:hover {
-  background: rgba(102, 126, 234, 0.2);
+  background: rgba(0, 103, 171, 0.2);
   color: #ffffff;
   transform: translateX(5px);
 }
@@ -214,16 +224,16 @@ main.container {
 
 .card:hover {
   transform: translateY(-6px);
-  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(102, 126, 234, 0.3),
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(0, 103, 171, 0.3),
     inset 0 0 0 1px rgba(255, 255, 255, 0.05);
-  border-color: rgba(102, 126, 234, 0.4);
+  border-color: rgba(0, 103, 171, 0.4);
 }
 
 .card-header {
   background: linear-gradient(
     135deg,
-    rgba(102, 126, 234, 0.1) 0%,
-    rgba(118, 75, 162, 0.05) 100%
+    rgba(0, 103, 171, 0.1) 0%,
+    rgba(40, 55, 98, 0.05) 100%
   );
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
   font-weight: 600;
@@ -243,7 +253,7 @@ main.container {
   background: linear-gradient(
     90deg,
     transparent,
-    rgba(102, 126, 234, 0.5),
+    rgba(0, 103, 171, 0.5),
     transparent
   );
   opacity: 0;
@@ -311,7 +321,12 @@ main.container {
 /* ===== BUTTONS ===== */
 button,
 .btn {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+  background: linear-gradient(
+    135deg,
+    var(--masitee-blue) 0%,
+    var(--cyan) 50%,
+    var(--persian-green) 100%
+  );
   background-size: 200% 100%;
   background-position: 0% 0%;
   color: #ffffff;
@@ -320,7 +335,7 @@ button,
   font-weight: 600;
   padding: 0.75rem 1.75rem;
   transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-  box-shadow: 0 4px 20px rgba(102, 126, 234, 0.4),
+  box-shadow: 0 4px 20px rgba(0, 103, 171, 0.4),
     inset 0 -2px 4px rgba(0, 0, 0, 0.2);
   position: relative;
   overflow: hidden;
@@ -350,7 +365,7 @@ button:hover::before,
 button:hover,
 .btn:hover {
   transform: translateY(-3px);
-  box-shadow: 0 8px 28px rgba(102, 126, 234, 0.5),
+  box-shadow: 0 8px 28px rgba(0, 103, 171, 0.5),
     inset 0 -2px 4px rgba(0, 0, 0, 0.2);
   background-position: 100% 0%;
   color: #ffffff;
@@ -369,7 +384,12 @@ button:disabled,
 }
 
 .btn-primary {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+  background: linear-gradient(
+    135deg,
+    var(--masitee-blue) 0%,
+    var(--cyan) 50%,
+    var(--persian-green) 100%
+  );
   background-size: 200% 100%;
   background-position: 0% 0%;
   border: none;
@@ -469,12 +489,12 @@ button:disabled,
 }
 
 .btn-outline-primary {
-  border-color: rgba(102, 126, 234, 0.5);
-  color: #667eea;
+  border-color: rgba(0, 103, 171, 0.5);
+  color: var(--masitee-blue);
 }
 
 .btn-outline-primary:hover {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+  background: linear-gradient(135deg, var(--masitee-blue) 0%, var(--cyan) 100%);
   background-size: 200% 100%;
   border-color: transparent;
   color: #ffffff;
@@ -542,9 +562,9 @@ select:focus,
 .form-control:focus,
 .form-select:focus {
   background: rgba(255, 255, 255, 0.08) !important;
-  border-color: rgba(102, 126, 234, 0.6) !important;
-  box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1),
-    inset 0 2px 4px rgba(0, 0, 0, 0.1), 0 4px 12px rgba(102, 126, 234, 0.2) !important;
+  border-color: rgba(0, 103, 171, 0.6) !important;
+  box-shadow: 0 0 0 4px rgba(0, 103, 171, 0.1),
+    inset 0 2px 4px rgba(0, 0, 0, 0.1), 0 4px 12px rgba(0, 103, 171, 0.2) !important;
   outline: none !important;
   transform: translateY(-1px);
 }
@@ -565,8 +585,8 @@ select:focus,
 }
 
 .form-check-input:checked {
-  background-color: #667eea !important;
-  border-color: #667eea !important;
+  background-color: var(--masitee-blue) !important;
+  border-color: var(--masitee-blue) !important;
 }
 
 .form-check-label {
@@ -589,7 +609,7 @@ select:focus,
 
 .form-floating > .form-control:focus ~ label,
 .form-floating > .form-control:not(:placeholder-shown) ~ label {
-  color: #667eea;
+  color: var(--masitee-blue);
 }
 
 /* ===== TYPOGRAPHY ===== */
@@ -605,7 +625,7 @@ h6 {
 }
 
 h1 {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, var(--masitee-blue) 0%, var(--cyan) 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -635,13 +655,13 @@ p {
 }
 
 a {
-  color: #667eea;
+  color: var(--masitee-blue);
   text-decoration: none;
   transition: color 0.3s ease;
 }
 
 a:hover {
-  color: #764ba2;
+  color: var(--cyan);
   text-decoration: underline;
 }
 
@@ -654,7 +674,7 @@ a:hover {
 
 .table thead th {
   background: rgba(255, 255, 255, 0.08);
-  border-bottom: 2px solid rgba(102, 126, 234, 0.3);
+  border-bottom: 2px solid rgba(0, 103, 171, 0.3);
   color: #ffffff;
   font-weight: 600;
   padding: 1rem;
@@ -674,7 +694,7 @@ a:hover {
 }
 
 .table tbody tr:hover {
-  background: rgba(102, 126, 234, 0.15);
+  background: rgba(0, 103, 171, 0.15);
 }
 
 .table tbody tr:hover td {
@@ -686,7 +706,7 @@ a:hover {
 }
 
 .table-striped tbody tr:nth-of-type(odd):hover {
-  background: rgba(102, 126, 234, 0.1);
+  background: rgba(0, 103, 171, 0.1);
 }
 
 .table-bordered {
@@ -700,14 +720,19 @@ a:hover {
 
 /* ===== BADGES ===== */
 .badge {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+  background: linear-gradient(
+    135deg,
+    var(--masitee-blue) 0%,
+    var(--cyan) 50%,
+    var(--persian-green) 100%
+  );
   color: #ffffff;
   padding: 0.4rem 0.8rem;
   border-radius: 8px;
   font-weight: 600;
   font-size: 0.75rem;
   letter-spacing: 0.03em;
-  box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3),
+  box-shadow: 0 2px 8px rgba(0, 103, 171, 0.3),
     inset 0 -1px 2px rgba(0, 0, 0, 0.2);
   border: 1px solid rgba(255, 255, 255, 0.1);
   transition: all 0.3s ease;
@@ -715,14 +740,14 @@ a:hover {
 
 .badge:hover {
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4),
+  box-shadow: 0 4px 12px rgba(0, 103, 171, 0.4),
     inset 0 -1px 2px rgba(0, 0, 0, 0.2);
 }
 
 .badge-primary,
 .bg-primary.badge {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
-  box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+  background: linear-gradient(135deg, var(--masitee-blue) 0%, var(--cyan) 100%);
+  box-shadow: 0 2px 8px rgba(0, 103, 171, 0.3);
 }
 
 .badge-success,
@@ -822,9 +847,9 @@ a:hover {
 
 .nav-tabs .nav-link.active {
   color: #ffffff;
-  background: rgba(102, 126, 234, 0.1);
+  background: rgba(0, 103, 171, 0.1);
   border-bottom: 3px solid;
-  border-image: linear-gradient(90deg, #667eea, #764ba2) 1;
+  border-image: linear-gradient(90deg, var(--masitee-blue), var(--cyan)) 1;
 }
 
 .tab-content {
@@ -845,8 +870,8 @@ a:hover {
 }
 
 .alert-primary {
-  border-left-color: #667eea;
-  background: rgba(102, 126, 234, 0.1);
+  border-left-color: var(--masitee-blue);
+  background: rgba(0, 103, 171, 0.1);
 }
 
 .alert-success {
@@ -878,7 +903,7 @@ a:hover {
 }
 
 .progress-bar {
-  background: linear-gradient(90deg, #667eea, #764ba2);
+  background: linear-gradient(90deg, var(--masitee-blue), var(--cyan));
   border-radius: 12px;
   transition: width 0.6s ease;
   position: relative;
@@ -934,13 +959,13 @@ a:hover {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: linear-gradient(135deg, #667eea, #764ba2);
+  background: linear-gradient(135deg, var(--masitee-blue), var(--cyan));
   border-radius: 10px;
   transition: background 0.3s ease;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(135deg, #5568d3, #663a8f);
+  background: linear-gradient(135deg, #005a8c, #008fcc);
 }
 
 ::-webkit-scrollbar-corner {
@@ -961,18 +986,18 @@ a:hover {
 }
 
 .text-gradient {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, var(--masitee-blue) 0%, var(--cyan) 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
 }
 
 .shadow-glow {
-  box-shadow: 0 0 20px rgba(102, 126, 234, 0.3);
+  box-shadow: 0 0 20px rgba(0, 103, 171, 0.3);
 }
 
 .shadow-glow-strong {
-  box-shadow: 0 0 40px rgba(102, 126, 234, 0.5);
+  box-shadow: 0 0 40px rgba(0, 103, 171, 0.5);
 }
 
 .border-gradient {
@@ -981,7 +1006,7 @@ a:hover {
       rgba(15, 23, 42, 0.9),
       rgba(15, 23, 42, 0.9)
     ),
-    linear-gradient(135deg, #667eea, #764ba2);
+    linear-gradient(135deg, var(--masitee-blue), var(--cyan));
   background-origin: border-box;
   background-clip: padding-box, border-box;
 }
@@ -1073,12 +1098,12 @@ a:hover {
 }
 
 .dropdown-item:hover {
-  background: rgba(102, 126, 234, 0.2);
+  background: rgba(0, 103, 171, 0.2);
   color: #ffffff;
 }
 
 .dropdown-item:active {
-  background: rgba(102, 126, 234, 0.3);
+  background: rgba(0, 103, 171, 0.3);
 }
 
 .dropdown-divider {
@@ -1101,13 +1126,13 @@ a:hover {
 }
 
 .page-link:hover {
-  background: rgba(102, 126, 234, 0.2);
-  border-color: rgba(102, 126, 234, 0.3);
+  background: rgba(0, 103, 171, 0.2);
+  border-color: rgba(0, 103, 171, 0.3);
   color: #ffffff;
 }
 
 .page-item.active .page-link {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, var(--masitee-blue) 0%, var(--cyan) 100%);
   border-color: transparent;
 }
 
@@ -1136,7 +1161,7 @@ a:hover {
 }
 
 .list-group-item.active {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, var(--masitee-blue) 0%, var(--cyan) 100%);
   border-color: transparent;
 }
 
@@ -1160,19 +1185,19 @@ a:hover {
 }
 
 .breadcrumb-item a {
-  color: #667eea;
+  color: var(--masitee-blue);
   text-decoration: none;
 }
 
 .breadcrumb-item a:hover {
-  color: #764ba2;
+  color: var(--cyan);
 }
 
 /* ===== SPINNERS & LOADERS ===== */
 .spinner-border,
 .spinner-grow {
-  border-color: rgba(102, 126, 234, 0.3);
-  border-right-color: #667eea;
+  border-color: rgba(0, 103, 171, 0.3);
+  border-right-color: var(--masitee-blue);
 }
 
 /* ===== ACCORDION ===== */
@@ -1192,13 +1217,13 @@ a:hover {
 }
 
 .accordion-button:not(.collapsed) {
-  background: rgba(102, 126, 234, 0.1);
+  background: rgba(0, 103, 171, 0.1);
   color: #ffffff;
 }
 
 .accordion-button:focus {
   box-shadow: none;
-  border-color: rgba(102, 126, 234, 0.3);
+  border-color: rgba(0, 103, 171, 0.3);
 }
 
 .accordion-button::after {
@@ -1327,7 +1352,7 @@ a:hover {
 }
 
 *:focus-visible {
-  outline: 2px solid #667eea;
+  outline: 2px solid var(--masitee-blue);
   outline-offset: 2px;
 }
 
@@ -1339,8 +1364,8 @@ a:hover {
 }
 
 .form-switch .form-check-input:checked {
-  background-color: #667eea;
-  border-color: #667eea;
+  background-color: var(--masitee-blue);
+  border-color: var(--masitee-blue);
 }
 
 .form-range {
@@ -1348,15 +1373,15 @@ a:hover {
 }
 
 .form-range::-webkit-slider-thumb {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, var(--masitee-blue) 0%, var(--cyan) 100%);
   border: none;
-  box-shadow: 0 2px 8px rgba(102, 126, 234, 0.4);
+  box-shadow: 0 2px 8px rgba(0, 103, 171, 0.4);
 }
 
 .form-range::-moz-range-thumb {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, var(--masitee-blue) 0%, var(--cyan) 100%);
   border: none;
-  box-shadow: 0 2px 8px rgba(102, 126, 234, 0.4);
+  box-shadow: 0 2px 8px rgba(0, 103, 171, 0.4);
 }
 
 /* ===== END OF STYLESHEET ===== */

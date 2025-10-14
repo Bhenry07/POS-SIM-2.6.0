@@ -1,21 +1,16 @@
-{% extends "layouts/sidebar_layout.html" %}
-
-{% block title %}RTSP Stream Manager - POS Console{% endblock %}
-
-{% block page_icon %}<i class="bi bi-camera-video"></i>{% endblock %}
-
-{% block page_title %}RTSP Stream Manager{% endblock %}
-
-{% block top_actions %}
+{% extends "layouts/sidebar_layout.html" %} {% block title %}RTSP Stream Manager
+- POS Console{% endblock %} {% block page_icon %}<i
+  class="bi bi-camera-video"
+></i
+>{% endblock %} {% block page_title %}RTSP Stream Manager{% endblock %} {% block
+top_actions %}
 <button class="action-btn" id="start-selected-streams">
   <i class="bi bi-play-fill"></i> Start Selected
 </button>
 <button class="action-btn btn-danger" id="stop-selected-streams">
   <i class="bi bi-stop-fill"></i> Stop Selected
 </button>
-{% endblock %}
-
-{% block content %}
+{% endblock %} {% block content %}
 <!-- Video Upload Section -->
 <div class="card-panel mb-4">
   <div class="card-panel-header">
@@ -26,7 +21,14 @@
       <div class="row align-items-end g-2">
         <div class="col-md-8">
           <label for="video-file" class="form-label">Upload Video File</label>
-          <input type="file" class="form-control" id="video-file" name="file" accept="video/*" required />
+          <input
+            type="file"
+            class="form-control"
+            id="video-file"
+            name="file"
+            accept="video/*"
+            required
+          />
         </div>
         <div class="col-md-4">
           <button type="submit" class="btn btn-primary w-100">
@@ -51,32 +53,64 @@
       <div class="col">
         <div class="stream-card">
           <div class="stream-card-header">
-            <input type="checkbox" class="form-check-input stream-select-checkbox" id="stream-select-{{i}}" />
+            <input
+              type="checkbox"
+              class="form-check-input stream-select-checkbox"
+              id="stream-select-{{i}}"
+            />
             <label class="form-check-label ms-2" for="stream-select-{{i}}">
               <i class="bi bi-camera"></i> Stream {{ i }}
             </label>
           </div>
           <div class="stream-card-body">
             <div class="mb-3">
-              <label for="stream-video-{{i}}" class="form-label">Select Video</label>
-              <select class="form-select stream-video-select" id="stream-video-{{i}}">
+              <label for="stream-video-{{i}}" class="form-label"
+                >Select Video</label
+              >
+              <select
+                class="form-select stream-video-select"
+                id="stream-video-{{i}}"
+              >
                 <option value="">-- Select Video --</option>
               </select>
             </div>
             <div class="mb-3">
               <label for="stream-url-{{i}}" class="form-label">RTSP URL</label>
-              <input type="text" class="form-control stream-url-input" id="stream-url-{{i}}" value="rtsp://127.0.0.1:8554/stream{{i}}" />
+              <input
+                type="text"
+                class="form-control stream-url-input"
+                id="stream-url-{{i}}"
+                value="rtsp://127.0.0.1:8554/stream{{i}}"
+              />
             </div>
             <div class="mb-3">
               <label class="form-label">Authentication (Optional)</label>
-              <input type="text" class="form-control mb-2 stream-username-input" id="stream-username-{{i}}" placeholder="Username" autocomplete="username" />
-              <input type="password" class="form-control stream-password-input" id="stream-password-{{i}}" placeholder="Password" autocomplete="current-password" />
+              <input
+                type="text"
+                class="form-control mb-2 stream-username-input"
+                id="stream-username-{{i}}"
+                placeholder="Username"
+                autocomplete="username"
+              />
+              <input
+                type="password"
+                class="form-control stream-password-input"
+                id="stream-password-{{i}}"
+                placeholder="Password"
+                autocomplete="current-password"
+              />
             </div>
             <div class="d-flex align-items-center gap-2">
-              <button class="btn btn-sm btn-success flex-fill start-stream-btn" id="start-stream-btn-{{i}}">
+              <button
+                class="btn btn-sm btn-success flex-fill start-stream-btn"
+                id="start-stream-btn-{{i}}"
+              >
                 <i class="bi bi-play-fill"></i> Start
               </button>
-              <button class="btn btn-sm btn-danger flex-fill stop-stream-btn" id="stop-stream-btn-{{i}}">
+              <button
+                class="btn btn-sm btn-danger flex-fill stop-stream-btn"
+                id="stop-stream-btn-{{i}}"
+              >
                 <i class="bi bi-stop-fill"></i> Stop
               </button>
             </div>
@@ -93,9 +127,7 @@
   </div>
 </div>
 
-{% endblock %}
-
-{% block page_styles %}
+{% endblock %} {% block page_styles %}
 <style>
   /* Card Panels */
   .card-panel {
@@ -166,14 +198,16 @@
     margin-bottom: 0.5rem;
   }
 
-  .form-control, .form-select {
+  .form-control,
+  .form-select {
     background: rgba(255, 255, 255, 0.05);
     border: 1px solid rgba(255, 255, 255, 0.1);
     color: #ffffff;
     transition: all 0.3s ease;
   }
 
-  .form-control:focus, .form-select:focus {
+  .form-control:focus,
+  .form-select:focus {
     background: rgba(255, 255, 255, 0.08);
     border-color: rgba(102, 126, 234, 0.5);
     color: #ffffff;
@@ -224,8 +258,13 @@
   }
 
   @keyframes pulse {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.5; }
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.5;
+    }
   }
 
   /* Video List */
@@ -259,8 +298,6 @@
     box-shadow: 0 4px 8px rgba(220, 53, 69, 0.3);
   }
 </style>
-{% endblock %}
-
-{% block page_scripts %}
+{% endblock %} {% block page_scripts %}
 <script src="/static/js/rtsp.js"></script>
 {% endblock %}
