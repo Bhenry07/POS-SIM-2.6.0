@@ -39,5 +39,6 @@
       "operator_name": "Jason"
     }
   ],
-  "audit_enabled": false
+  "audit_enabled": false,
+  "save_text_messages": false
 }

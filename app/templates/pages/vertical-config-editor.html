@@ -62,7 +62,48 @@
   }
 
   body.dark-theme .form-label {
-    color: rgba(255, 255, 255, 0.7);
+    color: rgba(255, 255, 255, 0.87);
+  }
+
+  /* Text color fixes for light/dark mode */
+  .card-body {
+    color: #111827;
+  }
+
+  body.dark-theme .card-body {
+    color: rgba(255, 255, 255, 0.87);
+  }
+
+  .text-muted {
+    color: #6b7280 !important;
+  }
+
+  body.dark-theme .text-muted {
+    color: rgba(255, 255, 255, 0.6) !important;
+  }
+
+  .form-check-label {
+    color: #374151;
+  }
+
+  body.dark-theme .form-check-label {
+    color: rgba(255, 255, 255, 0.87);
+  }
+
+  strong {
+    color: #111827;
+  }
+
+  body.dark-theme strong {
+    color: rgba(255, 255, 255, 0.95);
+  }
+
+  h6 {
+    color: #111827;
+  }
+
+  body.dark-theme h6 {
+    color: rgba(255, 255, 255, 0.87);
   }
 
   .nav-tabs {
@@ -110,12 +151,29 @@
     color: rgba(255, 255, 255, 0.87);
   }
 
+  body.dark-theme .table td,
+  body.dark-theme .table th {
+    color: rgba(255, 255, 255, 0.87) !important;
+  }
+
+  body.dark-theme .table tbody tr {
+    background: #2a2d35;
+  }
+
+  body.dark-theme .table tbody tr:hover {
+    background: #323640 !important;
+  }
+
   .table-light {
     background: #f9fafb;
   }
 
   body.dark-theme .table-light {
     background: #1f2937;
+  }
+
+  body.dark-theme .table-light th {
+    color: rgba(255, 255, 255, 0.87) !important;
   }
 
   .btn-primary {
@@ -162,6 +220,258 @@
 
   body.dark-theme .spinner-border {
     color: var(--cyan);
+  }
+
+  /* Form controls styling for better contrast */
+  .form-control,
+  .form-select {
+    color: #111827;
+    background-color: #ffffff;
+    border-color: #d1d5db;
+  }
+
+  body.dark-theme .form-control,
+  body.dark-theme .form-select {
+    color: rgba(255, 255, 255, 0.87);
+    background-color: #1f2937;
+    border-color: rgba(255, 255, 255, 0.2);
+  }
+
+  .form-control:focus,
+  .form-select:focus {
+    color: #111827;
+    background-color: #ffffff;
+    border-color: var(--cyan);
+    box-shadow: 0 0 0 0.2rem rgba(0, 174, 239, 0.25);
+  }
+
+  body.dark-theme .form-control:focus,
+  body.dark-theme .form-select:focus {
+    color: rgba(255, 255, 255, 0.87);
+    background-color: #1f2937;
+    border-color: var(--cyan);
+  }
+
+  .form-control::placeholder {
+    color: #9ca3af;
+  }
+
+  body.dark-theme .form-control::placeholder {
+    color: rgba(255, 255, 255, 0.4);
+  }
+
+  /* Radio button labels */
+  .form-check label {
+    color: #374151;
+  }
+
+  body.dark-theme .form-check label {
+    color: rgba(255, 255, 255, 0.87);
+  }
+
+  /* General paragraph text */
+  p {
+    color: #374151;
+  }
+
+  body.dark-theme p {
+    color: rgba(255, 255, 255, 0.7);
+  }
+
+  /* Small text */
+  small {
+    color: #6b7280;
+  }
+
+  body.dark-theme small {
+    color: rgba(255, 255, 255, 0.6);
+  }
+
+  /* Table styling fixes for terminal control */
+  .table {
+    color: #111827;
+  }
+
+  body.dark-theme .table {
+    color: rgba(255, 255, 255, 0.87);
+  }
+
+  .table thead th {
+    color: #111827;
+    background-color: #f3f4f6;
+    border-color: #e5e7eb;
+  }
+
+  body.dark-theme .table thead th {
+    color: rgba(255, 255, 255, 0.87);
+    background-color: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.1);
+  }
+
+  .table tbody td {
+    color: #374151;
+    border-color: #e5e7eb;
+  }
+
+  body.dark-theme .table tbody td {
+    color: rgba(255, 255, 255, 0.87);
+    border-color: rgba(255, 255, 255, 0.1);
+  }
+
+  /* Table light variant for dark mode */
+  body.dark-theme .table-light {
+    background-color: rgba(255, 255, 255, 0.05);
+  }
+
+  body.dark-theme .table-light th,
+  body.dark-theme .table-light td {
+    background-color: rgba(255, 255, 255, 0.05);
+    color: rgba(255, 255, 255, 0.87);
+  }
+
+  /* Table hover effect */
+  .table-hover tbody tr:hover {
+    background-color: #f9fafb;
+  }
+
+  body.dark-theme .table-hover tbody tr:hover {
+    background-color: rgba(255, 255, 255, 0.05);
+  }
+
+  /* Code elements in tables */
+  .table code {
+    color: #111827;
+    background-color: #f3f4f6;
+  }
+
+  body.dark-theme .table code {
+    color: rgba(255, 255, 255, 0.87);
+    background-color: rgba(255, 255, 255, 0.1);
+  }
+
+  /* Table dark header styling */
+  .table-dark {
+    background-color: #374151;
+  }
+
+  body.dark-theme .table-dark {
+    background-color: #1f2937;
+  }
+
+  body.dark-theme .table-dark th {
+    color: rgba(255, 255, 255, 0.87) !important;
+    background-color: #1f2937 !important;
+  }
+
+  /* Ensure all table cell text is readable in dark mode */
+  body.dark-theme .table td,
+  body.dark-theme .table th {
+    color: rgba(255, 255, 255, 0.87) !important;
+    background-color: transparent !important;
+  }
+
+  body.dark-theme .table tbody tr {
+    background-color: transparent !important;
+  }
+
+  /* Override Bootstrap text color utilities in tables */
+  body.dark-theme .table .text-success {
+    color: #4ade80 !important;
+  }
+
+  body.dark-theme .table .text-danger {
+    color: #f87171 !important;
+  }
+
+  body.dark-theme .table .text-warning {
+    color: #fbbf24 !important;
+  }
+
+  body.dark-theme .table .text-primary {
+    color: var(--cyan) !important;
+  }
+
+  body.dark-theme .table .text-muted {
+    color: rgba(255, 255, 255, 0.5) !important;
+  }
+
+  /* Badge colors in dark mode */
+  body.dark-theme .table .badge {
+    background-color: rgba(255, 255, 255, 0.15) !important;
+    color: rgba(255, 255, 255, 0.87) !important;
+  }
+
+  body.dark-theme .table .badge.bg-secondary {
+    background-color: rgba(255, 255, 255, 0.15) !important;
+  }
+
+  /* Small/monospace text in tables */
+  body.dark-theme .table small,
+  body.dark-theme .table .font-monospace {
+    color: rgba(255, 255, 255, 0.7) !important;
+  }
+
+  /* Code in tables */
+  body.dark-theme .table code {
+    color: #60a5fa !important;
+    background-color: rgba(96, 165, 250, 0.1) !important;
+  }
+
+  /* Form controls in tables */
+  body.dark-theme .table .form-select,
+  body.dark-theme .table .form-control {
+    background-color: rgba(255, 255, 255, 0.05) !important;
+    color: rgba(255, 255, 255, 0.87) !important;
+    border-color: rgba(255, 255, 255, 0.2) !important;
+  }
+
+  /* Specific fixes for terminal control table text */
+  #terminalControlTable tbody td strong {
+    color: #111827 !important;
+  }
+
+  body.dark-theme #terminalControlTable tbody td strong {
+    color: rgba(255, 255, 255, 0.87) !important;
+  }
+
+  #terminalControlTable tbody td .text-muted {
+    color: #6b7280 !important;
+  }
+
+  body.dark-theme #terminalControlTable tbody td .text-muted {
+    color: rgba(255, 255, 255, 0.6) !important;
+  }
+
+  #terminalControlTable tbody td small {
+    color: #6b7280 !important;
+  }
+
+  body.dark-theme #terminalControlTable tbody td small {
+    color: rgba(255, 255, 255, 0.6) !important;
+  }
+
+  /* Form check labels in tables */
+  #terminalControlTable .form-check-label {
+    color: #374151 !important;
+  }
+
+  body.dark-theme #terminalControlTable .form-check-label {
+    color: rgba(255, 255, 255, 0.87) !important;
+  }
+
+  /* Ensure div text in table cells is visible */
+  #terminalControlTable tbody td div {
+    color: inherit;
+  }
+
+  /* Force white background on terminal control table cells */
+  #terminalControlTable tbody td {
+    background-color: #ffffff !important;
+  }
+
+  body.dark-theme #terminalControlTable tbody td {
+    background-color: #2a2d35 !important;
+    color: rgba(255, 255, 255, 0.87) !important;
   }
 </style>
 {% endblock %}

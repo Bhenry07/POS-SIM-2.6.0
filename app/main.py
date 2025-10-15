@@ -68,12 +68,23 @@ class AuthenticationMiddleware(BaseHTTPMiddleware):
     """
     Middleware to check authentication on all requests
     Redirects to /login if not authenticated
+    In dev mode, bypasses authentication checks
     """
     async def dispatch(self, request: Request, call_next):
+        # Check if development mode is enabled
+        from app.utils.settings import settings
+        if settings.dev_mode:
+            # Dev mode: bypass authentication for all routes except logout
+            if not request.url.path.startswith("/api/auth/logout"):
+                response = await call_next(request)
+                return response
+        
         # Define public routes that don't require authentication
         public_routes = [
             "/login",
             "/api/auth/login",
+            "/api/auth/dev-login",
+            "/api/auth/dev-mode-status",
             "/api/auth/logout",
             "/static",
             "/robots.txt",
@@ -165,6 +176,10 @@ def index_page(request: Request):
 @app.get("/dashboard")
 def dashboard_page(request: Request):
     return render("pages/dashboard.html", page="dashboard")
+
+@app.get("/profile")
+def profile_page(request: Request):
+    return render("pages/profile.html", page="profile")
 
 @app.get("/send")
 def send_page(request: Request):

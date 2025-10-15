@@ -233,6 +233,29 @@
     gap: 1rem;
   }
 
+  .server-status-indicator {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.25rem 0.5rem;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    transition: all 0.3s ease;
+  }
+
+  .server-status-indicator i {
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.5;
+    }
+  }
+
   .vertical-details-panel {
     flex: 1;
     background: rgba(255, 255, 255, 0.03);
@@ -286,6 +309,51 @@
     border: 1px solid rgba(255, 255, 255, 0.1);
   }
 
+  body.dark-theme .info-item {
+    background: rgba(255, 255, 255, 0.05) !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  }
+
+  /* Override Bootstrap bg-light in dark mode */
+  body.dark-theme .bg-light {
+    background-color: #2a2d35 !important;
+    color: rgba(255, 255, 255, 0.87) !important;
+    border-color: rgba(255, 255, 255, 0.1) !important;
+  }
+
+  body.dark-theme .modal .bg-light {
+    background-color: #2a2d35 !important;
+    color: rgba(255, 255, 255, 0.87) !important;
+    border-color: rgba(255, 255, 255, 0.1) !important;
+  }
+
+  /* Ensure all text in bg-light sections is readable in dark mode */
+  body.dark-theme .bg-light,
+  body.dark-theme .bg-light p,
+  body.dark-theme .bg-light div,
+  body.dark-theme .bg-light span,
+  body.dark-theme .bg-light strong,
+  body.dark-theme .bg-light label {
+    color: rgba(255, 255, 255, 0.87) !important;
+  }
+
+  body.dark-theme .bg-light h1,
+  body.dark-theme .bg-light h2,
+  body.dark-theme .bg-light h3,
+  body.dark-theme .bg-light h4,
+  body.dark-theme .bg-light h5,
+  body.dark-theme .bg-light h6 {
+    color: rgba(255, 255, 255, 0.87) !important;
+  }
+
+  body.dark-theme .bg-light .text-muted {
+    color: rgba(255, 255, 255, 0.5) !important;
+  }
+
+  body.dark-theme .bg-light small {
+    color: rgba(255, 255, 255, 0.7) !important;
+  }
+
   .info-label {
     color: rgba(255, 255, 255, 0.7);
     font-size: 0.75rem;
@@ -294,10 +362,18 @@
     margin-bottom: 0.5rem;
   }
 
+  body.dark-theme .info-label {
+    color: rgba(255, 255, 255, 0.7) !important;
+  }
+
   .info-value {
     color: #ffffff;
     font-weight: 700;
     font-size: 1.25rem;
+  }
+
+  body.dark-theme .info-value {
+    color: rgba(255, 255, 255, 0.87) !important;
   }
 
   .action-buttons {
@@ -531,6 +607,210 @@
 
   .stats-card-value.primary {
     color: var(--masitee-blue);
+  }
+
+  /* ============================================
+     TABLE DARK MODE STYLES
+     ============================================ */
+  
+  /* Base table styling */
+  .table {
+    background: white;
+  }
+
+  body.dark-theme .table {
+    background: #2a2d35;
+    color: rgba(255, 255, 255, 0.87);
+  }
+
+  body.dark-theme .table thead th {
+    color: rgba(255, 255, 255, 0.87);
+    background-color: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.1);
+  }
+
+  .table tbody td {
+    color: #374151;
+    border-color: #e5e7eb;
+  }
+
+  body.dark-theme .table tbody td {
+    color: rgba(255, 255, 255, 0.87);
+    border-color: rgba(255, 255, 255, 0.1);
+  }
+
+  /* Ensure all table cell text is readable in dark mode */
+  body.dark-theme .table td,
+  body.dark-theme .table th {
+    color: rgba(255, 255, 255, 0.87) !important;
+    background-color: transparent !important;
+  }
+
+  body.dark-theme .table tbody tr {
+    background-color: transparent !important;
+  }
+
+  body.dark-theme .table tbody tr:hover {
+    background-color: rgba(255, 255, 255, 0.05) !important;
+  }
+
+  /* Table light variant for dark mode */
+  .table-light {
+    background-color: #f9fafb;
+  }
+
+  body.dark-theme .table-light {
+    background-color: rgba(255, 255, 255, 0.05);
+  }
+
+  body.dark-theme .table-light th,
+  body.dark-theme .table-light td {
+    background-color: rgba(255, 255, 255, 0.05);
+    color: rgba(255, 255, 255, 0.87);
+  }
+
+  /* Table dark header styling */
+  .table-dark {
+    background-color: #374151;
+  }
+
+  body.dark-theme .table-dark {
+    background-color: #1f2937;
+  }
+
+  body.dark-theme .table-dark th {
+    color: rgba(255, 255, 255, 0.87) !important;
+    background-color: #1f2937 !important;
+  }
+
+  /* Override Bootstrap text color utilities in tables */
+  body.dark-theme .table .text-success {
+    color: #4ade80 !important;
+  }
+
+  body.dark-theme .table .text-danger {
+    color: #f87171 !important;
+  }
+
+  body.dark-theme .table .text-warning {
+    color: #fbbf24 !important;
+  }
+
+  body.dark-theme .table .text-primary {
+    color: var(--cyan) !important;
+  }
+
+  body.dark-theme .table .text-muted {
+    color: rgba(255, 255, 255, 0.5) !important;
+  }
+
+  /* Badge colors in dark mode */
+  body.dark-theme .table .badge {
+    background-color: rgba(255, 255, 255, 0.15) !important;
+    color: rgba(255, 255, 255, 0.87) !important;
+  }
+
+  body.dark-theme .table .badge.bg-secondary {
+    background-color: rgba(255, 255, 255, 0.15) !important;
+  }
+
+  body.dark-theme .table .badge.bg-success {
+    background-color: rgba(74, 222, 128, 0.2) !important;
+    color: #4ade80 !important;
+  }
+
+  body.dark-theme .table .badge.bg-primary {
+    background-color: rgba(0, 174, 239, 0.2) !important;
+    color: var(--cyan) !important;
+  }
+
+  /* Small/monospace text in tables */
+  body.dark-theme .table small,
+  body.dark-theme .table .font-monospace {
+    color: rgba(255, 255, 255, 0.7) !important;
+  }
+
+  /* Code in tables */
+  body.dark-theme .table code {
+    color: #60a5fa !important;
+    background-color: rgba(96, 165, 250, 0.1) !important;
+  }
+
+  /* Form controls in tables */
+  body.dark-theme .table .form-select,
+  body.dark-theme .table .form-control {
+    background-color: rgba(255, 255, 255, 0.05) !important;
+    color: rgba(255, 255, 255, 0.87) !important;
+    border-color: rgba(255, 255, 255, 0.2) !important;
+  }
+
+  /* ============================================
+     MODAL DARK MODE STYLES
+     ============================================ */
+  
+  body.dark-theme .modal-content {
+    background: #2a2d35;
+    border-color: rgba(255, 255, 255, 0.1);
+  }
+
+  body.dark-theme .modal-header {
+    background: linear-gradient(135deg, rgba(0, 174, 239, 0.2), rgba(0, 103, 171, 0.2));
+    border-bottom-color: rgba(255, 255, 255, 0.1);
+    color: rgba(255, 255, 255, 0.87);
+  }
+
+  body.dark-theme .modal-title {
+    color: rgba(255, 255, 255, 0.87);
+  }
+
+  body.dark-theme .modal-body {
+    background: #2a2d35;
+    color: rgba(255, 255, 255, 0.87);
+  }
+
+  body.dark-theme .modal-footer {
+    background: #2a2d35;
+    border-top-color: rgba(255, 255, 255, 0.1);
+  }
+
+  /* Form elements in modals */
+  body.dark-theme .modal .form-label {
+    color: rgba(255, 255, 255, 0.87);
+  }
+
+  body.dark-theme .modal .form-control,
+  body.dark-theme .modal .form-select {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.2);
+    color: rgba(255, 255, 255, 0.87);
+  }
+
+  body.dark-theme .modal .form-control:focus,
+  body.dark-theme .modal .form-select:focus {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: var(--cyan);
+    color: rgba(255, 255, 255, 0.87);
+  }
+
+  body.dark-theme .modal .form-control::placeholder {
+    color: rgba(255, 255, 255, 0.4);
+  }
+
+  /* Text colors in modals */
+  body.dark-theme .modal p,
+  body.dark-theme .modal div,
+  body.dark-theme .modal span,
+  body.dark-theme .modal strong {
+    color: rgba(255, 255, 255, 0.87);
+  }
+
+  body.dark-theme .modal .text-muted {
+    color: rgba(255, 255, 255, 0.5) !important;
+  }
+
+  /* Close button */
+  body.dark-theme .modal .btn-close {
+    filter: invert(1);
   }
 
   /* ============================================

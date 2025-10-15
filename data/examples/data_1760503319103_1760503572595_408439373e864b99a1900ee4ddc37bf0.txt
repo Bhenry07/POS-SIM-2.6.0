@@ -1,0 +1,145 @@
+1760503319.103 -------------- SALE ---------------\nStartTime: 2025-10-15T00:41:58.000\nStore: FB001\nTerminal: FB001_Register1\nEmployeeName: John Smith\nEmployeeId: 001\nId: 24\n
+1760503319.111 * Chicken Sandwich Combo	 $11.99\n
+1760503319.118 * Chicken Sandwich Combo	 $11.99\n
+1760503319.125 * Chicken Sandwich Combo	 $11.99\n
+1760503319.131 SubTotal: $35.97\n\nTax: $4.68\nTotal: $40.65\nCash: $40.65\nEndTime: 2025-10-15T00:41:58.000\n
+1760503319.171 -------------- SALE ---------------\nStartTime: 2025-10-15T00:41:58.000\nStore: FB001\nTerminal: FB001_Register2\nEmployeeName: Jane Doe\nEmployeeId: 002\nId: 25\n
+1760503319.177 * Big Burger	 $8.99\n
+1760503319.185 SubTotal: $8.99\n\nTax: $1.17\nTotal: $10.16\nCash: $10.16\nEndTime: 2025-10-15T00:41:58.000\n
+1760503319.233 -------------- SALE ---------------\nStartTime: 2025-10-15T00:41:58.000\nStore: FB002\nTerminal: FB002_Register1\nEmployeeName: Mike Johnson\nEmployeeId: 003\nId: 26\n
+1760503319.240 * Chicken Sandwich	 $7.99\n
+1760503319.247 * Apple Pie	 $1.99\n
+1760503319.255 * Apple Pie	 $1.99\n
+1760503319.262 * Apple Pie	 $1.99\n
+1760503319.269 SubTotal: $13.96\n\nTax: $1.81\nTotal: $15.77\nCash: $15.77\nEndTime: 2025-10-15T00:41:58.000\n
+1760503319.368 -------------- SALE ---------------\nStartTime: 2025-10-15T00:41:58.000\nStore: FB002\nTerminal: FB002_Register2\nEmployeeName: Sarah Wilson\nEmployeeId: 004\nId: 27\n
+1760503319.376 * Big Burger Combo	 $12.99\n
+1760503319.383 * Big Burger Combo	 $12.99\n
+1760503319.390 * Large Soft Drink	 $2.99\n
+1760503319.397 * Large Soft Drink	 $2.99\n
+1760503319.404 SubTotal: $31.96\n\nTax: $4.15\nTotal: $36.11\nCash: $36.11\nEndTime: 2025-10-15T00:41:58.000\n
+1760503379.174 -------------- SALE ---------------\nStartTime: 2025-10-15T00:42:58.000\nStore: FB001\nTerminal: FB001_Register1\nEmployeeName: John Smith\nEmployeeId: 001\nId: 38\n
+1760503379.181 * Apple Pie	 $1.99\n
+1760503379.188 * Apple Pie	 $1.99\n
+1760503379.194 * Medium Soft Drink	 $2.49\n
+1760503379.202 * Big Burger	 $8.99\n
+1760503379.209 * Big Burger	 $8.99\n
+1760503379.215 SubTotal: $24.45\n\nTax: $3.18\nTotal: $27.63\nCash: $27.63\nEndTime: 2025-10-15T00:42:58.000\n
+1760503379.254 -------------- SALE ---------------\nStartTime: 2025-10-15T00:42:58.000\nStore: FB001\nTerminal: FB001_Register2\nEmployeeName: Jane Doe\nEmployeeId: 002\nId: 39\n
+1760503379.261 * Medium Soft Drink	 $2.49\n
+1760503379.267 * Chicken Sandwich	 $7.99\n
+1760503379.274 SubTotal: $10.48\n\nTax: $1.36\nTotal: $11.84\nCash: $11.84\nEndTime: 2025-10-15T00:42:58.000\n
+1760503379.315 -------------- SALE ---------------\nStartTime: 2025-10-15T00:42:58.000\nStore: FB002\nTerminal: FB002_Register1\nEmployeeName: Mike Johnson\nEmployeeId: 003\nId: 40\n
+1760503379.322 * Big Burger	 $8.99\n
+1760503379.329 * Big Burger	 $8.99\n
+1760503379.336 * Chocolate Shake	 $4.99\n
+1760503379.343 * Chocolate Shake	 $4.99\n
+1760503379.350 SubTotal: $27.96\n\nTax: $3.63\nTotal: $31.59\nCash: $31.59\nEndTime: 2025-10-15T00:42:58.000\n
+1760503379.446 -------------- SALE ---------------\nStartTime: 2025-10-15T00:42:58.000\nStore: FB002\nTerminal: FB002_Register2\nEmployeeName: Sarah Wilson\nEmployeeId: 004\nId: 41\n
+1760503379.453 * Chocolate Shake	 $4.99\n
+1760503379.461 * Chicken Sandwich	 $7.99\n
+1760503379.468 * Chicken Sandwich	 $7.99\n
+1760503379.476 * Chicken Sandwich	 $7.99\n
+1760503379.483 * Large Fries	 $4.29\n
+1760503379.490 * Large Fries	 $4.29\n
+1760503379.497 SubTotal: $37.54\n\nTax: $4.88\nTotal: $42.42\nCash: $42.42\nEndTime: 2025-10-15T00:42:58.000\n
+1760503439.256 -------------- SALE ---------------\nStartTime: 2025-10-15T00:43:58.000\nStore: FB001\nTerminal: FB001_Register1\nEmployeeName: John Smith\nEmployeeId: 001\nId: 52\n
+1760503439.263 * Medium Soft Drink	 $2.49\n
+1760503439.271 * Medium Soft Drink	 $2.49\n
+1760503439.278 SubTotal: $4.98\n\nTax: $0.65\nTotal: $5.63\nCash: $5.63\nEndTime: 2025-10-15T00:43:58.000\n
+1760503439.321 -------------- SALE ---------------\nStartTime: 2025-10-15T00:43:58.000\nStore: FB001\nTerminal: FB001_Register2\nEmployeeName: Jane Doe\nEmployeeId: 002\nId: 53\n
+1760503439.328 * Chocolate Shake	 $4.99\n
+1760503439.334 * Chicken Sandwich Combo	 $11.99\n
+1760503439.341 * Chicken Sandwich Combo	 $11.99\n
+1760503439.349 * Chocolate Shake	 $4.99\n
+1760503439.356 * Chocolate Shake	 $4.99\n
+1760503439.363 * Chicken Sandwich Combo	 $11.99\n
+1760503439.370 * Chicken Sandwich Combo	 $11.99\n
+1760503439.376 * Big Burger	 $8.99\n
+1760503439.383 * Big Burger	 $8.99\n
+1760503439.390 SubTotal: $80.91\n\nTax: $10.52\nTotal: $91.43\nCash: $91.43\nEndTime: 2025-10-15T00:43:58.000\n
+1760503439.431 -------------- SALE ---------------\nStartTime: 2025-10-15T00:43:58.000\nStore: FB002\nTerminal: FB002_Register1\nEmployeeName: Mike Johnson\nEmployeeId: 003\nId: 54\n
+1760503439.437 * Large Soft Drink	 $2.99\n
+1760503439.444 * Medium Soft Drink	 $2.49\n
+1760503439.451 * Medium Soft Drink	 $2.49\n
+1760503439.459 SubTotal: $7.97\n\nTax: $1.04\nTotal: $9.01\nCash: $9.01\nEndTime: 2025-10-15T00:43:58.000\n
+1760503439.540 -------------- SALE ---------------\nStartTime: 2025-10-15T00:43:58.000\nStore: FB002\nTerminal: FB002_Register2\nEmployeeName: Sarah Wilson\nEmployeeId: 004\nId: 55\n
+1760503439.547 * Chocolate Shake	 $4.99\n
+1760503439.554 * Chocolate Shake	 $4.99\n
+1760503439.561 * Chicken Sandwich Combo	 $11.99\n
+1760503439.568 * Chicken Sandwich Combo	 $11.99\n
+1760503439.575 * Large Soft Drink	 $2.99\n
+1760503439.581 * Big Burger	 $8.99\n
+1760503439.588 * Big Burger	 $8.99\n
+1760503439.594 * Big Burger	 $8.99\n
+1760503439.602 * Chicken Sandwich	 $7.99\n
+1760503439.609 SubTotal: $71.91\n\nTax: $9.35\nTotal: $81.26\nCash: $81.26\nEndTime: 2025-10-15T00:43:58.000\n
+1760503499.324 -------------- SALE ---------------\nStartTime: 2025-10-15T00:44:58.000\nStore: FB001\nTerminal: FB001_Register1\nEmployeeName: John Smith\nEmployeeId: 001\nId: 66\n
+1760503499.331 * Large Soft Drink	 $2.99\n
+1760503499.338 * Large Soft Drink	 $2.99\n
+1760503499.345 * Large Soft Drink	 $2.99\n
+1760503499.352 * Chicken Sandwich Combo	 $11.99\n
+1760503499.359 * Chicken Sandwich Combo	 $11.99\n
+1760503499.367 * Chicken Sandwich Combo	 $11.99\n
+1760503499.378 * Chicken Sandwich Combo	 $11.99\n
+1760503499.385 * Chicken Sandwich Combo	 $11.99\n
+1760503499.392 * Medium Soft Drink	 $2.49\n
+1760503499.399 * Medium Soft Drink	 $2.49\n
+1760503499.405 * Medium Soft Drink	 $2.49\n
+1760503499.411 SubTotal: $76.39\n\nTax: $9.93\nTotal: $86.32\nCash: $86.32\nEndTime: 2025-10-15T00:44:58.000\n
+1760503499.451 -------------- SALE ---------------\nStartTime: 2025-10-15T00:44:58.000\nStore: FB001\nTerminal: FB001_Register2\nEmployeeName: Jane Doe\nEmployeeId: 002\nId: 67\n
+1760503499.458 * Large Fries	 $4.29\n
+1760503499.464 * Large Soft Drink	 $2.99\n
+1760503499.476 * Large Soft Drink	 $2.99\n
+1760503499.483 * Large Soft Drink	 $2.99\n
+1760503499.489 * Large Soft Drink	 $2.99\n
+1760503499.496 SubTotal: $16.25\n\nTax: $2.11\nTotal: $18.36\nCash: $18.36\nEndTime: 2025-10-15T00:44:58.000\n
+1760503499.537 -------------- SALE ---------------\nStartTime: 2025-10-15T00:44:58.000\nStore: FB002\nTerminal: FB002_Register1\nEmployeeName: Mike Johnson\nEmployeeId: 003\nId: 68\n
+1760503499.545 * Large Soft Drink	 $2.99\n
+1760503499.552 * Large Soft Drink	 $2.99\n
+1760503499.560 * Medium Soft Drink	 $2.49\n
+1760503499.567 * Medium Soft Drink	 $2.49\n
+1760503499.574 * Medium Fries	 $3.49\n
+1760503499.581 * Apple Pie	 $1.99\n
+1760503499.588 * Apple Pie	 $1.99\n
+1760503499.594 * Large Fries	 $4.29\n
+1760503499.601 SubTotal: $22.72\n\nTax: $2.95\nTotal: $25.67\nCash: $25.67\nEndTime: 2025-10-15T00:44:58.000\n
+1760503499.652 -------------- SALE ---------------\nStartTime: 2025-10-15T00:44:58.000\nStore: FB002\nTerminal: FB002_Register2\nEmployeeName: Sarah Wilson\nEmployeeId: 004\nId: 69\n
+1760503499.660 * Large Soft Drink	 $2.99\n
+1760503499.667 * Big Burger Combo	 $12.99\n
+1760503499.673 * Big Burger Combo	 $12.99\n
+1760503499.680 * Big Burger	 $8.99\n
+1760503499.687 * Chicken Sandwich	 $7.99\n
+1760503499.694 SubTotal: $45.95\n\nTax: $5.97\nTotal: $51.92\nCash: $51.92\nEndTime: 2025-10-15T00:44:58.000\n
+1760503559.453 -------------- SALE ---------------\nStartTime: 2025-10-15T00:45:58.000\nStore: FB001\nTerminal: FB001_Register1\nEmployeeName: John Smith\nEmployeeId: 001\nId: 83\n
+1760503559.460 * Big Burger Combo	 $12.99\n
+1760503559.467 * Big Burger Combo	 $12.99\n
+1760503559.473 * Big Burger Combo	 $12.99\n
+1760503559.480 * Apple Pie	 $1.99\n
+1760503559.488 * Apple Pie	 $1.99\n
+1760503559.495 SubTotal: $42.95\n\nTax: $5.58\nTotal: $48.53\nCash: $48.53\nEndTime: 2025-10-15T00:45:58.000\n
+1760503559.539 -------------- SALE ---------------\nStartTime: 2025-10-15T00:45:58.000\nStore: FB001\nTerminal: FB001_Register2\nEmployeeName: Jane Doe\nEmployeeId: 002\nId: 84\n
+1760503559.545 * Chocolate Shake	 $4.99\n
+1760503559.552 * Medium Soft Drink	 $2.49\n
+1760503559.559 * Medium Soft Drink	 $2.49\n
+1760503559.566 * Medium Soft Drink	 $2.49\n
+1760503559.572 * Apple Pie	 $1.99\n
+1760503559.580 SubTotal: $14.45\n\nTax: $1.88\nTotal: $16.33\nCash: $16.33\nEndTime: 2025-10-15T00:45:58.000\n
+1760503559.644 -------------- SALE ---------------\nStartTime: 2025-10-15T00:45:58.000\nStore: FB002\nTerminal: FB002_Register1\nEmployeeName: Mike Johnson\nEmployeeId: 003\nId: 85\n
+1760503559.651 * Chicken Sandwich	 $7.99\n
+1760503559.657 * Chicken Sandwich	 $7.99\n
+1760503559.664 * Chicken Sandwich	 $7.99\n
+1760503559.671 * Large Fries	 $4.29\n
+1760503559.678 * Large Soft Drink	 $2.99\n
+1760503559.696 SubTotal: $31.25\n\nTax: $4.06\nTotal: $35.31\nCash: $35.31\nEndTime: 2025-10-15T00:45:58.000\n
+1760503559.740 -------------- SALE ---------------\nStartTime: 2025-10-15T00:45:58.000\nStore: FB002\nTerminal: FB002_Register2\nEmployeeName: Sarah Wilson\nEmployeeId: 004\nId: 86\n
+1760503559.747 * Chicken Sandwich	 $7.99\n
+1760503559.754 * Chicken Sandwich	 $7.99\n
+1760503559.761 * Apple Pie	 $1.99\n
+1760503559.768 * Medium Fries	 $3.49\n
+1760503559.775 * Medium Fries	 $3.49\n
+1760503559.782 * Medium Soft Drink	 $2.49\n
+1760503559.791 * Medium Soft Drink	 $2.49\n
+1760503559.796 * Medium Soft Drink	 $2.49\n
+1760503559.802 * Chocolate Shake	 $4.99\n
+1760503559.809 SubTotal: $37.41\n\nTax: $4.86\nTotal: $42.27\nCash: $42.27\nEndTime: 2025-10-15T00:45:58.000\n

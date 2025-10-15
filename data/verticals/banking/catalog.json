@@ -37,7 +37,7 @@
     },
     {
       "sku": "BNK-003",
-      "name": "Wire Transfer - Domestic",
+      "name": "Wire Transfer (Domestic)",
       "price": 25.0,
       "category": "transfer_fees",
       "description": "Domestic wire transfer service fee",
@@ -48,7 +48,7 @@
     },
     {
       "sku": "BNK-004",
-      "name": "Wire Transfer - International",
+      "name": "Wire Transfer (International)",
       "price": 45.0,
       "category": "transfer_fees",
       "description": "International wire transfer service fee",
@@ -59,10 +59,10 @@
     },
     {
       "sku": "BNK-005",
-      "name": "Non-Customer ATM Withdrawal Fee",
+      "name": "Non Customer ATM Withdrawal Fee",
       "price": 3.0,
       "category": "transaction_fees",
-      "description": "Fee for non-customer ATM withdrawals",
+      "description": "Fee for non customer ATM withdrawals",
       "returnable": false,
       "exchangeable": false,
       "loyalty_points": 0,
@@ -125,7 +125,7 @@
     },
     {
       "sku": "BNK-011",
-      "name": "Safe Deposit Box - Small",
+      "name": "Safe Deposit Box (Small)",
       "price": 40.0,
       "category": "safe_deposit",
       "description": "Annual fee for small safe deposit box",
@@ -137,7 +137,7 @@
     },
     {
       "sku": "BNK-012",
-      "name": "Safe Deposit Box - Large",
+      "name": "Safe Deposit Box (Large)",
       "price": 75.0,
       "category": "safe_deposit",
       "description": "Annual fee for large safe deposit box",

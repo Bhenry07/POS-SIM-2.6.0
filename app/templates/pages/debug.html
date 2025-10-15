@@ -203,6 +203,23 @@ top_actions %}
 
       <div class="toggle-item">
         <div class="toggle-item-info">
+          <div class="toggle-item-label">Save Text Messages</div>
+          <div class="toggle-item-desc">
+            Save transaction text data to data/outgoing folder
+          </div>
+        </div>
+        <label class="toggle-switch">
+          <input
+            type="checkbox"
+            id="saveTextMessages"
+            onchange="toggleSaveTextMessages()"
+          />
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+
+      <div class="toggle-item">
+        <div class="toggle-item-info">
           <div class="toggle-item-label">File Logging</div>
           <div class="toggle-item-desc">Write debug logs to file</div>
         </div>
@@ -271,90 +288,735 @@ top_actions %}
   style="display: none"
 >
   <div class="card-header">
-    <h3 class="card-title">
-      <i class="bi bi-router-fill"></i> Network Diagnostics
-    </h3>
+    <h3 class="card-title"><i class="bi bi-router-fill"></i> Network Tools</h3>
   </div>
 
-  <div class="row g-3">
-    <div class="col-lg-5">
-      <div class="network-card">
-        <h4 class="network-card-title">
-          <i class="bi bi-router"></i> Quick Network Checks
+  <!-- Network Tools Grid -->
+  <div class="row g-3 mb-3">
+    <!-- Ping Tool -->
+    <div class="col-lg-6">
+      <div
+        class="network-card"
+        style="
+          background: #1a1d24;
+          border: 1px solid rgba(255, 255, 255, 0.1);
+          border-radius: 8px;
+          padding: 1.5rem;
+        "
+      >
+        <h4
+          class="network-card-title"
+          style="
+            color: rgba(255, 255, 255, 0.95);
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+          "
+        >
+          <i class="bi bi-broadcast" style="color: #00aeef"></i> Ping
         </h4>
-        <div class="debug-controls">
-          <button id="btnPing" class="btn btn-primary">
-            <i class="bi bi-broadcast"></i> Ping
-          </button>
-          <button id="btnResolve" class="btn btn-secondary">
-            <i class="bi bi-search"></i> Resolve
-          </button>
-          <button id="btnNetcheck" class="btn btn-info">
-            <i class="bi bi-shield-check"></i> Netcheck
-          </button>
+
+        <div class="row g-2 mb-3">
+          <div class="col-md-8">
+            <label
+              class="form-label"
+              style="color: rgba(255, 255, 255, 0.7); font-size: 0.875rem"
+              >Target Host</label
+            >
+            <input
+              id="pingHost"
+              class="form-control"
+              placeholder="localhost"
+              value="localhost"
+              style="
+                background: rgba(0, 0, 0, 0.4);
+                border: 1px solid rgba(255, 255, 255, 0.1);
+                color: rgba(255, 255, 255, 0.95);
+              "
+            />
+          </div>
+          <div class="col-md-2">
+            <label
+              class="form-label"
+              style="color: rgba(255, 255, 255, 0.7); font-size: 0.875rem"
+              >Count</label
+            >
+            <input
+              id="pingCount"
+              class="form-control"
+              type="number"
+              value="4"
+              min="1"
+              max="10"
+              style="
+                background: rgba(0, 0, 0, 0.4);
+                border: 1px solid rgba(255, 255, 255, 0.1);
+                color: rgba(255, 255, 255, 0.95);
+              "
+            />
+          </div>
+          <div class="col-md-2">
+            <label
+              class="form-label"
+              style="color: rgba(255, 255, 255, 0.7); font-size: 0.875rem"
+              >Timeout (s)</label
+            >
+            <input
+              id="pingTimeout"
+              class="form-control"
+              type="number"
+              value="1"
+              min="1"
+              max="10"
+              step="0.5"
+              style="
+                background: rgba(0, 0, 0, 0.4);
+                border: 1px solid rgba(255, 255, 255, 0.1);
+                color: rgba(255, 255, 255, 0.95);
+              "
+            />
+          </div>
         </div>
-        <div id="outQuick" class="debug-output-box">
-          Ready for network diagnostics...
+
+        <button
+          id="btnPing"
+          class="btn btn-primary w-100 mb-3"
+          style="
+            background: linear-gradient(135deg, #0067ab 0%, #00aeef 100%);
+            border: none;
+            font-weight: 500;
+          "
+        >
+          <i class="bi bi-play-fill"></i> Start Ping
+        </button>
+
+        <div
+          id="pingResults"
+          class="debug-output-box"
+          style="
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 6px;
+            padding: 1rem;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.875rem;
+            color: rgba(255, 255, 255, 0.87);
+            max-height: 300px;
+            overflow-y: auto;
+          "
+        >
+          Ready to ping...
         </div>
       </div>
     </div>
 
-    <div class="col-lg-7">
-      <div class="network-card">
-        <h4 class="network-card-title">
-          <i class="bi bi-hdd-network"></i> Network Probe
+    <!-- DNS Lookup Tool -->
+    <div class="col-lg-6">
+      <div
+        class="network-card"
+        style="
+          background: #1a1d24;
+          border: 1px solid rgba(255, 255, 255, 0.1);
+          border-radius: 8px;
+          padding: 1.5rem;
+        "
+      >
+        <h4
+          class="network-card-title"
+          style="
+            color: rgba(255, 255, 255, 0.95);
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+          "
+        >
+          <i class="bi bi-search" style="color: #1f9987"></i> DNS Lookup
         </h4>
-        <div class="row g-2">
+
+        <div class="row g-2 mb-3">
+          <div class="col-md-8">
+            <label
+              class="form-label"
+              style="color: rgba(255, 255, 255, 0.7); font-size: 0.875rem"
+              >Domain / IP</label
+            >
+            <input
+              id="dnsQuery"
+              class="form-control"
+              placeholder="example.com"
+              style="
+                background: rgba(0, 0, 0, 0.4);
+                border: 1px solid rgba(255, 255, 255, 0.1);
+                color: rgba(255, 255, 255, 0.95);
+              "
+            />
+          </div>
+          <div class="col-md-4">
+            <label
+              class="form-label"
+              style="color: rgba(255, 255, 255, 0.7); font-size: 0.875rem"
+              >Record Type</label
+            >
+            <select
+              id="dnsType"
+              class="form-select"
+              style="
+                background: rgba(0, 0, 0, 0.4);
+                border: 1px solid rgba(255, 255, 255, 0.1);
+                color: rgba(255, 255, 255, 0.95);
+              "
+            >
+              <option value="A">A</option>
+              <option value="AAAA">AAAA</option>
+              <option value="MX">MX</option>
+              <option value="TXT">TXT</option>
+              <option value="CNAME">CNAME</option>
+              <option value="NS">NS</option>
+            </select>
+          </div>
+        </div>
+
+        <button
+          id="btnDNSLookup"
+          class="btn btn-primary w-100 mb-3"
+          style="
+            background: linear-gradient(135deg, #1f9987 0%, #20b2a0 100%);
+            border: none;
+            font-weight: 500;
+          "
+        >
+          <i class="bi bi-search"></i> Lookup
+        </button>
+
+        <div
+          id="dnsResults"
+          class="debug-output-box"
+          style="
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 6px;
+            padding: 1rem;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.875rem;
+            color: rgba(255, 255, 255, 0.87);
+            max-height: 300px;
+            overflow-y: auto;
+          "
+        >
+          Ready for DNS lookup...
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-3 mb-3">
+    <!-- Port Scanner Tool -->
+    <div class="col-lg-6">
+      <div
+        class="network-card"
+        style="
+          background: #1a1d24;
+          border: 1px solid rgba(255, 255, 255, 0.1);
+          border-radius: 8px;
+          padding: 1.5rem;
+        "
+      >
+        <h4
+          class="network-card-title"
+          style="
+            color: rgba(255, 255, 255, 0.95);
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+          "
+        >
+          <i class="bi bi-shield-check" style="color: #ffc40c"></i> Port Scanner
+        </h4>
+
+        <div class="row g-2 mb-2">
+          <div class="col-md-8">
+            <label
+              class="form-label"
+              style="color: rgba(255, 255, 255, 0.7); font-size: 0.875rem"
+              >Target Host</label
+            >
+            <input
+              id="scanHost"
+              class="form-control"
+              placeholder="localhost"
+              value="localhost"
+              style="
+                background: rgba(0, 0, 0, 0.4);
+                border: 1px solid rgba(255, 255, 255, 0.1);
+                color: rgba(255, 255, 255, 0.95);
+              "
+            />
+          </div>
+          <div class="col-md-4">
+            <label
+              class="form-label"
+              style="color: rgba(255, 255, 255, 0.7); font-size: 0.875rem"
+              >Port Range</label
+            >
+            <input
+              id="scanPorts"
+              class="form-control"
+              placeholder="1-1000"
+              value="80,443,8080,8090"
+              style="
+                background: rgba(0, 0, 0, 0.4);
+                border: 1px solid rgba(255, 255, 255, 0.1);
+                color: rgba(255, 255, 255, 0.95);
+              "
+            />
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label
+            class="form-label"
+            style="color: rgba(255, 255, 255, 0.7); font-size: 0.875rem"
+            >Common Ports:</label
+          >
+          <div style="display: flex; gap: 0.5rem; flex-wrap: wrap">
+            <button
+              class="btn btn-sm btn-outline-secondary"
+              onclick="document.getElementById('scanPorts').value='20,21,22,23'"
+              style="
+                border-color: rgba(255, 255, 255, 0.2);
+                color: rgba(255, 255, 255, 0.7);
+              "
+            >
+              FTP/SSH
+            </button>
+            <button
+              class="btn btn-sm btn-outline-secondary"
+              onclick="document.getElementById('scanPorts').value='80,443,8080,8443'"
+              style="
+                border-color: rgba(255, 255, 255, 0.2);
+                color: rgba(255, 255, 255, 0.7);
+              "
+            >
+              HTTP/HTTPS
+            </button>
+            <button
+              class="btn btn-sm btn-outline-secondary"
+              onclick="document.getElementById('scanPorts').value='3306,5432,27017'"
+              style="
+                border-color: rgba(255, 255, 255, 0.2);
+                color: rgba(255, 255, 255, 0.7);
+              "
+            >
+              Database
+            </button>
+            <button
+              class="btn btn-sm btn-outline-secondary"
+              onclick="document.getElementById('scanPorts').value='25,110,143,587'"
+              style="
+                border-color: rgba(255, 255, 255, 0.2);
+                color: rgba(255, 255, 255, 0.7);
+              "
+            >
+              Mail
+            </button>
+          </div>
+        </div>
+
+        <button
+          id="btnPortScan"
+          class="btn btn-primary w-100 mb-3"
+          style="
+            background: linear-gradient(135deg, #ffc40c 0%, #ffd54f 100%);
+            border: none;
+            font-weight: 500;
+            color: #1a1d24;
+          "
+        >
+          <i class="bi bi-play-fill"></i> Start Scan
+        </button>
+
+        <div
+          id="scanResults"
+          class="debug-output-box"
+          style="
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 6px;
+            padding: 1rem;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.875rem;
+            color: rgba(255, 255, 255, 0.87);
+            max-height: 300px;
+            overflow-y: auto;
+          "
+        >
+          Ready to scan ports...
+        </div>
+      </div>
+    </div>
+
+    <!-- HTTP/HTTPS Tester Tool -->
+    <div class="col-lg-6">
+      <div
+        class="network-card"
+        style="
+          background: #1a1d24;
+          border: 1px solid rgba(255, 255, 255, 0.1);
+          border-radius: 8px;
+          padding: 1.5rem;
+        "
+      >
+        <h4
+          class="network-card-title"
+          style="
+            color: rgba(255, 255, 255, 0.95);
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+          "
+        >
+          <i class="bi bi-globe" style="color: #dd1c1a"></i> HTTP Tester
+        </h4>
+
+        <div class="row g-2 mb-3">
+          <div class="col-md-3">
+            <label
+              class="form-label"
+              style="color: rgba(255, 255, 255, 0.7); font-size: 0.875rem"
+              >Method</label
+            >
+            <select
+              id="httpMethod"
+              class="form-select"
+              style="
+                background: rgba(0, 0, 0, 0.4);
+                border: 1px solid rgba(255, 255, 255, 0.1);
+                color: rgba(255, 255, 255, 0.95);
+              "
+            >
+              <option>GET</option>
+              <option>POST</option>
+              <option>PUT</option>
+              <option>DELETE</option>
+            </select>
+          </div>
+          <div class="col-md-9">
+            <label
+              class="form-label"
+              style="color: rgba(255, 255, 255, 0.7); font-size: 0.875rem"
+              >URL</label
+            >
+            <input
+              id="httpUrl"
+              class="form-control"
+              placeholder="http://localhost:8090/api/ping"
+              value="http://localhost:8090/api/ping"
+              style="
+                background: rgba(0, 0, 0, 0.4);
+                border: 1px solid rgba(255, 255, 255, 0.1);
+                color: rgba(255, 255, 255, 0.95);
+              "
+            />
+          </div>
+        </div>
+
+        <button
+          id="btnHTTPTest"
+          class="btn btn-primary w-100 mb-3"
+          style="
+            background: linear-gradient(135deg, #dd1c1a 0%, #e57373 100%);
+            border: none;
+            font-weight: 500;
+          "
+        >
+          <i class="bi bi-send"></i> Send Request
+        </button>
+
+        <div
+          id="httpResults"
+          class="debug-output-box"
+          style="
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 6px;
+            padding: 1rem;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.875rem;
+            color: rgba(255, 255, 255, 0.87);
+            max-height: 300px;
+            overflow-y: auto;
+          "
+        >
+          Ready to send HTTP request...
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Traceroute & Advanced Tools Row -->
+  <div class="row g-3">
+    <!-- Traceroute Tool -->
+    <div class="col-lg-6">
+      <div
+        class="network-card"
+        style="
+          background: #1a1d24;
+          border: 1px solid rgba(255, 255, 255, 0.1);
+          border-radius: 8px;
+          padding: 1.5rem;
+        "
+      >
+        <h4
+          class="network-card-title"
+          style="
+            color: rgba(255, 255, 255, 0.95);
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+          "
+        >
+          <i class="bi bi-diagram-3" style="color: #9c27b0"></i> Traceroute
+        </h4>
+
+        <div class="row g-2 mb-3">
+          <div class="col-md-8">
+            <label
+              class="form-label"
+              style="color: rgba(255, 255, 255, 0.7); font-size: 0.875rem"
+              >Target Host</label
+            >
+            <input
+              id="traceHost"
+              class="form-control"
+              placeholder="8.8.8.8"
+              value="8.8.8.8"
+              style="
+                background: rgba(0, 0, 0, 0.4);
+                border: 1px solid rgba(255, 255, 255, 0.1);
+                color: rgba(255, 255, 255, 0.95);
+              "
+            />
+          </div>
+          <div class="col-md-4">
+            <label
+              class="form-label"
+              style="color: rgba(255, 255, 255, 0.7); font-size: 0.875rem"
+              >Max Hops</label
+            >
+            <input
+              id="traceMaxHops"
+              class="form-control"
+              type="number"
+              value="15"
+              min="1"
+              max="30"
+              style="
+                background: rgba(0, 0, 0, 0.4);
+                border: 1px solid rgba(255, 255, 255, 0.1);
+                color: rgba(255, 255, 255, 0.95);
+              "
+            />
+          </div>
+        </div>
+
+        <button
+          id="btnTraceroute"
+          class="btn btn-primary w-100 mb-3"
+          style="
+            background: linear-gradient(135deg, #9c27b0 0%, #ba68c8 100%);
+            border: none;
+            font-weight: 500;
+          "
+        >
+          <i class="bi bi-play-fill"></i> Start Traceroute
+        </button>
+
+        <div
+          id="traceResults"
+          class="debug-output-box"
+          style="
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 6px;
+            padding: 1rem;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.875rem;
+            color: rgba(255, 255, 255, 0.87);
+            max-height: 300px;
+            overflow-y: auto;
+          "
+        >
+          Ready for traceroute...
+        </div>
+      </div>
+    </div>
+
+    <!-- Network Probe (Advanced) -->
+    <div class="col-lg-6">
+      <div
+        class="network-card"
+        style="
+          background: #1a1d24;
+          border: 1px solid rgba(255, 255, 255, 0.1);
+          border-radius: 8px;
+          padding: 1.5rem;
+        "
+      >
+        <h4
+          class="network-card-title"
+          style="
+            color: rgba(255, 255, 255, 0.95);
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+          "
+        >
+          <i class="bi bi-hdd-network" style="color: #00aeef"></i> Network Probe
+          (Advanced)
+        </h4>
+
+        <div class="row g-2 mb-2">
           <div class="col-md-5">
-            <label class="form-label">Host</label>
+            <label
+              class="form-label"
+              style="color: rgba(255, 255, 255, 0.7); font-size: 0.875rem"
+              >Host</label
+            >
             <input
               id="phost"
               class="form-control"
               placeholder="hostname or IP"
+              style="
+                background: rgba(0, 0, 0, 0.4);
+                border: 1px solid rgba(255, 255, 255, 0.1);
+                color: rgba(255, 255, 255, 0.95);
+              "
             />
           </div>
           <div class="col-md-2">
-            <label class="form-label">Port</label>
+            <label
+              class="form-label"
+              style="color: rgba(255, 255, 255, 0.7); font-size: 0.875rem"
+              >Port</label
+            >
             <input
               id="pport"
               class="form-control"
               type="number"
               placeholder="8080"
+              style="
+                background: rgba(0, 0, 0, 0.4);
+                border: 1px solid rgba(255, 255, 255, 0.1);
+                color: rgba(255, 255, 255, 0.95);
+              "
             />
           </div>
           <div class="col-md-3">
-            <label class="form-label">Protocol</label>
-            <select id="pproto" class="form-select">
+            <label
+              class="form-label"
+              style="color: rgba(255, 255, 255, 0.7); font-size: 0.875rem"
+              >Protocol</label
+            >
+            <select
+              id="pproto"
+              class="form-select"
+              style="
+                background: rgba(0, 0, 0, 0.4);
+                border: 1px solid rgba(255, 255, 255, 0.1);
+                color: rgba(255, 255, 255, 0.95);
+              "
+            >
               <option>UDP</option>
               <option>TCP</option>
             </select>
           </div>
           <div class="col-md-2">
-            <label class="form-label">Timeout</label>
+            <label
+              class="form-label"
+              style="color: rgba(255, 255, 255, 0.7); font-size: 0.875rem"
+              >Timeout</label
+            >
             <input
               id="ptimeout"
               class="form-control"
               type="number"
               step="0.1"
               value="3.0"
+              style="
+                background: rgba(0, 0, 0, 0.4);
+                border: 1px solid rgba(255, 255, 255, 0.1);
+                color: rgba(255, 255, 255, 0.95);
+              "
             />
           </div>
         </div>
-        <div class="mt-3">
-          <label class="form-label">Payload Data</label>
+
+        <div class="mb-2">
+          <label
+            class="form-label"
+            style="color: rgba(255, 255, 255, 0.7); font-size: 0.875rem"
+            >Payload Data</label
+          >
           <textarea
             id="pdata"
             class="form-control"
-            rows="4"
-            style="font-family: monospace"
+            rows="2"
+            style="
+              background: rgba(0, 0, 0, 0.4);
+              border: 1px solid rgba(255, 255, 255, 0.1);
+              color: rgba(255, 255, 255, 0.95);
+              font-family: 'Consolas', 'Monaco', monospace;
+            "
           >
 DEBUG-PROBE</textarea
           >
         </div>
-        <button id="btnProbe" class="btn btn-success mt-3">
+
+        <button
+          id="btnProbe"
+          class="btn btn-success w-100 mb-3"
+          style="
+            background: linear-gradient(135deg, #1f9987 0%, #20b2a0 100%);
+            border: none;
+            font-weight: 500;
+          "
+        >
           <i class="bi bi-send"></i> Send Probe
         </button>
-        <div id="outProbe" class="debug-output-box">
+
+        <div
+          id="outProbe"
+          class="debug-output-box"
+          style="
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 6px;
+            padding: 1rem;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.875rem;
+            color: rgba(255, 255, 255, 0.87);
+            max-height: 150px;
+            overflow-y: auto;
+          "
+        >
           Configure and send a network probe...
         </div>
       </div>
@@ -409,10 +1071,570 @@ DEBUG-PROBE</textarea
 >
   <div class="card-header">
     <h3 class="card-title"><i class="bi bi-activity"></i> System Monitoring</h3>
+    <div style="display: flex; gap: 0.5rem; align-items: center">
+      <div class="btn-group" role="group" style="margin-right: 0.5rem">
+        <button
+          class="action-btn"
+          onclick="setProcessFilter('all')"
+          id="btnFilterAll"
+          style="
+            border-radius: 4px 0 0 4px;
+            background: linear-gradient(135deg, #0067ab 0%, #00aeef 100%);
+            border: none;
+          "
+        >
+          <i class="bi bi-grid-3x3-gap-fill"></i>
+          All
+        </button>
+        <button
+          class="action-btn"
+          onclick="setProcessFilter('app')"
+          id="btnFilterApp"
+          style="
+            border-radius: 0 4px 4px 0;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+          "
+        >
+          <i class="bi bi-app-indicator"></i>
+          App
+        </button>
+      </div>
+      <button
+        class="action-btn"
+        onclick="refreshMonitoring()"
+        id="btnRefreshMonitoring"
+      >
+        <i class="bi bi-arrow-clockwise"></i>
+        Refresh
+      </button>
+      <button
+        class="action-btn"
+        onclick="toggleAutoRefresh()"
+        id="btnAutoRefresh"
+      >
+        <i class="bi bi-play-fill"></i>
+        Auto-Refresh
+      </button>
+    </div>
   </div>
-  <p style="color: #6b7280">
-    Real-time system monitoring metrics will appear here.
-  </p>
+
+  <!-- System Metrics Cards -->
+  <div class="row g-3 mb-4">
+    <!-- CPU Card -->
+    <div class="col-lg-4 col-md-6">
+      <div
+        class="metric-card"
+        style="
+          background: linear-gradient(135deg, #0067ab 0%, #00aeef 100%);
+          border-radius: 8px;
+          padding: 1.5rem;
+          color: white;
+          min-height: 136px;
+        "
+      >
+        <div
+          style="
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: 1rem;
+          "
+        >
+          <div style="display: flex; align-items: center; gap: 0.75rem">
+            <i class="bi bi-cpu" style="font-size: 2rem; opacity: 0.9"></i>
+            <div>
+              <div style="font-size: 0.875rem; opacity: 0.9">CPU Usage</div>
+              <div
+                style="font-size: 2rem; font-weight: 700; line-height: 1"
+                id="cpuPercent"
+              >
+                --
+              </div>
+            </div>
+          </div>
+        </div>
+        <div style="font-size: 0.75rem; opacity: 0.8" id="cpuCores">
+          -- cores
+        </div>
+        <div
+          style="
+            margin-top: 0.5rem;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 2px;
+          "
+        >
+          <div
+            id="cpuBar"
+            style="
+              height: 100%;
+              background: white;
+              border-radius: 2px;
+              width: 0%;
+              transition: width 0.3s;
+            "
+          ></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Memory Card -->
+    <div class="col-lg-4 col-md-6">
+      <div
+        class="metric-card"
+        style="
+          background: linear-gradient(135deg, #1f9987 0%, #26d0b0 100%);
+          border-radius: 8px;
+          padding: 1.5rem;
+          color: white;
+          min-height: 136px;
+        "
+      >
+        <div
+          style="
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: 1rem;
+          "
+        >
+          <div style="display: flex; align-items: center; gap: 0.75rem">
+            <i class="bi bi-memory" style="font-size: 2rem; opacity: 0.9"></i>
+            <div>
+              <div style="font-size: 0.875rem; opacity: 0.9">Memory</div>
+              <div
+                style="font-size: 2rem; font-weight: 700; line-height: 1"
+                id="memoryPercent"
+              >
+                --
+              </div>
+            </div>
+          </div>
+        </div>
+        <div style="font-size: 0.75rem; opacity: 0.8" id="memoryDetails">
+          -- / -- GB
+        </div>
+        <div
+          style="
+            margin-top: 0.5rem;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 2px;
+          "
+        >
+          <div
+            id="memoryBar"
+            style="
+              height: 100%;
+              background: white;
+              border-radius: 2px;
+              width: 0%;
+              transition: width 0.3s;
+            "
+          ></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Disk Card -->
+    <div class="col-lg-4 col-md-6">
+      <div
+        class="metric-card"
+        style="
+          background: linear-gradient(135deg, #ffc40c 0%, #ffd54f 100%);
+          border-radius: 8px;
+          padding: 1.5rem;
+          color: white;
+          min-height: 136px;
+        "
+      >
+        <div
+          style="
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: 1rem;
+          "
+        >
+          <div style="display: flex; align-items: center; gap: 0.75rem">
+            <i class="bi bi-hdd" style="font-size: 2rem; opacity: 0.9"></i>
+            <div>
+              <div style="font-size: 0.875rem; opacity: 0.9">Disk Usage</div>
+              <div
+                style="font-size: 2rem; font-weight: 700; line-height: 1"
+                id="diskPercent"
+              >
+                --
+              </div>
+            </div>
+          </div>
+        </div>
+        <div style="font-size: 0.75rem; opacity: 0.8" id="diskDetails">
+          -- / -- GB
+        </div>
+        <div
+          style="
+            margin-top: 0.5rem;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 2px;
+          "
+        >
+          <div
+            id="diskBar"
+            style="
+              height: 100%;
+              background: white;
+              border-radius: 2px;
+              width: 0%;
+              transition: width 0.3s;
+            "
+          ></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Network Card -->
+    <div class="col-lg-4 col-md-6">
+      <div
+        class="metric-card"
+        style="
+          background: linear-gradient(135deg, #9c27b0 0%, #ba68c8 100%);
+          border-radius: 8px;
+          padding: 1.5rem;
+          color: white;
+          min-height: 136px;
+        "
+      >
+        <div
+          style="
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: 1rem;
+          "
+        >
+          <div style="display: flex; align-items: center; gap: 0.75rem">
+            <i class="bi bi-wifi" style="font-size: 2rem; opacity: 0.9"></i>
+            <div>
+              <div style="font-size: 0.875rem; opacity: 0.9">Network</div>
+              <div
+                style="font-size: 1.25rem; font-weight: 600; line-height: 1"
+                id="networkSent"
+              >
+                -- MB
+              </div>
+            </div>
+          </div>
+        </div>
+        <div style="font-size: 0.75rem; opacity: 0.8">
+          <div>↑ Sent: <span id="networkSentDetail">--</span></div>
+          <div>↓ Recv: <span id="networkRecvDetail">--</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Processes Card -->
+    <div class="col-lg-4 col-md-6">
+      <div
+        class="metric-card"
+        style="
+          background: linear-gradient(135deg, #dd1c1a 0%, #e57373 100%);
+          border-radius: 8px;
+          padding: 1.5rem;
+          color: white;
+          min-height: 136px;
+        "
+      >
+        <div
+          style="
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: 1rem;
+          "
+        >
+          <div style="display: flex; align-items: center; gap: 0.75rem">
+            <i
+              class="bi bi-list-task"
+              style="font-size: 2rem; opacity: 0.9"
+            ></i>
+            <div>
+              <div style="font-size: 0.875rem; opacity: 0.9">Processes</div>
+              <div
+                style="font-size: 1.25rem; font-weight: 600; line-height: 1"
+                id="processTotal"
+              >
+                --
+                <br />
+              </div>
+            </div>
+          </div>
+        </div>
+        <div style="font-size: 0.75rem; opacity: 0.8" id="processDetails">
+          Loading...
+        </div>
+      </div>
+    </div>
+
+    <!-- Health Status Card -->
+    <div class="col-lg-4 col-md-6">
+      <div
+        class="metric-card"
+        style="
+          background: linear-gradient(135deg, #1e2329 0%, #252a32 100%);
+          border: 1px solid rgba(255, 255, 255, 0.1);
+          border-radius: 8px;
+          padding: 1.5rem;
+          color: rgba(255, 255, 255, 0.87);
+          min-height: 136px;
+        "
+      >
+        <div
+          style="
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: 1rem;
+          "
+        >
+          <div style="display: flex; align-items: center; gap: 0.75rem">
+            <i
+              class="bi bi-heart-pulse"
+              style="font-size: 2rem; color: #1f9987"
+            ></i>
+            <div>
+              <div style="font-size: 0.875rem; opacity: 0.9">System Health</div>
+              <div
+                style="font-size: 1.25rem; font-weight: 600; line-height: 1"
+                id="healthStatus"
+              >
+                Checking...
+                <br />
+              </div>
+            </div>
+          </div>
+        </div>
+        <div style="font-size: 0.75rem; opacity: 0.8" id="healthDetails">
+          Initializing checks...
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Service Health Checks -->
+  <div
+    class="content-card mb-4"
+    style="
+      background: #1a1d24;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      padding: 1.5rem;
+    "
+  >
+    <h4
+      style="
+        color: rgba(255, 255, 255, 0.95);
+        font-size: 1.1rem;
+        font-weight: 600;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      "
+    >
+      <i class="bi bi-shield-check" style="color: #1f9987"></i> Service Health
+      Checks
+    </h4>
+    <div
+      id="healthChecksList"
+      style="display: flex; flex-direction: column; gap: 0.75rem"
+    >
+      <div style="color: rgba(255, 255, 255, 0.6)">
+        Loading health checks...
+      </div>
+    </div>
+  </div>
+
+  <!-- Active Processes Table -->
+  <div
+    class="content-card"
+    style="
+      background: #1a1d24;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      padding: 1.5rem;
+    "
+  >
+    <div
+      style="
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+      "
+    >
+      <h4
+        style="
+          color: rgba(255, 255, 255, 0.95);
+          font-size: 1.1rem;
+          font-weight: 600;
+          margin: 0;
+          display: flex;
+          align-items: center;
+          gap: 0.5rem;
+        "
+      >
+        <i class="bi bi-list-ul" style="color: #00aeef"></i> Top Processes
+      </h4>
+      <div style="display: flex; gap: 0.5rem; align-items: center">
+        <input
+          type="text"
+          id="processFilter"
+          placeholder="Filter by name..."
+          style="
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.95);
+            padding: 0.375rem 0.75rem;
+            border-radius: 4px;
+            font-size: 0.875rem;
+          "
+        />
+        <select
+          id="processSortBy"
+          style="
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.95);
+            padding: 0.375rem 0.75rem;
+            border-radius: 4px;
+            font-size: 0.875rem;
+          "
+        >
+          <option value="cpu">Sort by CPU</option>
+          <option value="memory">Sort by Memory</option>
+          <option value="name">Sort by Name</option>
+          <option value="pid">Sort by PID</option>
+        </select>
+        <button
+          class="btn btn-sm btn-primary"
+          onclick="loadProcessList()"
+          style="
+            background: linear-gradient(135deg, #0067ab 0%, #00aeef 100%);
+            border: none;
+            padding: 0.375rem 0.75rem;
+          "
+        >
+          <i class="bi bi-arrow-clockwise"></i> Refresh
+        </button>
+      </div>
+    </div>
+
+    <div
+      style="
+        overflow-x: auto;
+        max-height: 400px;
+        overflow-y: auto;
+        background: var(--card-bg);
+        border-radius: 6px;
+      "
+    >
+      <table
+        class="table table-sm"
+        style="margin: 0; color: var(--text-primary); background: transparent"
+      >
+        <thead
+          style="
+            background: var(--input-bg);
+            color: var(--text-secondary);
+            position: sticky;
+            top: 0;
+            z-index: 1;
+          "
+        >
+          <tr>
+            <th
+              style="
+                padding: 0.5rem 0.75rem;
+                border-bottom: 1px solid var(--border-color);
+                background: var(--input-bg);
+                color: var(--text-primary);
+              "
+            >
+              PID
+            </th>
+            <th
+              style="
+                padding: 0.5rem 0.75rem;
+                border-bottom: 1px solid var(--border-color);
+                background: var(--input-bg);
+                color: var(--text-primary);
+              "
+            >
+              Process Name
+            </th>
+            <th
+              style="
+                padding: 0.5rem 0.75rem;
+                border-bottom: 1px solid var(--border-color);
+                background: var(--input-bg);
+                color: var(--text-primary);
+              "
+            >
+              User
+            </th>
+            <th
+              style="
+                padding: 0.5rem 0.75rem;
+                border-bottom: 1px solid var(--border-color);
+                background: var(--input-bg);
+                color: var(--text-primary);
+              "
+            >
+              Status
+            </th>
+            <th
+              style="
+                padding: 0.5rem 0.75rem;
+                border-bottom: 1px solid var(--border-color);
+                background: var(--input-bg);
+                color: var(--text-primary);
+              "
+            >
+              CPU %
+            </th>
+            <th
+              style="
+                padding: 0.5rem 0.75rem;
+                border-bottom: 1px solid var(--border-color);
+                background: var(--input-bg);
+                color: var(--text-primary);
+              "
+            >
+              Memory %
+            </th>
+          </tr>
+        </thead>
+        <tbody id="processTableBody" style="background: transparent">
+          <tr>
+            <td
+              colspan="6"
+              style="
+                padding: 2rem;
+                text-align: center;
+                color: var(--text-secondary);
+                background: transparent;
+              "
+            >
+              Loading processes...
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
 </div>
 
 <!-- System Logs Section (Hidden by default) -->
@@ -1119,6 +2341,56 @@ DEBUG-PROBE</textarea
     );
   }
 
+  // Toggle save text messages to outgoing folder
+  async function toggleSaveTextMessages() {
+    const checkbox = document.getElementById("saveTextMessages");
+    const enabled = checkbox.checked;
+
+    try {
+      // Store in localStorage
+      localStorage.setItem(
+        "debug_save_text_messages",
+        enabled ? "true" : "false"
+      );
+
+      // Also send to backend to persist
+      const response = await fetch("/api/debug/save_text_messages", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ enabled: enabled }),
+      });
+
+      if (response.ok) {
+        addDebugLine(
+          "success",
+          `Save text messages to data/outgoing ${
+            enabled ? "enabled" : "disabled"
+          }`
+        );
+        console.log(`Save text messages ${enabled ? "enabled" : "disabled"}`);
+      } else {
+        throw new Error("Failed to update setting");
+      }
+    } catch (error) {
+      console.error("Error toggling save text messages:", error);
+      addDebugLine(
+        "error",
+        `Failed to toggle save text messages: ${error.message}`
+      );
+      // Revert checkbox on error
+      checkbox.checked = !enabled;
+    }
+  }
+
+  // Load save text messages setting on page load
+  document.addEventListener("DOMContentLoaded", function () {
+    const saved = localStorage.getItem("debug_save_text_messages") === "true";
+    const checkbox = document.getElementById("saveTextMessages");
+    if (checkbox) {
+      checkbox.checked = saved;
+    }
+  });
+
   // Toggle audit logging
   function toggleAuditLogging() {
     const checkbox = document.getElementById("auditEnabledToggle");
@@ -1265,7 +2537,26 @@ DEBUG-PROBE</textarea
       activeTab.classList.add("active");
     }
 
-    addDebugLine("info", `Switched to ${sectionName} section`);
+    // Auto-load monitoring data when monitoring tab is opened
+    if (sectionName === "monitoring") {
+      // Show loading state
+      showMonitoringLoading();
+
+      // Load all monitoring data
+      Promise.all([loadSystemMetrics(), loadHealthChecks(), loadProcessList()])
+        .then(() => {
+          addDebugLine("success", "Monitoring data loaded successfully");
+        })
+        .catch((error) => {
+          addDebugLine(
+            "error",
+            `Failed to load monitoring data: ${error.message}`
+          );
+          showMonitoringError();
+        });
+    } else {
+      addDebugLine("info", `Switched to ${sectionName} section`);
+    }
   }
 
   // Initialize audit logging status
@@ -1293,51 +2584,398 @@ DEBUG-PROBE</textarea
     }
   }
 
+  // Format timestamp for network output
+  function formatTimestamp() {
+    return new Date().toLocaleTimeString("en-US", { hour12: false });
+  }
+
+  // Display network result with formatting
+  function displayNetworkResult(elementId, result, isError = false) {
+    const el = document.getElementById(elementId);
+    if (!el) return;
+
+    if (isError) {
+      el.innerHTML = `<div style="color: #DD1C1A;"><strong>[${formatTimestamp()}] ERROR:</strong> ${result}</div>`;
+    } else {
+      el.innerHTML = `<pre style="margin: 0; color: rgba(255, 255, 255, 0.87);">${result}</pre>`;
+    }
+  }
+
+  // Append to network output
+  function appendNetworkOutput(
+    elementId,
+    text,
+    color = "rgba(255, 255, 255, 0.87)"
+  ) {
+    const el = document.getElementById(elementId);
+    if (!el) return;
+
+    const line = document.createElement("div");
+    line.style.color = color;
+    line.textContent = `[${formatTimestamp()}] ${text}`;
+    el.appendChild(line);
+    el.scrollTop = el.scrollHeight;
+  }
+
   // Initialize network tools
   function initializeNetworkTools() {
+    // Ping Tool
     const btnPing = document.getElementById("btnPing");
-    const btnResolve = document.getElementById("btnResolve");
-    const btnNetcheck = document.getElementById("btnNetcheck");
-    const btnProbe = document.getElementById("btnProbe");
-    const outQuick = document.getElementById("outQuick");
-    const outProbe = document.getElementById("outProbe");
-
     if (btnPing) {
       btnPing.onclick = async () => {
+        const host = document.getElementById("pingHost").value || "localhost";
+        const count = parseInt(document.getElementById("pingCount").value) || 4;
+        const timeout =
+          parseFloat(document.getElementById("pingTimeout").value) || 1.0;
+
+        const resultsEl = document.getElementById("pingResults");
+        resultsEl.innerHTML = `<div style="color: #00aeef;">Starting ping to ${host}...</div>`;
+
+        btnPing.disabled = true;
+        btnPing.innerHTML = '<i class="bi bi-hourglass-split"></i> Pinging...';
+
         try {
-          const r = await fetch("/api/debug/ping");
-          show(outQuick, await r.json());
-          addDebugLine("success", "Ping command executed");
+          const response = await fetch("/api/debug/tools/ping", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ host, count, timeout }),
+          });
+
+          const data = await response.json();
+
+          if (data.error) {
+            displayNetworkResult("pingResults", data.error, true);
+            addDebugLine("error", `Ping failed: ${data.error}`);
+          } else {
+            let output = `Pinging ${data.host}...\n\n`;
+
+            data.results.forEach((r) => {
+              if (r.success) {
+                output += `Reply from ${data.host}: seq=${
+                  r.seq
+                } time=${r.time_ms.toFixed(2)}ms ✓\n`;
+              } else {
+                output += `Request timeout for seq=${r.seq} ✗\n`;
+              }
+            });
+
+            output += `\n--- Statistics ---\n`;
+            output += `Sent: ${data.statistics.sent}, Received: ${
+              data.statistics.received
+            }, Lost: ${
+              data.statistics.lost
+            } (${data.statistics.loss_percent.toFixed(1)}% loss)\n`;
+            if (data.statistics.received > 0) {
+              output += `RTT min/avg/max: ${data.statistics.min_ms.toFixed(
+                2
+              )}/${data.statistics.avg_ms.toFixed(
+                2
+              )}/${data.statistics.max_ms.toFixed(2)} ms`;
+            }
+
+            displayNetworkResult("pingResults", output);
+            addDebugLine(
+              "success",
+              `Ping completed: ${data.statistics.received}/${data.statistics.sent} replies`
+            );
+          }
         } catch (error) {
+          displayNetworkResult(
+            "pingResults",
+            `Network error: ${error.message}`,
+            true
+          );
           addDebugLine("error", `Ping failed: ${error.message}`);
+        } finally {
+          btnPing.disabled = false;
+          btnPing.innerHTML = '<i class="bi bi-play-fill"></i> Start Ping';
         }
       };
     }
 
-    if (btnResolve) {
-      btnResolve.onclick = async () => {
+    // DNS Lookup Tool
+    const btnDNSLookup = document.getElementById("btnDNSLookup");
+    if (btnDNSLookup) {
+      btnDNSLookup.onclick = async () => {
+        const query = document.getElementById("dnsQuery").value;
+        const recordType = document.getElementById("dnsType").value;
+
+        if (!query) {
+          displayNetworkResult(
+            "dnsResults",
+            "Please enter a domain or IP address",
+            true
+          );
+          return;
+        }
+
+        const resultsEl = document.getElementById("dnsResults");
+        resultsEl.innerHTML = `<div style="color: #1F9987;">Looking up ${recordType} records for ${query}...</div>`;
+
+        btnDNSLookup.disabled = true;
+        btnDNSLookup.innerHTML =
+          '<i class="bi bi-hourglass-split"></i> Looking up...';
+
         try {
-          const r = await fetch("/api/debug/resolve");
-          show(outQuick, await r.json());
-          addDebugLine("success", "Resolve command executed");
+          const response = await fetch("/api/debug/tools/dnslookup", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ query, record_type: recordType }),
+          });
+
+          const data = await response.json();
+
+          if (data.error) {
+            displayNetworkResult("dnsResults", data.error, true);
+            addDebugLine("error", `DNS lookup failed: ${data.error}`);
+          } else {
+            let output = `DNS Lookup: ${data.query} (${data.type})\n\n`;
+
+            if (data.records && data.records.length > 0) {
+              output += `Records found:\n`;
+              data.records.forEach((record, i) => {
+                output += `  ${i + 1}. ${record}\n`;
+              });
+              output += `\nQuery time: ${data.time_ms.toFixed(2)} ms`;
+            } else {
+              output += `No ${recordType} records found`;
+            }
+
+            displayNetworkResult("dnsResults", output);
+            addDebugLine(
+              "success",
+              `DNS lookup completed: ${data.records.length} record(s) found`
+            );
+          }
         } catch (error) {
-          addDebugLine("error", `Resolve failed: ${error.message}`);
+          displayNetworkResult(
+            "dnsResults",
+            `Network error: ${error.message}`,
+            true
+          );
+          addDebugLine("error", `DNS lookup failed: ${error.message}`);
+        } finally {
+          btnDNSLookup.disabled = false;
+          btnDNSLookup.innerHTML = '<i class="bi bi-search"></i> Lookup';
         }
       };
     }
 
-    if (btnNetcheck) {
-      btnNetcheck.onclick = async () => {
+    // Port Scanner Tool
+    const btnPortScan = document.getElementById("btnPortScan");
+    if (btnPortScan) {
+      btnPortScan.onclick = async () => {
+        const host = document.getElementById("scanHost").value || "localhost";
+        const ports = document.getElementById("scanPorts").value;
+
+        if (!ports) {
+          displayNetworkResult(
+            "scanResults",
+            "Please enter ports or port range",
+            true
+          );
+          return;
+        }
+
+        const resultsEl = document.getElementById("scanResults");
+        resultsEl.innerHTML = `<div style="color: #FFC40C;">Scanning ports on ${host}...</div>`;
+
+        btnPortScan.disabled = true;
+        btnPortScan.innerHTML =
+          '<i class="bi bi-hourglass-split"></i> Scanning...';
+
         try {
-          const r = await fetch("/api/debug/netcheck");
-          show(outQuick, await r.json());
-          addDebugLine("success", "Network check executed");
+          const response = await fetch("/api/debug/tools/portscan", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ host, ports, timeout: 1.0 }),
+          });
+
+          const data = await response.json();
+
+          if (data.error) {
+            displayNetworkResult("scanResults", data.error, true);
+            addDebugLine("error", `Port scan failed: ${data.error}`);
+          } else {
+            let output = `Port Scan: ${data.host}\n\n`;
+
+            if (data.results && data.results.length > 0) {
+              data.results.forEach((r) => {
+                const status = r.status === "open" ? "✓ OPEN" : "✗ CLOSED";
+                const color = r.status === "open" ? "#1F9987" : "#666";
+                output += `Port ${r.port}: ${status}`;
+                if (r.service) output += ` (${r.service})`;
+                if (r.banner) output += ` - ${r.banner}`;
+                output += `\n`;
+              });
+
+              output += `\n--- Summary ---\n`;
+              output += `Total: ${data.summary.total}, Open: ${data.summary.open}, Closed: ${data.summary.closed}`;
+            } else {
+              output += `No results`;
+            }
+
+            displayNetworkResult("scanResults", output);
+            addDebugLine(
+              "success",
+              `Port scan completed: ${data.summary.open} open port(s)`
+            );
+          }
         } catch (error) {
-          addDebugLine("error", `Network check failed: ${error.message}`);
+          displayNetworkResult(
+            "scanResults",
+            `Network error: ${error.message}`,
+            true
+          );
+          addDebugLine("error", `Port scan failed: ${error.message}`);
+        } finally {
+          btnPortScan.disabled = false;
+          btnPortScan.innerHTML = '<i class="bi bi-play-fill"></i> Start Scan';
         }
       };
     }
 
+    // HTTP Tester Tool
+    const btnHTTPTest = document.getElementById("btnHTTPTest");
+    if (btnHTTPTest) {
+      btnHTTPTest.onclick = async () => {
+        const method = document.getElementById("httpMethod").value;
+        const url = document.getElementById("httpUrl").value;
+
+        if (!url) {
+          displayNetworkResult("httpResults", "Please enter a URL", true);
+          return;
+        }
+
+        const resultsEl = document.getElementById("httpResults");
+        resultsEl.innerHTML = `<div style="color: #DD1C1A;">Sending ${method} request to ${url}...</div>`;
+
+        btnHTTPTest.disabled = true;
+        btnHTTPTest.innerHTML =
+          '<i class="bi bi-hourglass-split"></i> Sending...';
+
+        try {
+          const response = await fetch("/api/debug/tools/http-test", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ method, url, headers: {}, body: null }),
+          });
+
+          const data = await response.json();
+
+          if (data.error) {
+            displayNetworkResult("httpResults", data.error, true);
+            addDebugLine("error", `HTTP test failed: ${data.error}`);
+          } else {
+            let output = `${method} ${url}\n\n`;
+            output += `Status: ${data.status_code}\n`;
+            output += `Time: ${data.time_ms.toFixed(2)} ms\n`;
+            output += `Size: ${data.size_bytes} bytes\n\n`;
+
+            output += `--- Headers ---\n`;
+            for (const [key, value] of Object.entries(data.headers || {})) {
+              output += `${key}: ${value}\n`;
+            }
+
+            output += `\n--- Body ---\n`;
+            try {
+              const bodyObj = JSON.parse(data.body);
+              output += JSON.stringify(bodyObj, null, 2);
+            } catch {
+              output += data.body;
+            }
+
+            displayNetworkResult("httpResults", output);
+            addDebugLine(
+              "success",
+              `HTTP ${method} completed: ${data.status_code}`
+            );
+          }
+        } catch (error) {
+          displayNetworkResult(
+            "httpResults",
+            `Network error: ${error.message}`,
+            true
+          );
+          addDebugLine("error", `HTTP test failed: ${error.message}`);
+        } finally {
+          btnHTTPTest.disabled = false;
+          btnHTTPTest.innerHTML = '<i class="bi bi-send"></i> Send Request';
+        }
+      };
+    }
+
+    // Traceroute Tool
+    const btnTraceroute = document.getElementById("btnTraceroute");
+    if (btnTraceroute) {
+      btnTraceroute.onclick = async () => {
+        const host = document.getElementById("traceHost").value || "8.8.8.8";
+        const maxHops =
+          parseInt(document.getElementById("traceMaxHops").value) || 15;
+
+        const resultsEl = document.getElementById("traceResults");
+        resultsEl.innerHTML = `<div style="color: #9C27B0;">Tracing route to ${host}...</div>`;
+
+        btnTraceroute.disabled = true;
+        btnTraceroute.innerHTML =
+          '<i class="bi bi-hourglass-split"></i> Tracing...';
+
+        try {
+          const response = await fetch("/api/debug/tools/traceroute", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ host, max_hops: maxHops, timeout: 2.0 }),
+          });
+
+          const data = await response.json();
+
+          if (data.error) {
+            displayNetworkResult("traceResults", data.error, true);
+            addDebugLine("error", `Traceroute failed: ${data.error}`);
+          } else {
+            let output = `Traceroute to ${data.host} (max ${maxHops} hops)\n\n`;
+
+            if (data.hops && data.hops.length > 0) {
+              data.hops.forEach((hop) => {
+                output += `${hop.hop}. `;
+                if (hop.ip) {
+                  output += `${hop.ip}`;
+                  if (hop.hostname && hop.hostname !== hop.ip) {
+                    output += ` (${hop.hostname})`;
+                  }
+                  output += ` - ${hop.avg_ms.toFixed(2)} ms`;
+                } else {
+                  output += `* * * (timeout)`;
+                }
+                output += `\n`;
+              });
+            } else {
+              output += `No route information available`;
+            }
+
+            displayNetworkResult("traceResults", output);
+            addDebugLine(
+              "success",
+              `Traceroute completed: ${data.hops.length} hop(s)`
+            );
+          }
+        } catch (error) {
+          displayNetworkResult(
+            "traceResults",
+            `Network error: ${error.message}`,
+            true
+          );
+          addDebugLine("error", `Traceroute failed: ${error.message}`);
+        } finally {
+          btnTraceroute.disabled = false;
+          btnTraceroute.innerHTML =
+            '<i class="bi bi-play-fill"></i> Start Traceroute';
+        }
+      };
+    }
+
+    // Network Probe (Advanced) - Keep existing functionality
+    const btnProbe = document.getElementById("btnProbe");
     if (btnProbe) {
       btnProbe.onclick = async () => {
         try {
@@ -1354,13 +2992,345 @@ DEBUG-PROBE</textarea
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(body),
           });
-          show(outProbe, await r.json());
+          show(document.getElementById("outProbe"), await r.json());
           addDebugLine("success", "Network probe sent");
         } catch (error) {
+          displayNetworkResult(
+            "outProbe",
+            `Probe failed: ${error.message}`,
+            true
+          );
           addDebugLine("error", `Network probe failed: ${error.message}`);
         }
       };
     }
+  }
+
+  // ===== Monitoring Functions =====
+  let monitoringAutoRefreshInterval = null;
+  let currentProcessFilter = "all"; // 'all' or 'app'
+
+  // Show loading state for monitoring data
+  function showMonitoringLoading() {
+    document.getElementById("cpuPercent").textContent = "Loading...";
+    document.getElementById("cpuCores").textContent = "Loading...";
+    document.getElementById("memoryPercent").textContent = "Loading...";
+    document.getElementById("memoryDetails").textContent = "Loading...";
+    document.getElementById("diskPercent").textContent = "Loading...";
+    document.getElementById("diskDetails").textContent = "Loading...";
+    document.getElementById("networkSent").textContent = "Loading...";
+    document.getElementById("networkSentDetail").textContent = "Loading...";
+    document.getElementById("networkRecvDetail").textContent = "Loading...";
+    document.getElementById("processTotal").textContent = "Loading...";
+    document.getElementById("processDetails").textContent = "Loading...";
+    document.getElementById("healthStatus").textContent = "Loading...";
+    document.getElementById("healthDetails").textContent = "Loading...";
+  }
+
+  // Show error state for monitoring data
+  function showMonitoringError() {
+    document.getElementById("cpuPercent").textContent = "Error";
+    document.getElementById("cpuCores").textContent = "Error";
+    document.getElementById("memoryPercent").textContent = "Error";
+    document.getElementById("memoryDetails").textContent = "Error";
+    document.getElementById("diskPercent").textContent = "Error";
+    document.getElementById("diskDetails").textContent = "Error";
+    document.getElementById("networkSent").textContent = "Error";
+    document.getElementById("networkSentDetail").textContent = "Error";
+    document.getElementById("networkRecvDetail").textContent = "Error";
+    document.getElementById("processTotal").textContent = "Error";
+    document.getElementById("processDetails").textContent = "Error";
+    document.getElementById("healthStatus").textContent = "Error";
+    document.getElementById("healthDetails").textContent = "Error";
+  }
+
+  // Format bytes to human readable
+  function formatBytes(bytes) {
+    if (bytes === 0) return "0 B";
+    const k = 1024;
+    const sizes = ["B", "KB", "MB", "GB", "TB"];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + " " + sizes[i];
+  }
+
+  // Load system metrics
+  async function loadSystemMetrics() {
+    try {
+      const response = await fetch("/api/debug/monitoring/system-metrics");
+      const data = await response.json();
+
+      if (data.error) {
+        console.error("Failed to load system metrics:", data.error);
+        return;
+      }
+
+      // Update CPU
+      document.getElementById("cpuPercent").textContent =
+        data.cpu.percent.toFixed(1) + "%";
+      document.getElementById("cpuCores").textContent =
+        data.cpu.count + " cores";
+      document.getElementById("cpuBar").style.width = data.cpu.percent + "%";
+
+      // Update Memory
+      const memUsedGB = (data.memory.used / 1024 ** 3).toFixed(1);
+      const memTotalGB = (data.memory.total / 1024 ** 3).toFixed(1);
+      document.getElementById("memoryPercent").textContent =
+        data.memory.percent.toFixed(1) + "%";
+      document.getElementById("memoryDetails").textContent =
+        memUsedGB + " / " + memTotalGB + " GB";
+      document.getElementById("memoryBar").style.width =
+        data.memory.percent + "%";
+
+      // Update Disk
+      const diskUsedGB = (data.disk.used / 1024 ** 3).toFixed(1);
+      const diskTotalGB = (data.disk.total / 1024 ** 3).toFixed(1);
+      document.getElementById("diskPercent").textContent =
+        data.disk.percent.toFixed(1) + "%";
+      document.getElementById("diskDetails").textContent =
+        diskUsedGB + " / " + diskTotalGB + " GB";
+      document.getElementById("diskBar").style.width = data.disk.percent + "%";
+
+      // Update Network
+      document.getElementById("networkSent").textContent = formatBytes(
+        data.network.bytes_sent
+      );
+      document.getElementById("networkSentDetail").textContent = formatBytes(
+        data.network.bytes_sent
+      );
+      document.getElementById("networkRecvDetail").textContent = formatBytes(
+        data.network.bytes_recv
+      );
+
+      // Update Processes
+      document.getElementById("processTotal").textContent =
+        data.processes.total;
+      document.getElementById(
+        "processDetails"
+      ).textContent = `Running: ${data.processes.running} | Sleeping: ${data.processes.sleeping}`;
+    } catch (error) {
+      console.error("Error loading system metrics:", error);
+    }
+  }
+
+  // Load health checks
+  async function loadHealthChecks() {
+    try {
+      const response = await fetch("/api/debug/monitoring/health-checks");
+      const data = await response.json();
+
+      if (data.error) {
+        console.error("Failed to load health checks:", data.error);
+        return;
+      }
+
+      const healthyCount = data.checks.filter(
+        (c) => c.status === "healthy"
+      ).length;
+      const totalChecks = data.checks.length;
+
+      // Update health status card
+      document.getElementById(
+        "healthStatus"
+      ).textContent = `${healthyCount}/${totalChecks} Healthy`;
+      document.getElementById("healthDetails").textContent =
+        data.checks
+          .filter((c) => c.status !== "healthy")
+          .map((c) => c.name + ": " + c.status)
+          .join(", ") || "All systems operational";
+
+      // Update health checks list
+      const healthChecksList = document.getElementById("healthChecksList");
+      healthChecksList.innerHTML = data.checks
+        .map((check) => {
+          const isHealthy = check.status === "healthy";
+          const icon = isHealthy ? "check-circle-fill" : "x-circle-fill";
+          const color = isHealthy ? "#1F9987" : "#DD1C1A";
+
+          return `
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.75rem; background: rgba(0,0,0,0.3); border-radius: 6px; border-left: 3px solid ${color};">
+            <div style="display: flex; align-items: center; gap: 0.75rem;">
+              <i class="bi bi-${icon}" style="color: ${color}; font-size: 1.25rem;"></i>
+              <div>
+                <div style="color: rgba(255, 255, 255, 0.95); font-weight: 500;">${
+                  check.name
+                }</div>
+                <div style="color: rgba(255, 255, 255, 0.6); font-size: 0.875rem;">${
+                  check.message
+                }</div>
+              </div>
+            </div>
+            <div style="text-align: right;">
+              <div style="color: ${color}; font-weight: 600; text-transform: uppercase; font-size: 0.75rem;">${
+            check.status
+          }</div>
+              ${
+                check.response_time_ms
+                  ? `<div style="color: rgba(255, 255, 255, 0.5); font-size: 0.75rem;">${check.response_time_ms.toFixed(
+                      0
+                    )}ms</div>`
+                  : ""
+              }
+            </div>
+          </div>
+        `;
+        })
+        .join("");
+    } catch (error) {
+      console.error("Error loading health checks:", error);
+    }
+  }
+
+  // Load process list
+  async function loadProcessList() {
+    try {
+      const sortBy = document.getElementById("processSortBy").value;
+      const filterText = document.getElementById("processFilter").value;
+
+      let url = `/api/debug/monitoring/processes?sort_by=${sortBy}&limit=50`;
+      if (currentProcessFilter === "app") {
+        // Filter for app-specific processes
+        url += "&filter=python,uvicorn,mediamtx,ffmpeg,ffprobe,node";
+      }
+      if (filterText) {
+        url += `&filter=${encodeURIComponent(filterText)}`;
+      }
+
+      const response = await fetch(url);
+      const data = await response.json();
+
+      if (data.error) {
+        console.error("Failed to load processes:", data.error);
+        return;
+      }
+
+      const tbody = document.getElementById("processTableBody");
+
+      if (data.processes.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" style="padding: 2rem; text-align: center; color: var(--text-secondary); background: transparent;">
+              No processes found
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = data.processes
+        .map(
+          (proc) => `
+        <tr style="border-bottom: 1px solid var(--border-color); background: transparent;">
+          <td style="padding: 0.5rem 0.75rem; color: var(--text-secondary); background: transparent;">${
+            proc.pid
+          }</td>
+          <td style="padding: 0.5rem 0.75rem; color: var(--text-primary); font-family: monospace; background: transparent;">${
+            proc.name
+          }</td>
+          <td style="padding: 0.5rem 0.75rem; color: var(--text-secondary); background: transparent;">${
+            proc.username || "N/A"
+          }</td>
+          <td style="padding: 0.5rem 0.75rem; background: transparent;">
+            <span style="padding: 0.125rem 0.5rem; background: ${
+              proc.status === "running"
+                ? "rgba(31, 153, 135, 0.2)"
+                : "rgba(107, 114, 128, 0.2)"
+            }; color: ${
+            proc.status === "running" ? "#1F9987" : "#6b7280"
+          }; border-radius: 4px; font-size: 0.75rem; text-transform: uppercase;">
+              ${proc.status}
+            </span>
+          </td>
+          <td style="padding: 0.5rem 0.75rem; color: var(--text-primary); font-weight: 600; background: transparent;">${proc.cpu_percent.toFixed(
+            1
+          )}%</td>
+          <td style="padding: 0.5rem 0.75rem; color: var(--text-primary); font-weight: 600; background: transparent;">${proc.memory_percent.toFixed(
+            1
+          )}%</td>
+        </tr>
+      `
+        )
+        .join("");
+    } catch (error) {
+      console.error("Error loading processes:", error);
+    }
+  }
+
+  // Refresh all monitoring data
+  async function refreshMonitoring() {
+    const btn = document.getElementById("btnRefreshMonitoring");
+    const originalHtml = btn.innerHTML;
+
+    btn.disabled = true;
+    btn.innerHTML = '<i class="bi bi-hourglass-split"></i> Refreshing...';
+
+    try {
+      await Promise.all([
+        loadSystemMetrics(),
+        loadHealthChecks(),
+        loadProcessList(),
+      ]);
+      addDebugLine("success", "Monitoring data refreshed");
+    } catch (error) {
+      addDebugLine("error", `Failed to refresh monitoring: ${error.message}`);
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = originalHtml;
+    }
+  }
+
+  // Toggle auto-refresh
+  function toggleAutoRefresh() {
+    const btn = document.getElementById("btnAutoRefresh");
+
+    if (monitoringAutoRefreshInterval) {
+      // Stop auto-refresh
+      clearInterval(monitoringAutoRefreshInterval);
+      monitoringAutoRefreshInterval = null;
+      btn.innerHTML = '<i class="bi bi-play-fill"></i> Auto-Refresh';
+      btn.style.background = "rgba(255, 255, 255, 0.1)";
+      btn.style.border = "1px solid rgba(255, 255, 255, 0.2)";
+      addDebugLine("info", "Auto-refresh stopped");
+    } else {
+      // Start auto-refresh
+      monitoringAutoRefreshInterval = setInterval(() => {
+        refreshMonitoring();
+      }, 5000); // Refresh every 5 seconds
+
+      btn.innerHTML = '<i class="bi bi-stop-fill"></i> Stop Auto-Refresh';
+      btn.style.background =
+        "linear-gradient(135deg, #DD1C1A 0%, #E57373 100%)";
+      btn.style.border = "none";
+      addDebugLine("info", "Auto-refresh started (5s interval)");
+
+      // Do an immediate refresh
+      refreshMonitoring();
+    }
+  }
+
+  // Set process filter (All/App)
+  function setProcessFilter(filter) {
+    currentProcessFilter = filter;
+
+    const btnAll = document.getElementById("btnFilterAll");
+    const btnApp = document.getElementById("btnFilterApp");
+
+    if (filter === "all") {
+      btnAll.style.background =
+        "linear-gradient(135deg, #0067AB 0%, #00aeef 100%)";
+      btnAll.style.border = "none";
+      btnApp.style.background = "rgba(255, 255, 255, 0.1)";
+      btnApp.style.border = "1px solid rgba(255, 255, 255, 0.2)";
+      addDebugLine("info", "Showing all processes");
+    } else {
+      btnApp.style.background =
+        "linear-gradient(135deg, #0067AB 0%, #00aeef 100%)";
+      btnApp.style.border = "none";
+      btnAll.style.background = "rgba(255, 255, 255, 0.1)";
+      btnAll.style.border = "1px solid rgba(255, 255, 255, 0.2)";
+      addDebugLine("info", "Showing app processes only");
+    }
+
+    loadProcessList();
   }
 
   // Initialize

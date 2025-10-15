@@ -15,6 +15,7 @@ from jose import jwt, JWTError
 
 from app.utils.database import get_db
 from app.models.auth import User, Profile, UserProfile
+from app.utils.settings import settings
 
 router = APIRouter(prefix="/api/auth", tags=["authentication"])
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
@@ -74,6 +75,93 @@ def decode_token(token: str) -> Optional[dict]:
         return None
 
 
+@router.get("/dev-mode-status")
+async def dev_mode_status():
+    """Check if development mode is enabled"""
+    return {"dev_mode": settings.dev_mode}
+
+
+@router.post("/dev-login", response_model=LoginResponse)
+async def dev_login(
+    response: Response,
+    db: AsyncSession = Depends(get_db)
+):
+    """
+    Development mode auto-login - bypasses authentication
+    Only works when DEV_MODE is enabled
+    """
+    if not settings.dev_mode:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Development mode is not enabled"
+        )
+    
+    # Find user by dev_user_email
+    result = await db.execute(
+        select(User).where(User.email == settings.dev_user_email)
+    )
+    user = result.scalar_one_or_none()
+    
+    if not user:
+        # Try to find first admin user as fallback
+        result = await db.execute(
+            select(User).where(User.is_admin == True).limit(1)
+        )
+        user = result.scalar_one_or_none()
+    
+    if not user:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Dev user not found: {settings.dev_user_email}"
+        )
+    
+    # Update last login
+    user.last_login = datetime.utcnow()
+    await db.commit()
+    
+    # Get user's primary profile
+    profile_result = await db.execute(
+        select(Profile)
+        .join(UserProfile, UserProfile.profile_id == Profile.id)
+        .where(UserProfile.user_id == user.id)
+        .where(UserProfile.is_primary == True)
+    )
+    profile = profile_result.scalar_one_or_none()
+    
+    # Create access token
+    token_data = {
+        "sub": str(user.id),
+        "username": user.username,
+        "is_admin": user.is_admin,
+        "dev_mode": True
+    }
+    access_token = create_access_token(token_data)
+    
+    # Set token in cookie
+    response.set_cookie(
+        key="access_token",
+        value=access_token,
+        httponly=True,
+        max_age=ACCESS_TOKEN_EXPIRE_MINUTES * 60,
+        samesite="lax"
+    )
+    
+    return LoginResponse(
+        success=True,
+        message=f"Dev mode auto-login as {user.username}",
+        user={
+            "id": user.id,
+            "username": user.username,
+            "email": user.email,
+            "full_name": user.full_name,
+            "profile_id": profile.id if profile else None,
+            "profile_name": profile.name if profile else None,
+            "is_admin": user.is_admin
+        },
+        token=access_token
+    )
+
+
 @router.post("/login", response_model=LoginResponse)
 async def login(
     response: Response,
@@ -110,8 +198,11 @@ async def login(
             detail="Account is inactive. Please contact an administrator."
         )
     
-    # Verify password
-    if not verify_password(password, user.password_hash):
+    # Verify password (skip in dev mode)
+    if settings.dev_mode:
+        # In dev mode, accept any password
+        pass
+    elif not verify_password(password, user.password_hash):
         # Increment failed login attempts
         user.failed_login_attempts += 1
         if user.failed_login_attempts >= 5:

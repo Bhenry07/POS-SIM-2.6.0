@@ -128,10 +128,15 @@ async function loadVerticals() {
 }
 
 async function updateVerticalStatuses() {
+  let totalActiveFeed = 0;
+  let totalActiveStreams = 0;
+  let totalTerminals = 0;
+
   try {
     // Update each vertical's status using per-vertical endpoints
     for (const vertical of currentVerticals) {
       const verticalType = vertical.vertical_type;
+      totalTerminals += vertical.total_terminals || 0;
 
       try {
         // Get per-vertical stream status
@@ -147,6 +152,32 @@ async function updateVerticalStatuses() {
         if (streamStatusResponse.ok) {
           const streamStatus = await streamStatusResponse.json();
           console.log(`Stream status for ${verticalType}:`, streamStatus);
+
+          // Update server status indicator in red box
+          const serverStatusElement = document.getElementById(
+            `server-status-${verticalType}`
+          );
+          if (serverStatusElement) {
+            const isOnline =
+              streamStatus.is_active || streamStatus.active_streams > 0;
+            if (isOnline) {
+              serverStatusElement.innerHTML = `
+                <i class="bi bi-circle-fill" style="font-size: 0.5rem; color: #1F9987;"></i>
+                <span style="font-size: 0.75rem; color: #1F9987; font-weight: 600;">Online</span>
+              `;
+            } else {
+              serverStatusElement.innerHTML = `
+                <i class="bi bi-circle-fill" style="font-size: 0.5rem; color: #DD1C1A;"></i>
+                <span style="font-size: 0.75rem; color: #DD1C1A; font-weight: 600;">Offline</span>
+              `;
+            }
+          }
+
+          // Count active feeds and streams for stats
+          if (streamStatus.is_active && streamStatus.active_streams > 0) {
+            totalActiveFeed++;
+          }
+          totalActiveStreams += streamStatus.active_streams || 0;
 
           // Update data feed status based on automation status
           const dataFeedElement = document.getElementById(
@@ -184,6 +215,17 @@ async function updateVerticalStatuses() {
             streamStatusResponse.status
           );
 
+          // Update server status as offline
+          const serverStatusElement = document.getElementById(
+            `server-status-${verticalType}`
+          );
+          if (serverStatusElement) {
+            serverStatusElement.innerHTML = `
+              <i class="bi bi-circle-fill" style="font-size: 0.5rem; color: #DD1C1A;"></i>
+              <span style="font-size: 0.75rem; color: #DD1C1A; font-weight: 600;">Offline</span>
+            `;
+          }
+
           // Fallback to stopped status if we can't get status
           const dataFeedElement = document.getElementById(
             `datafeed-status-${verticalType}`
@@ -206,11 +248,103 @@ async function updateVerticalStatuses() {
         }
       } catch (error) {
         console.error(`Error updating status for ${verticalType}:`, error);
+
+        // Update server status as offline on error
+        const serverStatusElement = document.getElementById(
+          `server-status-${verticalType}`
+        );
+        if (serverStatusElement) {
+          serverStatusElement.innerHTML = `
+            <i class="bi bi-circle-fill" style="font-size: 0.5rem; color: #DD1C1A;"></i>
+            <span style="font-size: 0.75rem; color: #DD1C1A; font-weight: 600;">Offline</span>
+          `;
+        }
       }
     }
+
+    // Update top stats with real-time data
+    updateStatsRealtime(
+      currentVerticals.length,
+      totalActiveFeed,
+      totalTerminals,
+      totalActiveStreams
+    );
   } catch (error) {
     console.error("Error updating vertical statuses:", error);
   }
+}
+
+// New function to update stats in real-time
+function updateStatsRealtime(
+  totalVerticals,
+  activeFeeds,
+  totalTerminals,
+  activeStreams
+) {
+  const statVerticals = document.getElementById("stat-total-verticals");
+  const statActiveFeeds = document.getElementById("stat-active-feeds");
+  const statTotalTerminals = document.getElementById("stat-total-terminals");
+  const statTotalStreams = document.getElementById("stat-total-streams");
+
+  if (statVerticals) {
+    animateValue(
+      statVerticals,
+      parseInt(statVerticals.textContent) || 0,
+      totalVerticals,
+      500
+    );
+  }
+
+  if (statActiveFeeds) {
+    animateValue(
+      statActiveFeeds,
+      parseInt(statActiveFeeds.textContent) || 0,
+      activeFeeds,
+      500
+    );
+  }
+
+  if (statTotalTerminals) {
+    animateValue(
+      statTotalTerminals,
+      parseInt(statTotalTerminals.textContent) || 0,
+      totalTerminals,
+      500
+    );
+  }
+
+  if (statTotalStreams) {
+    animateValue(
+      statTotalStreams,
+      parseInt(statTotalStreams.textContent) || 0,
+      activeStreams,
+      500
+    );
+  }
+}
+
+// Animate number changes
+function animateValue(element, start, end, duration) {
+  if (start === end) {
+    element.textContent = end;
+    return;
+  }
+
+  const range = end - start;
+  const increment = range / (duration / 16);
+  let current = start;
+
+  const timer = setInterval(() => {
+    current += increment;
+    if (
+      (increment > 0 && current >= end) ||
+      (increment < 0 && current <= end)
+    ) {
+      current = end;
+      clearInterval(timer);
+    }
+    element.textContent = Math.round(current);
+  }, 16);
 }
 
 function renderVerticals(verticals) {
@@ -251,6 +385,12 @@ function renderVerticals(verticals) {
             <span class="vertical-type-badge ${getTypeBadgeClass(
               vertical.vertical_type
             )}">${vertical.vertical_type.toUpperCase()}</span>
+            <span class="server-status-indicator" id="server-status-${
+              vertical.vertical_type
+            }">
+              <i class="bi bi-circle-fill" style="font-size: 0.5rem; color: #6c757d;"></i>
+              <span style="font-size: 0.75rem; color: rgba(255,255,255,0.6);">Checking...</span>
+            </span>
           </div>
           <div class="vertical-name">${vertical.chain_name}</div>
           <div class="vertical-meta">

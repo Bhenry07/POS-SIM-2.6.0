@@ -829,6 +829,71 @@
       if (urlParams.get("redirect") === "true") {
         showAlert("Please log in to access that page.", "warning");
       }
+
+      // Check for development mode and auto-login
+      async function checkDevModeAutoLogin() {
+        try {
+          const response = await fetch("/api/auth/dev-mode-status");
+          const data = await response.json();
+
+          if (data.dev_mode) {
+            // Show dev mode banner
+            const brandSubtitle = document.querySelector(".brand-subtitle");
+            if (brandSubtitle) {
+              const devBanner = document.createElement("div");
+              devBanner.style.cssText =
+                "background: linear-gradient(135deg, #FFC40C 0%, #FFD54F 100%); color: #1a2a3a; padding: 0.75rem 1rem; border-radius: 8px; margin-top: 1.5rem; font-weight: 600; font-size: 0.875rem; box-shadow: 0 4px 12px rgba(255, 196, 12, 0.3);";
+              devBanner.innerHTML =
+                '<i class="bi bi-exclamation-triangle-fill" style="margin-right: 0.5rem;"></i> DEV MODE - Auto-Login Active';
+              brandSubtitle.parentElement.appendChild(devBanner);
+            }
+
+            // Perform auto-login
+            const loginBtn = document.getElementById("login-btn");
+            const spinner = document.getElementById("loading-spinner");
+            const form = document.getElementById("login-form");
+
+            loginBtn.disabled = true;
+            spinner.classList.add("show");
+            form.style.display = "none";
+
+            showAlert(
+              "Development mode active - Performing auto-login...",
+              "warning"
+            );
+
+            const loginResponse = await fetch("/api/auth/dev-login", {
+              method: "POST",
+            });
+
+            const loginData = await loginResponse.json();
+
+            if (loginResponse.ok) {
+              showAlert(
+                `Auto-logged in as ${loginData.user.username}`,
+                "warning"
+              );
+              setTimeout(() => {
+                window.location.href = "/";
+              }, 1000);
+            } else {
+              showAlert(
+                `Dev mode enabled but auto-login failed: ${loginData.detail}`,
+                "danger"
+              );
+              loginBtn.disabled = false;
+              spinner.classList.remove("show");
+              form.style.display = "block";
+            }
+          }
+        } catch (error) {
+          console.error("Failed to check dev mode:", error);
+          // Silent fail - don't block normal login
+        }
+      }
+
+      // Run dev mode check on page load
+      document.addEventListener("DOMContentLoaded", checkDevModeAutoLogin);
     </script>
   </body>
 </html>

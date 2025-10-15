@@ -102,8 +102,44 @@
         color: #ffffff;
       }
     </style>
+      /* Dev Mode Banner Styles */
+      #devModeBanner {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        background: linear-gradient(135deg, #FFC40C 0%, #FFD54F 100%);
+        color: #1a2a3a;
+        padding: 0.5rem 1rem;
+        text-align: center;
+        font-weight: 600;
+        font-size: 0.875rem;
+        z-index: 9998;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+        display: none;
+      }
+
+      #devModeBanner.active {
+        display: block;
+      }
+
+      #devModeBanner i {
+        margin-right: 0.5rem;
+      }
+
+      body.dev-mode-active {
+        padding-top: 40px;
+      }
+    </style>
   </head>
   <body class="bg-body">
+    <!-- Development Mode Banner -->
+    <div id="devModeBanner">
+      <i class="bi bi-exclamation-triangle-fill"></i>
+      <strong>DEVELOPMENT MODE ACTIVE</strong> - Authentication bypassed for testing
+      <i class="bi bi-unlock-fill" style="margin-left: 0.5rem;"></i>
+    </div>
+
     <!-- Global Toast Notification -->
     <div id="globalToast">
       <span class="toast-icon"></span>
@@ -219,6 +255,25 @@
           window.confirmResolve = null;
         }
       }
+
+      // Check for development mode on page load
+      async function checkDevMode() {
+        try {
+          const response = await fetch('/api/auth/dev-mode-status');
+          const data = await response.json();
+          
+          if (data.dev_mode) {
+            const banner = document.getElementById('devModeBanner');
+            banner.classList.add('active');
+            document.body.classList.add('dev-mode-active');
+          }
+        } catch (error) {
+          console.error('Failed to check dev mode status:', error);
+        }
+      }
+
+      // Run dev mode check on page load
+      document.addEventListener('DOMContentLoaded', checkDevMode);
     </script>
 
     {% block scripts %}{% endblock %}

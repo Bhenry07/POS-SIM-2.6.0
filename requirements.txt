@@ -24,5 +24,9 @@ email-validator==2.2.0  # Required for EmailStr in Pydantic
 # Automation
 apscheduler==3.10.4
 
+# Network Tools
+aiohttp==3.10.5  # Async HTTP client for network tools
+psutil==5.9.8    # System monitoring (for future monitoring tab)
+
 # Packaging
 pyinstaller==6.1.0

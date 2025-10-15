@@ -112,6 +112,8 @@ async def send_random_transaction(terminals: List[str], min_items=1, max_items=5
         prod = random.choice(data)
         items.append({
             "sku": prod["sku"],
+            "name": prod["name"],
+            "price": prod["price"],
             "qty": random.randint(1, 3)
         })
     

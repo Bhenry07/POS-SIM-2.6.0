@@ -304,31 +304,68 @@ Weights: 400(normal), 500(medium), 600(semibold), 700(bold), 800(extrabold)
 - Expand system status metrics
 - Add real-time configuration monitoring
 
-**4.2 Issue #30: Network Tools Tab** ⏳ ([#30](https://github.com/Bhenry07/pos-sim-ui/issues/30) - 8-10 hours)
+**4.2 Issue #30: Network Tools Tab** ✅ ([#30](https://github.com/Bhenry07/pos-sim-ui/issues/30) - 8-10 hours) **COMPLETED October 15, 2025**
 
-- Ping utility
-- Traceroute
-- Port scanner
-- DNS lookup
-- HTTP/HTTPS tester
-- WebSocket connection tester
-- Bandwidth monitor
-- Packet capture viewer
-- Connection pool status
-- Active connections list
+- ✅ Ping utility (with statistics, success/failure indicators)
+- ✅ Traceroute (simplified implementation)
+- ✅ Port scanner (with service detection, preset buttons)
+- ✅ DNS lookup (A, AAAA records + note for other types)
+- ✅ HTTP/HTTPS tester (all methods, formatted response)
+- ✅ Network Probe (advanced TCP/UDP tool - existing, enhanced)
+- ⏸️ WebSocket connection tester (future enhancement)
+- ⏸️ Bandwidth monitor (future enhancement)
+- ⏸️ Packet capture viewer (future enhancement)
+- ⏸️ Connection pool status (future enhancement)
+- ⏸️ Active connections list (future enhancement)
 
-**4.3 Issue #31: Monitoring Tab** ⏳ ([#31](https://github.com/Bhenry07/pos-sim-ui/issues/31) - 8-10 hours)
+**Implementation Details:**
 
-- CPU usage graph (real-time)
-- Memory usage graph
-- Disk I/O monitoring
-- Network throughput graph
-- Active process list
-- Service health checks
-- Database connection pool stats
-- Cache hit/miss rates
-- API response time metrics
-- Error rate graphs
+- Created 5 new API endpoints: `/api/debug/tools/{ping,dnslookup,portscan,http-test,traceroute}`
+- Modern card-based UI with dark theme styling
+- Loading states, error handling, formatted output
+- Dependencies added: aiohttp, psutil
+- Docs: `ISSUE_30_NETWORK_TOOLS_COMPLETE.md`, `docs/NETWORK_TOOLS_UI_GUIDE.md`
+
+**4.3 Issue #31: Monitoring Tab** ✅ ([#31](https://github.com/Bhenry07/pos-sim-ui/issues/31) - 8-10 hours) **COMPLETED October 15, 2025**
+
+- ✅ System metrics cards (CPU, Memory, Disk, Network, Processes, System Health)
+- ✅ Real-time CPU usage display with progress bar
+- ✅ Memory usage display with progress bar
+- ✅ Disk usage display with progress bar
+- ✅ Network traffic monitoring (bytes sent/received)
+- ✅ Active process list with sorting and filtering (All/App processes)
+- ✅ Service health checks (FastAPI, Database, File System, Target Host)
+- ✅ Health check details with response times
+- ✅ Auto-refresh functionality (5-second intervals)
+- ✅ Manual refresh button
+- ✅ Auto-load on tab open
+- ✅ Loading indicators for all data
+- ✅ Error state handling with user-friendly messages
+- ✅ Top processes table with CPU/Memory sorting
+- ✅ Process details (PID, name, user, status, CPU%, memory%)
+- ✅ Responsive card layout with consistent sizing
+- ⏸️ CPU usage graph (real-time charting - future enhancement)
+- ⏸️ Memory usage graph (future enhancement)
+- ⏸️ Database connection pool stats (future enhancement)
+- ⏸️ Cache hit/miss rates (future enhancement)
+- ⏸️ API response time metrics (future enhancement)
+- ⏸️ Error rate graphs (future enhancement)
+
+**Implementation Details:**
+
+- Created 3 new API endpoints: `/api/debug/monitoring/{system-metrics,processes,health-checks}`
+- Modern card-based UI with March Horizon color scheme (blue, green, yellow, purple, red, dark)
+- Real-time polling with auto-refresh capability
+- Loading states: "Loading..." displayed during data fetch
+- Error states: "Error" displayed with console logging on failure
+- Performance optimized: Health checks ~40ms, timeout reduced to 1.0s
+- Auto-load: All monitoring data loads automatically when tab opens
+- Process filtering: Toggle between all system processes and app-specific processes
+- Process sorting: Sort by CPU, Memory, Name, or PID
+- Consistent card sizing: All 6 cards have min-height: 136px
+- Responsive grid layout: 3 cards per row on desktop, 2 on tablet, 1 on mobile
+- Dependencies: psutil==5.9.8 for system metrics, aiohttp==3.10.5 for health checks
+- Docs: `ISSUE_31_MONITORING_TAB_COMPLETE.md`
 
 **4.4 Issue #32: Transaction Audit Tab** ⏳ ([#32](https://github.com/Bhenry07/pos-sim-ui/issues/32) - 6-8 hours)
 
@@ -563,6 +600,7 @@ Weights: 400(normal), 500(medium), 600(semibold), 700(bold), 800(extrabold)
 **Implemented Dashboard Sections:**
 
 **✅ 7.1 Statistics Cards (Top Row)**
+
 - Total Verticals counter
 - Active Streams counter (real-time)
 - Running Transactions counter (real-time)
@@ -570,6 +608,7 @@ Weights: 400(normal), 500(medium), 600(semibold), 700(bold), 800(extrabold)
 - Animated value transitions
 
 **✅ 7.2 Global System Controls**
+
 - Start All RTSP streams button
 - Stop All RTSP streams button
 - Start All Transactions button
@@ -579,6 +618,7 @@ Weights: 400(normal), 500(medium), 600(semibold), 700(bold), 800(extrabold)
 - Loading spinners during operations
 
 **✅ 7.3 Vertical Cards Grid**
+
 - Individual card for each configured vertical
 - Real-time status indicators (Online/Offline/Checking)
 - Dynamic border colors (green=online, red=offline)
@@ -589,6 +629,7 @@ Weights: 400(normal), 500(medium), 600(semibold), 700(bold), 800(extrabold)
 - View Details button
 
 **✅ 7.4 Real-Time Updates**
+
 - Automatic polling every 5 seconds
 - Updates stats without page refresh
 - Updates vertical status indicators
@@ -596,6 +637,7 @@ Weights: 400(normal), 500(medium), 600(semibold), 700(bold), 800(extrabold)
 - Smooth animations for value changes
 
 **✅ 7.5 Toast Notification System**
+
 - Stacking toast notifications (vertical stack)
 - Color-coded by type (success/warning/danger/info)
 - Functional close buttons
@@ -603,6 +645,7 @@ Weights: 400(normal), 500(medium), 600(semibold), 700(bold), 800(extrabold)
 - Smart container management
 
 **✅ 7.6 User Profile Integration**
+
 - User profile dropdown in top bar
 - Displays logged-in user's name
 - Shows email in dropdown menu
@@ -611,6 +654,7 @@ Weights: 400(normal), 500(medium), 600(semibold), 700(bold), 800(extrabold)
 - Global implementation (appears on all pages)
 
 **Technical Implementation:**
+
 - ✅ FastAPI route: `/dashboard` (landing page)
 - ✅ JavaScript: 808 lines with 20+ functions
 - ✅ Real-time polling (5-second intervals)
@@ -622,12 +666,14 @@ Weights: 400(normal), 500(medium), 600(semibold), 700(bold), 800(extrabold)
 - ✅ Comprehensive error handling
 
 **Documentation:**
+
 - `DASHBOARD_IMPLEMENTATION_COMPLETE.md` - Complete feature documentation
 - `DASHBOARD_FEATURE_COMPLETE.md` - Initial proposal
 - `app/static/js/dashboard.js` - 808 lines, fully commented
 - `app/templates/pages/dashboard.html` - 421 lines
 
 **Future Enhancements (Not Implemented):**
+
 - WebSocket integration (currently using polling)
 - Detailed metrics graphs/charts
 - Filter/search functionality
@@ -909,28 +955,29 @@ body.dark-theme * {
 
 ### Sprint 2 (Week 3-4): Debug Console Full Build-Out
 
-- [ ] **Network Tools Tab** - Full Implementation
-  - [ ] Ping utility
-  - [ ] Traceroute tool
-  - [ ] Port scanner
-  - [ ] DNS lookup
-  - [ ] HTTP/HTTPS tester
-  - [ ] WebSocket connection tester
-  - [ ] Bandwidth monitor
-  - [ ] Packet capture viewer
-  - [ ] Connection pool status display
-  - [ ] Active connections list
-- [ ] **Monitoring Tab** - Full Implementation
-  - [ ] CPU usage graph (real-time)
-  - [ ] Memory usage graph
-  - [ ] Disk I/O monitoring
-  - [ ] Network throughput graph
-  - [ ] Active process list
-  - [ ] Service health checks
-  - [ ] Database connection pool stats
-  - [ ] Cache hit/miss rates
-  - [ ] API response time metrics
-  - [ ] Error rate graphs
+- [x] **Network Tools Tab** - Full Implementation ✅ **COMPLETED October 15, 2025**
+  - [x] Ping utility
+  - [x] Traceroute tool
+  - [x] Port scanner
+  - [x] DNS lookup
+  - [x] HTTP/HTTPS tester
+  - [ ] WebSocket connection tester (future enhancement)
+  - [ ] Bandwidth monitor (future enhancement)
+  - [ ] Packet capture viewer (future enhancement)
+  - [ ] Connection pool status display (future enhancement)
+  - [ ] Active connections list (future enhancement)
+- [x] **Monitoring Tab** - Full Implementation ✅ **COMPLETED October 15, 2025**
+  - [x] System metrics cards (CPU, Memory, Disk, Network)
+  - [x] Process monitoring with filtering
+  - [x] Service health checks with response times
+  - [x] Auto-refresh functionality
+  - [x] Loading and error indicators
+  - [ ] CPU usage graph (real-time charting - future enhancement)
+  - [ ] Memory usage graph (future enhancement)
+  - [ ] Database connection pool stats (future enhancement)
+  - [ ] Cache hit/miss rates (future enhancement)
+  - [ ] API response time metrics (future enhancement)
+  - [ ] Error rate graphs (future enhancement)
 - [ ] **Transaction Audit Tab** - Full Implementation
   - [ ] Transaction log viewer (filterable table)
   - [ ] Search by transaction ID, terminal, time range

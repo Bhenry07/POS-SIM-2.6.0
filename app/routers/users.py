@@ -3,16 +3,19 @@ User Management API Router
 CRUD operations for users, profiles, and permissions
 """
 
-from typing import List
-from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy import select, func, delete
+import re
+from typing import List, Optional
+from datetime import datetime
+from fastapi import APIRouter, Depends, HTTPException, status, Request
+from sqlalchemy import select, func, delete, desc
 from sqlalchemy.orm import selectinload
 from sqlalchemy.ext.asyncio import AsyncSession
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel, EmailStr, validator
 from passlib.context import CryptContext
 
 from app.utils.database import get_db
-from app.models.auth import User, Profile, Permission, UserPermission, UserProfile, ProfilePermission
+from app.models.auth import User, Profile, Permission, UserPermission, UserProfile, ProfilePermission, AuditLog
+from app.routers.auth import decode_token
 
 router = APIRouter(prefix="/api/users", tags=["users"])
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
@@ -72,8 +75,126 @@ class PermissionResponse(BaseModel):
         from_attributes = True
 
 
+# New schemas for user profile endpoints
+class UserProfileResponse(BaseModel):
+    """User profile information response"""
+    id: int
+    username: str
+    email: Optional[str]
+    full_name: Optional[str]
+    profile_id: Optional[int]
+    profile_name: Optional[str]
+    is_admin: bool
+    is_active: bool
+    is_locked: bool
+    created_at: datetime
+    last_login: Optional[datetime]
+    last_password_change: Optional[datetime]
+
+
+class UpdateProfileRequest(BaseModel):
+    """Request to update user profile"""
+    email: Optional[EmailStr] = None
+    full_name: Optional[str] = None
+    
+    @validator('full_name')
+    def validate_full_name(cls, v):
+        if v is not None and len(v.strip()) == 0:
+            raise ValueError('Full name cannot be empty')
+        return v.strip() if v else None
+
+
+class ChangePasswordRequest(BaseModel):
+    """Request to change user password"""
+    current_password: str
+    new_password: str
+    confirm_password: str
+    
+    @validator('confirm_password')
+    def passwords_match(cls, v, values):
+        if 'new_password' in values and v != values['new_password']:
+            raise ValueError('Passwords do not match')
+        return v
+
+
+class ActivityItem(BaseModel):
+    """Single activity log item"""
+    id: int
+    action: str
+    resource_type: Optional[str]
+    resource_id: Optional[str]
+    timestamp: datetime
+    status: str
+    ip_address: Optional[str]
+
+
+class ActivityResponse(BaseModel):
+    """User activity history response"""
+    activity: list[ActivityItem]
+
+
 def hash_password(password: str) -> str:
     return pwd_context.hash(password)
+
+
+def get_current_user_id(request: Request) -> int:
+    """
+    Extract and validate current user ID from JWT token
+    Raises HTTPException if not authenticated
+    """
+    token = request.cookies.get("access_token")
+    
+    if not token:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Not authenticated"
+        )
+    
+    payload = decode_token(token)
+    if not payload:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid or expired token"
+        )
+    
+    return int(payload.get("sub"))
+
+
+def validate_password_strength(password: str) -> tuple[bool, list[str]]:
+    """
+    Validate password meets strength requirements
+    Returns: (is_valid, list_of_errors)
+    
+    Requirements:
+    - At least 8 characters
+    - At least one uppercase letter
+    - At least one lowercase letter
+    - At least one number
+    - At least one special character
+    """
+    errors = []
+    
+    if len(password) < 8:
+        errors.append("Password must be at least 8 characters")
+    
+    if not re.search(r'[A-Z]', password):
+        errors.append("Password must contain at least one uppercase letter")
+    
+    if not re.search(r'[a-z]', password):
+        errors.append("Password must contain at least one lowercase letter")
+    
+    if not re.search(r'\d', password):
+        errors.append("Password must contain at least one number")
+    
+    if not re.search(r'[!@#$%^&*(),.?":{}|<>_\-+=\[\]\\;/`~]', password):
+        errors.append("Password must contain at least one special character")
+    
+    return (len(errors) == 0, errors)
+
+
+def verify_password(plain_password: str, hashed_password: str) -> bool:
+    """Verify a password against its hash"""
+    return pwd_context.verify(plain_password, hashed_password)
 
 
 @router.get("/", response_model=List[UserResponse])
@@ -318,3 +439,256 @@ async def list_permissions(db: AsyncSession = Depends(get_db)):
         )
         for perm in permissions
     ]
+
+
+# ============================================================================
+# User Profile Endpoints (for logged-in user to manage their own profile)
+# ============================================================================
+
+@router.get("/me/profile", response_model=UserProfileResponse)
+async def get_user_profile(
+    request: Request,
+    db: AsyncSession = Depends(get_db)
+):
+    """
+    Get current authenticated user's profile information
+    
+    Returns:
+        UserProfileResponse: Complete user profile data
+        
+    Raises:
+        401: If not authenticated or user not found
+    """
+    user_id = get_current_user_id(request)
+    
+    # Get user from database
+    result = await db.execute(select(User).where(User.id == user_id))
+    user = result.scalar_one_or_none()
+    
+    if not user:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="User not found"
+        )
+    
+    # Get user's primary profile
+    profile_result = await db.execute(
+        select(Profile)
+        .join(UserProfile, UserProfile.profile_id == Profile.id)
+        .where(UserProfile.user_id == user.id)
+        .where(UserProfile.is_primary == True)
+    )
+    profile = profile_result.scalar_one_or_none()
+    
+    return UserProfileResponse(
+        id=user.id,
+        username=user.username,
+        email=user.email,
+        full_name=user.full_name,
+        profile_id=profile.id if profile else None,
+        profile_name=profile.name if profile else None,
+        is_admin=user.is_admin,
+        is_active=user.is_active,
+        is_locked=user.is_locked,
+        created_at=user.created_at,
+        last_login=user.last_login,
+        last_password_change=user.last_password_change
+    )
+
+
+@router.put("/me/profile")
+async def update_user_profile(
+    request: Request,
+    profile_data: UpdateProfileRequest,
+    db: AsyncSession = Depends(get_db)
+):
+    """
+    Update current user's profile (email and full_name)
+    
+    Args:
+        profile_data: Updated profile information
+        
+    Returns:
+        JSON response with success status and updated user data
+        
+    Raises:
+        400: If email format is invalid
+        409: If email already exists
+        401: If not authenticated
+    """
+    user_id = get_current_user_id(request)
+    
+    # Get user from database
+    result = await db.execute(select(User).where(User.id == user_id))
+    user = result.scalar_one_or_none()
+    
+    if not user:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="User not found"
+        )
+    
+    # Check if email is being changed and if it already exists
+    if profile_data.email and profile_data.email != user.email:
+        email_check = await db.execute(
+            select(User).where(User.email == profile_data.email)
+        )
+        if email_check.scalar_one_or_none():
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="Email address already in use"
+            )
+        user.email = profile_data.email
+    
+    # Update full name if provided
+    if profile_data.full_name is not None:
+        user.full_name = profile_data.full_name
+    
+    # Update timestamp
+    user.updated_at = datetime.utcnow()
+    
+    # Commit changes
+    await db.commit()
+    await db.refresh(user)
+    
+    # Get profile for response
+    profile_result = await db.execute(
+        select(Profile)
+        .join(UserProfile, UserProfile.profile_id == Profile.id)
+        .where(UserProfile.user_id == user.id)
+        .where(UserProfile.is_primary == True)
+    )
+    profile = profile_result.scalar_one_or_none()
+    
+    return {
+        "success": True,
+        "message": "Profile updated successfully",
+        "user": {
+            "id": user.id,
+            "username": user.username,
+            "email": user.email,
+            "full_name": user.full_name,
+            "profile_id": profile.id if profile else None,
+            "profile_name": profile.name if profile else None,
+            "is_admin": user.is_admin
+        }
+    }
+
+
+@router.put("/me/password")
+async def change_password(
+    request: Request,
+    password_data: ChangePasswordRequest,
+    db: AsyncSession = Depends(get_db)
+):
+    """
+    Change current user's password
+    
+    Args:
+        password_data: Current password and new password
+        
+    Returns:
+        JSON response with success status
+        
+    Raises:
+        400: If passwords don't match or don't meet requirements
+        401: If current password is incorrect or not authenticated
+    """
+    user_id = get_current_user_id(request)
+    
+    # Get user from database
+    result = await db.execute(select(User).where(User.id == user_id))
+    user = result.scalar_one_or_none()
+    
+    if not user:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="User not found"
+        )
+    
+    # Verify current password
+    if not verify_password(password_data.current_password, user.password_hash):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Current password is incorrect"
+        )
+    
+    # Validate new password strength
+    is_valid, errors = validate_password_strength(password_data.new_password)
+    if not is_valid:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail={"message": "Password does not meet requirements", "errors": errors}
+        )
+    
+    # Check if new password is same as current
+    if verify_password(password_data.new_password, user.password_hash):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="New password must be different from current password"
+        )
+    
+    # Update password
+    user.password_hash = hash_password(password_data.new_password)
+    user.last_password_change = datetime.utcnow()
+    user.updated_at = datetime.utcnow()
+    
+    # Commit changes
+    await db.commit()
+    
+    return {
+        "success": True,
+        "message": "Password changed successfully"
+    }
+
+
+@router.get("/me/activity", response_model=ActivityResponse)
+async def get_user_activity(
+    request: Request,
+    limit: int = 10,
+    db: AsyncSession = Depends(get_db)
+):
+    """
+    Get current user's recent activity from audit logs
+    
+    Args:
+        limit: Maximum number of activities to return (default: 10, max: 50)
+        
+    Returns:
+        ActivityResponse: List of recent activity items
+        
+    Raises:
+        401: If not authenticated
+    """
+    user_id = get_current_user_id(request)
+    
+    # Validate limit
+    if limit < 1:
+        limit = 10
+    if limit > 50:
+        limit = 50
+    
+    # Query audit logs for this user
+    result = await db.execute(
+        select(AuditLog)
+        .where(AuditLog.user_id == user_id)
+        .order_by(desc(AuditLog.timestamp))
+        .limit(limit)
+    )
+    logs = result.scalars().all()
+    
+    # Format activity items
+    activity = [
+        ActivityItem(
+            id=log.id,
+            action=log.action,
+            resource_type=log.resource_type,
+            resource_id=log.resource_id,
+            timestamp=log.timestamp,
+            status=log.status,
+            ip_address=log.ip_address
+        )
+        for log in logs
+    ]
+    
+    return ActivityResponse(activity=activity)

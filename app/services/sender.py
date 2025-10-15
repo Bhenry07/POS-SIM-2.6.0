@@ -84,6 +84,32 @@ async def send_tcp_sections(host: str, port: int, sections: List[bytes]) -> Tupl
         log.error(f"TCP multi-send error to {host}:{port}: {e}", exc_info=True)
         return False, 0
 
+def _save_text_message(
+    txn: Dict[str, Any],
+    payload: bytes,
+    fmt: str,
+    host: str,
+    port: int,
+    proto: str,
+) -> None:
+    """Save text message to data/outgoing folder when debug flag is enabled."""
+    from ..utils.settings import settings
+    if not getattr(settings, "save_text_messages", False):
+        return
+    try:
+        OUTGOING_DIR = get_base_dir() / "data" / "outgoing"
+        OUTGOING_DIR.mkdir(parents=True, exist_ok=True)
+        ts_ms = int(time.time() * 1000)
+        base = f"{ts_ms}_{proto.upper()}_{host}_{port}_{(fmt or 'TEXT').upper()}"
+        try:
+            text_out = payload.decode("utf-8", errors="replace")
+        except Exception:
+            text_out = str(payload)
+        (OUTGOING_DIR / f"{base}.txt").write_text(text_out, encoding="utf-8")
+        log.debug(f"Saved text message to outgoing: {base}.txt")
+    except Exception as e:
+        log.warning(f"Save text message failed: {e}")
+
 def _audit_write(
     txn: Dict[str, Any],
     payload: bytes,
@@ -154,6 +180,7 @@ async def send_to_target(
                 b = section.encode("utf-8")
                 section_bytes_list.append(b)
                 _audit_write(txn, b, fmt, line_ts, host, port, proto)
+                _save_text_message(txn, b, fmt, host, port, proto)
 
             if (proto or "").upper() == "UDP":
                 total_sent = 0
@@ -192,6 +219,7 @@ async def send_to_target(
             for section in payload_sections:
                 section_bytes = section.encode("utf-8")
                 _audit_write(txn, section_bytes, fmt, line_ts, host, port, proto)
+                _save_text_message(txn, section_bytes, fmt, host, port, proto)
                 if (proto or "").upper() == "UDP":
                     ok, sent = await send_udp(host, port, section_bytes)
                 else:

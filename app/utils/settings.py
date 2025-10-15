@@ -28,6 +28,10 @@ class Settings(BaseSettings):
     # Diagnostics/Audit
     write_troubleshoot_json: bool = Field(False, description="If true, write TROUBLESHOOT.json audit files per transaction")
     audit_enabled: bool = True  # Controls transaction file storing
+    save_text_messages: bool = Field(False, description="If true, save transaction text messages to data/outgoing folder")
+    # Development Mode
+    dev_mode: bool = Field(False, description="Enable development mode - bypasses authentication for testing")
+    dev_user_email: str = Field("brandon.henry@example.com", description="Email of user to auto-login as in dev mode")
 
     class Config:
         env_file = ".env"

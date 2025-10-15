@@ -1,0 +1,287 @@
+/**
+ * Custom Scrollbar Styling - March Horizon Design System
+ * 
+ * Applies consistent scrollbar theming across the application
+ * with support for light and dark themes.
+ * 
+ * Features:
+ * - Thin, elegant scrollbar design (8px width)
+ * - March Horizon brand gradient (Masitee Blue → Cyan)
+ * - Smooth hover transitions (Cyan → Persian Green)
+ * - Dark theme support
+ * - Cross-browser compatibility (WebKit & Firefox)
+ * 
+ * Colors:
+ * - Masitee Blue: #0067AB (Primary)
+ * - Cyan: #00AEEF (Accent)
+ * - Persian Green: #1F9987 (Success/Hover)
+ * 
+ * Created: October 13, 2025
+ * Updated: October 13, 2025 - Corrected to use March Horizon brand colors
+ * Issue: #28 - Custom Scrollbar Styling
+ */
+
+/* ============================================
+   WebKit Browsers (Chrome, Safari, Edge)
+   ============================================ */
+
+/* Scrollbar track (the background) */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+/* Scrollbar track background - Light Mode */
+::-webkit-scrollbar-track {
+  background: transparent;
+  margin: 4px 0;
+}
+
+/* Scrollbar track background - Dark Mode */
+body.dark-theme ::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Scrollbar thumb (the draggable part) - Light Mode */
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(135deg, #0067ab 0%, #00aeef 100%);
+  border-radius: 100px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+  box-shadow: 0 2px 6px rgba(0, 103, 171, 0.3);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Scrollbar thumb hover - Light Mode */
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(135deg, #00aeef 0%, #1f9987 100%);
+  box-shadow: 0 4px 12px rgba(0, 174, 239, 0.5);
+  transform: scaleX(1.2);
+}
+
+/* Scrollbar thumb active - Light Mode */
+::-webkit-scrollbar-thumb:active {
+  background: linear-gradient(135deg, #1f9987 0%, #00aeef 100%);
+  box-shadow: 0 2px 8px rgba(31, 153, 135, 0.6);
+}
+
+/* Scrollbar thumb - Dark Mode (slightly brighter) */
+body.dark-theme ::-webkit-scrollbar-thumb {
+  background: linear-gradient(135deg, #0077c5 0%, #00bfff 100%);
+  box-shadow: 0 2px 6px rgba(0, 191, 255, 0.4);
+}
+
+/* Scrollbar thumb hover - Dark Mode */
+body.dark-theme ::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(135deg, #00bfff 0%, #2ecc71 100%);
+  box-shadow: 0 4px 12px rgba(0, 191, 255, 0.6);
+  transform: scaleX(1.2);
+}
+
+/* Scrollbar thumb active - Dark Mode */
+body.dark-theme ::-webkit-scrollbar-thumb:active {
+  background: linear-gradient(135deg, #2ecc71 0%, #00bfff 100%);
+  box-shadow: 0 2px 8px rgba(46, 204, 113, 0.6);
+}
+
+/* Scrollbar corner (where horizontal and vertical scrollbars meet) */
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+body.dark-theme ::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* ============================================
+   Firefox
+   ============================================ */
+
+/* Firefox scrollbar styling - Light Mode */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #0067ab transparent;
+}
+
+/* Firefox scrollbar styling - Dark Mode */
+body.dark-theme * {
+  scrollbar-color: #00aeef transparent;
+}
+
+/* ============================================
+   Smooth Scrolling Behavior
+   ============================================ */
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* Modern auto-hide scrollbar effect */
+::-webkit-scrollbar-thumb {
+  opacity: 0.6;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  opacity: 1;
+}
+
+/* Smooth fade-in on scroll */
+@supports (scrollbar-width: thin) {
+  * {
+    scrollbar-gutter: stable;
+  }
+}
+
+/* ============================================
+   Special Scrollbar Variants
+   ============================================ */
+
+/* Transparent scrollbar for overlays/modals */
+.scrollbar-transparent::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Masitee Blue variant for primary content */
+.scrollbar-primary::-webkit-scrollbar-thumb {
+  background: linear-gradient(135deg, #0067ab 0%, #00aeef 100%);
+}
+
+.scrollbar-primary::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(135deg, #00aeef 0%, #0067ab 100%);
+}
+
+/* Persian Green variant for success/active content */
+.scrollbar-success::-webkit-scrollbar-thumb {
+  background: linear-gradient(135deg, #1f9987 0%, #00aeef 100%);
+}
+
+.scrollbar-success::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(135deg, #00aeef 0%, #1f9987 100%);
+}
+
+/* Minimal scrollbar for code/terminal areas */
+.scrollbar-minimal::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.scrollbar-minimal::-webkit-scrollbar-thumb {
+  background: rgba(0, 103, 171, 0.4);
+  border-radius: 100px;
+  box-shadow: 0 1px 3px rgba(0, 103, 171, 0.1);
+  transition: all 0.2s ease;
+}
+
+.scrollbar-minimal::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 103, 171, 0.7);
+  box-shadow: 0 2px 6px rgba(0, 103, 171, 0.2);
+  transform: scaleX(1.1);
+}
+
+/* ============================================
+   Hide Scrollbar (but keep functionality)
+   ============================================ */
+
+.scrollbar-hidden {
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE and Edge */
+}
+
+.scrollbar-hidden::-webkit-scrollbar {
+  display: none; /* Chrome, Safari, Opera */
+}
+
+/* ============================================
+   Custom Scrollbar for Specific Components
+   ============================================ */
+
+/* Sidebar scrollbars - sleeker */
+.sidebar,
+.verticals-sidebar,
+.nav-sidebar {
+  scrollbar-width: thin;
+}
+
+.sidebar::-webkit-scrollbar,
+.verticals-sidebar::-webkit-scrollbar,
+.nav-sidebar::-webkit-scrollbar {
+  width: 8px;
+}
+
+.sidebar::-webkit-scrollbar-thumb,
+.verticals-sidebar::-webkit-scrollbar-thumb,
+.nav-sidebar::-webkit-scrollbar-thumb {
+  border-radius: 100px;
+  box-shadow: 0 1px 4px rgba(0, 103, 171, 0.2);
+}
+
+/* Modal scrollbars - modern thin */
+.modal-body::-webkit-scrollbar {
+  width: 8px;
+}
+
+.modal-body::-webkit-scrollbar-thumb {
+  border-radius: 100px;
+  box-shadow: 0 1px 4px rgba(0, 103, 171, 0.2);
+}
+
+/* Table scrollbars - horizontal modern */
+.table-responsive::-webkit-scrollbar {
+  height: 8px;
+}
+
+.table-responsive::-webkit-scrollbar-thumb {
+  border-radius: 100px;
+  box-shadow: 0 1px 4px rgba(0, 103, 171, 0.2);
+}
+
+/* Code/Terminal scrollbars - ultra minimal */
+.terminal-output::-webkit-scrollbar,
+pre::-webkit-scrollbar,
+code::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.terminal-output::-webkit-scrollbar-thumb,
+pre::-webkit-scrollbar-thumb,
+code::-webkit-scrollbar-thumb {
+  background: rgba(0, 103, 171, 0.5);
+  border-radius: 100px;
+  box-shadow: 0 1px 3px rgba(0, 103, 171, 0.15);
+}
+
+.terminal-output::-webkit-scrollbar-thumb:hover,
+pre::-webkit-scrollbar-thumb:hover,
+code::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 103, 171, 0.7);
+  box-shadow: 0 2px 6px rgba(0, 103, 171, 0.25);
+}
+
+/* ============================================
+   Accessibility: Respect user motion preferences
+   ============================================ */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    transition: none;
+  }
+}
+
+/* ============================================
+   Print Styles (hide scrollbars in print)
+   ============================================ */
+
+@media print {
+  ::-webkit-scrollbar {
+    display: none;
+  }
+
+  * {
+    scrollbar-width: none;
+  }
+}

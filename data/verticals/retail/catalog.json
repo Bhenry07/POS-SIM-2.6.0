@@ -4,7 +4,7 @@
   "items": [
     {
       "sku": "NIKE-001-9",
-      "name": "Nike Air Max 90 - Size 9",
+      "name": "Nike Air Max 90 (Size 9)",
       "price": 119.99,
       "category": "athletic_shoes",
       "description": "Classic Air Max comfort",
@@ -16,7 +16,7 @@
     },
     {
       "sku": "NIKE-001-10",
-      "name": "Nike Air Max 90 - Size 10",
+      "name": "Nike Air Max 90 (Size 10)",
       "price": 119.99,
       "category": "athletic_shoes",
       "description": "Classic Air Max comfort",
@@ -28,7 +28,7 @@
     },
     {
       "sku": "NIKE-001-11",
-      "name": "Nike Air Max 90 - Size 11",
+      "name": "Nike Air Max 90 (Size 11)",
       "price": 119.99,
       "category": "athletic_shoes",
       "description": "Classic Air Max comfort",
@@ -40,7 +40,7 @@
     },
     {
       "sku": "ADIDAS-002-9",
-      "name": "Adidas Ultraboost 22 - Size 9",
+      "name": "Adidas Ultraboost 22 (Size 9)",
       "price": 189.99,
       "category": "athletic_shoes",
       "description": "Ultimate running comfort",
@@ -52,7 +52,7 @@
     },
     {
       "sku": "ADIDAS-002-10",
-      "name": "Adidas Ultraboost 22 - Size 10",
+      "name": "Adidas Ultraboost 22 (Size 10)",
       "price": 189.99,
       "category": "athletic_shoes",
       "description": "Ultimate running comfort",
@@ -64,10 +64,10 @@
     },
     {
       "sku": "CONVERSE-003-8",
-      "name": "Converse Chuck Taylor - Size 8",
+      "name": "Converse Chuck Taylor (Size 8)",
       "price": 59.99,
       "category": "casual_shoes",
-      "description": "Classic canvas high-top",
+      "description": "Classic canvas high top",
       "cost": 25.0,
       "returnable": true,
       "exchangeable": true,
@@ -76,10 +76,10 @@
     },
     {
       "sku": "CONVERSE-003-9",
-      "name": "Converse Chuck Taylor - Size 9",
+      "name": "Converse Chuck Taylor (Size 9)",
       "price": 59.99,
       "category": "casual_shoes",
-      "description": "Classic canvas high-top",
+      "description": "Classic canvas high top",
       "cost": 25.0,
       "returnable": true,
       "exchangeable": true,
@@ -88,10 +88,10 @@
     },
     {
       "sku": "NIKE-SHIRT-M",
-      "name": "Nike Dri-FIT Shirt - Medium",
+      "name": "Nike Dri FIT Shirt (Medium)",
       "price": 34.99,
       "category": "apparel",
-      "description": "Moisture-wicking athletic shirt",
+      "description": "Moisture wicking athletic shirt",
       "cost": 12.0,
       "returnable": true,
       "exchangeable": true,
@@ -100,10 +100,10 @@
     },
     {
       "sku": "NIKE-SHIRT-L",
-      "name": "Nike Dri-FIT Shirt - Large",
+      "name": "Nike Dri FIT Shirt (Large)",
       "price": 34.99,
       "category": "apparel",
-      "description": "Moisture-wicking athletic shirt",
+      "description": "Moisture wicking athletic shirt",
       "cost": 12.0,
       "returnable": true,
       "exchangeable": true,
@@ -124,7 +124,7 @@
     },
     {
       "sku": "FL-GIFTCARD-25",
-      "name": "FootLocker Gift Card - $25",
+      "name": "FootLocker Gift Card (25)",
       "price": 25.0,
       "category": "accessories",
       "description": "Store gift card",
@@ -136,7 +136,7 @@
     },
     {
       "sku": "FL-GIFTCARD-50",
-      "name": "FootLocker Gift Card - $50",
+      "name": "FootLocker Gift Card (50)",
       "price": 50.0,
       "category": "accessories",
       "description": "Store gift card",

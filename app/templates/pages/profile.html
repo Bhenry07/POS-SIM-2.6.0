@@ -1,0 +1,647 @@
+{% extends "layouts/sidebar_layout.html" %} {% block page_icon %}<i
+  class="bi bi-person-circle"
+></i
+>{% endblock %} {% block page_title %}User Profile{% endblock %} {% block
+page_styles %}
+<style>
+  /* Profile Header */
+  .profile-header {
+    background: linear-gradient(135deg, var(--masitee-blue), var(--cyan));
+    border-radius: 12px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+    color: white;
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+  }
+
+  .profile-avatar {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.5rem;
+  }
+
+  .profile-info h2 {
+    margin: 0;
+    font-size: 1.75rem;
+    font-weight: 600;
+  }
+
+  .profile-info .profile-role {
+    font-size: 0.95rem;
+    opacity: 0.9;
+    margin-top: 0.25rem;
+  }
+
+  .profile-status {
+    margin-left: auto;
+    padding: 0.5rem 1rem;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.2);
+    font-weight: 500;
+  }
+
+  .profile-status.active {
+    background: var(--persian-green);
+  }
+
+  .profile-status.locked {
+    background: var(--red-orange);
+  }
+
+  /* Section Cards */
+  .profile-section {
+    background: white;
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    border: 1px solid rgba(0, 0, 0, 0.05);
+  }
+
+  body.dark-theme .profile-section {
+    background: #2a2d35 !important;
+    border-color: rgba(255, 255, 255, 0.1) !important;
+  }
+
+  .profile-section h3 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin-bottom: 1.5rem;
+    color: var(--masitee-blue);
+  }
+
+  body.dark-theme .profile-section h3 {
+    color: var(--cyan);
+  }
+
+  /* Form Styling */
+  .form-group {
+    margin-bottom: 1.25rem;
+  }
+
+  .form-label {
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+    color: #374151;
+  }
+
+  body.dark-theme .form-label {
+    color: rgba(255, 255, 255, 0.9) !important;
+  }
+
+  .form-control {
+    border-radius: 8px;
+    border: 1px solid #d1d5db;
+    padding: 0.625rem 0.875rem;
+    transition: all 0.2s ease;
+  }
+
+  .form-control:focus {
+    border-color: var(--masitee-blue);
+    box-shadow: 0 0 0 3px rgba(0, 103, 171, 0.1);
+  }
+
+  body.dark-theme .form-control {
+    background: rgba(255, 255, 255, 0.05) !important;
+    border-color: rgba(255, 255, 255, 0.1) !important;
+    color: rgba(255, 255, 255, 0.9) !important;
+  }
+
+  body.dark-theme .form-control::placeholder {
+    color: rgba(255, 255, 255, 0.4) !important;
+    opacity: 1;
+  }
+
+  .form-control:read-only {
+    background: #f3f4f6;
+    cursor: not-allowed;
+  }
+
+  body.dark-theme .form-control:read-only {
+    background: rgba(255, 255, 255, 0.05);
+  }
+
+  .info-text {
+    font-size: 0.875rem;
+    color: #6b7280;
+  }
+
+  body.dark-theme .info-text {
+    color: rgba(255, 255, 255, 0.6) !important;
+  }
+
+  /* Password Strength Indicator */
+  .password-strength {
+    margin-top: 0.5rem;
+  }
+
+  .strength-bar {
+    height: 6px;
+    border-radius: 3px;
+    background: #e5e7eb;
+    overflow: hidden;
+    margin-bottom: 0.5rem;
+  }
+
+  .strength-bar-fill {
+    height: 100%;
+    transition: width 0.3s ease, background-color 0.3s ease;
+    width: 0%;
+  }
+
+  .strength-bar-fill.weak {
+    background: var(--red-orange);
+    width: 33%;
+  }
+
+  .strength-bar-fill.medium {
+    background: var(--amber);
+    width: 66%;
+  }
+
+  .strength-bar-fill.strong {
+    background: var(--persian-green);
+    width: 100%;
+  }
+
+  .strength-text {
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+
+  .strength-text.weak {
+    color: var(--red-orange);
+  }
+
+  .strength-text.medium {
+    color: var(--amber);
+  }
+
+  .strength-text.strong {
+    color: var(--persian-green);
+  }
+
+  .password-requirements {
+    font-size: 0.8125rem;
+    margin-top: 0.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .requirement {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    color: #6b7280;
+  }
+
+  body.dark-theme .requirement {
+    color: rgba(255, 255, 255, 0.6);
+  }
+
+  .requirement.met {
+    color: var(--persian-green);
+  }
+
+  body.dark-theme .requirement.met {
+    color: var(--persian-green);
+  }
+
+  .requirement i {
+    font-size: 0.875rem;
+  }
+
+  /* Password Toggle */
+  .password-input-wrapper {
+    position: relative;
+  }
+
+  .password-toggle {
+    position: absolute;
+    right: 0.75rem;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: #6b7280;
+    cursor: pointer;
+    padding: 0.25rem;
+    transition: color 0.2s ease;
+  }
+
+  .password-toggle:hover {
+    color: var(--masitee-blue);
+  }
+
+  body.dark-theme .password-toggle {
+    color: rgba(255, 255, 255, 0.6);
+  }
+
+  body.dark-theme .password-toggle:hover {
+    color: var(--cyan);
+  }
+
+  /* Activity List */
+  .activity-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .activity-item {
+    padding: 1rem;
+    border-left: 3px solid var(--masitee-blue);
+    background: #f9fafb;
+    border-radius: 8px;
+    margin-bottom: 0.75rem;
+    transition: all 0.2s ease;
+  }
+
+  .activity-item:hover {
+    background: #f3f4f6;
+    transform: translateX(2px);
+  }
+
+  body.dark-theme .activity-item {
+    background: rgba(255, 255, 255, 0.05);
+  }
+
+  body.dark-theme .activity-item:hover {
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  .activity-item.create {
+    border-left-color: var(--persian-green);
+  }
+
+  .activity-item.update {
+    border-left-color: var(--cyan);
+  }
+
+  .activity-item.delete {
+    border-left-color: var(--red-orange);
+  }
+
+  .activity-item.access {
+    border-left-color: var(--amber);
+  }
+
+  .activity-action {
+    font-weight: 500;
+    color: #111827;
+  }
+
+  body.dark-theme .activity-action {
+    color: rgba(255, 255, 255, 0.9);
+  }
+
+  .activity-details {
+    font-size: 0.875rem;
+    color: #6b7280;
+    margin-top: 0.25rem;
+  }
+
+  body.dark-theme .activity-details {
+    color: rgba(255, 255, 255, 0.6) !important;
+  }
+
+  .activity-time {
+    font-size: 0.8125rem;
+    color: #9ca3af;
+    margin-top: 0.25rem;
+  }
+
+  body.dark-theme .activity-time {
+    color: rgba(255, 255, 255, 0.5) !important;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: #9ca3af;
+  }
+
+  body.dark-theme .empty-state {
+    color: rgba(255, 255, 255, 0.5);
+  }
+
+  .empty-state i {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+    opacity: 0.5;
+  }
+
+  /* Button Styling */
+  .btn-group-actions {
+    display: flex;
+    gap: 0.75rem;
+    justify-content: flex-end;
+    margin-top: 1.5rem;
+  }
+
+  .btn-primary {
+    background: var(--masitee-blue);
+    border: none;
+    padding: 0.625rem 1.5rem;
+    border-radius: 8px;
+    font-weight: 500;
+    transition: all 0.2s ease;
+  }
+
+  .btn-primary:hover {
+    background: var(--cello-navy);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0, 103, 171, 0.3);
+  }
+
+  .btn-secondary {
+    background: #6b7280;
+    border: none;
+    color: white;
+    padding: 0.625rem 1.5rem;
+    border-radius: 8px;
+    font-weight: 500;
+    transition: all 0.2s ease;
+  }
+
+  .btn-secondary:hover {
+    background: #4b5563;
+  }
+
+  .btn-primary:disabled,
+  .btn-secondary:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .profile-header {
+      flex-direction: column;
+      text-align: center;
+    }
+
+    .profile-status {
+      margin-left: 0;
+      margin-top: 1rem;
+    }
+
+    .btn-group-actions {
+      flex-direction: column;
+    }
+
+    .btn-group-actions button {
+      width: 100%;
+    }
+  }
+</style>
+{% endblock %} {% block content %}
+<!-- Profile Header -->
+<div class="profile-header">
+  <div class="profile-avatar">
+    <i class="bi bi-person-circle"></i>
+  </div>
+  <div class="profile-info">
+    <h2 id="profileDisplayName">Loading...</h2>
+    <div class="profile-role" id="profileRole">Loading...</div>
+  </div>
+  <div class="profile-status active" id="profileStatus">
+    <i class="bi bi-check-circle-fill"></i> Active
+  </div>
+</div>
+
+<!-- Account Information -->
+<div class="profile-section">
+  <h3><i class="bi bi-person-badge"></i> Account Information</h3>
+
+  <div class="row">
+    <div class="col-md-6">
+      <div class="form-group">
+        <label class="form-label">Username</label>
+        <input
+          type="text"
+          class="form-control"
+          id="username"
+          readonly
+          placeholder="Loading..."
+        />
+        <small class="info-text">Username cannot be changed</small>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="form-group">
+        <label class="form-label">Email Address</label>
+        <input
+          type="email"
+          class="form-control"
+          id="email"
+          placeholder="Enter your email"
+        />
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-md-6">
+      <div class="form-group">
+        <label class="form-label">Full Name</label>
+        <input
+          type="text"
+          class="form-control"
+          id="fullName"
+          placeholder="Enter your full name"
+        />
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="form-group">
+        <label class="form-label">Profile / Role</label>
+        <input
+          type="text"
+          class="form-control"
+          id="profileName"
+          readonly
+          placeholder="Loading..."
+        />
+        <small class="info-text">Contact admin to change profile</small>
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-md-6">
+      <div class="form-group">
+        <label class="form-label">Account Created</label>
+        <input
+          type="text"
+          class="form-control"
+          id="createdAt"
+          readonly
+          placeholder="Loading..."
+        />
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="form-group">
+        <label class="form-label">Last Login</label>
+        <input
+          type="text"
+          class="form-control"
+          id="lastLogin"
+          readonly
+          placeholder="Loading..."
+        />
+      </div>
+    </div>
+  </div>
+
+  <div class="btn-group-actions">
+    <button type="button" class="btn btn-secondary" id="cancelProfileBtn">
+      Cancel
+    </button>
+    <button type="button" class="btn btn-primary" id="saveProfileBtn" disabled>
+      <i class="bi bi-save"></i> Save Changes
+    </button>
+  </div>
+</div>
+
+<!-- Change Password -->
+<div class="profile-section">
+  <h3><i class="bi bi-shield-lock"></i> Change Password</h3>
+
+  <div class="row">
+    <div class="col-md-12">
+      <div class="form-group">
+        <label class="form-label">Current Password</label>
+        <div class="password-input-wrapper">
+          <input
+            type="password"
+            class="form-control"
+            id="currentPassword"
+            placeholder="Enter current password"
+          />
+          <button
+            type="button"
+            class="password-toggle"
+            data-target="currentPassword"
+          >
+            <i class="bi bi-eye"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-md-6">
+      <div class="form-group">
+        <label class="form-label">New Password</label>
+        <div class="password-input-wrapper">
+          <input
+            type="password"
+            class="form-control"
+            id="newPassword"
+            placeholder="Enter new password"
+          />
+          <button
+            type="button"
+            class="password-toggle"
+            data-target="newPassword"
+          >
+            <i class="bi bi-eye"></i>
+          </button>
+        </div>
+        <div
+          class="password-strength"
+          id="passwordStrength"
+          style="display: none"
+        >
+          <div class="strength-bar">
+            <div class="strength-bar-fill" id="strengthBar"></div>
+          </div>
+          <div class="strength-text" id="strengthText">Weak</div>
+        </div>
+        <div class="password-requirements">
+          <div class="requirement" id="req-length">
+            <i class="bi bi-x-circle"></i>
+            <span>8+ characters</span>
+          </div>
+          <div class="requirement" id="req-uppercase">
+            <i class="bi bi-x-circle"></i>
+            <span>Uppercase</span>
+          </div>
+          <div class="requirement" id="req-lowercase">
+            <i class="bi bi-x-circle"></i>
+            <span>Lowercase</span>
+          </div>
+          <div class="requirement" id="req-number">
+            <i class="bi bi-x-circle"></i>
+            <span>Number</span>
+          </div>
+          <div class="requirement" id="req-special">
+            <i class="bi bi-x-circle"></i>
+            <span>Special char</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="form-group">
+        <label class="form-label">Confirm New Password</label>
+        <div class="password-input-wrapper">
+          <input
+            type="password"
+            class="form-control"
+            id="confirmPassword"
+            placeholder="Confirm new password"
+          />
+          <button
+            type="button"
+            class="password-toggle"
+            data-target="confirmPassword"
+          >
+            <i class="bi bi-eye"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="btn-group-actions">
+    <button type="button" class="btn btn-secondary" id="cancelPasswordBtn">
+      Cancel
+    </button>
+    <button
+      type="button"
+      class="btn btn-primary"
+      id="changePasswordBtn"
+      disabled
+    >
+      <i class="bi bi-shield-check"></i> Change Password
+    </button>
+  </div>
+</div>
+
+<!-- Recent Activity -->
+<div class="profile-section">
+  <h3><i class="bi bi-clock-history"></i> Recent Activity</h3>
+
+  <ul class="activity-list" id="activityList">
+    <li class="empty-state">
+      <i class="bi bi-hourglass-split"></i>
+      <p>Loading activity...</p>
+    </li>
+  </ul>
+</div>
+{% endblock %} {% block page_scripts %}
+<script src="/static/js/profile.js"></script>
+{% endblock %}

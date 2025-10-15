@@ -1,0 +1,184 @@
+1760503302.499 -------------- SALE ---------------\nStartTime: 2025-10-15T00:41:41.000\nStore: FNB001\nTerminal: FNB001_Teller1\nEmployeeName: Maria Gonzalez\nEmployeeId: T001\nId: 20\n
+1760503302.515 * Stop Payment Fee	 $30.00\n
+1760503302.531 * Stop Payment Fee	 $30.00\n
+1760503302.539 * Stop Payment Fee	 $30.00\n
+1760503302.546 * Credit Report Fee	 $15.00\n
+1760503302.554 * Savings Account Monthly Fee	 $5.00\n
+1760503302.560 * Savings Account Monthly Fee	 $5.00\n
+1760503302.567 * Stop Payment Fee	 $30.00\n
+1760503302.574 * Overdraft Fee	 $35.00\n
+1760503302.580 SubTotal: $180.00\n\nTax: $23.40\nTotal: $203.40\nCash: $203.40\nEndTime: 2025-10-15T00:41:41.000\n
+1760503302.621 -------------- SALE ---------------\nStartTime: 2025-10-15T00:41:41.000\nStore: FNB001\nTerminal: FNB001_Teller2\nEmployeeName: Robert Chen\nEmployeeId: T002\nId: 21\n
+1760503302.628 * Overdraft Fee	 $35.00\n
+1760503302.636 * Overdraft Fee	 $35.00\n
+1760503302.642 * Overdraft Fee	 $35.00\n
+1760503302.649 * Overdraft Fee	 $35.00\n
+1760503302.656 * Overdraft Fee	 $35.00\n
+1760503302.662 * Checking Account Monthly Fee	 $12.00\n
+1760503302.670 * Checking Account Monthly Fee	 $12.00\n
+1760503302.678 * Credit Report Fee	 $15.00\n
+1760503302.687 SubTotal: $214.00\n\nTax: $27.82\nTotal: $241.82\nCash: $241.82\nEndTime: 2025-10-15T00:41:41.000\n
+1760503302.749 -------------- SALE ---------------\nStartTime: 2025-10-15T00:41:41.000\nStore: FNB002\nTerminal: FNB002_Teller1\nEmployeeName: Jennifer Smith\nEmployeeId: T003\nId: 22\n
+1760503302.756 * Safe Deposit Box - Large	 $75.00\n
+1760503302.763 * Account Research Fee	 $25.00\n
+1760503302.770 * Cashier's Check	 $8.00\n
+1760503302.777 * Savings Account Monthly Fee	 $5.00\n
+1760503302.784 * Account Research Fee	 $25.00\n
+1760503302.792 * Account Research Fee	 $25.00\n
+1760503302.798 SubTotal: $163.00\n\nTax: $21.19\nTotal: $184.19\nCash: $184.19\nEndTime: 2025-10-15T00:41:41.000\n
+1760503302.841 -------------- SALE ---------------\nStartTime: 2025-10-15T00:41:41.000\nStore: FNB002\nTerminal: FNB002_Teller2\nEmployeeName: David Johnson\nEmployeeId: T004\nId: 23\n
+1760503302.859 * Overdraft Fee	 $35.00\n
+1760503302.867 * Account Research Fee	 $25.00\n
+1760503302.873 * Account Research Fee	 $25.00\n
+1760503302.880 * Account Research Fee	 $25.00\n
+1760503302.888 * Non-Customer ATM Withdrawal Fee	 $3.00\n
+1760503302.894 * Non-Customer ATM Withdrawal Fee	 $3.00\n
+1760503302.902 * Non-Customer ATM Withdrawal Fee	 $3.00\n
+1760503302.909 * Money Order	 $5.00\n
+1760503302.916 * Non-Customer ATM Withdrawal Fee	 $3.00\n
+1760503302.922 * Non-Customer ATM Withdrawal Fee	 $3.00\n
+1760503302.929 SubTotal: $130.00\n\nTax: $16.90\nTotal: $146.90\nCash: $146.90\nEndTime: 2025-10-15T00:41:41.000\n
+1760503362.622 -------------- SALE ---------------\nStartTime: 2025-10-15T00:42:41.000\nStore: FNB001\nTerminal: FNB001_Teller1\nEmployeeName: Maria Gonzalez\nEmployeeId: T001\nId: 34\n
+1760503362.628 * Account Research Fee	 $25.00\n
+1760503362.636 * Account Research Fee	 $25.00\n
+1760503362.643 * Account Research Fee	 $25.00\n
+1760503362.649 SubTotal: $75.00\n\nTax: $9.75\nTotal: $84.75\nCash: $84.75\nEndTime: 2025-10-15T00:42:41.000\n
+1760503362.728 -------------- SALE ---------------\nStartTime: 2025-10-15T00:42:41.000\nStore: FNB001\nTerminal: FNB001_Teller2\nEmployeeName: Robert Chen\nEmployeeId: T002\nId: 35\n
+1760503362.735 * Safe Deposit Box - Large	 $75.00\n
+1760503362.741 * Stop Payment Fee	 $30.00\n
+1760503362.748 * Overdraft Fee	 $35.00\n
+1760503362.755 * Overdraft Fee	 $35.00\n
+1760503362.761 SubTotal: $175.00\n\nTax: $22.75\nTotal: $197.75\nCash: $197.75\nEndTime: 2025-10-15T00:42:41.000\n
+1760503362.865 -------------- SALE ---------------\nStartTime: 2025-10-15T00:42:41.000\nStore: FNB002\nTerminal: FNB002_Teller1\nEmployeeName: Jennifer Smith\nEmployeeId: T003\nId: 36\n
+1760503362.872 * Non-Customer ATM Withdrawal Fee	 $3.00\n
+1760503362.879 * Non-Customer ATM Withdrawal Fee	 $3.00\n
+1760503362.886 * Notary Service	 $10.00\n
+1760503362.893 * Safe Deposit Box - Small	 $40.00\n
+1760503362.899 * Safe Deposit Box - Small	 $40.00\n
+1760503362.907 * Non-Customer ATM Withdrawal Fee	 $3.00\n
+1760503362.914 * Money Order	 $5.00\n
+1760503362.920 * Money Order	 $5.00\n
+1760503362.927 * Money Order	 $5.00\n
+1760503362.934 SubTotal: $114.00\n\nTax: $14.82\nTotal: $128.82\nCash: $128.82\nEndTime: 2025-10-15T00:42:41.000\n
+1760503362.976 -------------- SALE ---------------\nStartTime: 2025-10-15T00:42:41.000\nStore: FNB002\nTerminal: FNB002_Teller2\nEmployeeName: David Johnson\nEmployeeId: T004\nId: 37\n
+1760503362.983 * Safe Deposit Box - Small	 $40.00\n
+1760503362.991 * Safe Deposit Box - Small	 $40.00\n
+1760503362.997 * Safe Deposit Box - Small	 $40.00\n
+1760503363.004 * Account Research Fee	 $25.00\n
+1760503363.010 * Account Research Fee	 $25.00\n
+1760503363.018 SubTotal: $170.00\n\nTax: $22.10\nTotal: $192.10\nCash: $192.10\nEndTime: 2025-10-15T00:42:41.000\n
+1760503422.701 -------------- SALE ---------------\nStartTime: 2025-10-15T00:43:41.000\nStore: FNB001\nTerminal: FNB001_Teller1\nEmployeeName: Maria Gonzalez\nEmployeeId: T001\nId: 48\n
+1760503422.707 * Credit Report Fee	 $15.00\n
+1760503422.715 * Credit Report Fee	 $15.00\n
+1760503422.721 SubTotal: $30.00\n\nTax: $3.90\nTotal: $33.90\nCash: $33.90\nEndTime: 2025-10-15T00:43:41.000\n
+1760503422.806 -------------- SALE ---------------\nStartTime: 2025-10-15T00:43:41.000\nStore: FNB001\nTerminal: FNB001_Teller2\nEmployeeName: Robert Chen\nEmployeeId: T002\nId: 49\n
+1760503422.813 * Wire Transfer - Domestic	 $25.00\n
+1760503422.819 * Wire Transfer - Domestic	 $25.00\n
+1760503422.826 * Wire Transfer - Domestic	 $25.00\n
+1760503422.833 * Safe Deposit Box - Large	 $75.00\n
+1760503422.840 * Safe Deposit Box - Large	 $75.00\n
+1760503422.847 * Safe Deposit Box - Large	 $75.00\n
+1760503422.853 * Safe Deposit Box - Large	 $75.00\n
+1760503422.861 SubTotal: $375.00\n\nTax: $48.75\nTotal: $423.75\nCash: $423.75\nEndTime: 2025-10-15T00:43:41.000\n
+1760503422.977 -------------- SALE ---------------\nStartTime: 2025-10-15T00:43:41.000\nStore: FNB002\nTerminal: FNB002_Teller1\nEmployeeName: Jennifer Smith\nEmployeeId: T003\nId: 50\n
+1760503422.984 * Checking Account Monthly Fee	 $12.00\n
+1760503422.990 * Checking Account Monthly Fee	 $12.00\n
+1760503422.997 * Checking Account Monthly Fee	 $12.00\n
+1760503423.004 SubTotal: $36.00\n\nTax: $4.68\nTotal: $40.68\nCash: $40.68\nEndTime: 2025-10-15T00:43:41.000\n
+1760503423.074 -------------- SALE ---------------\nStartTime: 2025-10-15T00:43:42.000\nStore: FNB002\nTerminal: FNB002_Teller2\nEmployeeName: David Johnson\nEmployeeId: T004\nId: 51\n
+1760503423.080 * Non-Customer ATM Withdrawal Fee	 $3.00\n
+1760503423.088 * Non-Customer ATM Withdrawal Fee	 $3.00\n
+1760503423.094 * Non-Customer ATM Withdrawal Fee	 $3.00\n
+1760503423.102 * Checking Account Monthly Fee	 $12.00\n
+1760503423.109 * Checking Account Monthly Fee	 $12.00\n
+1760503423.116 * Checking Account Monthly Fee	 $12.00\n
+1760503423.123 * Safe Deposit Box - Large	 $75.00\n
+1760503423.131 * Safe Deposit Box - Large	 $75.00\n
+1760503423.138 * Checking Account Monthly Fee	 $12.00\n
+1760503423.144 * Checking Account Monthly Fee	 $12.00\n
+1760503423.152 * Checking Account Monthly Fee	 $12.00\n
+1760503423.158 * Checking Account Monthly Fee	 $12.00\n
+1760503423.165 SubTotal: $243.00\n\nTax: $31.59\nTotal: $274.59\nCash: $274.59\nEndTime: 2025-10-15T00:43:42.000\n
+1760503482.785 -------------- SALE ---------------\nStartTime: 2025-10-15T00:44:41.000\nStore: FNB001\nTerminal: FNB001_Teller1\nEmployeeName: Maria Gonzalez\nEmployeeId: T001\nId: 62\n
+1760503482.792 * Wire Transfer - Domestic	 $25.00\n
+1760503482.799 * Wire Transfer - Domestic	 $25.00\n
+1760503482.808 * Cashier's Check	 $8.00\n
+1760503482.813 * Cashier's Check	 $8.00\n
+1760503482.820 * Account Research Fee	 $25.00\n
+1760503482.828 * Account Research Fee	 $25.00\n
+1760503482.835 * Account Research Fee	 $25.00\n
+1760503482.843 SubTotal: $141.00\n\nTax: $18.33\nTotal: $159.33\nCash: $159.33\nEndTime: 2025-10-15T00:44:41.000\n
+1760503482.907 -------------- SALE ---------------\nStartTime: 2025-10-15T00:44:41.000\nStore: FNB001\nTerminal: FNB001_Teller2\nEmployeeName: Robert Chen\nEmployeeId: T002\nId: 63\n
+1760503482.913 * Safe Deposit Box - Small	 $40.00\n
+1760503482.920 * Safe Deposit Box - Small	 $40.00\n
+1760503482.926 SubTotal: $80.00\n\nTax: $10.40\nTotal: $90.40\nCash: $90.40\nEndTime: 2025-10-15T00:44:41.000\n
+1760503483.051 -------------- SALE ---------------\nStartTime: 2025-10-15T00:44:42.000\nStore: FNB002\nTerminal: FNB002_Teller1\nEmployeeName: Jennifer Smith\nEmployeeId: T003\nId: 64\n
+1760503483.058 * Safe Deposit Box - Large	 $75.00\n
+1760503483.065 * Safe Deposit Box - Large	 $75.00\n
+1760503483.071 * Safe Deposit Box - Large	 $75.00\n
+1760503483.078 * Wire Transfer - International	 $45.00\n
+1760503483.085 * Account Research Fee	 $25.00\n
+1760503483.092 * Account Research Fee	 $25.00\n
+1760503483.103 * Account Research Fee	 $25.00\n
+1760503483.107 * Foreign Currency Exchange	 $5.00\n
+1760503483.113 * Foreign Currency Exchange	 $5.00\n
+1760503483.120 * Foreign Currency Exchange	 $5.00\n
+1760503483.127 * Non-Customer ATM Withdrawal Fee	 $3.00\n
+1760503483.135 SubTotal: $363.00\n\nTax: $47.19\nTotal: $410.19\nCash: $410.19\nEndTime: 2025-10-15T00:44:42.000\n
+1760503483.206 -------------- SALE ---------------\nStartTime: 2025-10-15T00:44:42.000\nStore: FNB002\nTerminal: FNB002_Teller2\nEmployeeName: David Johnson\nEmployeeId: T004\nId: 65\n
+1760503483.214 * Wire Transfer - Domestic	 $25.00\n
+1760503483.224 * Wire Transfer - Domestic	 $25.00\n
+1760503483.229 SubTotal: $50.00\n\nTax: $6.50\nTotal: $56.50\nCash: $56.50\nEndTime: 2025-10-15T00:44:42.000\n
+1760503542.681 -------------- SALE ---------------\nStartTime: 2025-10-15T00:45:41.000\nStore: FNB001\nTerminal: FNB001_ATM1\nEmployeeName: Automated System\nEmployeeId: ATM001\nId: 77\n
+1760503542.689 * Foreign Currency Exchange	 $5.00\n
+1760503542.696 * Foreign Currency Exchange	 $5.00\n
+1760503542.703 * Foreign Currency Exchange	 $5.00\n
+1760503542.710 * Non-Customer ATM Withdrawal Fee	 $3.00\n
+1760503542.717 * Non-Customer ATM Withdrawal Fee	 $3.00\n
+1760503542.724 SubTotal: $21.00\n\nTax: $2.73\nTotal: $23.73\nCash: $23.73\nEndTime: 2025-10-15T00:45:41.000\n
+1760503542.883 -------------- SALE ---------------\nStartTime: 2025-10-15T00:45:41.000\nStore: FNB001\nTerminal: FNB001_Teller1\nEmployeeName: Maria Gonzalez\nEmployeeId: T001\nId: 78\n
+1760503542.890 * Account Research Fee	 $25.00\n
+1760503542.896 * Account Research Fee	 $25.00\n
+1760503542.904 * Foreign Currency Exchange	 $5.00\n
+1760503542.911 * Stop Payment Fee	 $30.00\n
+1760503542.918 * Stop Payment Fee	 $30.00\n
+1760503542.925 * Stop Payment Fee	 $30.00\n
+1760503542.932 * Credit Report Fee	 $15.00\n
+1760503542.939 SubTotal: $160.00\n\nTax: $20.80\nTotal: $180.80\nCash: $180.80\nEndTime: 2025-10-15T00:45:41.000\n
+1760503542.980 -------------- SALE ---------------\nStartTime: 2025-10-15T00:45:41.000\nStore: FNB002\nTerminal: FNB002_ATM1\nEmployeeName: Automated System\nEmployeeId: ATM002\nId: 79\n
+1760503542.986 * Notary Service	 $10.00\n
+1760503542.994 * Notary Service	 $10.00\n
+1760503543.001 SubTotal: $20.00\n\nTax: $2.60\nTotal: $22.60\nCash: $22.60\nEndTime: 2025-10-15T00:45:41.000\n
+1760503543.045 -------------- SALE ---------------\nStartTime: 2025-10-15T00:45:41.000\nStore: FNB001\nTerminal: FNB001_Teller2\nEmployeeName: Robert Chen\nEmployeeId: T002\nId: 80\n
+1760503543.052 * Money Order	 $5.00\n
+1760503543.059 * Money Order	 $5.00\n
+1760503543.067 * Money Order	 $5.00\n
+1760503543.074 * Non-Customer ATM Withdrawal Fee	 $3.00\n
+1760503543.082 * Non-Customer ATM Withdrawal Fee	 $3.00\n
+1760503543.090 * Non-Customer ATM Withdrawal Fee	 $3.00\n
+1760503543.097 * Overdraft Fee	 $35.00\n
+1760503543.104 * Credit Report Fee	 $15.00\n
+1760503543.110 * Credit Report Fee	 $15.00\n
+1760503543.117 * Credit Report Fee	 $15.00\n
+1760503543.124 SubTotal: $104.00\n\nTax: $13.52\nTotal: $117.52\nCash: $117.52\nEndTime: 2025-10-15T00:45:41.000\n
+1760503543.181 -------------- SALE ---------------\nStartTime: 2025-10-15T00:45:42.000\nStore: FNB002\nTerminal: FNB002_Teller1\nEmployeeName: Jennifer Smith\nEmployeeId: T003\nId: 81\n
+1760503543.187 * Checking Account Monthly Fee	 $12.00\n
+1760503543.194 * Checking Account Monthly Fee	 $12.00\n
+1760503543.200 * Checking Account Monthly Fee	 $12.00\n
+1760503543.207 * Checking Account Monthly Fee	 $12.00\n
+1760503543.214 * Checking Account Monthly Fee	 $12.00\n
+1760503543.222 * Savings Account Monthly Fee	 $5.00\n
+1760503543.229 * Account Research Fee	 $25.00\n
+1760503543.236 * Account Research Fee	 $25.00\n
+1760503543.243 * Account Research Fee	 $25.00\n
+1760503543.249 SubTotal: $140.00\n\nTax: $18.20\nTotal: $158.20\nCash: $158.20\nEndTime: 2025-10-15T00:45:42.000\n
+1760503543.301 -------------- SALE ---------------\nStartTime: 2025-10-15T00:45:42.000\nStore: FNB002\nTerminal: FNB002_Teller2\nEmployeeName: David Johnson\nEmployeeId: T004\nId: 82\n
+1760503543.307 * Cashier's Check	 $8.00\n
+1760503543.314 * Cashier's Check	 $8.00\n
+1760503543.321 * Notary Service	 $10.00\n
+1760503543.328 * Notary Service	 $10.00\n
+1760503543.335 * Notary Service	 $10.00\n
+1760503543.342 * Safe Deposit Box - Small	 $40.00\n
+1760503543.349 * Safe Deposit Box - Small	 $40.00\n
+1760503543.356 * Safe Deposit Box - Small	 $40.00\n
+1760503543.365 SubTotal: $166.00\n\nTax: $21.58\nTotal: $187.58\nCash: $187.58\nEndTime: 2025-10-15T00:45:42.000\n
