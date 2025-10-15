@@ -1,47 +1,819 @@
-let paused = false;
-const tbody = document.querySelector("#liveTable tbody");
-const wsStatus = document.getElementById("wsStatus");
-const pps = document.getElementById("pps");
-const copyBtn = document.getElementById("copyBtn");
-const pauseBtn = document.getElementById("pauseBtn");
-const targetStatus = document.getElementById("targetStatus");
+/**
+ * Dashboard Main JavaScript
+ * Handles dashboard data loading, real-time updates, and global controls
+ */
 
-async function loadCfg() {
-  const r = await fetch('/api/config'); 
-  const cfg = await r.json();
-  targetStatus.textContent = `${cfg.target_host}:${cfg.target_port} / ${cfg.protocol} / ${cfg.message_format}`;
+// Global state
+let allVerticals = [];
+let updateInterval = null;
+const verticalUptimes = {}; // Track stream start times
+const verticalTransactionCounts = {}; // Track transaction counts
+
+// Initialize dashboard on page load
+document.addEventListener("DOMContentLoaded", function () {
+  console.log("Dashboard initializing...");
+  loadDashboardData();
+  startRealTimeUpdates();
+});
+
+// Clean up on page unload
+window.addEventListener("beforeunload", stopRealTimeUpdates);
+
+/**
+ * Load all dashboard data
+ */
+async function loadDashboardData() {
+  try {
+    console.log("Fetching verticals from /api/verticals/...");
+
+    // Load verticals
+    const response = await fetch("/api/verticals/");
+    console.log("Response status:", response.status);
+
+    if (!response.ok) {
+      console.error("Response not OK:", response.status, response.statusText);
+      throw new Error("Failed to load verticals");
+    }
+
+    const data = await response.json();
+    console.log("Raw API response:", data);
+
+    allVerticals = data.verticals || [];
+    console.log(`Loaded ${allVerticals.length} verticals:`, allVerticals);
+
+    // Update stats
+    console.log("Updating dashboard stats...");
+    await updateDashboardStats();
+
+    // Render verticals
+    console.log("Rendering verticals...");
+    renderVerticals();
+
+    // Update button states
+    console.log("Updating button states...");
+    updateControlButtonStates();
+
+    console.log("Dashboard data loaded successfully!");
+  } catch (error) {
+    console.error("Error loading dashboard data:", error);
+    const container = document.getElementById("verticalsGrid");
+    if (container) {
+      container.innerHTML = `
+        <div class="text-center" style="grid-column: 1 / -1; padding: 3rem; color: rgba(255, 255, 255, 0.7);">
+          <i class="bi bi-exclamation-triangle" style="font-size: 3rem; color: var(--red-orange);"></i>
+          <p class="mt-2">Failed to load dashboard data</p>
+          <p class="text-muted">${error.message}</p>
+          <button class="btn btn-outline-primary mt-3" onclick="location.reload()">
+            <i class="bi bi-arrow-clockwise"></i> Retry
+          </button>
+        </div>
+      `;
+    }
+    showToast("Failed to load dashboard data", "danger", "❌ Error");
+  }
 }
-loadCfg();
 
-let countLast = 0;
-setInterval(() => { pps.textContent = `${countLast} pkt/s`; countLast = 0; }, 1000);
+/**
+ * Update dashboard statistics
+ */
+async function updateDashboardStats() {
+  let totalStreams = 0;
+  let activeStreams = 0;
+  let runningTransactions = 0;
+  let healthyCount = 0;
 
-const ws = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/ws/live");
-ws.onopen = () => { wsStatus.className = "badge bg-success"; wsStatus.textContent = "WS: Connected"; };
-ws.onclose = () => { wsStatus.className = "badge bg-danger"; wsStatus.textContent = "WS: Closed"; };
-ws.onmessage = (ev) => {
-  countLast++;
-  if (paused) return;
-  const e = JSON.parse(ev.data);
-  const tr = document.createElement("tr");
-  tr.innerHTML = `<td>${new Date(e.ts).toLocaleTimeString()}</td>
-                  <td><span class="badge ${e.status==='OK'?'bg-success':'bg-danger'}">${e.status}</span></td>
-                  <td>${e.bytes}</td>
-                  <td>${e.dest}</td>
-                  <td>${e.summary||''}</td>`;
-  tbody.appendChild(tr);
-  tr.scrollIntoView(false);
-};
+  for (const vertical of allVerticals) {
+    try {
+      // Get stream status
+      const streamResponse = await fetch(
+        `/api/verticals/${vertical.vertical_type}/streams/status`
+      );
+      const streamData = await streamResponse.json();
 
-pauseBtn.onclick = () => { paused = !paused; pauseBtn.textContent = paused ? "Resume" : "Pause"; };
-copyBtn.onclick = () => {
-  const rows = [...tbody.querySelectorAll("tr")]
-      .map(tr => [...tr.children].map(td => td.textContent).join("\t")).join("\n");
-  navigator.clipboard.writeText(rows);
-};
+      totalStreams += streamData.total_streams || 0;
+      activeStreams += streamData.active_streams || 0;
 
-async function loadCfg(){
-  const r = await fetch('/api/config/effective');  // <- was /api/config
-  const cfg = await r.json();
-  targetStatus.textContent = `${cfg.target_host}:${cfg.target_port} / ${cfg.protocol} / ${cfg.message_format}`;
+      // Get transaction status
+      try {
+        const feedResponse = await fetch(
+          `/api/verticals/${vertical.vertical_type}/feeds/status`
+        );
+
+        if (!feedResponse.ok) {
+          console.warn(
+            `Feed status returned ${feedResponse.status} for ${vertical.vertical_type}`
+          );
+          // Treat as inactive if endpoint fails
+        } else {
+          const feedData = await feedResponse.json();
+          if (feedData.active) {
+            runningTransactions++;
+          }
+        }
+      } catch (e) {
+        // Feed endpoint might not exist for all verticals
+        console.warn(
+          `Could not get feed status for ${vertical.vertical_type}:`,
+          e
+        );
+      }
+
+      // Consider vertical healthy if it has valid data
+      if (vertical.chain_name && vertical.total_sites >= 0) {
+        healthyCount++;
+      }
+    } catch (error) {
+      console.error(
+        `Error getting status for ${vertical.vertical_type}:`,
+        error
+      );
+    }
+  }
+
+  // Calculate health percentage
+  const healthPercentage =
+    allVerticals.length > 0
+      ? Math.round((healthyCount / allVerticals.length) * 100)
+      : 100;
+
+  // Update stats with animation
+  const totalVerticalsEl = document.getElementById("statTotalVerticals");
+  const activeStreamsEl = document.getElementById("statActiveStreams");
+  const runningTransactionsEl = document.getElementById(
+    "statRunningTransactions"
+  );
+
+  if (totalVerticalsEl) {
+    animateValue(
+      totalVerticalsEl,
+      parseInt(totalVerticalsEl.textContent) || 0,
+      allVerticals.length,
+      500
+    );
+  }
+  if (activeStreamsEl) {
+    animateValue(
+      activeStreamsEl,
+      parseInt(activeStreamsEl.textContent) || 0,
+      activeStreams,
+      500
+    );
+  }
+  if (runningTransactionsEl) {
+    animateValue(
+      runningTransactionsEl,
+      parseInt(runningTransactionsEl.textContent) || 0,
+      runningTransactions,
+      500
+    );
+  }
+
+  const healthElement = document.getElementById("statSystemHealth");
+  healthElement.textContent = `${healthPercentage}%`;
+
+  // Update health icon color
+  const healthCard = healthElement.closest(".stat-card");
+  const healthIcon = healthCard.querySelector(".stat-icon-wrapper");
+  if (healthPercentage === 100) {
+    healthIcon.style.background =
+      "linear-gradient(135deg, var(--persian-green), #16a085)";
+  } else if (healthPercentage >= 75) {
+    healthIcon.style.background =
+      "linear-gradient(135deg, var(--amber), #f39c12)";
+  } else {
+    healthIcon.style.background =
+      "linear-gradient(135deg, var(--red-orange), #c0392b)";
+  }
+}
+
+/**
+ * Render verticals grid
+ */
+function renderVerticals() {
+  console.log(
+    "renderVerticals() called with",
+    allVerticals.length,
+    "verticals"
+  );
+  const container = document.getElementById("verticalsGrid");
+
+  if (!container) {
+    console.error("verticalsGrid container not found!");
+    return;
+  }
+
+  if (!allVerticals || allVerticals.length === 0) {
+    console.log("No verticals to display");
+    container.innerHTML = `
+      <div class="text-center" style="grid-column: 1 / -1; padding: 3rem; color: rgba(255, 255, 255, 0.5);">
+        <i class="bi bi-inbox" style="font-size: 3rem; opacity: 0.3;"></i>
+        <p class="mt-2">No verticals configured</p>
+        <a href="/multi-vertical-management" class="btn btn-outline-primary">
+          <i class="bi bi-plus-circle"></i> Create Vertical
+        </a>
+      </div>
+    `;
+    return;
+  }
+
+  let html = "";
+
+  allVerticals.forEach((vertical, index) => {
+    console.log(`Rendering vertical ${index + 1}:`, vertical);
+    const verticalType = vertical.vertical_type;
+    const chainName = vertical.chain_name || verticalType.toUpperCase();
+    const siteCount = vertical.total_sites || 0;
+    const terminalCount = vertical.total_terminals || 0;
+
+    // Get uptime and transaction count
+    const uptime = getVerticalUptime(verticalType);
+    const txCount = verticalTransactionCounts[verticalType] || 0;
+
+    html += `
+      <div class="vertical-dashboard-card" id="vertical-card-${verticalType}" data-vertical-type="${verticalType}">
+        <div class="vertical-header">
+          <div>
+            <div class="vertical-name">${chainName}</div>
+            <div class="vertical-type">${verticalType}</div>
+          </div>
+          <span class="server-status-indicator" id="status-${verticalType}">
+            <i class="bi bi-circle-fill" style="font-size: 0.5rem; color: #6c757d;"></i>
+            <span style="font-size: 0.75rem; color: rgba(255,255,255,0.6);">Checking...</span>
+          </span>
+        </div>
+        
+        <div class="uptime-stats">
+          <div class="uptime-stat-item">
+            <span class="uptime-label">
+              <i class="bi bi-camera-video"></i> RTSP Uptime
+            </span>
+            <span class="uptime-value" id="uptime-${verticalType}">${uptime}</span>
+          </div>
+          <div class="uptime-stat-item">
+            <span class="uptime-label">
+              <i class="bi bi-arrow-left-right"></i> Transactions Sent
+            </span>
+            <span class="uptime-value" id="tx-count-${verticalType}">${txCount.toLocaleString()}</span>
+          </div>
+        </div>
+        
+        <div class="vertical-meta">
+          💠 ${siteCount} Sites • ${terminalCount} Terminals
+        </div>
+        
+        <div class="vertical-actions" id="actions-${verticalType}">
+          <!-- Actions will be populated based on permissions -->
+        </div>
+      </div>
+    `;
+  });
+
+  container.innerHTML = html;
+
+  // Populate actions for each vertical (with permission check)
+  allVerticals.forEach((vertical) => {
+    populateVerticalActions(vertical.vertical_type);
+  });
+
+  // Update status indicators
+  updateVerticalStatuses();
+}
+
+/**
+ * Populate vertical action buttons with permission check
+ */
+function populateVerticalActions(verticalType) {
+  const actionsContainer = document.getElementById(`actions-${verticalType}`);
+
+  // TODO: Get current user permissions from session/API
+  // For now, assume user has edit permissions
+  // In production, this should check: hasPermission('vertical.edit')
+  const hasEditPermission = true; // Placeholder
+
+  let html = "";
+
+  // Edit Config button (only if user has permission)
+  if (hasEditPermission) {
+    html += `
+      <button class="btn btn-outline-primary" onclick="openVerticalEditor('${verticalType}')">
+        <i class="bi bi-pencil"></i> Edit Config
+      </button>
+    `;
+  }
+
+  // View Details button (always available)
+  html += `
+    <button class="btn btn-outline-info" onclick="viewVerticalDetails('${verticalType}')">
+      <i class="bi bi-eye"></i> View
+    </button>
+  `;
+
+  actionsContainer.innerHTML = html;
+}
+
+/**
+ * Update vertical status indicators
+ */
+async function updateVerticalStatuses() {
+  for (const vertical of allVerticals) {
+    try {
+      const streamResponse = await fetch(
+        `/api/verticals/${vertical.vertical_type}/streams/status`
+      );
+      const streamData = await streamResponse.json();
+
+      const statusElement = document.getElementById(
+        `status-${vertical.vertical_type}`
+      );
+      const cardElement = document.getElementById(
+        `vertical-card-${vertical.vertical_type}`
+      );
+      const isOnline = streamData.is_active && streamData.active_streams > 0;
+
+      if (isOnline) {
+        statusElement.innerHTML = `
+          <i class="bi bi-circle-fill" style="font-size: 0.5rem; color: var(--persian-green);"></i>
+          <span style="font-size: 0.75rem; color: var(--persian-green);">Online</span>
+        `;
+
+        // Update card border to green
+        if (cardElement) {
+          cardElement.style.borderLeftColor = "var(--persian-green)";
+        }
+
+        // Track uptime
+        if (!verticalUptimes[vertical.vertical_type]) {
+          verticalUptimes[vertical.vertical_type] = Date.now();
+        }
+      } else {
+        statusElement.innerHTML = `
+          <i class="bi bi-circle-fill" style="font-size: 0.5rem; color: var(--red-orange);"></i>
+          <span style="font-size: 0.75rem; color: var(--red-orange);">Offline</span>
+        `;
+
+        // Update card border to red
+        if (cardElement) {
+          cardElement.style.borderLeftColor = "var(--red-orange)";
+        }
+
+        // Reset uptime when offline
+        delete verticalUptimes[vertical.vertical_type];
+      }
+
+      // Update uptime display
+      updateUptimeDisplay(vertical.vertical_type);
+    } catch (error) {
+      console.error(
+        `Error updating status for ${vertical.vertical_type}:`,
+        error
+      );
+    }
+  }
+
+  // Update control button states after status check
+  updateControlButtonStates();
+}
+
+/**
+ * Calculate and format uptime
+ */
+function getVerticalUptime(verticalType) {
+  if (!verticalUptimes[verticalType]) {
+    return "—";
+  }
+
+  const uptimeMs = Date.now() - verticalUptimes[verticalType];
+  const hours = Math.floor(uptimeMs / (1000 * 60 * 60));
+  const minutes = Math.floor((uptimeMs % (1000 * 60 * 60)) / (1000 * 60));
+
+  if (hours > 0) {
+    return `${hours}h ${minutes}m`;
+  } else {
+    return `${minutes}m`;
+  }
+}
+
+/**
+ * Update uptime display for a vertical
+ */
+function updateUptimeDisplay(verticalType) {
+  const uptimeElement = document.getElementById(`uptime-${verticalType}`);
+  if (uptimeElement) {
+    uptimeElement.textContent = getVerticalUptime(verticalType);
+  }
+}
+
+/**
+ * Update control button states based on current status
+ */
+async function updateControlButtonStates() {
+  let streamsOnline = 0;
+  let streamsOffline = 0;
+  let transactionsOnline = 0;
+  let transactionsOffline = 0;
+
+  for (const vertical of allVerticals) {
+    try {
+      // Check stream status
+      const streamResponse = await fetch(
+        `/api/verticals/${vertical.vertical_type}/streams/status`
+      );
+      const streamData = await streamResponse.json();
+
+      if (streamData.is_active && streamData.active_streams > 0) {
+        streamsOnline++;
+      } else {
+        streamsOffline++;
+      }
+
+      // Check transaction status
+      try {
+        const feedResponse = await fetch(
+          `/api/verticals/${vertical.vertical_type}/feeds/status`
+        );
+
+        if (!feedResponse.ok) {
+          // Endpoint returned error - count as offline
+          transactionsOffline++;
+        } else {
+          const feedData = await feedResponse.json();
+          if (feedData.active) {
+            transactionsOnline++;
+          } else {
+            transactionsOffline++;
+          }
+        }
+      } catch (e) {
+        transactionsOffline++;
+      }
+    } catch (error) {
+      console.error(
+        `Error checking status for ${vertical.vertical_type}:`,
+        error
+      );
+      streamsOffline++;
+      transactionsOffline++;
+    }
+  }
+
+  // Update button text and state
+  document.getElementById(
+    "streamsOfflineCount"
+  ).textContent = `(${streamsOffline} offline)`;
+  document.getElementById(
+    "streamsOnlineCount"
+  ).textContent = `(${streamsOnline} running)`;
+  document.getElementById(
+    "transactionsOfflineCount"
+  ).textContent = `(${transactionsOffline} offline)`;
+  document.getElementById(
+    "transactionsOnlineCount"
+  ).textContent = `(${transactionsOnline} running)`;
+
+  // Disable buttons if no targets
+  document.getElementById("btnStartAllStreams").disabled = streamsOffline === 0;
+  document.getElementById("btnStopAllStreams").disabled = streamsOnline === 0;
+  document.getElementById("btnStartAllTransactions").disabled =
+    transactionsOffline === 0;
+  document.getElementById("btnStopAllTransactions").disabled =
+    transactionsOnline === 0;
+}
+
+/**
+ * Start all RTSP streams
+ */
+async function startAllStreams() {
+  const button = document.getElementById("btnStartAllStreams");
+  button.disabled = true;
+  button.innerHTML =
+    '<span class="spinner-border spinner-border-sm me-2"></span>Starting...';
+
+  let successCount = 0;
+  let errorCount = 0;
+
+  for (const vertical of allVerticals) {
+    try {
+      const response = await fetch(
+        `/api/verticals/${vertical.vertical_type}/streams/start`,
+        {
+          method: "POST",
+        }
+      );
+
+      if (response.ok) {
+        successCount++;
+      } else {
+        errorCount++;
+      }
+    } catch (error) {
+      console.error(
+        `Error starting streams for ${vertical.vertical_type}:`,
+        error
+      );
+      errorCount++;
+    }
+  }
+
+  showToast(
+    `Started ${successCount} vertical stream(s). ${errorCount} error(s).`,
+    errorCount === 0 ? "success" : "warning",
+    "🎥 RTSP Streams"
+  );
+
+  // Reset button first
+  button.innerHTML =
+    '<i class="bi bi-play-circle-fill"></i><span>Start All RTSP</span><span class="status-count" id="streamsOfflineCount">(0 offline)</span>';
+
+  // Refresh data and update button states
+  await updateDashboardStats();
+  await updateVerticalStatuses();
+}
+
+/**
+ * Stop all RTSP streams
+ */
+async function stopAllStreams() {
+  const button = document.getElementById("btnStopAllStreams");
+  button.disabled = true;
+  button.innerHTML =
+    '<span class="spinner-border spinner-border-sm me-2"></span>Stopping...';
+
+  let successCount = 0;
+  let errorCount = 0;
+
+  for (const vertical of allVerticals) {
+    try {
+      const response = await fetch(
+        `/api/verticals/${vertical.vertical_type}/streams/stop`,
+        {
+          method: "POST",
+        }
+      );
+
+      if (response.ok) {
+        successCount++;
+      } else {
+        errorCount++;
+      }
+    } catch (error) {
+      console.error(
+        `Error stopping streams for ${vertical.vertical_type}:`,
+        error
+      );
+      errorCount++;
+    }
+  }
+
+  showToast(
+    `Stopped ${successCount} vertical stream(s). ${errorCount} error(s).`,
+    errorCount === 0 ? "success" : "warning",
+    "🎥 RTSP Streams"
+  );
+
+  // Reset button first
+  button.innerHTML =
+    '<i class="bi bi-stop-circle-fill"></i><span>Stop All RTSP</span><span class="status-count" id="streamsOnlineCount">(0 running)</span>';
+
+  // Refresh data and update button states
+  await updateDashboardStats();
+  await updateVerticalStatuses();
+}
+
+/**
+ * Start all transaction feeds
+ */
+async function startAllTransactions() {
+  const button = document.getElementById("btnStartAllTransactions");
+  button.disabled = true;
+  button.innerHTML =
+    '<span class="spinner-border spinner-border-sm me-2"></span>Starting...';
+
+  let successCount = 0;
+  let errorCount = 0;
+
+  for (const vertical of allVerticals) {
+    try {
+      const response = await fetch(
+        `/api/verticals/${vertical.vertical_type}/feeds/start`,
+        {
+          method: "POST",
+        }
+      );
+
+      if (response.ok) {
+        successCount++;
+      } else {
+        errorCount++;
+      }
+    } catch (error) {
+      console.error(
+        `Error starting transactions for ${vertical.vertical_type}:`,
+        error
+      );
+      errorCount++;
+    }
+  }
+
+  showToast(
+    `Started ${successCount} transaction feed(s). ${errorCount} error(s).`,
+    errorCount === 0 ? "success" : "warning",
+    "📊 Transaction Feeds"
+  );
+
+  // Reset button first
+  button.innerHTML =
+    '<i class="bi bi-broadcast"></i><span>Start All Transactions</span><span class="status-count" id="transactionsOfflineCount">(0 offline)</span>';
+
+  // Refresh data and update button states
+  await updateDashboardStats();
+  await updateVerticalStatuses();
+}
+
+/**
+ * Stop all transaction feeds
+ */
+async function stopAllTransactions() {
+  const button = document.getElementById("btnStopAllTransactions");
+  button.disabled = true;
+  button.innerHTML =
+    '<span class="spinner-border spinner-border-sm me-2"></span>Stopping...';
+
+  let successCount = 0;
+  let errorCount = 0;
+
+  for (const vertical of allVerticals) {
+    try {
+      const response = await fetch(
+        `/api/verticals/${vertical.vertical_type}/feeds/stop`,
+        {
+          method: "POST",
+        }
+      );
+
+      if (response.ok) {
+        successCount++;
+      } else {
+        errorCount++;
+      }
+    } catch (error) {
+      console.error(
+        `Error stopping transactions for ${vertical.vertical_type}:`,
+        error
+      );
+      errorCount++;
+    }
+  }
+
+  showToast(
+    `Stopped ${successCount} transaction feed(s). ${errorCount} error(s).`,
+    errorCount === 0 ? "success" : "warning",
+    "📊 Transaction Feeds"
+  );
+
+  // Reset button first
+  button.innerHTML =
+    '<i class="bi bi-stop-fill"></i><span>Stop All Transactions</span><span class="status-count" id="transactionsOnlineCount">(0 running)</span>';
+
+  // Refresh data and update button states
+  await updateDashboardStats();
+  await updateVerticalStatuses();
+}
+
+/**
+ * Open vertical config editor
+ */
+function openVerticalEditor(verticalType) {
+  window.location.href = `/vertical-config-editor/${verticalType}`;
+}
+
+/**
+ * View vertical details (read-only)
+ */
+function viewVerticalDetails(verticalType) {
+  window.location.href = `/vertical-config-editor/${verticalType}`;
+}
+
+/**
+ * Animate value changes
+ */
+function animateValue(element, start, end, duration) {
+  if (!element) return;
+
+  const startValue =
+    start !== null ? start : parseInt(element.textContent) || 0;
+  const range = end - startValue;
+  const increment = range / (duration / 16);
+  let current = startValue;
+
+  const timer = setInterval(() => {
+    current += increment;
+    if (
+      (increment > 0 && current >= end) ||
+      (increment < 0 && current <= end)
+    ) {
+      element.textContent = end;
+      clearInterval(timer);
+    } else {
+      element.textContent = Math.round(current);
+    }
+  }, 16);
+}
+
+/**
+ * Start real-time updates (every 5 seconds)
+ */
+function startRealTimeUpdates() {
+  console.log("Starting real-time updates (5s interval)");
+  updateInterval = setInterval(async () => {
+    console.log(
+      "Real-time update triggered at",
+      new Date().toLocaleTimeString()
+    );
+    await updateDashboardStats();
+    await updateVerticalStatuses();
+  }, 5000);
+}
+
+/**
+ * Stop real-time updates
+ */
+function stopRealTimeUpdates() {
+  if (updateInterval) {
+    clearInterval(updateInterval);
+    updateInterval = null;
+  }
+}
+
+/**
+ * Show toast notification
+ * Creates a Bootstrap alert that auto-dismisses and stacks vertically
+ */
+function showToast(message, type = "info", title = "Notification") {
+  // Map type to Bootstrap alert classes
+  const typeMap = {
+    success: "success",
+    danger: "danger",
+    warning: "warning",
+    info: "info",
+  };
+  const alertType = typeMap[type] || "info";
+
+  // Create or get toast container
+  let toastContainer = document.getElementById("dashboard-toast-container");
+  if (!toastContainer) {
+    toastContainer = document.createElement("div");
+    toastContainer.id = "dashboard-toast-container";
+    toastContainer.style.cssText =
+      "position: fixed; top: 20px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 10px; max-width: 400px;";
+    document.body.appendChild(toastContainer);
+  }
+
+  // Create toast element
+  const toast = document.createElement("div");
+  toast.className = `alert alert-${alertType} alert-dismissible fade show`;
+  toast.style.cssText =
+    "margin: 0; box-shadow: 0 4px 12px rgba(0,0,0,0.3); min-width: 300px;";
+  toast.setAttribute("role", "alert");
+
+  toast.innerHTML = `
+    <strong>${title}</strong><br>
+    ${message}
+    <button type="button" class="btn-close" aria-label="Close"></button>
+  `;
+
+  // Add to container (stacks at bottom)
+  toastContainer.appendChild(toast);
+
+  // Make close button functional
+  const closeBtn = toast.querySelector(".btn-close");
+  closeBtn.addEventListener("click", () => {
+    removeToast(toast);
+  });
+
+  // Auto-remove after 5 seconds
+  setTimeout(() => {
+    removeToast(toast);
+  }, 5000);
+}
+
+/**
+ * Remove toast with animation
+ */
+function removeToast(toast) {
+  if (!toast || !toast.parentElement) return;
+
+  toast.classList.remove("show");
+  toast.classList.add("fade");
+
+  setTimeout(() => {
+    if (toast.parentElement) {
+      toast.remove();
+
+      // Clean up container if empty
+      const container = document.getElementById("dashboard-toast-container");
+      if (container && container.children.length === 0) {
+        container.remove();
+      }
+    }
+  }, 150);
 }

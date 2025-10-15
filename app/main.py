@@ -158,9 +158,13 @@ def login_page(request: Request):
 
 @app.get("/")
 def index_page(request: Request):
-    # Redirect to Multi-Vertical Management as the new default page
+    # Redirect to Dashboard as the landing page
     from fastapi.responses import RedirectResponse
-    return RedirectResponse(url="/multi-vertical-management", status_code=302)
+    return RedirectResponse(url="/dashboard", status_code=302)
+
+@app.get("/dashboard")
+def dashboard_page(request: Request):
+    return render("pages/dashboard.html", page="dashboard")
 
 @app.get("/send")
 def send_page(request: Request):

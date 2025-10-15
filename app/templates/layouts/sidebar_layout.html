@@ -12,6 +12,7 @@
       href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css"
       rel="stylesheet"
     />
+    <link href="/static/css/custom-scrollbar.css" rel="stylesheet" />
     <style>
       /* March Networks Brand Color Palette */
       :root {
@@ -250,6 +251,74 @@
         border-color: var(--cyan);
       }
 
+      /* User Profile Dropdown */
+      .user-profile-btn {
+        padding: 0.5rem 1rem;
+        border-radius: 8px;
+        border: 1px solid #e5e7eb;
+        background: white;
+        color: #4b5563;
+        cursor: pointer;
+        font-size: 0.875rem;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 0.2s ease;
+      }
+
+      .user-profile-btn:hover {
+        border-color: var(--masitee-blue);
+        color: var(--masitee-blue);
+        background: #f9fafb;
+      }
+
+      .user-profile-btn i {
+        font-size: 1.25rem;
+      }
+
+      .user-dropdown-menu {
+        min-width: 250px;
+        border-radius: 8px;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+        border: 1px solid #e5e7eb;
+        padding: 0.5rem 0;
+      }
+
+      .user-info {
+        padding: 0.75rem 1rem;
+      }
+
+      .user-name {
+        font-weight: 600;
+        color: var(--cello-navy);
+        margin-bottom: 0.25rem;
+      }
+
+      .user-email {
+        font-size: 0.75rem;
+        color: #6b7280;
+      }
+
+      .user-dropdown-menu .dropdown-item {
+        padding: 0.625rem 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: #4b5563;
+        transition: all 0.2s ease;
+      }
+
+      .user-dropdown-menu .dropdown-item:hover {
+        background: #f3f4f6;
+        color: var(--masitee-blue);
+      }
+
+      .user-dropdown-menu .dropdown-item i {
+        font-size: 1rem;
+        width: 20px;
+      }
+
       /* Page Content */
       .page-content {
         flex: 1;
@@ -317,6 +386,45 @@
       body.dark-theme .theme-toggle-btn:hover {
         background: var(--cyan);
         color: #1a1d23;
+      }
+
+      body.dark-theme .user-profile-btn {
+        background: rgba(255, 255, 255, 0.05);
+        border-color: rgba(255, 255, 255, 0.1);
+        color: rgba(255, 255, 255, 0.7);
+      }
+
+      body.dark-theme .user-profile-btn:hover {
+        background: rgba(255, 255, 255, 0.1);
+        border-color: var(--cyan);
+        color: var(--cyan);
+      }
+
+      body.dark-theme .user-dropdown-menu {
+        background: #2a2d35;
+        border-color: rgba(255, 255, 255, 0.1);
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+      }
+
+      body.dark-theme .user-name {
+        color: rgba(255, 255, 255, 0.87);
+      }
+
+      body.dark-theme .user-email {
+        color: rgba(255, 255, 255, 0.5);
+      }
+
+      body.dark-theme .user-dropdown-menu .dropdown-item {
+        color: rgba(255, 255, 255, 0.7);
+      }
+
+      body.dark-theme .user-dropdown-menu .dropdown-item:hover {
+        background: rgba(255, 255, 255, 0.05);
+        color: var(--cyan);
+      }
+
+      body.dark-theme .user-dropdown-menu .dropdown-divider {
+        border-color: rgba(255, 255, 255, 0.1);
       }
 
       body.dark-theme .action-btn {
@@ -391,6 +499,8 @@
           <h1>{% block page_title %}Dashboard{% endblock %}</h1>
         </div>
         <div class="top-actions">
+          {% block top_actions %}{% endblock %}
+
           <button
             class="theme-toggle-btn"
             id="themeToggle"
@@ -398,7 +508,48 @@
           >
             <i class="bi bi-moon-stars-fill" id="themeIcon"></i>
           </button>
-          {% block top_actions %}{% endblock %}
+
+          <!-- User Profile Dropdown (Rightmost Item) -->
+          <div class="dropdown">
+            <button
+              class="user-profile-btn dropdown-toggle"
+              type="button"
+              id="userProfileDropdown"
+              data-bs-toggle="dropdown"
+              aria-expanded="false"
+            >
+              <i class="bi bi-person-circle"></i>
+              <span id="userDisplayName">Loading...</span>
+            </button>
+            <ul
+              class="dropdown-menu dropdown-menu-end user-dropdown-menu"
+              aria-labelledby="userProfileDropdown"
+            >
+              <li>
+                <div class="dropdown-item-text user-info">
+                  <div class="user-name" id="dropdownUserName">Loading...</div>
+                  <div class="user-email" id="dropdownUserEmail">
+                    user@example.com
+                  </div>
+                </div>
+              </li>
+              <li><hr class="dropdown-divider" /></li>
+              <li>
+                <a class="dropdown-item" href="/profile">
+                  <i class="bi bi-person"></i> Profile
+                </a>
+              </li>
+              <li>
+                <a
+                  class="dropdown-item"
+                  href="#"
+                  onclick="logout(); return false;"
+                >
+                  <i class="bi bi-box-arrow-right"></i> Logout
+                </a>
+              </li>
+            </ul>
+          </div>
         </div>
       </header>
 
@@ -436,10 +587,10 @@
       });
     </script>
 
-    <!-- Permission-based Navigation Script -->
+    <!-- User Profile & Permission Script -->
     <script>
-      // Check user permissions and show/hide navigation sections accordingly
-      async function checkNavigationPermissions() {
+      // Load user profile and check permissions
+      async function loadUserProfile() {
         try {
           const response = await fetch("/api/auth/me", {
             credentials: "same-origin",
@@ -447,6 +598,26 @@
 
           if (response.ok) {
             const userData = await response.json();
+
+            // Update user profile display
+            const displayName = userData.full_name || userData.username;
+            const userDisplayNameEl =
+              document.getElementById("userDisplayName");
+            const dropdownUserNameEl =
+              document.getElementById("dropdownUserName");
+            const dropdownUserEmailEl =
+              document.getElementById("dropdownUserEmail");
+
+            if (userDisplayNameEl) {
+              userDisplayNameEl.textContent = displayName;
+            }
+            if (dropdownUserNameEl) {
+              dropdownUserNameEl.textContent = displayName;
+            }
+            if (dropdownUserEmailEl) {
+              dropdownUserEmailEl.textContent =
+                userData.email || userData.username;
+            }
 
             // Check for legacy_access permission
             if (
@@ -460,12 +631,40 @@
             }
           }
         } catch (error) {
-          console.log("Could not load user permissions for navigation");
+          console.log("Could not load user profile:", error);
+          // Set fallback text
+          const userDisplayNameEl = document.getElementById("userDisplayName");
+          if (userDisplayNameEl) {
+            userDisplayNameEl.textContent = "User";
+          }
         }
       }
 
-      // Run permission check on page load
-      document.addEventListener("DOMContentLoaded", checkNavigationPermissions);
+      // Logout function
+      async function logout() {
+        try {
+          const response = await fetch("/api/auth/logout", {
+            method: "POST",
+            credentials: "same-origin",
+          });
+
+          if (response.ok) {
+            // Redirect to login page
+            window.location.href = "/login";
+          } else {
+            console.error("Logout failed");
+            // Force redirect anyway
+            window.location.href = "/login";
+          }
+        } catch (error) {
+          console.error("Logout error:", error);
+          // Force redirect
+          window.location.href = "/login";
+        }
+      }
+
+      // Run on page load
+      document.addEventListener("DOMContentLoaded", loadUserProfile);
     </script>
 
     {% block page_scripts %}{% endblock %}
