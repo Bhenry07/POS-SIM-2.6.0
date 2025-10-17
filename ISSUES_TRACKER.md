@@ -1,8 +1,185 @@
 # 🎯 GitHub Issues Summary
 
-> **Last Major Update**: October 12, 2025  
-> **Current Focus**: March Horizon UI/UX Overhaul (v2.1.0)  
-> **Status**: 🔄 IN PROGRESS - Major UI transformation underway
+> **Last Major Update**: October 17, 2025 - **CRITICAL SECURITY ISSUES ADDED**  
+> **Current Focus**: Security Sprint 1 - Permission Enforcement (PRODUCTION BLOCKERS)  
+> **Status**: 🚨 CRITICAL - Security vulnerabilities discovered in UX evaluation  
+> **Next Focus**: March Horizon UI/UX Overhaul (v2.1.0)
+
+---
+
+## 🚨 CRITICAL SECURITY ISSUES - Production Blockers
+
+> **⚠️ ATTENTION**: A comprehensive UX evaluation completed on October 17, 2025 identified **CRITICAL SECURITY VULNERABILITIES** that must be addressed before production deployment.
+>
+> **Full Details**: See `docs/project-management/UX_EVALUATION_ISSUES.md`  
+> **Evaluation Report**: See `UX_EVALUATION_REPORT.md` (130 pages)  
+> **Executive Summary**: See `UX_EVALUATION_EXECUTIVE_SUMMARY.md`  
+> **Overall Grade**: 6.5/10 - NOT PRODUCTION-READY
+
+### 🔴 Issue #41: API Route Permission Enforcement - **PRODUCTION BLOCKER**
+**Status**: ⏳ TODO  
+**Priority**: 🔴 **CRITICAL**  
+**Effort**: 16-24 hours  
+**Sprint**: Security Sprint 1 (MUST complete before ANY production deployment)
+
+**Problem**: While the application has a sophisticated 28-permission system, **NONE of these permissions are actually enforced on API routes**. Any authenticated user can perform ANY action.
+
+**Security Impact**:
+- ❌ Guest users (read-only profile) can delete verticals
+- ❌ Basic users can manage users and system settings
+- ❌ Non-admin users have full admin privileges
+- ❌ 100+ API endpoints completely unprotected
+
+**Evidence**: 
+```python
+# Current (INSECURE):
+@router.delete("/{vertical_type}")
+async def delete_vertical(vertical_type: str):
+    # NO PERMISSION CHECK - Anyone can delete!
+
+# Should be:
+@router.delete("/{vertical_type}", dependencies=[Depends(PermissionChecker("delete_vertical"))])
+async def delete_vertical(vertical_type: str):
+    # Now protected
+```
+
+**Affected Files**:
+- `app/routers/verticals.py` (21 endpoints)
+- `app/routers/transactions.py` (11 endpoints)
+- `app/routers/vertical_control.py` (9 endpoints)
+- `app/routers/catalog.py`, `rtsp.py`, `automation.py`, `config.py`, `history.py` (all endpoints)
+
+**Action Required**: Add `PermissionChecker` dependency to ALL API routes
+
+---
+
+### 🔴 Issue #42: Frontend Permission-Based UI Controls - **USER EXPERIENCE CRITICAL**
+**Status**: ⏳ TODO  
+**Priority**: � **CRITICAL**  
+**Effort**: 24-32 hours  
+**Sprint**: Security Sprint 1 (MUST complete before ANY production deployment)
+
+**Problem**: All users see the same interface regardless of permissions. Guest users see "Delete" buttons, "Create" forms, and admin controls they cannot use.
+
+**User Impact**:
+- ❌ Users waste time filling forms they can't submit
+- ❌ No visual indication of user's role/permissions
+- ❌ Confusion about access level
+- ❌ Poor user experience
+- ❌ Users attempt actions they lack permission for (causes frustration)
+
+**User Quote from Evaluation**:
+> "I spent 5 minutes creating a new vertical, only to get an error when I clicked Save. Why show me the form if I can't use it?"
+
+**Action Required**: 
+1. Create JavaScript `PermissionManager` class
+2. Load user permissions on page load
+3. Hide/disable controls based on permissions
+4. Add role badge to UI showing current profile
+
+---
+
+### 🟠 Issue #43: Improved Error Messages
+**Status**: ⏳ TODO  
+**Priority**: 🟠 **HIGH**  
+**Effort**: 12-16 hours  
+**Sprint**: UX Sprint 1
+
+**Problem**: Generic error messages like "Error: Failed to create vertical" don't help users understand or fix issues.
+
+**Current Examples**:
+- ❌ "Error: Failed to create vertical"
+- ❌ "Error occurred"
+- ❌ "Failed to update"
+
+**Should Be**:
+```
+❌ Failed to Create Vertical: "Banking-East"
+
+Problem: A vertical with this name already exists.
+
+Suggestions:
+• Choose a different name (e.g., "Banking-East-2")
+• Update the existing vertical instead
+• Delete the old vertical first (requires delete_vertical permission)
+
+Error Code: DUPLICATE_VERTICAL_NAME
+```
+
+**Action Required**: Create structured error response system with error codes, descriptions, and actionable suggestions
+
+---
+
+### 🟠 Issue #44: Loading States for Async Operations
+**Status**: ⏳ TODO  
+**Priority**: 🟠 **HIGH**  
+**Effort**: 8-12 hours  
+**Sprint**: UX Sprint 1
+
+**Problem**: No feedback when user clicks "Start All Streams" - appears to hang for 2-3 seconds.
+
+**User Experience**:
+- ❌ User clicks button
+- ❌ Nothing happens (2-3 seconds)
+- ❌ User clicks again (thinking it didn't work)
+- ❌ Operation runs twice
+- ❌ Confusion and frustration
+
+**Action Required**: Add loading spinners and progress indicators to all async operations
+
+---
+
+### 🟡 Issue #45: Confirmation Dialogs for Destructive Actions
+**Status**: ⏳ TODO  
+**Priority**: 🟡 **MEDIUM**  
+**Effort**: 4-6 hours  
+**Sprint**: UX Sprint 1
+
+**Problem**: Users can accidentally delete verticals, users, or stop streams without warning.
+
+**Action Required**: Add confirmation modals for all destructive operations (delete, stop all, clear, etc.)
+
+---
+
+### 🟡 Issue #46: User Role Badge in UI
+**Status**: ⏳ TODO  
+**Priority**: 🟡 **MEDIUM**  
+**Effort**: 2-3 hours  
+**Sprint**: UX Sprint 2
+
+**Problem**: Users don't know what profile they're using or what permissions they have.
+
+**Action Required**: Add role badge to sidebar footer showing current profile (Administrator, Basic User, Guest, etc.)
+
+---
+
+### 🟡 Issue #47: Mobile Responsiveness Improvements
+**Status**: ⏳ TODO  
+**Priority**: 🟡 **MEDIUM**  
+**Effort**: 8-12 hours  
+**Sprint**: UX Sprint 3
+
+**Problem**: Application is not usable on mobile devices (sidebar covers 50% of screen, horizontal scrolling required).
+
+**Action Required**: Add responsive breakpoints, hamburger menu, touch-friendly controls
+
+---
+
+## 📊 Security & UX Issues Summary
+
+| Issue | Priority | Effort | Status | Sprint |
+|-------|----------|--------|--------|--------|
+| #41 - API Permission Enforcement | 🔴 Critical | 16-24h | ⏳ TODO | Security 1 |
+| #42 - Frontend Permission Controls | 🔴 Critical | 24-32h | ⏳ TODO | Security 1 |
+| #43 - Error Messages | 🟠 High | 12-16h | ⏳ TODO | UX 1 |
+| #44 - Loading States | 🟠 High | 8-12h | ⏳ TODO | UX 1 |
+| #45 - Confirmation Dialogs | 🟡 Medium | 4-6h | ⏳ TODO | UX 1 |
+| #46 - Role Badge | 🟡 Medium | 2-3h | ⏳ TODO | UX 2 |
+| #47 - Mobile Support | 🟡 Medium | 8-12h | ⏳ TODO | UX 3 |
+
+**Total Effort**: 74-107 hours (9-13 days with 1 developer)
+
+**CRITICAL RECOMMENDATION**: Complete Issues #41 and #42 (Security Sprint 1: 40-56 hours) **BEFORE** continuing with March Horizon UI work or deploying to production. These are production blockers.
 
 ---
 
