@@ -1,4 +1,5 @@
 # 🔍 UX Evaluation Issues - Critical Findings
+
 ## Issues from October 2025 End-User Evaluation Report
 
 **Report Date**: October 17, 2025  
@@ -21,19 +22,21 @@
 While the application has a sophisticated 28-permission system with 4 user profiles (Administrator, Advanced User, Basic User, Guest), **NONE of these permissions are actually enforced on API routes**. Any authenticated user can perform ANY action.
 
 **Security Impact**:
+
 - ❌ Guest users (read-only profile) can delete verticals
-- ❌ Basic users can manage users and system settings  
+- ❌ Basic users can manage users and system settings
 - ❌ Non-admin users have full admin privileges
 - ❌ Any authenticated user can execute destructive operations
 
 **Evidence**:
+
 ```python
 # Current (INSECURE):
 # app/routers/verticals.py
 @router.delete("/{vertical_type}")
 async def delete_vertical(vertical_type: str):
     # NO PERMISSION CHECK - Anyone can delete!
-    
+
 # Should be:
 @router.delete("/{vertical_type}", dependencies=[Depends(PermissionChecker("delete_vertical"))])
 async def delete_vertical(vertical_type: str):
@@ -41,6 +44,7 @@ async def delete_vertical(vertical_type: str):
 ```
 
 **Affected Files**:
+
 - `app/routers/verticals.py` (21 endpoints)
 - `app/routers/transactions.py` (11 endpoints)
 - `app/routers/vertical_control.py` (9 endpoints)
@@ -53,6 +57,7 @@ async def delete_vertical(vertical_type: str):
 **Implementation Steps**:
 
 1. **Create Permission Mapping** (2 hours)
+
    ```python
    # Create docs/API_PERMISSION_MAPPING.md
    ENDPOINT_PERMISSIONS = {
@@ -65,9 +70,10 @@ async def delete_vertical(vertical_type: str):
    ```
 
 2. **Add Permission Decorators** (12-16 hours)
+
    ```python
    from app.utils.auth import PermissionChecker
-   
+
    @router.post("/", dependencies=[Depends(PermissionChecker("create_vertical"))])
    async def create_vertical(...):
        # Now protected
@@ -83,6 +89,7 @@ async def delete_vertical(vertical_type: str):
    ```
 
 **Success Criteria**:
+
 - ✅ 100% of API endpoints have permission checks
 - ✅ Test suite with 90%+ coverage for RBAC
 - ✅ Security audit passed
@@ -90,10 +97,12 @@ async def delete_vertical(vertical_type: str):
 - ✅ Zero permission bypass vulnerabilities
 
 **Dependencies**:
+
 - `app/utils/auth.py` - PermissionChecker class (already exists)
 - `app/models/auth.py` - Permission model (already exists)
 
 **Testing Checklist**:
+
 - [ ] Admin can access all endpoints
 - [ ] Basic User CANNOT delete verticals
 - [ ] Guest CANNOT modify anything
@@ -101,6 +110,7 @@ async def delete_vertical(vertical_type: str):
 - [ ] Audit log records permission denials
 
 **Documentation**:
+
 - Create `docs/PERMISSION_ENFORCEMENT_GUIDE.md`
 - Update API documentation with required permissions
 - Add permission requirements to OpenAPI/Swagger docs
@@ -121,6 +131,7 @@ async def delete_vertical(vertical_type: str):
 All users see the same interface regardless of their permissions. A Guest user (read-only) sees all the same buttons, forms, and controls as an Administrator.
 
 **User Impact**:
+
 - ❌ Guest users see "Create Vertical" button (should be hidden)
 - ❌ Basic users see "Delete User" button (should be hidden)
 - ❌ Non-admin users see "System Settings" (should be hidden)
@@ -128,9 +139,11 @@ All users see the same interface regardless of their permissions. A Guest user (
 - ❌ No visual indication of user's role/permissions
 
 **User Quote** (from evaluation):
+
 > "I spent 5 minutes creating a new vertical, only to get an error when I clicked Save. Why show me the form if I can't use it?"
 
 **Current State**:
+
 ```html
 <!-- Everyone sees this -->
 <button class="btn btn-primary" onclick="deleteVertical()">
@@ -139,13 +152,15 @@ All users see the same interface regardless of their permissions. A Guest user (
 ```
 
 **Desired State**:
+
 ```html
 <!-- Non-admins see disabled button with explanation -->
-<button 
-  class="btn btn-primary" 
+<button
+  class="btn btn-primary"
   onclick="deleteVertical()"
   disabled
-  title="Requires Administrator permission">
+  title="Requires Administrator permission"
+>
   Delete Vertical
   <i class="bi bi-lock-fill text-muted ms-2"></i>
 </button>
@@ -154,6 +169,7 @@ All users see the same interface regardless of their permissions. A Guest user (
 **Implementation Steps**:
 
 1. **Create JavaScript Permission Manager** (4 hours)
+
    ```javascript
    // app/static/js/permission-manager.js
    class PermissionManager {
@@ -161,47 +177,48 @@ All users see the same interface regardless of their permissions. A Guest user (
        this.permissions = [];
        this.isAdmin = false;
      }
-     
+
      async load() {
-       const response = await fetch('/api/auth/me');
+       const response = await fetch("/api/auth/me");
        const data = await response.json();
        this.permissions = data.permissions;
        this.isAdmin = data.is_admin;
      }
-     
+
      has(permission) {
        return this.isAdmin || this.permissions.includes(permission);
      }
-     
+
      hide(selector, requiredPermission) {
        if (!this.has(requiredPermission)) {
-         document.querySelectorAll(selector).forEach(el => {
-           el.style.display = 'none';
+         document.querySelectorAll(selector).forEach((el) => {
+           el.style.display = "none";
          });
        }
      }
-     
+
      disable(selector, requiredPermission) {
        if (!this.has(requiredPermission)) {
-         document.querySelectorAll(selector).forEach(el => {
+         document.querySelectorAll(selector).forEach((el) => {
            el.disabled = true;
            el.title = `Requires ${requiredPermission} permission`;
            // Add lock icon
-           const icon = document.createElement('i');
-           icon.className = 'bi bi-lock-fill text-muted ms-2';
+           const icon = document.createElement("i");
+           icon.className = "bi bi-lock-fill text-muted ms-2";
            el.appendChild(icon);
          });
        }
      }
    }
-   
+
    // Global instance
    const perms = new PermissionManager();
    ```
 
 2. **Update All Pages** (18-24 hours)
-   
+
    **Pages to Update**:
+
    - [ ] Dashboard (`dashboard.html`)
    - [ ] Multi-Vertical Management (`multi-vertical-management.html`)
    - [ ] Vertical Config Editor (`vertical-config-editor.html`)
@@ -214,27 +231,29 @@ All users see the same interface regardless of their permissions. A Guest user (
    - [ ] Catalog (`catalog.html`)
    - [ ] Settings (`settings.html`)
    - [ ] Debug (`debug.html`)
-   
+
    **Example Implementation**:
+
    ```javascript
    // dashboard.html
-   document.addEventListener('DOMContentLoaded', async () => {
+   document.addEventListener("DOMContentLoaded", async () => {
      await perms.load();
-     
+
      // Hide create button if no permission
-     perms.hide('#btnCreateVertical', 'create_vertical');
-     
+     perms.hide("#btnCreateVertical", "create_vertical");
+
      // Disable delete buttons if no permission
-     perms.disable('.btn-delete', 'delete_vertical');
-     
+     perms.disable(".btn-delete", "delete_vertical");
+
      // Hide entire admin sections
      if (!perms.isAdmin) {
-       perms.hide('.admin-only-section', 'manage_users');
+       perms.hide(".admin-only-section", "manage_users");
      }
    });
    ```
 
 3. **Add Role Badge to UI** (2-3 hours)
+
    ```html
    <!-- Add to sidebar footer -->
    <div class="sidebar-footer">
@@ -251,20 +270,21 @@ All users see the same interface regardless of their permissions. A Guest user (
    ```
 
 4. **Create Permission Helper Functions** (2 hours)
+
    ```javascript
    // Helper functions for common permission checks
    function canCreateVertical() {
-     return perms.has('create_vertical');
+     return perms.has("create_vertical");
    }
-   
+
    function canDeleteVertical() {
-     return perms.has('delete_vertical');
+     return perms.has("delete_vertical");
    }
-   
+
    function canManageUsers() {
-     return perms.has('manage_users');
+     return perms.has("manage_users");
    }
-   
+
    // Use in UI code
    if (canCreateVertical()) {
      showCreateButton();
@@ -274,6 +294,7 @@ All users see the same interface regardless of their permissions. A Guest user (
    ```
 
 **Success Criteria**:
+
 - ✅ All buttons/controls respect user permissions
 - ✅ Disabled controls show explanatory tooltips
 - ✅ User role badge visible in UI
@@ -281,6 +302,7 @@ All users see the same interface regardless of their permissions. A Guest user (
 - ✅ Forms validate permissions before submission
 
 **User Experience Improvements**:
+
 1. **Visual Feedback**: Lock icon on disabled controls
 2. **Tooltips**: "Requires [permission name] permission"
 3. **Role Indicator**: Badge showing current user's profile
@@ -305,6 +327,7 @@ All users see the same interface regardless of their permissions. A Guest user (
 Error messages are generic and unhelpful. Users don't know what went wrong or how to fix it.
 
 **Current Examples**:
+
 ```
 ❌ "Error: Failed to create vertical"
 ❌ "Error occurred"
@@ -312,6 +335,7 @@ Error messages are generic and unhelpful. Users don't know what went wrong or ho
 ```
 
 **Desired State**:
+
 ```
 ❌ Failed to Create Vertical: "Banking-East"
 
@@ -329,6 +353,7 @@ Need help? Contact support with error code
 **Implementation**:
 
 1. **Create Structured Error Response System** (4 hours)
+
    ```python
    # app/utils/errors.py
    class APIError(HTTPException):
@@ -355,6 +380,7 @@ Need help? Contact support with error code
    ```
 
 2. **Update All Error Responses** (6-8 hours)
+
    ```python
    # Example: Duplicate vertical name
    raise APIError(
@@ -369,7 +395,7 @@ Need help? Contact support with error code
            "Delete the old vertical first (requires delete_vertical permission)"
        ]
    )
-   
+
    # Example: Permission denied
    raise APIError(
        status_code=403,
@@ -388,42 +414,59 @@ Need help? Contact support with error code
    ```javascript
    // app/static/js/error-handler.js
    function displayError(error) {
-       const errorHtml = `
+     const errorHtml = `
            <div class="alert alert-danger alert-dismissible fade show" role="alert">
                <div class="d-flex align-items-start">
                    <i class="bi bi-exclamation-triangle-fill fs-3 me-3"></i>
                    <div class="flex-grow-1">
                        <h5 class="alert-heading">
                            ${error.message}
-                           ${error.resource_name ? `: "${error.resource_name}"` : ''}
+                           ${
+                             error.resource_name
+                               ? `: "${error.resource_name}"`
+                               : ""
+                           }
                        </h5>
                        
-                       ${error.details ? `
-                           <p class="mb-2"><strong>Problem:</strong> ${error.details}</p>
-                       ` : ''}
+                       ${
+                         error.details
+                           ? `
+                        <p class="mb-2"><strong>Problem:</strong> ${error.details}</p>
+                    `
+                           : ""
+                       }
                        
-                       ${error.suggestions && error.suggestions.length > 0 ? `
-                           <p class="mb-1"><strong>Suggestions:</strong></p>
-                           <ul class="mb-2">
-                               ${error.suggestions.map(s => `<li>${s}</li>`).join('')}
-                           </ul>
-                       ` : ''}
+                       ${
+                         error.suggestions && error.suggestions.length > 0
+                           ? `
+                        <p class="mb-1"><strong>Suggestions:</strong></p>
+                        <ul class="mb-2">
+                            ${error.suggestions
+                              .map((s) => `<li>${s}</li>`)
+                              .join("")}
+                        </ul>
+                    `
+                           : ""
+                       }
                        
                        <small class="text-muted">
                            Error Code: ${error.error_code} | 
-                           Time: ${new Date(error.timestamp).toLocaleTimeString()}
+                           Time: ${new Date(
+                             error.timestamp
+                           ).toLocaleTimeString()}
                        </small>
                    </div>
                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
                </div>
            </div>
        `;
-       
-       document.getElementById('errorContainer').innerHTML = errorHtml;
+
+     document.getElementById("errorContainer").innerHTML = errorHtml;
    }
    ```
 
 **Error Code Categories**:
+
 ```
 DUPLICATE_* - Resource already exists
 PERMISSION_DENIED - User lacks permission
@@ -435,6 +478,7 @@ NETWORK_* - Network/connection error
 ```
 
 **Success Criteria**:
+
 - ✅ All error responses include error_code
 - ✅ Error messages are human-readable
 - ✅ Suggestions provided for common errors
@@ -456,6 +500,7 @@ NETWORK_* - Network/connection error
 When users click buttons like "Start All Streams", nothing happens for 2-3 seconds. No loading indicator, no feedback.
 
 **User Experience**:
+
 - ❌ User clicks button
 - ❌ Nothing happens (2-3 seconds)
 - ❌ User clicks again (thinking it didn't work)
@@ -463,13 +508,14 @@ When users click buttons like "Start All Streams", nothing happens for 2-3 secon
 - ❌ Confusion and frustration
 
 **Desired State**:
+
 ```
 User clicks "Start All Streams"
   ↓
 Button changes to:
   [Loading Spinner] Starting streams... 15/50 active
   [Cancel Button appears]
-  
+
 After completion:
   ✅ Success! Started 50 streams
   [Button returns to normal]
@@ -478,10 +524,11 @@ After completion:
 **Implementation**:
 
 1. **Create Global Loading Utility** (2 hours)
+
    ```javascript
    // app/static/js/loading.js
    class LoadingManager {
-     showButtonLoading(buttonId, message = 'Loading...') {
+     showButtonLoading(buttonId, message = "Loading...") {
        const btn = document.getElementById(buttonId);
        btn.dataset.originalText = btn.innerHTML;
        btn.disabled = true;
@@ -490,61 +537,66 @@ After completion:
          ${message}
        `;
      }
-     
+
      hideButtonLoading(buttonId) {
        const btn = document.getElementById(buttonId);
        btn.disabled = false;
        btn.innerHTML = btn.dataset.originalText;
      }
-     
-     showOverlay(message = 'Loading...', progress = null) {
-       const overlay = document.createElement('div');
-       overlay.id = 'loadingOverlay';
-       overlay.className = 'loading-overlay';
+
+     showOverlay(message = "Loading...", progress = null) {
+       const overlay = document.createElement("div");
+       overlay.id = "loadingOverlay";
+       overlay.className = "loading-overlay";
        overlay.innerHTML = `
          <div class="loading-content">
            <div class="spinner-border text-primary" role="status"></div>
            <p class="mt-3">${message}</p>
-           ${progress ? `
-             <div class="progress mt-2" style="width: 300px;">
-               <div class="progress-bar" role="progressbar" style="width: ${progress}%"></div>
-             </div>
-           ` : ''}
+           ${
+             progress
+               ? `
+          <div class="progress mt-2" style="width: 300px;">
+            <div class="progress-bar" role="progressbar" style="width: ${progress}%"></div>
+          </div>
+        `
+               : ""
+           }
          </div>
        `;
        document.body.appendChild(overlay);
      }
-     
+
      updateProgress(message, progress) {
-       const overlay = document.getElementById('loadingOverlay');
+       const overlay = document.getElementById("loadingOverlay");
        if (overlay) {
-         overlay.querySelector('p').textContent = message;
-         const progressBar = overlay.querySelector('.progress-bar');
+         overlay.querySelector("p").textContent = message;
+         const progressBar = overlay.querySelector(".progress-bar");
          if (progressBar) {
            progressBar.style.width = `${progress}%`;
          }
        }
      }
-     
+
      hideOverlay() {
-       document.getElementById('loadingOverlay')?.remove();
+       document.getElementById("loadingOverlay")?.remove();
      }
    }
-   
+
    const loading = new LoadingManager();
    ```
 
 2. **Update All Async Operations** (6-10 hours)
-   
+
    **Example: Start All Streams**
+
    ```javascript
    async function startAllStreams() {
-     loading.showButtonLoading('btnStartAll', 'Starting...');
-     
+     loading.showButtonLoading("btnStartAll", "Starting...");
+
      try {
        const streams = await getAllStreams();
-       loading.showOverlay('Starting streams...', 0);
-       
+       loading.showOverlay("Starting streams...", 0);
+
        let completed = 0;
        for (const stream of streams) {
          await startStream(stream.id);
@@ -555,39 +607,40 @@ After completion:
            progress
          );
        }
-       
+
        loading.hideOverlay();
-       showToast('success', `Started ${streams.length} streams`);
+       showToast("success", `Started ${streams.length} streams`);
      } catch (error) {
        loading.hideOverlay();
-       showToast('danger', `Failed to start streams: ${error.message}`);
+       showToast("danger", `Failed to start streams: ${error.message}`);
      } finally {
-       loading.hideButtonLoading('btnStartAll');
+       loading.hideButtonLoading("btnStartAll");
      }
    }
    ```
 
 3. **Add Cancel Functionality** (2 hours)
+
    ```javascript
    let operationCancelled = false;
-   
+
    function showCancelButton() {
-     const cancelBtn = document.createElement('button');
-     cancelBtn.id = 'btnCancelOperation';
-     cancelBtn.className = 'btn btn-danger mt-3';
+     const cancelBtn = document.createElement("button");
+     cancelBtn.id = "btnCancelOperation";
+     cancelBtn.className = "btn btn-danger mt-3";
      cancelBtn.innerHTML = '<i class="bi bi-x-circle"></i> Cancel';
      cancelBtn.onclick = () => {
        operationCancelled = true;
        cancelBtn.disabled = true;
-       cancelBtn.innerHTML = 'Cancelling...';
+       cancelBtn.innerHTML = "Cancelling...";
      };
-     document.querySelector('.loading-content').appendChild(cancelBtn);
+     document.querySelector(".loading-content").appendChild(cancelBtn);
    }
-   
+
    // Check in loop
    for (const stream of streams) {
      if (operationCancelled) {
-       showToast('warning', 'Operation cancelled by user');
+       showToast("warning", "Operation cancelled by user");
        break;
      }
      await startStream(stream.id);
@@ -595,6 +648,7 @@ After completion:
    ```
 
 **Success Criteria**:
+
 - ✅ All buttons show loading state
 - ✅ Long operations show progress
 - ✅ Users can cancel long operations
@@ -616,35 +670,38 @@ After completion:
 Users can accidentally delete verticals, users, or stop all streams without any warning.
 
 **Current State**:
+
 ```
 User clicks "Delete Vertical" → Immediately deleted
 User clicks "Stop All Streams" → Immediately stopped
 ```
 
 **Desired State**:
+
 ```
 User clicks "Delete Vertical"
   ↓
 Confirmation Dialog:
   ⚠️ Confirm Deletion
-  
+
   Are you sure you want to delete "Banking-East"?
   This action cannot be undone.
-  
+
   This will also delete:
   • 12 terminals
   • 45 transactions
   • RTSP stream configurations
-  
+
   Type "Banking-East" to confirm:
   [________________]
-  
+
   [Cancel] [Delete]
 ```
 
 **Implementation**:
 
 1. **Create Reusable Confirmation Modal** (2 hours)
+
    ```html
    <!-- Add to layouts/sidebar_layout.html -->
    <div class="modal fade" id="confirmModal" tabindex="-1">
@@ -652,16 +709,22 @@ Confirmation Dialog:
        <div class="modal-content">
          <div class="modal-header">
            <h5 class="modal-title" id="confirmTitle"></h5>
-           <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+           <button
+             type="button"
+             class="btn-close"
+             data-bs-dismiss="modal"
+           ></button>
          </div>
          <div class="modal-body" id="confirmBody"></div>
          <div class="modal-footer">
-           <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+           <button
+             type="button"
+             class="btn btn-secondary"
+             data-bs-dismiss="modal"
+           >
              Cancel
            </button>
-           <button type="button" class="btn" id="confirmBtn">
-             Confirm
-           </button>
+           <button type="button" class="btn" id="confirmBtn">Confirm</button>
          </div>
        </div>
      </div>
@@ -669,67 +732,70 @@ Confirmation Dialog:
    ```
 
 2. **Create Confirmation JavaScript** (2 hours)
+
    ```javascript
    // app/static/js/confirm.js
-   async function confirmAction(action, itemName, type = 'delete') {
+   async function confirmAction(action, itemName, type = "delete") {
      const config = {
        delete: {
-         title: 'Confirm Deletion',
+         title: "Confirm Deletion",
          body: `Are you sure you want to delete <strong>${itemName}</strong>? This action cannot be undone.`,
-         confirmBtn: 'Delete',
-         confirmClass: 'btn-danger'
+         confirmBtn: "Delete",
+         confirmClass: "btn-danger",
        },
        stop: {
-         title: 'Confirm Stop',
+         title: "Confirm Stop",
          body: `Stop all streams for <strong>${itemName}</strong>?`,
-         confirmBtn: 'Stop Streams',
-         confirmClass: 'btn-warning'
+         confirmBtn: "Stop Streams",
+         confirmClass: "btn-warning",
        },
        deleteUser: {
-         title: 'Confirm User Deletion',
+         title: "Confirm User Deletion",
          body: `
            Delete user <strong>${itemName}</strong>?
            <br><br>
            Type the username to confirm:
            <input type="text" class="form-control mt-2" id="confirmInput" placeholder="${itemName}">
          `,
-         confirmBtn: 'Delete User',
-         confirmClass: 'btn-danger',
+         confirmBtn: "Delete User",
+         confirmClass: "btn-danger",
          requireInput: true,
-         inputMatch: itemName
-       }
+         inputMatch: itemName,
+       },
      };
-     
+
      const settings = config[type];
-     
+
      return new Promise((resolve) => {
-       const modal = new bootstrap.Modal(document.getElementById('confirmModal'));
-       document.getElementById('confirmTitle').textContent = settings.title;
-       document.getElementById('confirmBody').innerHTML = settings.body;
-       
-       const confirmBtn = document.getElementById('confirmBtn');
+       const modal = new bootstrap.Modal(
+         document.getElementById("confirmModal")
+       );
+       document.getElementById("confirmTitle").textContent = settings.title;
+       document.getElementById("confirmBody").innerHTML = settings.body;
+
+       const confirmBtn = document.getElementById("confirmBtn");
        confirmBtn.textContent = settings.confirmBtn;
        confirmBtn.className = `btn ${settings.confirmClass}`;
-       
+
        if (settings.requireInput) {
          confirmBtn.disabled = true;
-         document.getElementById('confirmInput').oninput = (e) => {
+         document.getElementById("confirmInput").oninput = (e) => {
            confirmBtn.disabled = e.target.value !== settings.inputMatch;
          };
        }
-       
+
        confirmBtn.onclick = () => {
          resolve(true);
          modal.hide();
        };
-       
+
        modal.show();
      });
    }
-   
+
    // Usage:
    async function deleteVertical(verticalId, verticalName) {
-     const confirmed = await confirmAction('delete', verticalName, 'delete');
+     const confirmed = await confirmAction("delete", verticalName, "delete");
      if (confirmed) {
        // Proceed with deletion
      }
@@ -737,6 +803,7 @@ Confirmation Dialog:
    ```
 
 **Actions Requiring Confirmation**:
+
 - [ ] Delete Vertical
 - [ ] Delete User
 - [ ] Delete Profile
@@ -748,6 +815,7 @@ Confirmation Dialog:
 - [ ] Clear Catalog
 
 **Success Criteria**:
+
 - ✅ All destructive actions require confirmation
 - ✅ High-risk actions require typing confirmation
 - ✅ Accidental deletion rate drops by 90%
@@ -770,6 +838,7 @@ Confirmation Dialog:
 Users don't know what profile they're using or what permissions they have.
 
 **Desired State**:
+
 ```
 Sidebar Footer:
 ┌─────────────────────────────┐
@@ -782,6 +851,7 @@ Sidebar Footer:
 ```
 
 **Implementation**:
+
 ```html
 <!-- Add to layouts/sidebar_layout.html -->
 <div class="sidebar-footer">
@@ -794,11 +864,11 @@ Sidebar Footer:
       </div>
     </div>
   </div>
-  
+
   <a href="/profile" class="btn btn-outline-secondary btn-sm w-100 mt-2">
     <i class="bi bi-person-circle"></i> My Profile
   </a>
-  
+
   <a href="/api/auth/logout" class="btn btn-outline-danger btn-sm w-100 mt-1">
     <i class="bi bi-box-arrow-right"></i> Logout
   </a>
@@ -806,31 +876,33 @@ Sidebar Footer:
 
 <script>
   // Load user profile on page load
-  fetch('/api/auth/me')
-    .then(r => r.json())
-    .then(data => {
-      document.getElementById('userProfileName').textContent = data.profile_name || 'User';
-      document.getElementById('userProfileDescription').textContent = getProfileDescription(data.profile_name);
-      
+  fetch("/api/auth/me")
+    .then((r) => r.json())
+    .then((data) => {
+      document.getElementById("userProfileName").textContent =
+        data.profile_name || "User";
+      document.getElementById("userProfileDescription").textContent =
+        getProfileDescription(data.profile_name);
+
       // Color-code badge
-      const badge = document.getElementById('userRoleBadge');
+      const badge = document.getElementById("userRoleBadge");
       if (data.is_admin) {
-        badge.classList.add('role-badge-admin');
-      } else if (data.profile_name === 'Basic User') {
-        badge.classList.add('role-badge-basic');
-      } else if (data.profile_name === 'Guest') {
-        badge.classList.add('role-badge-guest');
+        badge.classList.add("role-badge-admin");
+      } else if (data.profile_name === "Basic User") {
+        badge.classList.add("role-badge-basic");
+      } else if (data.profile_name === "Guest") {
+        badge.classList.add("role-badge-guest");
       }
     });
-    
+
   function getProfileDescription(profileName) {
     const descriptions = {
-      'Administrator': 'Full system access',
-      'Advanced User': 'Configuration access',
-      'Basic User': 'View and execute only',
-      'Guest': 'Read-only access'
+      Administrator: "Full system access",
+      "Advanced User": "Configuration access",
+      "Basic User": "View and execute only",
+      Guest: "Read-only access",
     };
-    return descriptions[profileName] || '';
+    return descriptions[profileName] || "";
   }
 </script>
 
@@ -844,12 +916,16 @@ Sidebar Footer:
     background: rgba(255, 255, 255, 0.05);
     border: 1px solid rgba(255, 255, 255, 0.1);
   }
-  
+
   .role-badge-admin {
-    background: linear-gradient(135deg, rgba(0, 103, 171, 0.1), rgba(0, 174, 239, 0.1));
+    background: linear-gradient(
+      135deg,
+      rgba(0, 103, 171, 0.1),
+      rgba(0, 174, 239, 0.1)
+    );
     border-color: rgba(0, 103, 171, 0.3);
   }
-  
+
   .role-badge i {
     font-size: 1.5rem;
     color: var(--cyan);
@@ -858,6 +934,7 @@ Sidebar Footer:
 ```
 
 **Success Criteria**:
+
 - ✅ Badge shows user's profile
 - ✅ Color-coded by role
 - ✅ Shows profile description
@@ -879,6 +956,7 @@ Sidebar Footer:
 Application is not usable on mobile devices.
 
 **Issues**:
+
 - ❌ Sidebar covers 50% of screen
 - ❌ Forms require horizontal scrolling
 - ❌ Tables cut off
@@ -886,6 +964,7 @@ Application is not usable on mobile devices.
 - ❌ No mobile navigation
 
 **Implementation**:
+
 - Add hamburger menu for mobile
 - Convert tables to card layout on mobile
 - Stack forms vertically
@@ -893,6 +972,7 @@ Application is not usable on mobile devices.
 - Add responsive breakpoints
 
 **Success Criteria**:
+
 - ✅ Usable on mobile devices
 - ✅ No horizontal scrolling
 - ✅ Touch-friendly buttons
@@ -906,19 +986,20 @@ Application is not usable on mobile devices.
 
 ### Issues Created: **7 new issues**
 
-| Issue # | Title | Priority | Effort | Sprint |
-|---------|-------|----------|--------|--------|
-| #41 | API Route Permission Enforcement | 🔴 Critical | 16-24h | Security 1 |
-| #42 | Frontend Permission UI Controls | 🔴 Critical | 24-32h | Security 1 |
-| #43 | Improved Error Messages | 🟠 High | 12-16h | UX 1 |
-| #44 | Loading States | 🟠 High | 8-12h | UX 1 |
-| #45 | Confirmation Dialogs | 🟡 Medium | 4-6h | UX 1 |
-| #46 | User Role Badge | 🟡 Medium | 2-3h | UX 2 |
-| #47 | Mobile Responsiveness | 🟡 Medium | 8-12h | UX 3 |
+| Issue # | Title                            | Priority    | Effort | Sprint     |
+| ------- | -------------------------------- | ----------- | ------ | ---------- |
+| #41     | API Route Permission Enforcement | 🔴 Critical | 16-24h | Security 1 |
+| #42     | Frontend Permission UI Controls  | 🔴 Critical | 24-32h | Security 1 |
+| #43     | Improved Error Messages          | 🟠 High     | 12-16h | UX 1       |
+| #44     | Loading States                   | 🟠 High     | 8-12h  | UX 1       |
+| #45     | Confirmation Dialogs             | 🟡 Medium   | 4-6h   | UX 1       |
+| #46     | User Role Badge                  | 🟡 Medium   | 2-3h   | UX 2       |
+| #47     | Mobile Responsiveness            | 🟡 Medium   | 8-12h  | UX 3       |
 
 ### Total Effort Estimate: **74-107 hours**
 
 ### Priority Breakdown:
+
 - 🔴 **Critical**: 2 issues (40-56 hours) - **PRODUCTION BLOCKERS**
 - 🟠 **High**: 2 issues (20-28 hours)
 - 🟡 **Medium**: 3 issues (14-23 hours)
@@ -928,6 +1009,7 @@ Application is not usable on mobile devices.
 ## 🚀 Recommended Implementation Order
 
 ### Phase 1: Security Fixes (Week 1-2) - **CRITICAL**
+
 **Sprint Name**: Security Sprint 1  
 **Goal**: Make application production-ready
 
@@ -938,6 +1020,7 @@ Application is not usable on mobile devices.
 **Total**: 48-64 hours (6-8 days with 1 developer)
 
 **Deliverables**:
+
 - ✅ 100% of API endpoints protected
 - ✅ UI controls respect permissions
 - ✅ Security audit passed
@@ -946,6 +1029,7 @@ Application is not usable on mobile devices.
 ---
 
 ### Phase 2: UX Improvements (Week 3-4)
+
 **Sprint Name**: UX Sprint 1  
 **Goal**: Improve daily user experience
 
@@ -956,6 +1040,7 @@ Application is not usable on mobile devices.
 **Total**: 24-34 hours (3-4 days with 1 developer)
 
 **Deliverables**:
+
 - ✅ Helpful error messages with suggestions
 - ✅ Loading feedback on all operations
 - ✅ Confirmation for destructive actions
@@ -964,6 +1049,7 @@ Application is not usable on mobile devices.
 ---
 
 ### Phase 3: Polish (Week 5)
+
 **Sprint Name**: UX Sprint 2-3  
 **Goal**: Final polish and mobile support
 
@@ -973,6 +1059,7 @@ Application is not usable on mobile devices.
 **Total**: 10-15 hours (1-2 days with 1 developer)
 
 **Deliverables**:
+
 - ✅ User role visible in UI
 - ✅ Mobile-friendly interface
 - ✅ Touch-optimized controls
@@ -982,6 +1069,7 @@ Application is not usable on mobile devices.
 ## 📋 Acceptance Criteria
 
 ### Before Production Deployment:
+
 - [ ] **Issue #41 COMPLETE** - All API routes have permission checks
 - [ ] **Issue #42 COMPLETE** - UI controls respect permissions
 - [ ] Security audit passed (no vulnerabilities)
@@ -991,6 +1079,7 @@ Application is not usable on mobile devices.
 - [ ] Permission denials are logged in audit log
 
 ### For v2.1.0 Release:
+
 - [ ] All 7 issues completed
 - [ ] User acceptance testing passed
 - [ ] Documentation updated
@@ -1012,6 +1101,7 @@ Application is not usable on mobile devices.
 ## 📝 Notes for Implementation
 
 ### Development Environment
+
 ```bash
 # Test permission enforcement locally
 python -m pytest tests/test_permissions.py -v
@@ -1024,6 +1114,7 @@ pytest --cov=app tests/
 ```
 
 ### Testing Checklist
+
 ```python
 # tests/test_permissions.py
 def test_guest_cannot_delete_vertical():
