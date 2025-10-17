@@ -1,0 +1,1334 @@
+20251016.124632:up=0.116:[main]:     uptime turned ON.
+20251016.124632:up=0.161:[main]:     ~~ArchiveProxy: Watchdog process started.
+20251016.124633:up=0.468:[main]:     ~~SettingStore: Initializing: FilePath:'C:\Command Media Archive\state.json', ReadOnly:False
+20251016.124633:up=0.468:[main]:     ~~SettingStore: Loaded.
+20251016.124633:up=0.468:[main]:     ~~ArchiveProxy: Starting 'Command Media Archiver' version 6.12.2.5471...
+20251016.124633:up=0.474:[main]:     ~~ArchiveProxy: System IP addresses at time of program initialization: ::1, 192.168.1.156
+20251016.124633:up=0.476:[main]:     SetProcessAsJob: Success
+20251016.124633:up=0.502:[main]:     ~~PluginDllConnection: TestDLL PluginDllConnection ok
+20251016.124633:up=0.534:[main]:     NativeSystemEvents: Created
+20251016.124633:up=0.536:[4812]:     NativeSystemEvents: Run
+20251016.124633:up=0.544:[main]:     ~~RecorderManager: Recorder communication scheme: Auto
+20251016.124633:up=0.598:[main]:     ~~DatabaseManager: Database upgrade operation took 44 ms
+20251016.124633:up=0.682:[main]:     ~~StorageStateObject: *** Created: 'c:\', Drive exists: True, Drive Information: [Name: c:\ Format: NTFS Type: Fixed]
+20251016.124633:up=0.684:[main]:     ~~StorageStateObject: *** Enable Low Storage Monitor: 'c:\' @ 5000
+20251016.124633:up=0.688:[main]:     ~~TranslatorStateObject: *** Created: '', protocol: 
+20251016.124633:up=0.724:[2652]:     ~~SettingStore: Saving C:\Command Media Archive\state.json ...
+20251016.124633:up=0.740:[8156]:     ~~SettingStore: Saving C:\Command Media Archive\config.json ...
+20251016.124633:up=0.802:[8156]:     ~~SettingStore: Saved C:\Command Media Archive\config.json (63 msec)
+20251016.124633:up=0.806:[2652]:     ~~SettingStore: Saved C:\Command Media Archive\state.json (82 msec)
+20251016.124633:up=0.824:[main]:     ~~TranslatorStateObject: *** Created: 'local.dotNet', protocol: 
+20251016.124633:up=0.826:[main]:     ~~TranslatorStateObject: *** Created: 'local.mapl', protocol: 
+20251016.124633:up=0.974:[main]:     ~~ExportArchiveManager: ExportArchiveManager.PurgeIncompleteExports() started ...
+20251016.124633:up=0.976:[main]:     ~~ExportArchiveManager: ExportArchiveManager.PurgeIncompleteExports() completed.
+20251016.124633:up=0.982:[main]:     ~~Mp4ExportArchiveManager: Mp4ExportArchiveManager.PurgeIncompleteExports() started ...
+20251016.124633:up=0.982:[main]:     ~~Mp4ExportArchiveManager: Mp4ExportArchiveManager.PurgeIncompleteExports() completed
+20251016.124633:up=0.986:[main]:     ~~ArchiveProxy: Agent params: '--utf-8 --http:8080 --https:444 --mediaThreads:2 --enable_device_hub --webrtc:basic '
+20251016.124633:up=1.006:[main]:     ~~ArchiveProxy: StandaloneAsyncExecutor Diagnostics: check enabled = True, interval seconds = 300, mtid=6
+20251016.124633:up=1.006:[main]:     ~~ArchiveProxy: StandaloneAsyncExecutor Diagnostics: Initializing timer for checking status of StandaloneAsyncExecutor
+20251016.124633:up=1.030:[2652]:     ~~SettingStore: Saving C:\Command Media Archive\config.json ...
+20251016.124633:up=1.036:[2652]:     ~~SettingStore: Saved C:\Command Media Archive\config.json (6 msec)
+20251016.124633:up=1.124:[main]:     ~~AsyncAgentBase: Starting agent with commandLine: '--utf-8 --http:8080 --https:444 --mediaThreads:2 --enable_device_hub --webrtc:basic '
+20251016.124633:up=1.126:[main]:     ExecutionContext: Initializing exec context with (512) max IO tasks and (2048) max IO Set
+20251016.124633:up=1.126:[main]:     Win32HATimer: Initializing
+20251016.124633:up=1.126:[agent]:     Command Interface Module v6.12.2.4435 (Build Sep 25 2025 05:34:26) starting...
+20251016.124633:up=1.126:[agent]:     Warning: SSL runtime 1000210f doesn't match dev version 1000215f!
+20251016.124633:up=1.126:[agent]:     +++ SSL initialized (MT locks already in place).
+20251016.124633:up=1.126:[agent]:     +++ DNS Lookup Manager started.
+20251016.124633:up=1.126:[agent]:     Registering reserved store object:'__client_params__' type:0
+20251016.124633:up=1.126:[agent]:     Registering reserved store object:'__agent_params__' type:0
+20251016.124633:up=1.126:[agent]:     Registering reserved store object:'__system_params__' type:0
+20251016.124633:up=1.126:[agent]:     EventProcessor: Starting...
+20251016.124633:up=1.126:[agent]:     Registering reserved store object:'__alert_config__' type:0
+20251016.124633:up=1.126:[agent]:     Registering reserved store object:'__alerts__' type:0
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertEventFilter channel.analytic.area_obstruction.license->channel.analytic.area_obstruction.license, public:0 defaultResolved:0 closeOnDelete:1 transient:0
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertThreshold: channel.analytic.area_obstruction.license, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124633:up=1.126:[agent]:     EventProcessor: AddResolveState ok
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertEventFilter channel.analytic.object_tracking.license->channel.analytic.object_tracking.license, public:0 defaultResolved:0 closeOnDelete:1 transient:0
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertThreshold: channel.analytic.object_tracking.license, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124633:up=1.126:[agent]:     EventProcessor: AddResolveState ok
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertEventFilter channel.analytic.people_counting.license->channel.analytic.people_counting.license, public:0 defaultResolved:0 closeOnDelete:1 transient:0
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertThreshold: channel.analytic.people_counting.license, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124633:up=1.126:[agent]:     EventProcessor: AddResolveState ok
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertEventFilter channel.analytic.scene_verification.license->channel.analytic.scene_verification.license, public:0 defaultResolved:0 closeOnDelete:1 transient:0
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertThreshold: channel.analytic.scene_verification.license, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124633:up=1.126:[agent]:     EventProcessor: AddResolveState ok
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertEventFilter channel.analytic.scene_verification.learn->channel.analytic.scene_verification.learn, public:0 defaultResolved:0 closeOnDelete:1 transient:0
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertThreshold: channel.analytic.scene_verification.learn, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124633:up=1.126:[agent]:     EventProcessor: AddResolveState ok
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertEventFilter channel.analytic.scene_verification.fovchanged->channel.analytic.scene_verification.fovchanged, public:0 defaultResolved:0 closeOnDelete:1 transient:0
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertThreshold: channel.analytic.scene_verification.fovchanged, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124633:up=1.126:[agent]:     EventProcessor: AddResolveState ok
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertEventFilter channel.receiving->channel.receiving, public:0 defaultResolved:0 closeOnDelete:1 transient:0
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertThreshold: channel.receiving, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124633:up=1.126:[agent]:     EventProcessor: AddResolveState ok
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertEventFilter channel.state->channel.state, public:1 defaultResolved:1 closeOnDelete:1 transient:0
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertThreshold: channel.state, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124633:up=1.126:[agent]:     EventProcessor: AddUnresolveState offline
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertEventFilter channel.ai.status->channel.ai.status, public:0 defaultResolved:0 closeOnDelete:1 transient:0
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertThreshold: channel.ai.status, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124633:up=1.126:[agent]:     EventProcessor: AddResolveState ok
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertEventFilter channel.seproban.error_status->channel.seproban.error_status, public:0 defaultResolved:0 closeOnDelete:1 transient:0
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertThreshold: channel.seproban.error_status, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124633:up=1.126:[agent]:     EventProcessor: AddResolveState ok
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertEventFilter disk.changed->disk.changed, public:0 defaultResolved:0 closeOnDelete:1 transient:0
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertThreshold: disk.changed, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124633:up=1.126:[agent]:     EventProcessor: AddResolveState off
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertEventFilter disk.smart->disk.smart, public:0 defaultResolved:0 closeOnDelete:1 transient:0
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertThreshold: disk.smart, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124633:up=1.126:[agent]:     EventProcessor: AddResolveState ok
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertEventFilter disk.state->disk.state, public:0 defaultResolved:0 closeOnDelete:1 transient:0
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertThreshold: disk.state, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124633:up=1.126:[agent]:     EventProcessor: AddResolveState ok
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertEventFilter disk.added->disk.added, public:1 defaultResolved:0 closeOnDelete:0 transient:0
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertThreshold: disk.added, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertEventFilter disk.removed->disk.removed, public:1 defaultResolved:0 closeOnDelete:0 transient:0
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertThreshold: disk.removed, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertEventFilter license.expiring->license.expiring, public:1 defaultResolved:0 closeOnDelete:0 transient:0
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertThreshold: license.expiring, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertEventFilter switch.state->switch.state, public:1 defaultResolved:1 closeOnDelete:1 transient:0
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertThreshold: switch.state, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124633:up=1.126:[agent]:     EventProcessor: AddUnresolveState offline
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertEventFilter alarm.state->alarm.state, public:1 defaultResolved:1 closeOnDelete:1 transient:0
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertThreshold: alarm.state, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124633:up=1.126:[agent]:     EventProcessor: AddUnresolveState notready
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertEventFilter system.auth.local->system.auth.local, public:0 defaultResolved:0 closeOnDelete:1 transient:0
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertThreshold: system.auth.local, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124633:up=1.126:[agent]:     EventProcessor: AddResolveState off
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertEventFilter system.battery->system.battery, public:0 defaultResolved:0 closeOnDelete:1 transient:0
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertThreshold: system.battery, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124633:up=1.126:[agent]:     EventProcessor: AddResolveState ok
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertEventFilter system.clock->system.clock, public:0 defaultResolved:0 closeOnDelete:1 transient:0
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertThreshold: system.clock, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124633:up=1.126:[agent]:     EventProcessor: AddResolveState ok
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertEventFilter system.configured->system.configured, public:1 defaultResolved:0 closeOnDelete:1 transient:0
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertThreshold: system.configured, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124633:up=1.126:[agent]:     EventProcessor: AddResolveState ok
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertEventFilter system.dataport->system.dataport, public:0 defaultResolved:0 closeOnDelete:1 transient:0
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertThreshold: system.dataport, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124633:up=1.126:[agent]:     EventProcessor: AddResolveState ok
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertEventFilter system.fan->system.fan, public:0 defaultResolved:0 closeOnDelete:1 transient:0
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertThreshold: system.fan, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124633:up=1.126:[agent]:     EventProcessor: AddResolveState ok
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertEventFilter system.gateway.mobile->system.gateway.mobile, public:1 defaultResolved:1 closeOnDelete:1 transient:0
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertThreshold: system.gateway.mobile, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124633:up=1.126:[agent]:     EventProcessor: AddUnresolveState offline
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertEventFilter system.gps->system.gps, public:0 defaultResolved:0 closeOnDelete:1 transient:0
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertThreshold: system.gps, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124633:up=1.126:[agent]:     EventProcessor: AddResolveState ok
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertEventFilter system.hardware->system.hardware, public:0 defaultResolved:0 closeOnDelete:1 transient:0
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertThreshold: system.hardware, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124633:up=1.126:[agent]:     EventProcessor: AddResolveState ok
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertEventFilter system.ioboard->system.ioboard, public:0 defaultResolved:0 closeOnDelete:1 transient:0
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertThreshold: system.ioboard, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124633:up=1.126:[agent]:     EventProcessor: AddResolveState ok
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertEventFilter system.key->system.key, public:1 defaultResolved:0 closeOnDelete:1 transient:0
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertThreshold: system.key, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124633:up=1.126:[agent]:     EventProcessor: AddResolveState on
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertEventFilter system.lastupdate->system.lastupdate, public:1 defaultResolved:0 closeOnDelete:1 transient:0
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertThreshold: system.lastupdate, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124633:up=1.126:[agent]:     EventProcessor: AddResolveState ok
+20251016.124633:up=1.126:[agent]:     EventProcessor: AddResolveState inprogress
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertEventFilter system.overcurrent->system.overcurrent, public:0 defaultResolved:0 closeOnDelete:1 transient:0
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertThreshold: system.overcurrent, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124633:up=1.126:[agent]:     EventProcessor: AddResolveState ok
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertEventFilter system.overwattage->system.overwattage, public:0 defaultResolved:0 closeOnDelete:1 transient:0
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertThreshold: system.overwattage, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124633:up=1.126:[agent]:     EventProcessor: AddResolveState ok
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertEventFilter system.power->system.power, public:0 defaultResolved:0 closeOnDelete:1 transient:0
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertThreshold: system.power, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124633:up=1.126:[agent]:     EventProcessor: AddResolveState ok
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertEventFilter system.recording->system.recording, public:1 defaultResolved:0 closeOnDelete:1 transient:0
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertThreshold: system.recording, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124633:up=1.126:[agent]:     EventProcessor: AddResolveState ok
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertEventFilter system.retention->system.retention, public:0 defaultResolved:0 closeOnDelete:1 transient:0
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertThreshold: system.retention, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124633:up=1.126:[agent]:     EventProcessor: AddResolveState ok
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertEventFilter system.software->system.software, public:0 defaultResolved:0 closeOnDelete:1 transient:0
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertThreshold: system.software, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124633:up=1.126:[agent]:     EventProcessor: AddResolveState ok
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertEventFilter system.startup->system.startup, public:0 defaultResolved:0 closeOnDelete:1 transient:0
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertThreshold: system.startup, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124633:up=1.126:[agent]:     EventProcessor: AddResolveState ok
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertEventFilter system.proxyrequest->system.proxyrequest, public:0 defaultResolved:0 closeOnDelete:1 transient:1
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertThreshold: system.proxyrequest, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertEventFilter system.streaming->system.streaming, public:1 defaultResolved:0 closeOnDelete:1 transient:0
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertThreshold: system.streaming, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124633:up=1.126:[agent]:     EventProcessor: AddResolveState ok
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertEventFilter system.temperature->system.temperature, public:0 defaultResolved:0 closeOnDelete:1 transient:0
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertThreshold: system.temperature, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124633:up=1.126:[agent]:     EventProcessor: AddResolveState ok
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertEventFilter system.bandwidth.recording.limit.exceeded->system.bandwidth.recording.limit.exceeded, public:0 defaultResolved:0 closeOnDelete:1 transient:0
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertThreshold: system.bandwidth.recording.limit.exceeded, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124633:up=1.126:[agent]:     EventProcessor: AddResolveState off
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertEventFilter system.bandwidth.incoming.ip.limit.exceeded->system.bandwidth.incoming.ip.limit.exceeded, public:0 defaultResolved:0 closeOnDelete:1 transient:0
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertThreshold: system.bandwidth.incoming.ip.limit.exceeded, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124633:up=1.126:[agent]:     EventProcessor: AddResolveState off
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertEventFilter system.bandwidth.incoming.analog.limit.exceeded->system.bandwidth.incoming.analog.limit.exceeded, public:0 defaultResolved:0 closeOnDelete:1 transient:0
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertThreshold: system.bandwidth.incoming.analog.limit.exceeded, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124633:up=1.126:[agent]:     EventProcessor: AddResolveState off
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertEventFilter system.bandwidth.outgoing.limit.exceeded->system.bandwidth.outgoing.limit.exceeded, public:0 defaultResolved:0 closeOnDelete:1 transient:0
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertThreshold: system.bandwidth.outgoing.limit.exceeded, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124633:up=1.126:[agent]:     EventProcessor: AddResolveState off
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertEventFilter system.cpuload.limit.exceeded->system.cpuload.limit.exceeded, public:0 defaultResolved:0 closeOnDelete:1 transient:0
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertThreshold: system.cpuload.limit.exceeded, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124633:up=1.126:[agent]:     EventProcessor: AddResolveState off
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertEventFilter system.memoryUsed.limit.exceeded->system.memoryUsed.limit.exceeded, public:0 defaultResolved:0 closeOnDelete:1 transient:0
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertThreshold: system.memoryUsed.limit.exceeded, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124633:up=1.126:[agent]:     EventProcessor: AddResolveState off
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertEventFilter system.memoryUsed.limit.procexceeding->system.memoryUsed.limit.procexceeding, public:0 defaultResolved:0 closeOnDelete:1 transient:0
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertThreshold: system.memoryUsed.limit.procexceeding, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124633:up=1.126:[agent]:     EventProcessor: AddResolveState off
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertEventFilter certificate.expiring->certificate.expiring, public:0 defaultResolved:0 closeOnDelete:1 transient:0
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertThreshold: certificate.expiring, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124633:up=1.126:[agent]:     EventProcessor: AddResolveState off
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertEventFilter certificate.expired->certificate.expired, public:0 defaultResolved:0 closeOnDelete:1 transient:0
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertThreshold: certificate.expired, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124633:up=1.126:[agent]:     EventProcessor: AddResolveState off
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertEventFilter extractor.storage->extractor.storage, public:0 defaultResolved:0 closeOnDelete:1 transient:0
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertThreshold: extractor.storage, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124633:up=1.126:[agent]:     EventProcessor: AddResolveState ok
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertEventFilter extractor.transaction.translator->extractor.transaction.translator, public:0 defaultResolved:0 closeOnDelete:1 transient:0
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertThreshold: extractor.transaction.translator, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124633:up=1.126:[agent]:     EventProcessor: AddResolveState ok
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertEventFilter extractor.transaction.download->extractor.transaction.download, public:0 defaultResolved:0 closeOnDelete:1 transient:0
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertThreshold: extractor.transaction.download, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124633:up=1.126:[agent]:     EventProcessor: AddResolveState ok
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertEventFilter extractor.image.download->extractor.image.download, public:0 defaultResolved:0 closeOnDelete:1 transient:1
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertThreshold: extractor.image.download, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124633:up=1.126:[agent]:     EventProcessor: AddResolveState ok
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertEventFilter system.powersupply->system.powersupply, public:0 defaultResolved:0 closeOnDelete:1 transient:0
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertThreshold: system.powersupply, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124633:up=1.126:[agent]:     EventProcessor: AddResolveState ok
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertEventFilter system.hotdelaystart->system.hotdelaystart, public:0 defaultResolved:0 closeOnDelete:0 transient:1
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertThreshold: system.hotdelaystart, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertEventFilter system.colddelaystart->system.colddelaystart, public:0 defaultResolved:0 closeOnDelete:0 transient:1
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertThreshold: system.colddelaystart, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertEventFilter system.hotshutdown->system.hotshutdown, public:0 defaultResolved:0 closeOnDelete:0 transient:1
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertThreshold: system.hotshutdown, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertEventFilter manager.address.list->manager.address.list, public:0 defaultResolved:0 closeOnDelete:1 transient:0
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertThreshold: manager.address.list, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124633:up=1.126:[agent]:     EventProcessor: AddResolveState ok
+20251016.124633:up=1.126:[agent]:     EventProcessor: AlertEventFilter channel.analytic.obstructed->channel.analytic.obstructed, public:0 defaultResolved:0 closeOnDelete:1 transient:0
+20251016.124633:up=1.128:[agent]:     EventProcessor: AlertThreshold: channel.analytic.obstructed, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124633:up=1.128:[agent]:     EventProcessor: AddResolveState ok
+20251016.124633:up=1.128:[agent]:     EventProcessor: AlertEventFilter system.login->system.login, public:0 defaultResolved:0 closeOnDelete:0 transient:1
+20251016.124633:up=1.128:[agent]:     EventProcessor: AlertThreshold: system.login, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124633:up=1.128:[agent]:     EventProcessor: AlertEventFilter failedLogin.exceeded->failedLogin.exceeded, public:0 defaultResolved:0 closeOnDelete:1 transient:0
+20251016.124633:up=1.128:[agent]:     EventProcessor: AlertThreshold: failedLogin.exceeded, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124633:up=1.128:[agent]:     EventProcessor: AddResolveState off
+20251016.124633:up=1.128:[agent]:     EventProcessor: AlertEventFilter failedLogin.ipLocked->failedLogin.ipLocked, public:0 defaultResolved:0 closeOnDelete:1 transient:0
+20251016.124633:up=1.128:[agent]:     EventProcessor: AlertThreshold: failedLogin.ipLocked, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124633:up=1.128:[agent]:     EventProcessor: AddResolveState off
+20251016.124633:up=1.128:[agent]:     EventProcessor: AlertEventFilter failedLogin.userLocked->failedLogin.userLocked, public:0 defaultResolved:0 closeOnDelete:1 transient:0
+20251016.124633:up=1.128:[agent]:     EventProcessor: AlertThreshold: failedLogin.userLocked, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124633:up=1.128:[agent]:     EventProcessor: AddResolveState off
+20251016.124633:up=1.128:[agent]:     EventProcessor: AlertEventFilter system.accelerometer->system.accelerometer, public:0 defaultResolved:0 closeOnDelete:1 transient:0
+20251016.124633:up=1.128:[agent]:     EventProcessor: AlertThreshold: system.accelerometer, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124633:up=1.128:[agent]:     EventProcessor: AddResolveState ok
+20251016.124633:up=1.128:[agent]:     EventProcessor: AlertEventFilter manager.primary.connection->manager.primary.connection, public:0 defaultResolved:0 closeOnDelete:1 transient:0
+20251016.124633:up=1.128:[agent]:     EventProcessor: AlertThreshold: manager.primary.connection, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124633:up=1.128:[agent]:     EventProcessor: AddResolveState ok
+20251016.124633:up=1.128:[agent]:     EventProcessor: AlertEventFilter channel.certificate.validated->channel.certificate.validated, public:0 defaultResolved:0 closeOnDelete:1 transient:0
+20251016.124633:up=1.128:[agent]:     EventProcessor: AlertThreshold: channel.certificate.validated, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124633:up=1.128:[agent]:     EventProcessor: AddResolveState ok
+20251016.124633:up=1.128:[agent]:     EventProcessor: AlertEventFilter system.tampering.log.badblocks->system.tampering.log.badblocks, public:0 defaultResolved:0 closeOnDelete:1 transient:0
+20251016.124633:up=1.128:[agent]:     EventProcessor: AlertThreshold: system.tampering.log.badblocks, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124633:up=1.128:[agent]:     EventProcessor: AddResolveState ok
+20251016.124633:up=1.128:[agent]:     EventProcessor: AlertEventFilter system.tampering.log.io->system.tampering.log.io, public:0 defaultResolved:0 closeOnDelete:1 transient:0
+20251016.124633:up=1.128:[agent]:     EventProcessor: AlertThreshold: system.tampering.log.io, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124633:up=1.128:[agent]:     EventProcessor: AddResolveState ok
+20251016.124633:up=1.128:[agent]:     EventProcessor: AlertEventFilter system.untrustedplatform->system.untrustedplatform, public:1 defaultResolved:0 closeOnDelete:0 transient:0
+20251016.124633:up=1.128:[agent]:     EventProcessor: AlertThreshold: system.untrustedplatform, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124633:up=1.128:[agent]:     EventProcessor: AlertEventFilter max.io.task->max.io.task, public:0 defaultResolved:0 closeOnDelete:1 transient:0
+20251016.124633:up=1.128:[agent]:     EventProcessor: AlertThreshold: max.io.task, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124633:up=1.128:[agent]:     EventProcessor: AddResolveState ok
+20251016.124633:up=1.128:[agent]:     EventProcessor: AlertEventFilter system.critical->system.critical, public:0 defaultResolved:0 closeOnDelete:1 transient:0
+20251016.124633:up=1.128:[agent]:     EventProcessor: AlertThreshold: system.critical, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124633:up=1.128:[agent]:     EventProcessor: AddResolveState ok
+20251016.124633:up=1.128:[agent]:     EventProcessor: AlertEventFilter system.time.jumped->system.time.jumped, public:0 defaultResolved:0 closeOnDelete:1 transient:1
+20251016.124633:up=1.128:[agent]:     EventProcessor: AlertThreshold: system.time.jumped, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124633:up=1.128:[agent]:     EventProcessor: AlertEventFilter system.sleepmode.storage->system.sleepmode.storage, public:1 defaultResolved:0 closeOnDelete:1 transient:0
+20251016.124633:up=1.128:[agent]:     EventProcessor: AlertThreshold: system.sleepmode.storage, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124633:up=1.128:[agent]:     EventProcessor: AddResolveState ok
+20251016.124633:up=1.128:[agent]:     EventProcessor: AlertEventFilter system.weakAuthentication->system.weakAuthentication, public:0 defaultResolved:0 closeOnDelete:1 transient:0
+20251016.124633:up=1.128:[agent]:     EventProcessor: AlertThreshold: system.weakAuthentication, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124633:up=1.128:[agent]:     EventProcessor: AddResolveState ok
+20251016.124633:up=1.128:[agent]:     EventProcessor: AlertEventFilter system.seproban_configuration->system.seproban_configuration, public:0 defaultResolved:0 closeOnDelete:1 transient:0
+20251016.124633:up=1.128:[agent]:     EventProcessor: AlertThreshold: system.seproban_configuration, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124633:up=1.128:[agent]:     EventProcessor: AddResolveState ok
+20251016.124633:up=1.128:[agent]:     EventProcessor: AlertEventFilter system.ftp.status->system.ftp.status, public:1 defaultResolved:0 closeOnDelete:1 transient:0
+20251016.124633:up=1.128:[agent]:     EventProcessor: AlertThreshold: system.ftp.status, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124633:up=1.128:[agent]:     EventProcessor: AddResolveState ok
+20251016.124633:up=1.128:[agent]:     EventProcessor: AlertEventFilter seproban.occurrence.status->seproban.occurrence.status, public:1 defaultResolved:0 closeOnDelete:0 transient:0
+20251016.124633:up=1.128:[agent]:     EventProcessor: AlertThreshold: seproban.occurrence.status, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124633:up=1.128:[agent]:     EventProcessor: AddResolveState ok
+20251016.124633:up=1.128:[agent]:     EventProcessor: AlertEventFilter system.redundancy.config->system.redundancy.config, public:1 defaultResolved:0 closeOnDelete:1 transient:0
+20251016.124633:up=1.128:[agent]:     EventProcessor: AlertThreshold: system.redundancy.config, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124633:up=1.128:[agent]:     EventProcessor: AddResolveState ok
+20251016.124633:up=1.128:[agent]:     EventProcessor: AddUnresolveState warning
+20251016.124633:up=1.128:[agent]:     EventProcessor: AlertEventFilter partition.state->partition.state, public:1 defaultResolved:0 closeOnDelete:1 transient:0
+20251016.124633:up=1.128:[agent]:     EventProcessor: AlertThreshold: partition.state, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124633:up=1.128:[agent]:     EventProcessor: AddResolveState ok
+20251016.124633:up=1.128:[agent]:     EventProcessor: AddResolveState disabled
+20251016.124633:up=1.128:[agent]:     EventProcessor: AddUnresolveState failed
+20251016.124633:up=1.128:[agent]:     EventProcessor: AlertEventFilter e2ee.state->e2ee.state, public:1 defaultResolved:0 closeOnDelete:1 transient:0
+20251016.124633:up=1.128:[agent]:     EventProcessor: AlertThreshold: e2ee.state, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124633:up=1.128:[agent]:     EventProcessor: AddResolveState enabled
+20251016.124633:up=1.128:[agent]:     EventProcessor: AddResolveState disabled
+20251016.124633:up=1.128:[agent]:     EventProcessor: AddUnresolveState failed
+20251016.124633:up=1.128:[agent]:     Device: Setting: agent.svrNotifyTimeoutSec=20 (Default)
+20251016.124633:up=1.128:[agent]:     Device: Setting: agent.svrNotifyMaxSec=120 (Default)
+20251016.124633:up=1.128:[agent]:     Device: Setting: agent.svrNotifyMinSec=5 (Default)
+20251016.124633:up=1.128:[agent]:     Device: Setting: agent.svrTestFrequencySec=120 (Default)
+20251016.124633:up=1.128:[agent]:     Device: Setting: agent.svrNotifyReactivateSec=60 (Default)
+20251016.124633:up=1.128:[agent]:     Device: Setting: agent.svrStableStateAttempts=3 (Default)
+20251016.124633:up=1.128:[agent]:     Device: Setting: agent.svrNotifyDebounceMsec=1000 (Default)
+20251016.124633:up=1.128:[agent]:     Device: Setting: agent.svrMaxNoCBDurationSec=900 (Default)
+20251016.124633:up=1.128:[agent]:     Device: Setting: agent.svrWebsocketPingFrequencySec=30 (Default)
+20251016.124633:up=1.128:[agent]:     Device: Setting: agent.svrWebsocketPongTimeoutSec=30 (Default)
+20251016.124633:up=1.128:[agent]:     Device: Setting: agent.svrWebsocketReconnectRandomMaxSec=120 (Default)
+20251016.124633:up=1.128:[agent]:     Device: Setting: agent.svrSubscriptionNotifyMaxSec=120 (Default)
+20251016.124633:up=1.128:[agent]:     Device: Setting: agent.svrHttpRequestInProgressTimeout=90 (Default)
+20251016.124633:up=1.128:[agent]:     Device: Setting: agent.svrHttpRequestIdleTimeout=450 (Default)
+20251016.124633:up=1.128:[agent]:     Device: Setting: agent.svrMinReconnectDelaySec=20 (Default)
+20251016.124633:up=1.128:[agent]:     Device: Setting: agent.svrMaxReconnectDelaySec=120 (Default)
+20251016.124633:up=1.128:[agent]:     Device: Setting: system.secureAllPages=false (Default)
+20251016.124633:up=1.128:[agent]:     Device: Setting: system.enforceHsts=false (Default)
+20251016.124633:up=1.128:[agent]:     Device: Setting: system.disableHttp=false (Default)
+20251016.124633:up=1.128:[agent]:     Device: Setting: system.basicAuth=true (Default)
+20251016.124633:up=1.128:[agent]:     WebSocket connection to CES Enabled
+20251016.124633:up=1.128:[agent]:     Registering reserved store object:'__ceslicense_storage__' type:0
+20251016.124633:up=1.128:[agent]:     Registering reserved store object:'__license_storage__' type:0
+20251016.124633:up=1.128:[agent]:     Registering reserved store object:'__prolicense_grace__' type:0
+20251016.124633:up=1.128:[agent]:     Registering reserved store object:'__serverId__' type:0
+20251016.124633:up=1.128:[agent]:     Registering reserved store object:'__prolicense_storage__' type:0
+20251016.124633:up=1.128:[agent]:     Registering reserved store object:'__app_config__' type:0
+20251016.124633:up=1.128:[agent]:     Add-ins: Scanning './app'...
+20251016.124633:up=1.128:[agent]:     App add-in folder not found, not loading any apps.
+20251016.124633:up=1.128:[agent]:     Add-ins: starting load...
+20251016.124633:up=1.128:[agent]:     Registering reserved store object:'__master_topology__' type:0
+20251016.124633:up=1.128:[agent]:     Registering reserved store object:'__user_topology__' type:2
+20251016.124633:up=1.128:[agent]:     Registering reserved store object:'__cloud_config__' type:0
+20251016.124633:up=1.128:[agent]:     CloudBridge: Load
+20251016.124633:up=1.128:[agent]:     CloudBridge: Status Change to loading
+20251016.124633:up=1.128:[agent]:     StreamsAuditManager: Started
+20251016.124633:up=1.128:[agent]:     CIStreamManager: creating threads:2
+20251016.124633:up=1.128:[agent]:     ExecutionContext: Initializing exec context with (1024) max IO tasks and (2048) max IO Set
+20251016.124633:up=1.128:[agent]:     CIStreamThread(0) starting...
+20251016.124633:up=1.128:[agent]:     ExecutionContext: Initializing exec context with (1024) max IO tasks and (2048) max IO Set
+20251016.124633:up=1.128:[agent]:     CIStreamThread(1) starting...
+20251016.124633:up=1.128:[agent]:     Device: Setting: agent.maxRawContentMb=50 (Default)
+20251016.124633:up=1.128:[agent]:     Device: Setting: agent.maxRawContentMb=50 (Default)
+20251016.124633:up=1.128:[agent]:     Device: Setting: agent.maxRawContentMb=50 (Default)
+20251016.124633:up=1.128:[agent]:     Web service WSDL loaded: 0
+20251016.124633:up=1.128:[agent]:     Enabling Cloud service...
+20251016.124633:up=1.128:[agent]:     CloudBridge: Enable
+20251016.124633:up=1.128:[agent]:     RTSP service not enabled
+20251016.124633:up=1.128:[agent]:     Registration service not enabled.
+20251016.124633:up=1.128:[agent.media0]:     CIStreamThread(0) Running!
+20251016.124633:up=1.128:[agent.media0]:     Ex(0): Entering Run Loop
+20251016.124633:up=1.128:[agent]:     AgentSmsHandler::Created
+20251016.124633:up=1.128:[agent]:     Enabling WebRTC service (daemon path: 'C:\Program Files\MarchNetworks\Command Media Archiver\agent_webrtc_d.exe', args: '')...
+20251016.124633:up=1.130:[agent.media1]:     CIStreamThread(1) Running!
+20251016.124633:up=1.130:[agent.media1]:     Ex(0): Entering Run Loop
+20251016.124633:up=1.130:[agent]:     WebSocketService: Started
+20251016.124633:up=1.130:[agent]:     DeviceHub: Created
+20251016.124633:up=1.130:[agent]:     WebServicesManager(00000042D11FE3B8) CONNECT service registered.
+20251016.124633:up=1.130:[agent]:     +++ HTTP running on port 8080...
+20251016.124633:up=1.130:[agent]:     +++ HTTPS running on port 444...
+20251016.124633:up=1.130:[agent]:     +++ Media running on port 8080...
+20251016.124633:up=1.130:[agent]:     +++ Starting DNS lookup thread...
+20251016.124633:up=1.130:[agent]:     +++ Initialization complete.
+20251016.124633:up=1.130:[agent]:     Ex(0): Entering Run Loop
+20251016.124633:up=1.132:[agent]:     DeviceServiceImpl: Connecting to device...
+20251016.124633:up=1.134:[agent]:     WebRtcDaemonManager: Launched C:\Program Files\MarchNetworks\Command Media Archiver\agent_webrtc_d.exe as process 5436.
+20251016.124633:up=1.134:[agent]:     DeviceServiceImpl: Connected to device!
+20251016.124633:up=1.134:[agent]:     DeviceState: Loading client parameters.
+20251016.124633:up=1.134:[agent]:     DeviceState: Loading agent parameters.
+20251016.124633:up=1.134:[agent]:     DeviceState: Loading system parameters.
+20251016.124633:up=1.134:[agent]:     Device: refresh_state: starting
+20251016.124633:up=1.134:[agent]:     RegistrationManager: Loading configuration from device...
+20251016.124633:up=1.134:[agent]:     RegistrationManager: Loading capabilities from device...
+20251016.124633:up=1.134:[agent]:     RegistrationManager: Loading system details from device...
+20251016.124633:up=1.164:[agent]:     WebSocket(0000023C1A802258): TakeSocketAsServer: remoteAddress:'127.0.0.1:50857', ssl:0...
+20251016.124633:up=1.164:[agent]:     WebSocket(0000023C1A802258): Connected!
+20251016.124633:up=1.164:[agent]:     WebRtcDaemonManager: Recoding session:'0bfaf9d4'...
+20251016.124633:up=1.166:[agent]:     Add-ins: empty config, proceeding with defaults.
+20251016.124633:up=1.168:[agent]:     CloudBridge: Start
+20251016.124633:up=1.168:[agent]:     CloudBridge: No configuration found.
+20251016.124633:up=1.168:[agent]:     CloudBridge: Stop
+20251016.124633:up=1.168:[agent]:     session expired, sending to device: 2f295502
+20251016.124633:up=1.168:[agent]:     CloudBridge: StopAllStreamingJobs
+20251016.124633:up=1.168:[agent]:     CloudBridge: Status Change to disabled
+20251016.124633:up=1.168:[agent]:     HandleEvent:notify:String: Name=system.gateway.mobile Value=disabled Source=
+20251016.124633:up=1.168:[agent]:     FetchRootCaCompleted: attachment was NULL
+20251016.124633:up=1.170:[agent]:     DeviceServiceImpl: Protocol Version: 1
+20251016.124633:up=1.170:[agent]:     DeviceServiceImpl: Capabilities: [ archive, recordCoverage, archive.zone, extractor.mediaRetention.2, archive.delete, register.2, register.3, token.2, token.identity, deviceSettings, app, asyncQuery, alert, cert.2, securePages, sequences, https.certificates, registration.trusted, archive.direct, media.secure, media.ws, systemHash,  ] (hash: 3McTYjMWcgjR7a0Y7SFi6Fa/vOQ=)
+20251016.124633:up=1.176:[agent]:     HandleEvent:change:String: Name=system.manager Value=disabled Source=
+20251016.124633:up=1.176:[agent]:     DeviceServiceImpl::FetchSystemDetailsCompleted: received system details
+20251016.124633:up=1.176:[agent]:     DeviceState: client parameters loaded.
+20251016.124633:up=1.178:[agent]:     Device: Setting: agent.maxRawContentMb=500
+20251016.124633:up=1.178:[agent]:     Device: Setting: agent.svrHttpRequestIdleTimeout=450
+20251016.124633:up=1.178:[agent]:     Device: Setting: agent.svrHttpRequestInProgressTimeout=90
+20251016.124633:up=1.178:[agent]:     Device: Setting: agent.svrMaxNoCBDurationSec=900
+20251016.124633:up=1.178:[agent]:     Device: Setting: agent.svrMaxReconnectDelaySec=120
+20251016.124633:up=1.178:[agent]:     Device: Setting: agent.svrMinReconnectDelaySec=20
+20251016.124633:up=1.178:[agent]:     Device: Setting: agent.svrNotifyDebounceMsec=1000
+20251016.124633:up=1.178:[agent]:     Device: Setting: agent.svrNotifyMaxSec=120
+20251016.124633:up=1.178:[agent]:     Device: Setting: agent.svrNotifyMinSec=5
+20251016.124633:up=1.178:[agent]:     Device: Setting: agent.svrNotifyReactivateSec=60
+20251016.124633:up=1.178:[agent]:     Device: Setting: agent.svrNotifyTimeoutSec=20
+20251016.124633:up=1.178:[agent]:     Device: Setting: agent.svrStableStateAttempts=3
+20251016.124633:up=1.178:[agent]:     Device: Setting: agent.svrSubscriptionNotifyMaxSec=180
+20251016.124633:up=1.178:[agent]:     Device: Setting: agent.svrTestFrequencySec=120
+20251016.124633:up=1.178:[agent]:     Device: Setting: agent.svrWebsocketPingFrequencySec=30
+20251016.124633:up=1.178:[agent]:     Device: Setting: agent.svrWebsocketPongTimeoutSec=30
+20251016.124633:up=1.178:[agent]:     Device: Setting: agent.svrWebsocketReconnectRandomMaxSec=120
+20251016.124633:up=1.178:[agent]:     DeviceState: agent parameters loaded.
+20251016.124633:up=1.178:[agent]:     DeviceState: agent parameters ready.
+20251016.124633:up=1.178:[agent]:     Device: Agent Settings Ready...
+20251016.124633:up=1.178:[agent]:     Device: Setting: system.basicAuth=true
+20251016.124633:up=1.178:[agent]:     Device: Setting: system.disableHttp=true
+20251016.124633:up=1.178:[agent]:     Device: Setting: system.enforceHsts=false
+20251016.124633:up=1.178:[agent]:     Device: Setting: system.secureAllPages=false
+20251016.124633:up=1.178:[agent]:     DeviceState: system parameters loaded.
+20251016.124633:up=1.178:[agent]:     DeviceState: system parameters ready.
+20251016.124633:up=1.178:[agent]:     Device: System Settings Ready...
+20251016.124633:up=1.186:[8156]:     ~~SettingStore: Saving C:\Command Media Archive\state.json ...
+20251016.124633:up=1.188:[main]:     ~~MediaArchiveManager: Initializing archive...
+20251016.124634:up=1.246:[8156]:     ~~SettingStore: Saved C:\Command Media Archive\state.json (60 msec)
+20251016.124634:up=1.358:[main]:     WriteLib: Archive 1 not changing state: remaining disabled [E:\jenkins\workspace\CommandArchiver\ForArchiver\Common\WriteLib\Archive.cpp@3058]
+20251016.124634:up=1.358:[main]:     WriteLib: Partition C:\Command Media Archive\ disabled [E:\jenkins\workspace\CommandArchiver\ForArchiver\Common\WriteLib\Partition.cpp@631]
+20251016.124634:up=1.358:[main]:     ~~MediaArchiveManager: Init/Recovery archive progress: 1
+20251016.124634:up=1.360:[main]:     ~~MediaArchiveManager: Init/Recovery archive progress: 2
+20251016.124634:up=1.360:[main]:     ~~MediaArchiveManager: Init/Recovery archive progress: 3
+20251016.124634:up=1.360:[main]:     ~~MediaArchiveManager: Init/Recovery archive progress: 4
+20251016.124634:up=1.360:[main]:     ~~MediaArchiveManager: Init/Recovery archive progress: 5
+20251016.124634:up=1.362:[main]:     ~~MediaArchiveManager: Init/Recovery archive progress: 6
+20251016.124634:up=1.362:[main]:     ~~MediaArchiveManager: Init/Recovery archive progress: 7
+20251016.124634:up=1.362:[main]:     ~~MediaArchiveManager: Init/Recovery archive progress: 8
+20251016.124634:up=1.362:[main]:     ~~MediaArchiveManager: Init/Recovery archive progress: 9
+20251016.124634:up=1.364:[main]:     ~~MediaArchiveManager: Init/Recovery archive progress: 10
+20251016.124634:up=1.364:[main]:     ~~MediaArchiveManager: Init/Recovery archive progress: 11
+20251016.124634:up=1.364:[main]:     ~~MediaArchiveManager: Init/Recovery archive progress: 12
+20251016.124634:up=1.366:[main]:     ~~MediaArchiveManager: Init/Recovery archive progress: 13
+20251016.124634:up=1.366:[main]:     ~~MediaArchiveManager: Init/Recovery archive progress: 14
+20251016.124634:up=1.366:[main]:     ~~MediaArchiveManager: Init/Recovery archive progress: 15
+20251016.124634:up=1.368:[main]:     ~~MediaArchiveManager: Init/Recovery archive progress: 16
+20251016.124634:up=1.368:[main]:     ~~MediaArchiveManager: Init/Recovery archive progress: 17
+20251016.124634:up=1.368:[main]:     ~~MediaArchiveManager: Init/Recovery archive progress: 18
+20251016.124634:up=1.368:[main]:     ~~MediaArchiveManager: Init/Recovery archive progress: 19
+20251016.124634:up=1.370:[main]:     ~~MediaArchiveManager: Init/Recovery archive progress: 20
+20251016.124634:up=1.370:[main]:     ~~MediaArchiveManager: Init/Recovery archive progress: 40
+20251016.124634:up=1.370:[main]:     ~~MediaArchiveManager: Init/Recovery archive progress: 41
+20251016.124634:up=1.370:[main]:     ~~MediaArchiveManager: Init/Recovery archive progress: 42
+20251016.124634:up=1.372:[main]:     ~~MediaArchiveManager: Init/Recovery archive progress: 43
+20251016.124634:up=1.372:[main]:     ~~MediaArchiveManager: Init/Recovery archive progress: 44
+20251016.124634:up=1.372:[main]:     ~~MediaArchiveManager: Init/Recovery archive progress: 45
+20251016.124634:up=1.372:[main]:     ~~MediaArchiveManager: Init/Recovery archive progress: 46
+20251016.124634:up=1.374:[main]:     ~~MediaArchiveManager: Init/Recovery archive progress: 47
+20251016.124634:up=1.374:[main]:     ~~MediaArchiveManager: Init/Recovery archive progress: 48
+20251016.124634:up=1.374:[main]:     ~~MediaArchiveManager: Init/Recovery archive progress: 49
+20251016.124634:up=1.376:[main]:     ~~MediaArchiveManager: Init/Recovery archive progress: 50
+20251016.124634:up=1.376:[main]:     ~~MediaArchiveManager: Init/Recovery archive progress: 51
+20251016.124634:up=1.376:[main]:     ~~MediaArchiveManager: Init/Recovery archive progress: 52
+20251016.124634:up=1.378:[main]:     ~~MediaArchiveManager: Init/Recovery archive progress: 53
+20251016.124634:up=1.378:[main]:     ~~MediaArchiveManager: Init/Recovery archive progress: 54
+20251016.124634:up=1.378:[main]:     ~~MediaArchiveManager: Init/Recovery archive progress: 55
+20251016.124634:up=1.380:[main]:     ~~MediaArchiveManager: Init/Recovery archive progress: 56
+20251016.124634:up=1.380:[main]:     ~~MediaArchiveManager: Init/Recovery archive progress: 57
+20251016.124634:up=1.382:[main]:     ~~MediaArchiveManager: Init/Recovery archive progress: 58
+20251016.124634:up=1.382:[main]:     ~~MediaArchiveManager: Init/Recovery archive progress: 59
+20251016.124634:up=1.384:[main]:     ~~MediaArchiveManager: Init/Recovery archive progress: 60
+20251016.124634:up=1.384:[main]:ERR: WriteLib: Partition C:\Command Media Archive\ was already in disabled state. [E:\jenkins\workspace\CommandArchiver\ForArchiver\Common\WriteLib\Archive.cpp@3413]
+20251016.124634:up=1.384:[main]:     ~~MediaArchiveManager: Init/Recovery archive progress: 61
+20251016.124634:up=1.386:[main]:     ~~MediaArchiveManager: Init/Recovery archive progress: 62
+20251016.124634:up=1.388:[main]:     ~~MediaArchiveManager: Init/Recovery archive progress: 63
+20251016.124634:up=1.388:[main]:     ~~MediaArchiveManager: Init/Recovery archive progress: 64
+20251016.124634:up=1.390:[main]:     ~~MediaArchiveManager: Init/Recovery archive progress: 65
+20251016.124634:up=1.392:[main]:     ~~MediaArchiveManager: Init/Recovery archive progress: 66
+20251016.124634:up=1.392:[main]:     ~~MediaArchiveManager: Init/Recovery archive progress: 67
+20251016.124634:up=1.394:[main]:     ~~MediaArchiveManager: Init/Recovery archive progress: 68
+20251016.124634:up=1.396:[main]:     ~~MediaArchiveManager: Init/Recovery archive progress: 69
+20251016.124634:up=1.396:[main]:     ~~MediaArchiveManager: Init/Recovery archive progress: 70
+20251016.124634:up=1.398:[main]:     ~~MediaArchiveManager: Init/Recovery archive progress: 71
+20251016.124634:up=1.400:[main]:     ~~MediaArchiveManager: Init/Recovery archive progress: 72
+20251016.124634:up=1.400:[main]:     ~~MediaArchiveManager: Init/Recovery archive progress: 73
+20251016.124634:up=1.402:[main]:     ~~MediaArchiveManager: Init/Recovery archive progress: 74
+20251016.124634:up=1.404:[main]:     ~~MediaArchiveManager: Init/Recovery archive progress: 75
+20251016.124634:up=1.406:[main]:     ~~MediaArchiveManager: Init/Recovery archive progress: 76
+20251016.124634:up=1.406:[main]:     ~~MediaArchiveManager: Init/Recovery archive progress: 77
+20251016.124634:up=1.408:[main]:     ~~MediaArchiveManager: Init/Recovery archive progress: 78
+20251016.124634:up=1.410:[main]:     ~~MediaArchiveManager: Init/Recovery archive progress: 79
+20251016.124634:up=1.412:[main]:     ~~MediaArchiveManager: Init/Recovery archive progress: 80
+20251016.124634:up=1.412:[main]:     ~~MediaArchiveManager: Init/Recovery archive progress: 100
+20251016.124634:up=1.412:[main]:     WriteLib: Enabling partition "C:\Command Media Archive\" (storageIdx: 1)- START [E:\jenkins\workspace\CommandArchiver\ForArchiver\Common\WriteLib\Archive.cpp@1442]
+20251016.124634:up=1.412:[main]:     WriteLib: Partition C:\Command Media Archive\ enabled [E:\jenkins\workspace\CommandArchiver\ForArchiver\Common\WriteLib\Partition.cpp@631]
+20251016.124634:up=1.412:[main]:     WriteLib: Enabling partition "C:\Command Media Archive\" (storageIdx: 1)- FINISH [E:\jenkins\workspace\CommandArchiver\ForArchiver\Common\WriteLib\Archive.cpp@1444]
+20251016.124634:up=1.412:[main]:ERR: WriteLib: Partition C:\Command Media Archive\ was already in enabled state. [E:\jenkins\workspace\CommandArchiver\ForArchiver\Common\WriteLib\Archive.cpp@3413]
+20251016.124634:up=1.412:[main]:     WriteLib: Archive 1 enabled [E:\jenkins\workspace\CommandArchiver\ForArchiver\Common\WriteLib\Archive.cpp@3062]
+20251016.124634:up=1.416:[main]:     ~~MediaArchiveManager: Removing unused channels...
+20251016.124634:up=1.416:[main]:     ~~MediaArchiveManager: Indexing channels...
+20251016.124634:up=1.416:[main]:     ~~MediaArchiveManager: Creating free channel list...
+20251016.124634:up=1.416:[main]:     ~~MediaArchiveManager: Completed Initializing Archive.
+20251016.124634:up=1.418:[main]:     ~~MediaArchiveManager: Starting Free Space Monitor: 00:00:15
+20251016.124634:up=1.418:[main]:     ~~ArchiveFreeSpaceStatisticObject: *** Created
+20251016.124634:up=1.420:[main]:     ~~ArchiveStorageStateObject: *** Created
+20251016.124634:up=1.420:[main]:     ~~ArchiveFreeSpaceStatisticObject: Sending free space update: 100(10737418240/10737418240)
+20251016.124634:up=1.422:[main]:     ~~ExtractionManager: Starting...
+20251016.124634:up=1.432:[main]:     ~~StorageStateObject: *** Enable Low Storage Monitor: 'c:\' @ 5000
+20251016.124634:up=1.434:[ImgRet]:     ~~ImageArchiveManager: ImageRetention: Started.
+20251016.124634:up=1.436:[main]:     ~~ImageExtractionManager: Starting...
+20251016.124634:up=1.436:[ImgRet]:     ~~ImageArchiveManager: TransactionImageRetention: 20250717, OpsAuditImageRetention:20250717
+20251016.124634:up=1.442:[main]:     ~~ImageExtractionManager: Loaded 0 tasks in 00:00:00.0030533
+20251016.124634:up=1.476:[main]:     ~~ImageUploadManager: Starting...
+20251016.124634:up=1.482:[main]:     ~~ImageUploadManager: Loaded 0 image upload tasks in 00:00:00.0050305
+20251016.124634:up=1.484:[main]:     ~~ImageUploadManager: Loaded 0 image upload completion tasks in 00:00:00.0002591
+20251016.124634:up=1.488:[main]:     ~~MediaExportManager: Starting...
+20251016.124634:up=1.490:[main]:     ~~Mp4MediaExportManager: Mp4MediaExportManager.Start() - Starting...
+20251016.124634:up=1.496:[main]:     ~~CmeCaseExportManager: Starting...
+20251016.124634:up=1.498:[main]:     ~~TransactionMonitor: Starting... (Path:C:\Command Media Archive\Transactions\Ready\, Period:60.00 s, TargetLoadCount:10000 SizeLimit:5242880000 MB)
+20251016.124634:up=1.502:[main]:     ~~TranslatorMonitor: local.dotNet: Starting process: "C:\Program Files\MarchNetworks\Command Media Archiver\Translators\dotNet\CommandBITranslator.NET.exe" --inputPath: "C:/Command Media Archive/Transactions/Process/dotNet/Input/" --outputPath: "C:/Command Media Archive/Transactions/Ready/" --scanFrequency: 60 --pipe: "59495b80c61a4e348f21ac634703ce42" --metaPath: "C:/Command Media Archive/Transactions/Meta/" --dumpPath: "C:/Command Media Archive/Transactions/Dump/"
+20251016.124634:up=1.504:[main]:     ~~TranslatorMonitor: local.dotNet: WorkingPath: 'C:\Command Media Archive\Transactions\Process\dotNet\', FolderLimit: 5242880000, SplitPipe: False
+20251016.124634:up=1.504:[main]:     ~~TranslatorMonitor: local.dotNet: HeartbeatFrequency: 00:05:00, MemoryLimit: 1048576000, RestartDelay: 00:00:30
+20251016.124634:up=1.506:[main]:     ~~MessagePipeServer: local.dotNet: Pipe stream created: '59495b80c61a4e348f21ac634703ce42', split: False
+20251016.124634:up=1.508:[main]:     ~~MessagePipeServer: local.dotNet: State: Connecting
+20251016.124634:up=1.516:[main]:     ~~TranslatorMonitor: local.dotNet: Started
+20251016.124634:up=1.516:[main]:     ~~TranslatorMonitor: local.mapl: Starting process: "C:\Program Files\MarchNetworks\Command Media Archiver\Translators\mapl\bin\CommandBITranslatorMAP.exe" Execute BITranslator/BITranslator --inputPath: "C:/Command Media Archive/Transactions/Process/mapl/Input/" --outputPath: "C:/Command Media Archive/Transactions/Ready/" --scanFrequency: 60 --pipe: "34a710256e444fc8b24c0a0056a1eab8" --metaPath: "C:/Command Media Archive/Transactions/Meta/" --dumpPath: "C:/Command Media Archive/Transactions/Dump/"
+20251016.124634:up=1.516:[main]:     ~~TranslatorMonitor: local.mapl: WorkingPath: 'C:\Command Media Archive\Transactions\Process\mapl\', FolderLimit: 5242880000, SplitPipe: True
+20251016.124634:up=1.516:[main]:     ~~TranslatorMonitor: local.mapl: HeartbeatFrequency: 00:05:00, MemoryLimit: 1048576000, RestartDelay: 00:00:30
+20251016.124634:up=1.516:[main]:     ~~MessagePipeServer: local.mapl: Pipe stream created: '34a710256e444fc8b24c0a0056a1eab8', split: True
+20251016.124634:up=1.516:[main]:     ~~MessagePipeServer: local.mapl: State: Connecting
+20251016.124634:up=1.516:[2652]:     ~~TransactionMonitor: 2 transactions loaded from file 'C:\Command Media Archive\Transactions\Ready\transactions_1760618779409_dotnet.json'
+20251016.124634:up=1.522:[main]:     ~~TranslatorMonitor: local.mapl: Started
+20251016.124634:up=1.566:[2652]:     ~~TranslatorMonitor: local.mapl-stdout: CommandBITranslatorMAP v5.8.2.0056.69661
+20251016.124634:up=1.566:[2652]:     ~~TranslatorMonitor: local.mapl-stdout: CommandBITranslatorMAP: Local Mode
+20251016.124634:up=1.566:[2652]:     ~~TranslatorMonitor: local.mapl-stdout: +++ pipe: '\\.\pipe\34a710256e444fc8b24c0a0056a1eab8'
+20251016.124634:up=1.566:[2652]:     ~~TranslatorMonitor: local.mapl-stdout: +++ Input folder: 'C:/Command Media Archive/Transactions/Process/mapl/Input/'
+20251016.124634:up=1.566:[2652]:     ~~TranslatorMonitor: local.mapl-stdout: +++ Output folder: 'C:/Command Media Archive/Transactions/Ready/'
+20251016.124634:up=1.566:[2652]:     ~~TranslatorMonitor: local.mapl-stdout: +++ Meta folder: 'C:/Command Media Archive/Transactions/Meta/'
+20251016.124634:up=1.566:[2652]:     ~~TranslatorMonitor: local.mapl-stdout: +++ Dump folder: 'C:/Command Media Archive/Transactions/Dump/'
+20251016.124634:up=1.566:[2652]:     ~~TranslatorMonitor: local.mapl-stdout: +++ Scan frequency: 60 seconds
+20251016.124634:up=1.566:[2652]:     ~~TranslatorMonitor: local.mapl-stdout: +++ Splitting at 500 transactions.
+20251016.124634:up=1.567:[2652]:     ~~TranslatorMonitor: local.mapl-stdout: PIPE: Opening: '\\.\pipe\34a710256e444fc8b24c0a0056a1eab8'
+20251016.124634:up=1.567:[2652]:     ~~TranslatorMonitor: local.mapl-stdout: PIPES: Open Success
+20251016.124634:up=1.568:[856]:     ~~MessagePipeServer: local.mapl: State: Connected
+20251016.124634:up=1.568:[2652]:     ~~TranslatorMonitor: local.mapl-stdout: RD_PIPE: Waiting for next message...
+20251016.124634:up=1.569:[2652]:     ~~TranslatorMonitor: local.mapl-stdout: SD_PIPE: Sending message: '{ "msg": "client.hello" }'
+20251016.124634:up=1.571:[2652]:     ~~TranslatorMonitor: local.mapl-stdout: SD_PIPE: Sending message: '{ "msg": "client.initialized" }'
+20251016.124634:up=1.574:[7640]:     ~~TranslatorMonitor: local.dotNet-stdout: [Thr: 1] (info   ): CommandBITranslator.NET v2.9.0.205
+20251016.124634:up=1.575:[7640]:     ~~TranslatorMonitor: local.dotNet-stdout: [Thr: 1] (info   ): +++ Mode: Local
+20251016.124634:up=1.575:[7640]:     ~~TranslatorMonitor: local.dotNet-stdout: [Thr: 1] (info   ): +++ InputPath: 'C:/Command Media Archive/Transactions/Process/dotNet/Input/', ScanFrequency: 60, Split: 500
+20251016.124634:up=1.575:[7640]:     ~~TranslatorMonitor: local.dotNet-stdout: [Thr: 1] (info   ): +++ MetaPath: 'C:/Command Media Archive/Transactions/Meta/'
+20251016.124634:up=1.575:[7640]:     ~~TranslatorMonitor: local.dotNet-stdout: [Thr: 1] (info   ): +++ OutputPath: 'C:/Command Media Archive/Transactions/Ready/'
+20251016.124634:up=1.575:[7640]:     ~~TranslatorMonitor: local.dotNet-stdout: [Thr: 1] (info   ): +++ DumpPath: 'C:/Command Media Archive/Transactions/Dump/'
+20251016.124634:up=1.575:[7640]:     ~~TranslatorMonitor: local.dotNet-stdout: [Thr: 1] (info   ): +++ PipeName: '59495b80c61a4e348f21ac634703ce42'
+20251016.124634:up=1.575:[7640]:     ~~TranslatorMonitor: local.dotNet-stdout: [Thr: 1] (info   ): +++ ScanOnce: False, NoDelete: False
+20251016.124634:up=1.576:[7520]:     ~~TranslatorMonitor: Translator: local.mapl, Initialized
+20251016.124634:up=1.577:[2652]:     ~~TranslatorMonitor: local.mapl-stdout: +++ Starting scanner...
+20251016.124634:up=1.579:[7520]:     ~~MessagePipeServer: local.dotNet: State: Connected
+20251016.124634:up=1.703:[7640]:     ~~TranslatorMonitor: local.dotNet-stdout: [Thr: 1] (info   ): +++ Initializing...
+20251016.124634:up=1.721:[8348]:     ~~TranslatorMonitor: local.dotNet-stdout: [Thr: 1] (warning): No config file found. Please generate one and put it in the Input folder...
+20251016.124634:up=1.722:[8348]:     ~~TranslatorMonitor: local.dotNet-stdout: [Thr: 1] (warning): Error reading config file
+20251016.124634:up=1.722:[8348]:     ~~TranslatorMonitor: local.dotNet-stdout:  Error: System.IndexOutOfRangeException: Index was outside the bounds of the array.
+20251016.124634:up=1.722:[8348]:     ~~TranslatorMonitor: local.dotNet-stdout:    at MarchNetworks.Command.BI.Translator.Translator.Protocols.Custom_Hub_Translator.ReadConfigFile()
+20251016.124634:up=1.722:[8348]:     ~~TranslatorMonitor: local.dotNet-stdout: Read Config
+20251016.124634:up=1.723:[8348]:     ~~TranslatorMonitor: local.dotNet-stdout: [Thr: 1] (info   ): Translator Custom Found. (File: 'C:\Command Media Archive\Protocols\Custom_Hub.dll', Version: 2.5.0.1627, Central: False)
+20251016.124634:up=1.729:[856]:     ~~TranslatorMonitor: Translator: local.dotNet, Protocol 'Custom' Found. (File: C:\Command Media Archive\Protocols\Custom_Hub.dll, Version: '2.5.0.1627', Central:False)
+20251016.124634:up=1.730:[8348]:     ~~TranslatorMonitor: local.dotNet-stdout: [Thr: 1] (error  ): Translator Failed. (File:'C:\Command Media Archive\Protocols\MetadataTranslator.dll', Error: The module was expected to contain an assembly manifest. (Exception from HRESULT: 0x80131018))
+20251016.124634:up=1.730:[856]:     ~~TransactionManager: Mapping 'local.custom' to 'dotNet'
+20251016.124634:up=1.730:[8348]:     ~~TranslatorMonitor: local.dotNet-stdout: [Thr: 1] (error  ): StackTrace:    at System.Reflection.RuntimeAssembly.nLoadFile(String path, Evidence evidence)
+20251016.124634:up=1.730:[8348]:     ~~TranslatorMonitor: local.dotNet-stdout:    at System.Reflection.Assembly.LoadFile(String path)
+20251016.124634:up=1.730:[8348]:     ~~TranslatorMonitor: local.dotNet-stdout:    at MarchNetworks.Command.BI.Translator.TranslatorManager.LoadAssemblies()
+20251016.124634:up=1.824:[8348]:     ~~TranslatorMonitor: local.dotNet-stdout: [Thr: 1] (warning): SL Cloud not enabled.
+20251016.124634:up=1.824:[8348]:     ~~TranslatorMonitor: local.dotNet-stdout: [Thr: 1] (info   ): Translator POSSimulator.Central Found. (File: 'C:\Command Media Archive\Protocols\POSSimulator.dll', Version: 2.5.0.1620, Central: True)
+20251016.124634:up=1.824:[856]:     ~~TranslatorMonitor: Translator: local.dotNet, Protocol 'POSSimulator.Central' Found. (File: C:\Command Media Archive\Protocols\POSSimulator.dll, Version: '2.5.0.1620', Central:True)
+20251016.124634:up=1.824:[856]:     ~~TransactionManager: Mapping 'central.possimulator.central' to 'dotNet'
+20251016.124634:up=1.841:[8348]:     ~~TranslatorMonitor: local.dotNet-stdout: [Thr: 1] (warning): SL Cloud not enabled.
+20251016.124634:up=1.841:[8348]:     ~~TranslatorMonitor: local.dotNet-stdout: [Thr: 1] (info   ): Translator VideoAnalytics Found. (File: 'C:\Command Media Archive\Protocols\VideoAnalyticsMetadata.dll', Version: 2.5.0.1655, Central: False)
+20251016.124634:up=1.841:[7520]:     ~~TranslatorMonitor: Translator: local.dotNet, Protocol 'VideoAnalytics' Found. (File: C:\Command Media Archive\Protocols\VideoAnalyticsMetadata.dll, Version: '2.5.0.1655', Central:False)
+20251016.124634:up=1.841:[7520]:     ~~TransactionManager: Mapping 'local.videoanalytics' to 'dotNet'
+20251016.124634:up=1.842:[7520]:     ~~TranslatorMonitor: Translator: local.dotNet, Initialized
+20251016.124634:up=1.842:[8348]:     ~~TranslatorMonitor: local.dotNet-stdout: [Thr: 1] (info   ): +++ Starting main loop...
+20251016.124634:up=1.845:[main]:     ~~TransactionManager: Creating job for POSSimulator.Central
+20251016.124634:up=1.848:[main]:     ~~TranslatorStateObject: *** Created: 'central_job.POSSimulator.Central', protocol: POSSimulator.Central
+20251016.124634:up=1.850:[main]:     ~~FolderUtils: Created input directory 'C:\Command Media Archive\Transactions\Process\POSSimulator.Central\Input\'
+20251016.124634:up=1.850:[main]:     ~~TranslatorMonitor: central_job.POSSimulator.Central: Starting process: "C:\Program Files\MarchNetworks\Command Media Archiver\Translators\dotNet\CommandBITranslator.NET.exe" --inputPath: "C:/Command Media Archive/Transactions/Process/POSSimulator.Central/Input/" --outputPath: "C:/Command Media Archive/Transactions/Ready/" --scanFrequency: 60 --pipe: "8f9ac13920494e3f86d3b793818a51d3" --central: "POSSimulator" "Central" --dumpPath: "C:/Command Media Archive/Transactions/Dump/"
+20251016.124634:up=1.850:[main]:     ~~TranslatorMonitor: central_job.POSSimulator.Central: WorkingPath: 'C:\Command Media Archive\Transactions\Process\dotNet\', FolderLimit: -1, SplitPipe: False
+20251016.124634:up=1.850:[main]:     ~~TranslatorMonitor: central_job.POSSimulator.Central: HeartbeatFrequency: 00:05:00, MemoryLimit: 1048576000, RestartDelay: 00:00:30
+20251016.124634:up=1.850:[main]:     ~~MessagePipeServer: central_job.POSSimulator.Central: Pipe stream created: '8f9ac13920494e3f86d3b793818a51d3', split: False
+20251016.124634:up=1.850:[main]:     ~~MessagePipeServer: central_job.POSSimulator.Central: State: Connecting
+20251016.124634:up=1.853:[main]:     ~~TranslatorMonitor: central_job.POSSimulator.Central: Started
+20251016.124634:up=1.854:[main]:     ~~LocalDownloadManager: Starting...
+20251016.124634:up=1.857:[agent]:     Device: refresh_state: complete
+20251016.124634:up=1.861:[agent]:     ServerAddressValidationTask: Starting test of 3 addresses
+20251016.124634:up=1.864:[main]:ERR: $$ArchiveProxy: End Session:'2f295502' not found
+20251016.124634:up=1.894:[main]:     ~~TransactionManager: Dump folder scan complete. (files:2, bytes:3093)
+20251016.124634:up=1.897:[856]:     ~~MessagePipeServer: central_job.POSSimulator.Central: State: Connected
+20251016.124634:up=1.926:[main]:     ~~TranslatorMonitor: local.mapl-pipe: connected!
+20251016.124634:up=1.994:[2652]:     ~~TranslatorMonitor: local.mapl-stdout: RD_PIPE: Waiting for next message...
+20251016.124634:up=1.994:[2652]:     ~~TranslatorMonitor: local.mapl-stdout: +++ pipe message received: {"msg":"server.hello"}
+20251016.124634:up=1.994:[main]:     ~~TransactionManager: local.mapl: Process connected.
+20251016.124634:up=1.994:[2652]:     ~~TranslatorMonitor: local.mapl-stdout: +++ Heartbeat received, sending response
+20251016.124634:up=1.994:[2652]:     ~~TranslatorMonitor: local.mapl-stdout: SD_PIPE: Sending message: '{ "msg": "client.ping" }'
+20251016.124634:up=2.009:[main]:     ~~TranslatorMonitor: local.mapl: process memory check (size=3858432, limit=1048576000)
+20251016.124634:up=2.022:[main]:     ~~TranslatorMonitor: local.dotNet-pipe: connected!
+20251016.124634:up=2.023:[main]:     ~~TransactionManager: local.dotNet: Process connected.
+20251016.124634:up=2.024:[main]:     ~~TranslatorMonitor: local.dotNet: process memory check (size=27516928, limit=1048576000)
+20251016.124634:up=2.055:[main]:ERR: !!TranslatorMonitor: Translator: local.dotNet, Protocol Failed. C:\Command Media Archive\Protocols\MetadataTranslator.dll: The module was expected to contain an assembly manifest. (Exception from HRESULT: 0x80131018)
+20251016.124634:up=2.055:[main]:     ~~TranslatorMonitor: central_job.POSSimulator.Central-pipe: connected!
+20251016.124634:up=2.055:[main]:     ~~TransactionManager: central_job.POSSimulator.Central: Process connected.
+20251016.124634:up=2.056:[main]:     ~~TranslatorMonitor: local.mapl: process memory check (size=4009984, limit=1048576000)
+20251016.124634:up=2.114:[main]:     ~~TranslatorMonitor: central_job.POSSimulator.Central: process memory check (size=24854528, limit=1048576000)
+20251016.124635:up=2.635:[8448]:     ~~TranslatorMonitor: central_job.POSSimulator.Central-stdout: [Thr: 1] (info   ): CommandBITranslator.NET v2.9.0.205
+20251016.124635:up=2.635:[8448]:     ~~TranslatorMonitor: central_job.POSSimulator.Central-stdout: [Thr: 1] (info   ): +++ Mode: Central
+20251016.124635:up=2.635:[8448]:     ~~TranslatorMonitor: central_job.POSSimulator.Central-stdout: [Thr: 1] (info   ): +++ InputPath: 'C:/Command Media Archive/Transactions/Process/POSSimulator.Central/Input/', ScanFrequency: 60, Split: 500
+20251016.124635:up=2.635:[8448]:     ~~TranslatorMonitor: central_job.POSSimulator.Central-stdout: [Thr: 1] (info   ): +++ Cust: 'POSSimulator', Proto: 'Central'
+20251016.124635:up=2.635:[8448]:     ~~TranslatorMonitor: central_job.POSSimulator.Central-stdout: [Thr: 1] (info   ): +++ OutputPath: 'C:/Command Media Archive/Transactions/Ready/'
+20251016.124635:up=2.635:[8448]:     ~~TranslatorMonitor: central_job.POSSimulator.Central-stdout: [Thr: 1] (info   ): +++ DumpPath: 'C:/Command Media Archive/Transactions/Dump/'
+20251016.124635:up=2.635:[8448]:     ~~TranslatorMonitor: central_job.POSSimulator.Central-stdout: [Thr: 1] (info   ): +++ PipeName: '8f9ac13920494e3f86d3b793818a51d3'
+20251016.124635:up=2.635:[8448]:     ~~TranslatorMonitor: central_job.POSSimulator.Central-stdout: [Thr: 1] (info   ): +++ ScanOnce: False, NoDelete: False
+20251016.124635:up=2.635:[8448]:     ~~TranslatorMonitor: central_job.POSSimulator.Central-stdout: [Thr: 1] (info   ): +++ Initializing...
+20251016.124635:up=2.635:[8448]:     ~~TranslatorMonitor: central_job.POSSimulator.Central-stdout: [Thr: 1] (warning): No config file found. Please generate one and put it in the Input folder...
+20251016.124635:up=2.635:[8448]:     ~~TranslatorMonitor: central_job.POSSimulator.Central-stdout: [Thr: 1] (warning): Error reading config file
+20251016.124635:up=2.635:[8448]:     ~~TranslatorMonitor: central_job.POSSimulator.Central-stdout:  Error: System.IndexOutOfRangeException: Index was outside the bounds of the array.
+20251016.124635:up=2.635:[8448]:     ~~TranslatorMonitor: central_job.POSSimulator.Central-stdout:    at MarchNetworks.Command.BI.Translator.Translator.Protocols.Custom_Hub_Translator.ReadConfigFile()
+20251016.124635:up=2.635:[8448]:     ~~TranslatorMonitor: central_job.POSSimulator.Central-stdout: Read Config
+20251016.124635:up=2.636:[8448]:     ~~TranslatorMonitor: central_job.POSSimulator.Central-stdout: [Thr: 1] (info   ): Translator Custom Found. (File: 'C:\Command Media Archive\Protocols\Custom_Hub.dll', Version: 2.5.0.1627, Central: False)
+20251016.124635:up=2.636:[8448]:     ~~TranslatorMonitor: central_job.POSSimulator.Central-stdout: [Thr: 1] (error  ): Translator Failed. (File:'C:\Command Media Archive\Protocols\MetadataTranslator.dll', Error: The module was expected to contain an assembly manifest. (Exception from HRESULT: 0x80131018))
+20251016.124635:up=2.636:[8448]:     ~~TranslatorMonitor: central_job.POSSimulator.Central-stdout: [Thr: 1] (error  ): StackTrace:    at System.Reflection.RuntimeAssembly.nLoadFile(String path, Evidence evidence)
+20251016.124635:up=2.636:[8448]:     ~~TranslatorMonitor: central_job.POSSimulator.Central-stdout:    at System.Reflection.Assembly.LoadFile(String path)
+20251016.124635:up=2.636:[8448]:     ~~TranslatorMonitor: central_job.POSSimulator.Central-stdout:    at MarchNetworks.Command.BI.Translator.TranslatorManager.LoadAssemblies()
+20251016.124635:up=2.636:[8448]:     ~~TranslatorMonitor: central_job.POSSimulator.Central-stdout: [Thr: 1] (warning): SL Cloud not enabled.
+20251016.124635:up=2.636:[8448]:     ~~TranslatorMonitor: central_job.POSSimulator.Central-stdout: [Thr: 1] (info   ): Translator POSSimulator.Central Found. (File: 'C:\Command Media Archive\Protocols\POSSimulator.dll', Version: 2.5.0.1620, Central: True)
+20251016.124635:up=2.636:[8448]:     ~~TranslatorMonitor: central_job.POSSimulator.Central-stdout: [Thr: 1] (warning): SL Cloud not enabled.
+20251016.124635:up=2.636:[8448]:     ~~TranslatorMonitor: central_job.POSSimulator.Central-stdout: [Thr: 1] (info   ): Translator VideoAnalytics Found. (File: 'C:\Command Media Archive\Protocols\VideoAnalyticsMetadata.dll', Version: 2.5.0.1655, Central: False)
+20251016.124635:up=2.636:[8448]:     ~~TranslatorMonitor: central_job.POSSimulator.Central-stdout: [Thr: 1] (info   ): +++ Starting main loop...
+20251016.124635:up=3.019:[agent]:     RegistrationManager::LoadConfigurationCompleted: received certificate chain.
+20251016.124635:up=3.019:[agent]:     RestoreCertificateChain: certs=4
+20251016.124635:up=3.019:[agent]:     +++ Local certificate valid from: Wed 2025-10-08 22:07:01 Eastern Daylight Time
+20251016.124635:up=3.019:[agent]:     +++ Local certificate valid to: Mon 2029-12-31 19:00:00 Eastern Standard Time
+20251016.124635:up=3.019:[agent]:     HandleEvent:change:String: Name=certificate.expired Value=off Source=httpsc
+20251016.124635:up=3.019:[agent]:     HandleEvent:change:String: Name=certificate.expiring Value=off Source=httpsc
+20251016.124635:up=3.019:[agent]:     +++ no root CA available, no trusted client SSL context created
+20251016.124635:up=3.019:[agent]:     +++ SSL cert chain ready
+20251016.124635:up=3.019:[agent]:     HandleEvent:change:String: Name=system.manager Value=offline Source=
+20251016.124635:up=3.019:[agent]:     DeviceServiceImpl: Finalizing Startup...
+20251016.124635:up=3.019:[agent]:     +++ no root CA available, no trusted client SSL context created
+20251016.124635:up=3.020:[agent]:     +++ SSL cert chain ready
+20251016.124635:up=3.020:[agent]:     RegistrationManager: Sending configuration to device (certificates)...
+20251016.124635:up=3.020:[agent]:     RegistrationManager: Sending configuration to device...
+20251016.124635:up=3.030:[agent]:     EnterpriseLicenseManager: Starting.
+20251016.124635:up=3.030:[agent]:     PortalLicenseManager: Starting.
+20251016.124635:up=3.030:[agent]:     EventProcessor: DeviceReady (managed=1)
+20251016.124635:up=3.030:[agent]:     HandleEvent:change:String: Name=extractor.storage Value=ok Source=c:\
+20251016.124635:up=3.030:[agent]:     HandleEvent:change:String: Name=extractor.transaction.translator Value=ok Source=
+20251016.124635:up=3.030:[agent]:     HandleEvent:change:String: Name=extractor.transaction.translator Value=ok Source=local.dotNet
+20251016.124635:up=3.030:[agent]:     HandleEvent:change:String: Name=extractor.transaction.translator Value=ok Source=local.mapl
+20251016.124635:up=3.030:[agent]:     HandleEvent:change:Int64: Name=extractor.storage.free Value=10737418240 Source=archive
+20251016.124635:up=3.030:[agent]:     HandleEvent:change:String: Name=extractor.storage Value=ok Source=archive
+20251016.124635:up=3.030:[agent]:     HandleEvent:change:String: Name=extractor.transaction.translator Value=ok Source=central_job.POSSimulator.Central
+20251016.124635:up=3.030:[agent]:     HandleEvent:change:String: Name=extractor.transaction.translator Value=failed Source=local.dotNet
+20251016.124635:up=3.030:[agent]:     Ex(0): high execution time: 1169 ms, msg:1025
+20251016.124635:up=3.031:[agent]:       ++
+20251016.124635:up=3.031:[agent]:       ++ Checkup...
+20251016.124635:up=3.031:[agent]:       ++ obj: sess:0 subs:0 streams:0
+20251016.124635:up=3.031:[agent]:       ++ mem: timer:38 listen:4 tcp:1 ssl:3 http:0 http-uri:0
+20251016.124635:up=3.031:[agent]:       ++ ctx: alarm:13 io:6 signals:4
+20251016.124635:up=3.031:[agent]:       ++ 
+20251016.124635:up=3.035:[agent]:     HandleEvent:change:String: Name=system.manager Value=offline Source=
+20251016.124635:up=3.035:[agent]:     DeviceServiceImpl::FetchSystemDetailsCompleted: received system details
+20251016.124635:up=3.035:[agent]:     EnterpriseLicenseManager: start loading channel licenses
+20251016.124635:up=3.035:[agent]:     EnterpriseLicenseManager: No Enterprise license found
+20251016.124635:up=3.035:[agent]:     EnterpriseLicenseManager: start loading feature licenses
+20251016.124635:up=3.035:[agent]:     EnterpriseLicenseManager: No Enterprise feature licenses found
+20251016.124635:up=3.040:[agent]:     PortalLicenseManager: Loaded ServerId
+20251016.124635:up=3.040:[agent]:     LicenseManager: Refresh: Now operational
+20251016.124635:up=3.040:[agent]:     SendDeviceEvent:delete:Int32: Name=license.nvr_feature.soft.total Value=0 Source=
+20251016.124635:up=3.040:[agent]:     LicenseManager: Refresh: Setting nagscreen code:0, remaining:-1
+20251016.124635:up=3.040:[agent]:     HandleEvent:change:Int32: Name=license.nagscreen Value=0 Source=
+20251016.124635:up=3.041:[agent]:     Add-ins: checking licenses...
+20251016.124635:up=3.041:[agent]:     Add-ins: ready
+20251016.124635:up=3.041:[agent]:     EventProcessor: LoadingAlertConfig: 0
+20251016.124635:up=3.041:[agent]:     EventProcessor: LoadingAlertThreshold: alarm.state, type:4, duration:60, freqCount:10, freqSec:3600
+20251016.124635:up=3.041:[agent]:     EventProcessor: LoadingAlertThreshold: app.load.fail, type:0, duration:60, freqCount:10, freqSec:3600
+20251016.124635:up=3.041:[agent]:     EventProcessor: LoadingAlertThreshold: certificate.expired, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124635:up=3.041:[agent]:     EventProcessor: LoadingAlertThreshold: certificate.expiring, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124635:up=3.041:[agent]:     EventProcessor: LoadingAlertThreshold: channel.ai.status, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124635:up=3.041:[agent]:     EventProcessor: LoadingAlertThreshold: channel.analytic.area_obstruction.license, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124635:up=3.041:[agent]:     EventProcessor: LoadingAlertThreshold: channel.analytic.object_tracking.license, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124635:up=3.041:[agent]:     EventProcessor: LoadingAlertThreshold: channel.analytic.obstructed, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124635:up=3.041:[agent]:     EventProcessor: LoadingAlertThreshold: channel.analytic.people_counting.license, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124635:up=3.041:[agent]:     EventProcessor: LoadingAlertThreshold: channel.analytic.scene_verification.fovchanged, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124635:up=3.041:[agent]:     EventProcessor: LoadingAlertThreshold: channel.analytic.scene_verification.learn, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124635:up=3.041:[agent]:     EventProcessor: LoadingAlertThreshold: channel.analytic.scene_verification.license, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124635:up=3.041:[agent]:     EventProcessor: LoadingAlertThreshold: channel.certificate.validated, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124635:up=3.041:[agent]:     EventProcessor: LoadingAlertThreshold: channel.configured, type:0, duration:60, freqCount:10, freqSec:3600
+20251016.124635:up=3.041:[agent]:     EventProcessor: LoadingAlertThreshold: channel.receiving, type:4, duration:60, freqCount:10, freqSec:3600
+20251016.124635:up=3.041:[agent]:     EventProcessor: LoadingAlertThreshold: channel.seproban.error_status, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124635:up=3.041:[agent]:     EventProcessor: LoadingAlertThreshold: channel.state, type:4, duration:60, freqCount:100, freqSec:86400
+20251016.124635:up=3.041:[agent]:     EventProcessor: LoadingAlertThreshold: channel.state@gps, type:4, duration:300, freqCount:10, freqSec:3600
+20251016.124635:up=3.041:[agent]:     EventProcessor: LoadingAlertThreshold: channel.streaming, type:0, duration:60, freqCount:10, freqSec:3600
+20251016.124635:up=3.041:[agent]:     EventProcessor: LoadingAlertThreshold: device.seproban.id.duplicated, type:0, duration:60, freqCount:10, freqSec:3600
+20251016.124635:up=3.041:[agent]:     EventProcessor: LoadingAlertThreshold: disk.added, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124635:up=3.041:[agent]:     EventProcessor: LoadingAlertThreshold: disk.changed, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124635:up=3.041:[agent]:     EventProcessor: LoadingAlertThreshold: disk.removed, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124635:up=3.041:[agent]:     EventProcessor: LoadingAlertThreshold: disk.smart, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124635:up=3.041:[agent]:     EventProcessor: LoadingAlertThreshold: disk.state, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124635:up=3.041:[agent]:     EventProcessor: LoadingAlertThreshold: e2ee.state, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124635:up=3.041:[agent]:     EventProcessor: LoadingAlertThreshold: extractor.image.download, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124635:up=3.041:[agent]:     EventProcessor: LoadingAlertThreshold: extractor.storage, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124635:up=3.041:[agent]:     EventProcessor: LoadingAlertThreshold: extractor.transaction.download, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124635:up=3.041:[agent]:     EventProcessor: LoadingAlertThreshold: extractor.transaction.translator, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124635:up=3.041:[agent]:     EventProcessor: LoadingAlertThreshold: failedLogin.exceeded, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124635:up=3.041:[agent]:     EventProcessor: LoadingAlertThreshold: failedLogin.ipLocked, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124635:up=3.041:[agent]:     EventProcessor: LoadingAlertThreshold: failedLogin.userLocked, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124635:up=3.041:[agent]:     EventProcessor: LoadingAlertThreshold: license.expiring, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124635:up=3.041:[agent]:     EventProcessor: LoadingAlertThreshold: manager.address.list, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124635:up=3.041:[agent]:     EventProcessor: LoadingAlertThreshold: manager.primary.connection, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124635:up=3.041:[agent]:     EventProcessor: LoadingAlertThreshold: max.io.task, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124635:up=3.041:[agent]:     EventProcessor: LoadingAlertThreshold: partition.state, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124635:up=3.041:[agent]:     EventProcessor: LoadingAlertThreshold: proxyallowlist.changed, type:0, duration:60, freqCount:10, freqSec:3600
+20251016.124635:up=3.041:[agent]:     EventProcessor: LoadingAlertThreshold: seproban.occurrence.status, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124635:up=3.041:[agent]:     EventProcessor: LoadingAlertThreshold: switch.state, type:4, duration:600, freqCount:10, freqSec:3600
+20251016.124635:up=3.041:[agent]:     EventProcessor: LoadingAlertThreshold: system.accelerometer, type:3, duration:60, freqCount:10, freqSec:3600
+20251016.124635:up=3.041:[agent]:     EventProcessor: LoadingAlertThreshold: system.auth.local, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124635:up=3.041:[agent]:     EventProcessor: LoadingAlertThreshold: system.bandwidth.incoming.analog.limit.exceeded, type:4, duration:60, freqCount:10, freqSec:3600
+20251016.124635:up=3.041:[agent]:     EventProcessor: LoadingAlertThreshold: system.bandwidth.incoming.ip.limit.exceeded, type:4, duration:60, freqCount:10, freqSec:3600
+20251016.124635:up=3.041:[agent]:     EventProcessor: LoadingAlertThreshold: system.bandwidth.outgoing.limit.exceeded, type:4, duration:60, freqCount:10, freqSec:3600
+20251016.124635:up=3.041:[agent]:     EventProcessor: LoadingAlertThreshold: system.bandwidth.recording.limit.exceeded, type:4, duration:60, freqCount:10, freqSec:3600
+20251016.124635:up=3.041:[agent]:     EventProcessor: LoadingAlertThreshold: system.battery, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124635:up=3.041:[agent]:     EventProcessor: LoadingAlertThreshold: system.clock, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124635:up=3.041:[agent]:     EventProcessor: LoadingAlertThreshold: system.colddelaystart, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124635:up=3.041:[agent]:     EventProcessor: LoadingAlertThreshold: system.configured, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124635:up=3.041:[agent]:     EventProcessor: LoadingAlertThreshold: system.cpuload.limit.exceeded, type:4, duration:60, freqCount:10, freqSec:3600
+20251016.124635:up=3.041:[agent]:     EventProcessor: LoadingAlertThreshold: system.critical, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124635:up=3.041:[agent]:     EventProcessor: LoadingAlertThreshold: system.dataport, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124635:up=3.041:[agent]:     EventProcessor: LoadingAlertThreshold: system.fan, type:4, duration:60, freqCount:10, freqSec:3600
+20251016.124635:up=3.041:[agent]:     EventProcessor: LoadingAlertThreshold: system.ftp.status, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124635:up=3.041:[agent]:     EventProcessor: LoadingAlertThreshold: system.gateway.mobile, type:4, duration:600, freqCount:10, freqSec:3600
+20251016.124635:up=3.041:[agent]:     EventProcessor: LoadingAlertThreshold: system.gps, type:4, duration:300, freqCount:10, freqSec:3600
+20251016.124635:up=3.041:[agent]:     EventProcessor: LoadingAlertThreshold: system.hardware, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124635:up=3.041:[agent]:     EventProcessor: LoadingAlertThreshold: system.hotdelaystart, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124635:up=3.041:[agent]:     EventProcessor: LoadingAlertThreshold: system.hotshutdown, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124635:up=3.041:[agent]:     EventProcessor: LoadingAlertThreshold: system.ioboard, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124635:up=3.041:[agent]:     EventProcessor: LoadingAlertThreshold: system.key, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124635:up=3.041:[agent]:     EventProcessor: LoadingAlertThreshold: system.lastupdate, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124635:up=3.041:[agent]:     EventProcessor: LoadingAlertThreshold: system.login, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124635:up=3.041:[agent]:     EventProcessor: LoadingAlertThreshold: system.memoryUsed.limit.exceeded, type:4, duration:60, freqCount:10, freqSec:3600
+20251016.124635:up=3.041:[agent]:     EventProcessor: LoadingAlertThreshold: system.memoryUsed.limit.procexceeding, type:4, duration:60, freqCount:10, freqSec:3600
+20251016.124635:up=3.041:[agent]:     EventProcessor: LoadingAlertThreshold: system.overcurrent, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124635:up=3.041:[agent]:     EventProcessor: LoadingAlertThreshold: system.overwattage, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124635:up=3.041:[agent]:     EventProcessor: LoadingAlertThreshold: system.power, type:2, duration:60, freqCount:2, freqSec:86400
+20251016.124635:up=3.041:[agent]:     EventProcessor: LoadingAlertThreshold: system.powersupply, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124635:up=3.041:[agent]:     EventProcessor: LoadingAlertThreshold: system.proxyrequest, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124635:up=3.041:[agent]:     EventProcessor: LoadingAlertThreshold: system.recording, type:4, duration:60, freqCount:10, freqSec:3600
+20251016.124635:up=3.041:[agent]:     EventProcessor: LoadingAlertThreshold: system.redundancy.config, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124635:up=3.041:[agent]:     EventProcessor: LoadingAlertThreshold: system.retention, type:4, duration:60, freqCount:10, freqSec:3600
+20251016.124635:up=3.041:[agent]:     EventProcessor: LoadingAlertThreshold: system.seproban_configuration, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124635:up=3.041:[agent]:     EventProcessor: LoadingAlertThreshold: system.sleepmode.storage, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124635:up=3.041:[agent]:     EventProcessor: LoadingAlertThreshold: system.software, type:2, duration:60, freqCount:2, freqSec:86400
+20251016.124635:up=3.041:[agent]:     EventProcessor: LoadingAlertThreshold: system.startup, type:2, duration:60, freqCount:2, freqSec:86400
+20251016.124635:up=3.041:[agent]:     EventProcessor: LoadingAlertThreshold: system.streaming, type:4, duration:60, freqCount:10, freqSec:3600
+20251016.124635:up=3.041:[agent]:     EventProcessor: LoadingAlertThreshold: system.tampering.log.badblocks, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124635:up=3.041:[agent]:     EventProcessor: LoadingAlertThreshold: system.tampering.log.io, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124635:up=3.041:[agent]:     EventProcessor: LoadingAlertThreshold: system.temperature, type:4, duration:60, freqCount:10, freqSec:3600
+20251016.124635:up=3.041:[agent]:     EventProcessor: LoadingAlertThreshold: system.time.jumped, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124635:up=3.041:[agent]:     EventProcessor: LoadingAlertThreshold: system.untrustedplatform, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124635:up=3.041:[agent]:     EventProcessor: LoadingAlertThreshold: system.weakAuthentication, type:0, duration:1, freqCount:1, freqSec:1
+20251016.124635:up=3.041:[agent]:     EventProcessor: Success loading alert config
+20251016.124635:up=3.045:[agent]:     EventProcessor: Success loading alert tracking data
+20251016.124635:up=3.045:[agent]:     AlertTracking(extractor.transaction.translator@local.dotNet): Raise alert count (duration=0, frequency=0)
+20251016.124635:up=3.045:[agent]:     AlertTracking(extractor.transaction.translator@local.dotNet): Send alert update (state=unresolved, count=1)
+20251016.124635:up=3.045:[agent]:ERR: AlertTracking(extractor.transaction.download@13): Input event not refreshed from device
+20251016.124635:up=3.045:[agent]:ERR: AlertTracking(max.io.task): Input event not refreshed from device
+20251016.124635:up=3.060:[agent]:     ServerAddressValidationTask: Validation of address 192.168.1.157 completed successfully.
+20251016.124635:up=3.060:[agent]:     RegisteredServerManager instantiated server connection manager, server mode was Classic
+20251016.124635:up=3.060:[agent]:     RegistrationManager: Sending configuration to device...
+20251016.124635:up=3.069:[agent]:     ServerConnectionManager: Reset...
+20251016.124635:up=3.069:[agent]:     ClassicServerConnectionManager: (Re)Starting connection to server...
+20251016.124635:up=3.069:[agent]:     ClassicServerConnectionManager: Connection stage changed to TestWebsocket.
+20251016.124635:up=3.069:[agent]:     ClassicServerConnectionManager: Starting secure test for all addresses.
+20251016.124635:up=3.069:[agent]:     WebSocket(0000023C20DB8D00): Connecting to 'wss://192.168.1.157:443/Command/device/websocket?deviceId=10012__1760580421227'...
+20251016.124635:up=3.070:[agent]:     HandleEvent:change:String: Name=system.manager Value=offline Source=
+20251016.124635:up=3.070:[agent]:     DeviceServiceImpl::FetchSystemDetailsCompleted: received system details
+20251016.124636:up=3.216:[agent]:     WebSocketConnectTask(0000023C1A822330): Certificate verification completed successfully.
+20251016.124636:up=3.216:[agent]:     WebSocket(0000023C20DB8D00): Connected!
+20251016.124636:up=3.216:[agent]:     ServerConnectionManager: Updating connection to server...
+20251016.124636:up=3.216:[agent]:     ClassicServerConnectionManager: Updating connection to server...
+20251016.124636:up=3.216:[agent]:     HandleEvent:change:String: Name=system.manager Value=online Source=
+20251016.124636:up=3.216:[agent]:     ServerConnectionManager: Connected to 'https://192.168.1.157:443'!
+20251016.124636:up=3.216:[agent]:     ServerConnectionClassic: EventNotifyMode_Subscription_Wait
+20251016.124636:up=3.217:[main]:     ~~ArchiveProxy: UpdateManagerStatus: online @ https://192.168.1.157:443
+20251016.124636:up=3.218:[main]:     ~~AsyncAgentHandler: CESNotify serverTime:1760618796023, localTime:1760618796021, rtt:1
+20251016.124636:up=3.246:[main]:     ~~ArchiveProxy: Login success: type:token-ces, user:'_server_', session:'cb6d6b38' (Server)
+20251016.124636:up=3.246:[agent]:     TokenAuthCallback: session:'cb6d6b38' login success (_server_@192.168.1.157:443)
+20251016.124636:up=3.251:[agent]:     CheckAccess(27): query right 'setParam' for internal Command
+20251016.124636:up=3.251:[agent]:     CheckAccess(27): success, direct callback
+20251016.124636:up=3.251:[agent]:     Device: Setting: agent.svrTestFrequencySec=120
+20251016.124636:up=3.251:[agent]:     Device: Setting: agent.svrWebsocketReconnectRandomMaxSec=120
+20251016.124636:up=3.252:[agent]:     Device: Setting: agent.svrNotifyReactivateSec=60
+20251016.124636:up=3.252:[agent]:     Device: Setting: agent.svrNotifyDebounceMsec=1000
+20251016.124636:up=3.252:[agent]:     Device: Setting: system.basicAuth=true
+20251016.124636:up=3.252:[agent]:     Device: Setting: agent.svrWebsocketPongTimeoutSec=30
+20251016.124636:up=3.252:[agent]:     Device: Setting: agent.svrMaxNoCBDurationSec=900
+20251016.124636:up=3.252:[agent]:     Device: Setting: agent.svrMaxReconnectDelaySec=120
+20251016.124636:up=3.252:[agent]:     Device: Setting: system.secureAllPages=false
+20251016.124636:up=3.252:[agent]:     Device: Setting: agent.svrNotifyMaxSec=120
+20251016.124636:up=3.252:[agent]:     Device: Setting: system.disableHttp=true
+20251016.124636:up=3.252:[agent]:     Device: Setting: agent.svrSubscriptionNotifyMaxSec=120
+20251016.124636:up=3.252:[agent]:     Device: Setting: agent.svrNotifyTimeoutSec=20
+20251016.124636:up=3.252:[agent]:     Device: Setting: agent.svrNotifyMinSec=5
+20251016.124636:up=3.252:[agent]:     Device: Setting: agent.svrMinReconnectDelaySec=20
+20251016.124636:up=3.252:[agent]:     Device: system parameter system.forwardEncryption ignored
+20251016.124636:up=3.252:[agent]:     Device: Setting: agent.svrStableStateAttempts=3
+20251016.124636:up=3.252:[agent]:     Device: Setting: system.enforceHsts=false
+20251016.124636:up=3.252:[agent]:     Device: Setting: agent.svrWebsocketPingFrequencySec=30
+20251016.124636:up=3.268:[agent]:     RawDevice HTTP Service: /rawdevice/Extractor.UpdateRecorderInfo
+20251016.124636:up=3.281:[agent]:     +++ Creating Cert Request:
+20251016.124636:up=3.281:[agent]:     +++  CommonName: MediaArchiverServer
+20251016.124636:up=3.281:[agent]:     +++  SubjectAltName: DNS:MediaArchiverServer,DNS:192.168.1.156,IP:192.168.1.156
+20251016.124636:up=3.284:[main]:     ~~ArchiveProxy: ArchiveProxy.RawCommand()-commandName=Extractor.UpdateRecorderInfo, commandParams=[], commandData.Length=19474, headers=[Accept=text/html, image/gif, image/jpeg, */*; q=0.2,Authorization=Session,Connection=keep-alive,Content-Length=19474,Content-Type=application/json; charset=utf8,Cookie=sessionId=cb6d6b38-ce85-406b-93c1-ff7867b7d368,Host=192.168.1.156:444,User-Agent=Java/11.0.27], commandType=RawDevice
+20251016.124636:up=3.332:[agent]:     +++ Local certificate valid from: Wed 2025-10-08 22:07:01 Eastern Daylight Time
+20251016.124636:up=3.332:[agent]:     +++ Local certificate valid to: Mon 2029-12-31 19:00:00 Eastern Standard Time
+20251016.124636:up=3.332:[agent]:     HandleEvent:change:String: Name=certificate.expired Value=off Source=httpsc
+20251016.124636:up=3.332:[agent]:     HandleEvent:change:String: Name=certificate.expiring Value=off Source=httpsc
+20251016.124636:up=3.332:[agent]:     +++ no root CA available, no trusted client SSL context created
+20251016.124636:up=3.332:[agent]:     +++ SSL cert chain ready
+20251016.124636:up=3.332:[agent]:     RegistrationManager: Sending configuration to device (certificates)...
+20251016.124636:up=3.332:[agent]:     RegistrationManager: Sending configuration to device...
+20251016.124636:up=3.340:[agent]:     DeviceService: UpdateSystemStateEvent: Capabilities:3McTYjMWcgjR7a0Y7SFi6Fa/vOQ=, System:WDffqz4buK4fJv6m2f71RL6g73M=, Info:b4OS2/s1A3QzsD0NCLbdO0umDXs=
+20251016.124636:up=3.340:[agent]:     HandleEvent:change:Null: Name=system.state Value=null Source=
+20251016.124636:up=3.401:[main]:     ~~RecorderManager: Recorder(13): created: deviceId:1, serial:AT2438A220, Uri:wss://192.168.1.53/, state:Online, initiator:Device
+20251016.124636:up=3.402:[agent]:     HandleEvent:change:String: Name=extractor.recorder.state Value=Online Source=13
+20251016.124636:up=3.419:[agent]:     HandleEvent:change:String: Name=system.manager Value=online Source=
+20251016.124636:up=3.419:[agent]:     DeviceServiceImpl::FetchSystemDetailsCompleted: received system details
+20251016.124636:up=3.421:[agent]:     RawDevice HTTP Service: /rawdevice/Extractor.Image.SetJobs
+20251016.124636:up=3.421:[main]:     ~~ArchiveProxy: ArchiveProxy.RawCommand()-commandName=Extractor.Image.SetJobs, commandParams=[], commandData.Length=2, headers=[Accept=text/html, image/gif, image/jpeg, */*; q=0.2,Authorization=Session,Connection=keep-alive,Content-Length=2,Content-Type=application/json; charset=utf8,Cookie=sessionId=cb6d6b38-ce85-406b-93c1-ff7867b7d368,Host=192.168.1.156:444,User-Agent=Java/11.0.27], commandType=RawDevice
+20251016.124636:up=3.444:[agent]:     RawDevice HTTP Service: /rawdevice/Extractor.Transaction.SetJobs
+20251016.124636:up=3.444:[main]:     ~~ArchiveProxy: ArchiveProxy.RawCommand()-commandName=Extractor.Transaction.SetJobs, commandParams=[], commandData.Length=565, headers=[Accept=text/html, image/gif, image/jpeg, */*; q=0.2,Authorization=Session,Connection=keep-alive,Content-Length=565,Content-Type=application/json; charset=utf8,Cookie=sessionId=cb6d6b38-ce85-406b-93c1-ff7867b7d368,Host=192.168.1.156:444,User-Agent=Java/11.0.27], commandType=RawDevice
+20251016.124636:up=3.458:[main]:     ~~ArchiveProxyJob: Job(105_13): TransactionExtractionJob Created (RecorderId:13, SiteId:105, Terminals:[POSDataTest]
+20251016.124636:up=3.460:[main]:     ~~LocalDownloadManager: JobId(105_13): Accepted (State:Created, CustId:, Recorder:13 (wss://192.168.1.53/), Channels:[text.channel@0934564f-0a42-4d5a-8b07-acbe53460f7d], RemainingTime:1.23:59:59.9970026)
+20251016.124636:up=3.461:[main]:     ~~ArchiveProxyJob: Job(105_13): State Created -> Waiting (CompletionState: )
+20251016.124636:up=3.463:[main]:     ~~LocalTransactionJobStateObject: *** Created: '13'
+20251016.124636:up=3.464:[main]:     ~~ArchiveProxyJob: Job(POSSIM_13): TransactionExtractionJob Created (RecorderId:13, SiteId:POSSIM, Terminals:[POSSIM]
+20251016.124636:up=3.464:[main]:     ~~LocalDownloadManager: JobId(POSSIM_13): Accepted (State:Created, CustId:, Recorder:13 (wss://192.168.1.53/), Channels:[text.channel@55a67631-8ffe-43e4-8632-95142029609e], RemainingTime:2.00:00:00)
+20251016.124636:up=3.464:[8372]:     ~~ArchiveProxyJob: Job(105_13): State Waiting -> Active (CompletionState: )
+20251016.124636:up=3.465:[main]:     ~~ArchiveProxyJob: Job(POSSIM_13): State Created -> Waiting (CompletionState: )
+20251016.124636:up=3.466:[8372]:     ~~ArchiveProxyJob: Job(POSSIM_13): State Waiting -> Active (CompletionState: )
+20251016.124636:up=3.469:[agent]:     HandleEvent:change:String: Name=extractor.transaction.download Value=ok Source=13
+20251016.124636:up=3.471:[agent]:     RawDevice HTTP Service: /rawdevice/Extractor.SetParameters
+20251016.124636:up=3.472:[agent]:     HandleEvent:change:String: Name=extractor.transaction.job Value=Active Source=105_13
+20251016.124636:up=3.472:[agent]:     HandleEvent:change:String: Name=extractor.transaction.job Value=Active Source=POSSIM_13
+20251016.124636:up=3.472:[main]:     ~~ArchiveProxy: ArchiveProxy.RawCommand()-commandName=Extractor.SetParameters, commandParams=[], commandData.Length=100, headers=[Accept=text/html, image/gif, image/jpeg, */*; q=0.2,Authorization=Session,Connection=keep-alive,Content-Length=100,Content-Type=application/json; charset=utf8,Cookie=sessionId=cb6d6b38-ce85-406b-93c1-ff7867b7d368,Host=192.168.1.156:444,User-Agent=Java/11.0.27], commandType=RawDevice
+20251016.124636:up=3.478:[main]:     ~~ImageArchiveManager: Setting transaction retention: 90
+20251016.124636:up=3.478:[main]:     ~~ImageArchiveManager: Setting OpsAudit retention: 90
+20251016.124636:up=3.480:[agent]:     HandleEvent:change:String: Name=extractor.transaction.job Value=Active Source=POSSIM_13
+20251016.124636:up=3.505:[agent]:     CreateSubscription:'72d5f90e-4b63-4f23-b6d9-075be9c1c391', duration:172800.000000, url:'/Command/DeviceEvent?deviceId=10012__1760580421227', maxNotify:180.000000, session:'cb6d6b38', isMgr:1
+20251016.124636:up=3.506:[agent]:     Device: Setting: agent.svrSubscriptionNotifyMaxSec=180
+20251016.124636:up=3.506:[agent]:     ServerConnection: EventNotifyMode_Event_Wait
+20251016.124636:up=3.506:[agent]:     ServerConnection: EventNotifyMode_Event_Debounce
+20251016.124636:up=3.543:[agent]:     PortalLicenseManager: saving licenses...
+20251016.124636:up=3.549:[agent]:     PortalLicenseManager: Licenses saved sucessfully
+20251016.124636:up=3.565:[agent]:     AgentHTTP: alive ping sent (0000023C20DF2B60)
+20251016.124636:up=3.607:[agent]:     CheckAccess(38): query right 'setParam' for internal Command
+20251016.124636:up=3.607:[agent]:     CheckAccess(38): success, direct callback
+20251016.124636:up=3.626:[8464]:     ~~SettingStore: Saving C:\Command Media Archive\config.json ...
+20251016.124636:up=3.661:[8464]:     ~~SettingStore: Saved C:\Command Media Archive\config.json (34 msec)
+20251016.124636:up=3.702:[agent]:     HandleEvent:internal:String: Name=sms.send Value=device.13 Source=
+20251016.124636:up=3.702:[agent]:     SmsHandler: SMS to:'device.13', content_size:268, contentType:application/json
+20251016.124636:up=3.717:[agent]:     AgentDeviceHubService(420b3b64-20b8-46da-93ef-c169a3ecf31e) Authenticating (Id:1, Serial:AT2438A220) ...
+20251016.124636:up=3.720:[agent]:     AgentDeviceHubService(420b3b64-20b8-46da-93ef-c169a3ecf31e): Authenticated!
+20251016.124636:up=3.720:[agent]:     WebSocket(0000023C20DB73B0): TakeSocketAsServer: remoteAddress:'192.168.1.53:40988', ssl:1...
+20251016.124636:up=3.720:[agent]:     WebSocket(0000023C20DB73B0): Connected!
+20251016.124636:up=3.720:[agent]:     AgentDeviceHubService(93b8b6d3-ce2a-4c4c-aab6-d1eac60be3a4) Device Connected (Id:1, Serial:AT2438A220)!
+20251016.124636:up=3.722:[main]:     ~~RecorderManager: Uplink(93b8b6d3-ce2a-4c4c-aab6-d1eac60be3a4) UP: device:1, serial:AT2438A220, address:192.168.1.53
+20251016.124636:up=3.752:[agent]:     DeviceState: Saving system parameters.
+20251016.124636:up=3.753:[agent]:     DeviceState: save system parameters ok.
+20251016.124636:up=3.763:[8464]:     ~~RecorderManager: PreCheckRecorderConnectivity: Status: OK
+20251016.124636:up=3.764:[8464]:     ~~LocalDownloadManager: Job(105_13): Contacting recorder '13' (https.1.id:443 (Proxied))...
+20251016.124636:up=4.011:[agent]:     DeviceState: Saving agent parameters.
+20251016.124636:up=4.011:[agent]:     DeviceState: save agent parameters ok.
+20251016.124636:up=4.115:[agent]:     DeviceState: Saving client parameters.
+20251016.124636:up=4.116:[agent]:     DeviceState: save client parameters ok.
+20251016.124636:up=4.126:[8464]:     ~~RecorderUtils: Response: OK - https://https.1.id/tokens/local
+20251016.124637:up=4.509:[agent]:     ServerConnectionClassic: EventNotifyMode_Event_Delivery_Wait
+20251016.124637:up=4.511:[main]:     ~~AsyncAgentHandler: CESNotify serverTime:1760618797316, localTime:1760618797314, rtt:1
+20251016.124637:up=4.513:[agent]:     ServerManager: sending 4 events...
+20251016.124637:up=4.513:[agent]:     ServerConnection: EventNotifyMode_Event_Wait
+20251016.124637:up=4.568:[8464]:     ~~LocalDownloadManager: Job(105_13): Connected to recorder 'AT2438A220', delta time: -00:00:00.0242714, media cxn: http://http.1.id/ (Proxied)
+20251016.124637:up=4.595:[8464]:ERR: !!LocalDownloadManager: Job(105_13): Download channel text.channel@0934564f-0a42-4d5a-8b07-acbe53460f7d failed. (Error: No path to download or translator not functional)
+20251016.124637:up=4.599:[8464]:     ~~RecorderUtils: Response: OK - https://https.1.id/Logout
+20251016.124637:up=4.600:[8464]:     ~~ArchiveProxyJob: Job(105_13): State Active -> Waiting (CompletionState: )
+20251016.124637:up=4.600:[agent]:     HandleEvent:change:String: Name=extractor.transaction.job Value=Waiting Source=105_13
+20251016.124637:up=4.600:[agent]:     ServerConnection: EventNotifyMode_Event_Debounce
+20251016.124637:up=4.602:[8464]:     ~~RecorderManager: PreCheckRecorderConnectivity: Status: OK
+20251016.124637:up=4.602:[8464]:     ~~LocalDownloadManager: Job(POSSIM_13): Contacting recorder '13' (https.1.id:443 (Proxied))...
+20251016.124637:up=4.650:[8464]:     ~~RecorderUtils: Response: OK - https://https.1.id/tokens/local
+20251016.124637:up=4.659:[8464]:     ~~LocalDownloadManager: Job(POSSIM_13): Connected to recorder 'AT2438A220', delta time: -00:00:00.0282731, media cxn: http://http.1.id/ (Proxied)
+20251016.124637:up=4.665:[8464]:     ~~LocalDownloadManager: Job(POSSIM_13): Channel:text.channel@55a67631-8ffe-43e4-8632-95142029609e - Downloading 10/16/2025 12:45:28 PM to 10/16/2025 12:45:37 PM (UTC)... (Timeout: 00:01:00)
+20251016.124637:up=4.679:[8464]:     ExecutionContext: Initializing exec context with (100) max IO tasks and (2048) max IO Set
+20251016.124637:up=4.680:[8464]:     AgentMediaReceiver(0): connecting
+20251016.124637:up=4.680:[8464]:     receiver(0): starting_stream: http://http.1.id:80/stream/bb22cd78-6b20-4691-b7a3-b2b511b50d38 via proxy http://127.0.0.1:8080
+20251016.124637:up=4.681:[8464]:     Ex(0): Entering Run Loop
+20251016.124637:up=4.681:[8464]:     receiver(0): Connected!
+20251016.124637:up=4.683:[8464]:     receiver(0): http_header: HTTP/1.1 200 OK
+Date: Thu, Oct 16 2025 12:46:37 GMT
+Content-Type: application/octet-stream
+Keep-alive: 30
+
+
+20251016.124637:up=4.683:[8464]:     receiver(0): ready: keepalive=1
+20251016.124637:up=4.688:[8464]:     receiver(0): received EndOfStream message
+20251016.124637:up=4.689:[8464]:     receiver(0): deleting_stream: http://http.1.id:80/stream/bb22cd78-6b20-4691-b7a3-b2b511b50d38
+20251016.124637:up=4.689:[8464]:     Ex(0): Destructor.
+20251016.124637:up=4.694:[8464]:     ~~LocalDownloadManager: Job(POSSIM_13): Recorder:13 Channel:text.channel@55a67631-8ffe-43e4-8632-95142029609e - Download result: NoData
+20251016.124637:up=4.697:[8464]:     ~~RecorderUtils: Response: OK - https://https.1.id/Logout
+20251016.124637:up=4.697:[8464]:     ~~ArchiveProxyJob: Job(POSSIM_13): State Active -> Waiting (CompletionState: )
+20251016.124637:up=4.697:[8464]:     ~~SettingStore: Saving C:\Command Media Archive\state.json ...
+20251016.124637:up=4.697:[agent]:     HandleEvent:change:String: Name=extractor.transaction.job Value=Waiting Source=POSSIM_13
+20251016.124637:up=4.768:[8464]:     ~~SettingStore: Saved C:\Command Media Archive\state.json (71 msec)
+20251016.124638:up=5.615:[agent]:     ServerConnectionClassic: EventNotifyMode_Event_Delivery_Wait
+20251016.124638:up=5.616:[main]:     ~~AsyncAgentHandler: CESNotify serverTime:1760618798421, localTime:1760618798420, rtt:1
+20251016.124638:up=5.618:[agent]:     ServerManager: sending 2 events...
+20251016.124638:up=5.618:[agent]:     ServerConnection: EventNotifyMode_Event_Wait
+20251016.124639:up=6.577:[2652]:     ~~TranslatorMonitor: local.mapl-stdout: +++ Scanning: 'C:/Command Media Archive/Transactions/Process/mapl/Input/'
+20251016.124639:up=6.577:[8464]:     ~~TranslatorMonitor: local.mapl-stdout: +++ Scan complete, rescan in 60 seconds.
+20251016.124658:up=26.163:[agent]:     AlertTracking(extractor.transaction.translator@local.dotNet): unresolved->resolved
+20251016.124658:up=26.163:[agent]:     AlertTracking(extractor.transaction.translator@local.dotNet): Send alert update (state=resolved, count=1)
+20251016.124658:up=26.163:[agent]:     ServerConnection: EventNotifyMode_Event_Debounce
+20251016.124659:up=27.166:[agent]:     ServerConnectionClassic: EventNotifyMode_Event_Delivery_Wait
+20251016.124659:up=27.167:[main]:     ~~AsyncAgentHandler: CESNotify serverTime:1760618819972, localTime:1760618819971, rtt:0
+20251016.124659:up=27.168:[agent]:     ServerManager: sending 1 events...
+20251016.124659:up=27.168:[agent]:     ServerConnection: EventNotifyMode_Event_Wait
+20251016.124737:up=64.731:[agent]:     DeviceHubConnection(0000023C1A704820): Timeout, closing...
+20251016.124737:up=64.731:[agent]:     AgentDeviceHubService(93b8b6d3-ce2a-4c4c-aab6-d1eac60be3a4): Device Disconnect (Id:1, Serial:AT2438A220)!
+20251016.124737:up=64.732:[main]:     ~~RecorderManager: Uplink(93b8b6d3-ce2a-4c4c-aab6-d1eac60be3a4) DOWN: device:1, serial:AT2438A220
+20251016.124739:up=66.577:[8464]:     ~~TranslatorMonitor: local.mapl-stdout: +++ Scanning: 'C:/Command Media Archive/Transactions/Process/mapl/Input/'
+20251016.124739:up=66.577:[2652]:     ~~TranslatorMonitor: local.mapl-stdout: +++ Scan complete, rescan in 60 seconds.
+20251016.124833:up=121.015:[main]:     ~~ArchiveProxy: HB
+20251016.124834:up=121.907:[main]:     ~~TransactionManager: Dump folder scan complete. (files:2, bytes:3093)
+20251016.124834:up=122.024:[agent]:     HandleEvent:notify:Int32: Name=extractor.transaction.count Value=2 Source=
+20251016.124834:up=122.024:[agent]:     ServerConnection: EventNotifyMode_Event_Debounce
+20251016.124835:up=123.024:[agent]:     ServerConnectionClassic: EventNotifyMode_Event_Delivery_Wait
+20251016.124835:up=123.025:[main]:     ~~AsyncAgentHandler: CESNotify serverTime:1760618915828, localTime:1760618915828, rtt:0
+20251016.124835:up=123.026:[agent]:     ServerManager: sending 1 events...
+20251016.124835:up=123.026:[agent]:     ServerConnection: EventNotifyMode_Event_Wait
+20251016.124835:up=123.030:[agent]:     RawDevice HTTP Service: /rawdevice/Extractor.Transaction.GetTransactions
+20251016.124835:up=123.031:[main]:     ~~ArchiveProxy: ArchiveProxy.RawCommand()-commandName=Extractor.Transaction.GetTransactions, commandParams=[], commandData.Length=-1, headers=[Accept=text/html, image/gif, image/jpeg, */*; q=0.2,Authorization=Session,Connection=keep-alive,Content-Type=application/json; charset=utf8,Cookie=sessionId=cb6d6b38-ce85-406b-93c1-ff7867b7d368,Host=192.168.1.156:444,User-Agent=Java/11.0.27], commandType=RawDevice
+20251016.124835:up=123.035:[main]:     ~~TransactionMonitor: GetJSONTransactions: returned:2 (size: 1575, outputSize: 1575), remaining:0, elapsed:00:00:00.0000238 (compressTime:00:00:00)
+20251016.124835:up=123.035:[8464]:     ~~FolderMonitor: transfer: Removed file 'C:\Command Media Archive\Transactions\Ready\transactions_1760618779409_dotnet.json'
+20251016.124835:up=123.043:[agent]:     RawDevice HTTP Service: /rawdevice/Extractor.Transaction.GetTransactions
+20251016.124835:up=123.043:[main]:     ~~ArchiveProxy: ArchiveProxy.RawCommand()-commandName=Extractor.Transaction.GetTransactions, commandParams=[], commandData.Length=-1, headers=[Accept=text/html, image/gif, image/jpeg, */*; q=0.2,Authorization=Session,Connection=keep-alive,Content-Type=application/json; charset=utf8,Cookie=sessionId=cb6d6b38-ce85-406b-93c1-ff7867b7d368,Host=192.168.1.156:444,User-Agent=Java/11.0.27], commandType=RawDevice
+20251016.124835:up=123.043:[main]:     ~~TransactionMonitor: GetJSONTransactions: returned:0 (size: 2, outputSize: 2), remaining:0, elapsed:00:00:00.0000025 (compressTime:00:00:00.0000001)
+20251016.124839:up=126.578:[2652]:     ~~TranslatorMonitor: local.mapl-stdout: +++ Scanning: 'C:/Command Media Archive/Transactions/Process/mapl/Input/'
+20251016.124839:up=126.578:[8464]:     ~~TranslatorMonitor: local.mapl-stdout: +++ Scan complete, rescan in 60 seconds.
+20251016.124939:up=186.578:[8464]:     ~~TranslatorMonitor: local.mapl-stdout: +++ Scanning: 'C:/Command Media Archive/Transactions/Process/mapl/Input/'
+20251016.124939:up=186.578:[2652]:     ~~TranslatorMonitor: local.mapl-stdout: +++ Scan complete, rescan in 60 seconds.
+20251016.125033:up=241.008:[main]:     ~~ArchiveProxy: HB
+20251016.125034:up=241.915:[main]:     ~~TransactionManager: Dump folder scan complete. (files:2, bytes:3093)
+20251016.125039:up=246.579:[2652]:     ~~TranslatorMonitor: local.mapl-stdout: +++ Scanning: 'C:/Command Media Archive/Transactions/Process/mapl/Input/'
+20251016.125039:up=246.579:[8464]:     ~~TranslatorMonitor: local.mapl-stdout: +++ Scan complete, rescan in 60 seconds.
+20251016.125042:up=249.517:[agent]:     AgentHTTP: device info sent (0000023C20DEE5B0)
+20251016.125103:up=270.993:[agent]:     HTTPServer::UserAuthFailed: Authentication failure: Unauthorized (192.168.1.157:60805)
+20251016.125103:up=270.993:[agent]:     HTTPContext(0000023C20DEE5B0): (192.168.1.157) POST /device_ws/ Response: HTTP 401 Unauthorized - Unauthorized
+20251016.125103:up=271.080:[agent]:     Token: Ignoring unknown resource type: 'devices'
+20251016.125103:up=271.080:[agent]:     AgentHTTP: device info sent (0000023C20DEE5B0)
+20251016.125103:up=271.082:[agent]:     Token: Ignoring unknown resource type: 'devices'
+20251016.125103:up=271.083:[main]:     ~~ArchiveProxy: Login success: type:token-ces, user:'admin', session:'8a85b209'
+20251016.125103:up=271.083:[agent]:     TokenAuthCallback: session:'8a85b209' login success (admin@192.168.1.157:60808)
+20251016.125103:up=271.090:[agent]:     Token: Ignoring unknown resource type: 'devices'
+20251016.125103:up=271.090:[agent]:     AgentHTTP: device info sent (0000023C20E05000)
+20251016.125103:up=271.097:[agent]:     HandleEvent:notify:String: Name=system.changed Value= Source=
+20251016.125103:up=271.097:[agent]:     CloudBridge: SystemInfoChanged
+20251016.125103:up=271.097:[agent]:     WebRtcDaemonManager: HandleEvent: network.changed
+20251016.125103:up=271.097:[agent]:     WebRtcDaemonManager: Recoding session:'0bfaf9d4'...
+20251016.125103:up=271.097:[agent]:     System changed (network) event received
+20251016.125103:up=271.097:[agent]:     ServerConnection: Network Change, resetting notification delays.
+20251016.125103:up=271.097:[agent]:     ServerConnection: EventNotifyMode_Event_Debounce
+20251016.125103:up=271.098:[agent]:     GetSystemDetailsCompleted: hash incorrect, queing update...
+20251016.125103:up=271.098:[agent]:     CloudBridge: OnGetSystemDetails
+20251016.125103:up=271.098:[agent]:     DeviceServiceImpl: Protocol Version: 1
+20251016.125103:up=271.098:[agent]:     DeviceServiceImpl: Capabilities: [ archive, recordCoverage, archive.zone, extractor.mediaRetention.2, archive.delete, register.2, register.3, token.2, token.identity, deviceSettings, app, asyncQuery, alert, cert.2, securePages, sequences, https.certificates, registration.trusted, archive.direct, media.secure, media.ws, systemHash,  ] (hash: 3McTYjMWcgjR7a0Y7SFi6Fa/vOQ=)
+20251016.125103:up=271.098:[agent]:     HandleEvent:change:String: Name=system.manager Value=online Source=
+20251016.125103:up=271.098:[agent]:     DeviceServiceImpl::FetchSystemDetailsCompleted: received system details
+20251016.125103:up=271.098:[agent]:     HandleEvent:change:String: Name=system.manager Value=online Source=
+20251016.125103:up=271.098:[agent]:     DeviceServiceImpl::FetchSystemDetailsCompleted: received system details
+20251016.125103:up=271.101:[agent]:     HTTPServer::UserAuthFailed: Authentication failure: Unauthorized (192.168.1.157:60810)
+20251016.125103:up=271.101:[agent]:     HTTPContext(0000023C20DD8160): (192.168.1.157) GET /Logout Response: HTTP 401 Unauthorized - Unauthorized
+20251016.125104:up=271.292:[8660]:     ~~SettingStore: Saving C:\Command Media Archive\config.json ...
+20251016.125104:up=271.320:[8660]:     ~~SettingStore: Saved C:\Command Media Archive\config.json (27 msec)
+20251016.125104:up=271.357:[agent]:     +++ Creating Cert Request:
+20251016.125104:up=271.357:[agent]:     +++  CommonName: MediaArchiverServer
+20251016.125104:up=271.357:[agent]:     +++  SubjectAltName: DNS:MediaArchiverServer,DNS:localhost,DNS:192.168.1.156,IP:192.168.1.156
+20251016.125104:up=271.394:[agent]:     +++ Local certificate valid from: Wed 2025-10-08 22:07:01 Eastern Daylight Time
+20251016.125104:up=271.394:[agent]:     +++ Local certificate valid to: Mon 2029-12-31 19:00:00 Eastern Standard Time
+20251016.125104:up=271.394:[agent]:     HandleEvent:change:String: Name=certificate.expired Value=off Source=httpsc
+20251016.125104:up=271.394:[agent]:     HandleEvent:change:String: Name=certificate.expiring Value=off Source=httpsc
+20251016.125104:up=271.394:[agent]:     +++ no root CA available, no trusted client SSL context created
+20251016.125104:up=271.394:[agent]:     +++ SSL cert chain ready
+20251016.125104:up=271.394:[agent]:     RegistrationManager: Sending configuration to device (certificates)...
+20251016.125104:up=271.394:[agent]:     RegistrationManager: Sending configuration to device...
+20251016.125104:up=271.401:[agent]:     DeviceService: UpdateSystemStateEvent: Capabilities:3McTYjMWcgjR7a0Y7SFi6Fa/vOQ=, System:0C9Nnz4TU+zrQr2Pnjoeg0NcP1s=, Info:a7RNGFSgetYuQBtW/BeIm8FFShg=
+20251016.125104:up=271.401:[agent]:     HandleEvent:change:Null: Name=system.state Value=null Source=
+20251016.125104:up=271.402:[agent]:     HandleEvent:change:String: Name=system.manager Value=online Source=
+20251016.125104:up=271.402:[agent]:     DeviceServiceImpl::FetchSystemDetailsCompleted: received system details
+20251016.125104:up=271.615:[8660]:     ~~SettingStore: Saving C:\Command Media Archive\state.json ...
+20251016.125104:up=271.671:[8660]:     ~~SettingStore: Saved C:\Command Media Archive\state.json (55 msec)
+20251016.125104:up=272.100:[agent]:     ServerConnectionClassic: EventNotifyMode_Event_Delivery_Wait
+20251016.125104:up=272.101:[main]:     ~~AsyncAgentHandler: CESNotify serverTime:1760619064903, localTime:1760619064904, rtt:0
+20251016.125104:up=272.103:[agent]:     ServerManager: sending 1 events...
+20251016.125104:up=272.103:[agent]:     ServerConnection: EventNotifyMode_Event_Wait
+20251016.125104:up=272.110:[agent]:     AgentHTTP: alive ping sent (0000023C20E05590)
+20251016.125114:up=281.336:[agent]:     RawDevice HTTP Service: /rawdevice/Extractor.UpdateRecorderInfo
+20251016.125114:up=281.339:[main]:     ~~ArchiveProxy: ArchiveProxy.RawCommand()-commandName=Extractor.UpdateRecorderInfo, commandParams=[], commandData.Length=178, headers=[Accept=text/html, image/gif, image/jpeg, */*; q=0.2,Authorization=Session,Connection=keep-alive,Content-Length=178,Content-Type=application/json; charset=utf8,Cookie=sessionId=cb6d6b38-ce85-406b-93c1-ff7867b7d368,Host=192.168.1.156:444,User-Agent=Java/11.0.27], commandType=RawDevice
+20251016.125114:up=281.341:[main]:     ~~RecorderManager: Recorder(10166): created: deviceId:10012, serial:C7865314C99C45F49D1665F7CE55B5E5, Uri:wss://192.168.1.156:444/, state:Offline, initiator:Device
+20251016.125114:up=281.341:[agent]:     HandleEvent:change:String: Name=extractor.recorder.state Value=Offline Source=10166
+20251016.125114:up=281.341:[agent]:     ServerConnection: EventNotifyMode_Event_Debounce
+20251016.125114:up=281.593:[agent]:     AgentHTTP: device info sent (0000023C20DEE5B0)
+20251016.125115:up=282.349:[agent]:     ServerConnectionClassic: EventNotifyMode_Event_Delivery_Wait
+20251016.125115:up=282.350:[main]:     ~~AsyncAgentHandler: CESNotify serverTime:1760619075152, localTime:1760619075153, rtt:0
+20251016.125115:up=282.352:[agent]:     ServerManager: sending 1 events...
+20251016.125115:up=282.352:[agent]:     ServerConnection: EventNotifyMode_Event_Wait
+20251016.125115:up=282.372:[agent]:     RawDevice HTTP Service: /rawdevice/Extractor.UpdateRecorderInfo
+20251016.125115:up=282.373:[main]:     ~~ArchiveProxy: ArchiveProxy.RawCommand()-commandName=Extractor.UpdateRecorderInfo, commandParams=[], commandData.Length=19474, headers=[Accept=text/html, image/gif, image/jpeg, */*; q=0.2,Authorization=Session,Connection=keep-alive,Content-Length=19474,Content-Type=application/json; charset=utf8,Cookie=sessionId=cb6d6b38-ce85-406b-93c1-ff7867b7d368,Host=192.168.1.156:444,User-Agent=Java/11.0.27], commandType=RawDevice
+20251016.125115:up=282.374:[agent]:     HandleEvent:change:String: Name=extractor.recorder.state Value=Online Source=13
+20251016.125115:up=282.377:[agent]:     RawDevice HTTP Service: /rawdevice/Extractor.Image.SetJobs
+20251016.125115:up=282.378:[main]:     ~~ArchiveProxy: ArchiveProxy.RawCommand()-commandName=Extractor.Image.SetJobs, commandParams=[], commandData.Length=2, headers=[Accept=text/html, image/gif, image/jpeg, */*; q=0.2,Authorization=Session,Connection=keep-alive,Content-Length=2,Content-Type=application/json; charset=utf8,Cookie=sessionId=cb6d6b38-ce85-406b-93c1-ff7867b7d368,Host=192.168.1.156:444,User-Agent=Java/11.0.27], commandType=RawDevice
+20251016.125115:up=282.380:[agent]:     RawDevice HTTP Service: /rawdevice/Extractor.Transaction.SetJobs
+20251016.125115:up=282.380:[main]:     ~~ArchiveProxy: ArchiveProxy.RawCommand()-commandName=Extractor.Transaction.SetJobs, commandParams=[], commandData.Length=566, headers=[Accept=text/html, image/gif, image/jpeg, */*; q=0.2,Authorization=Session,Connection=keep-alive,Content-Length=566,Content-Type=application/json; charset=utf8,Cookie=sessionId=cb6d6b38-ce85-406b-93c1-ff7867b7d368,Host=192.168.1.156:444,User-Agent=Java/11.0.27], commandType=RawDevice
+20251016.125115:up=282.382:[main]:     ~~ArchiveProxyJob: Job(105_13): Updated:True
+20251016.125115:up=282.383:[main]:     ~~LocalDownloadManager: JobId(105_13): Refreshed (Reset:True, State:Waiting, CustId:, Recorder:13 (wss://192.168.1.53/), Channels:[text.channel@0934564f-0a42-4d5a-8b07-acbe53460f7d], Terminals:[POSDataTest], RemainingTime:1.23:59:59.9990006)
+20251016.125115:up=282.383:[main]:     ~~ArchiveProxyJob: Job(POSSIM_13): Updated:True
+20251016.125115:up=282.383:[main]:     ~~LocalDownloadManager: JobId(POSSIM_13): Refreshed (Reset:True, State:Waiting, CustId:, Recorder:13 (wss://192.168.1.53/), Channels:[text.channel@55a67631-8ffe-43e4-8632-95142029609e], Terminals:[POSSIM], RemainingTime:2.00:00:00)
+20251016.125115:up=282.384:[agent]:     HandleEvent:change:String: Name=extractor.transaction.job Value=Waiting Source=105_13
+20251016.125115:up=282.384:[agent]:     HandleEvent:change:String: Name=extractor.transaction.job Value=Waiting Source=POSSIM_13
+20251016.125115:up=282.385:[agent]:     RawDevice HTTP Service: /rawdevice/Extractor.SetParameters
+20251016.125115:up=282.386:[main]:     ~~ArchiveProxy: ArchiveProxy.RawCommand()-commandName=Extractor.SetParameters, commandParams=[], commandData.Length=100, headers=[Accept=text/html, image/gif, image/jpeg, */*; q=0.2,Authorization=Session,Connection=keep-alive,Content-Length=100,Content-Type=application/json; charset=utf8,Cookie=sessionId=cb6d6b38-ce85-406b-93c1-ff7867b7d368,Host=192.168.1.156:444,User-Agent=Java/11.0.27], commandType=RawDevice
+20251016.125115:up=282.386:[main]:     ~~ImageArchiveManager: Setting transaction retention: 90
+20251016.125115:up=282.386:[main]:     ~~ImageArchiveManager: Setting OpsAudit retention: 90
+20251016.125115:up=282.587:[8660]:     ~~SettingStore: Saving C:\Command Media Archive\config.json ...
+20251016.125115:up=282.600:[8660]:     ~~SettingStore: Saved C:\Command Media Archive\config.json (13 msec)
+20251016.125115:up=282.617:[agent]:     AgentHTTP: device info sent (0000023C20DEE5B0)
+20251016.125133:up=301.007:[8660]:     ~~ArchiveProxy: Diagnostics: managed thread id=75
+20251016.125133:up=301.009:[main]:     ~~ArchiveProxy: Memory Check: workingSet:209850368, prvMem:196788224
+20251016.125133:up=301.012:[8660]:     ~~ArchiveProxy: Diagnostics: ArchiveProxy, queue count=0, timer count=31, GetExecutionTimeSummary()=1ms, count=355, span=299.9s, low=0ms, hi=719ms, avg=4ms, hist(0to5+)=[355 0 0 0 0 0], longActions=[]
+20251016.125133:up=301.013:[8660]:     ~~ArchiveProxy: Diagnostics: ImageExtractionManager GetDiagnosticSummary(), DelayedTasks.Count=0, TaskQueue.Count=0, ScheduledTaskQueue.Count=0, TaskThreads=20, ScheduledTaskThreads=10, queue count=0, timer count=0, GetExecutionTimeSummary()=0ms, count=1, span=0.0s, low=0ms, hi=0ms, avg=0ms, hist(0to5+)=[1 0 0 0 0 0], longActions=[]
+20251016.125133:up=301.013:[8660]:     ~~ArchiveProxy: Diagnostics: TPL task count=0
+20251016.125133:up=301.137:[agent]:     HandleEvent:notify:String: Name=max.io.task Value=ok Source=
+20251016.125134:up=301.507:[8348]:     ~~TranslatorMonitor: local.dotNet-stdout: [Thr: 1] (info   ): +++ Health Check Success
+20251016.125134:up=301.508:[main]:     ~~TranslatorMonitor: local.dotNet: process memory check (size=27443200, limit=1048576000)
+20251016.125134:up=301.520:[8464]:     ~~TranslatorMonitor: local.mapl-stdout: RD_PIPE: Waiting for next message...
+20251016.125134:up=301.520:[8464]:     ~~TranslatorMonitor: local.mapl-stdout: +++ pipe message received: {"msg":"server.ping"}
+20251016.125134:up=301.520:[8464]:     ~~TranslatorMonitor: local.mapl-stdout: +++ Heartbeat received, sending response
+20251016.125134:up=301.520:[8464]:     ~~TranslatorMonitor: local.mapl-stdout: SD_PIPE: Sending message: '{ "msg": "client.ping" }'
+20251016.125134:up=301.521:[main]:     ~~TranslatorMonitor: local.mapl: process memory check (size=3780608, limit=1048576000)
+20251016.125134:up=301.852:[8448]:     ~~TranslatorMonitor: central_job.POSSimulator.Central-stdout: [Thr: 1] (info   ): +++ Health Check Success
+20251016.125134:up=301.853:[main]:     ~~TranslatorMonitor: central_job.POSSimulator.Central: process memory check (size=27492352, limit=1048576000)
+20251016.125139:up=306.580:[8464]:     ~~TranslatorMonitor: local.mapl-stdout: +++ Scanning: 'C:/Command Media Archive/Transactions/Process/mapl/Input/'
+20251016.125139:up=306.580:[8660]:     ~~TranslatorMonitor: local.mapl-stdout: +++ Scan complete, rescan in 60 seconds.
+20251016.125145:up=312.395:[8372]:     ~~ArchiveProxyJob: Job(105_13): State Waiting -> Active (CompletionState: )
+20251016.125145:up=312.395:[8372]:     ~~ArchiveProxyJob: Job(POSSIM_13): State Waiting -> Active (CompletionState: )
+20251016.125145:up=312.395:[agent]:     HandleEvent:change:String: Name=extractor.transaction.job Value=Active Source=105_13
+20251016.125145:up=312.395:[agent]:     ServerConnection: EventNotifyMode_Event_Debounce
+20251016.125145:up=312.395:[agent]:     HandleEvent:change:String: Name=extractor.transaction.job Value=Active Source=POSSIM_13
+20251016.125145:up=312.395:[agent]:     HandleEvent:internal:String: Name=sms.send Value=device.13 Source=
+20251016.125145:up=312.395:[agent]:     SmsHandler: SMS to:'device.13', content_size:268, contentType:application/json
+20251016.125145:up=312.410:[agent]:     AgentDeviceHubService(425611c5-6a39-4a6a-a0a0-9bfed105bc14) Authenticating (Id:1, Serial:AT2438A220) ...
+20251016.125145:up=312.410:[agent]:     AgentDeviceHubService(425611c5-6a39-4a6a-a0a0-9bfed105bc14): Authenticated!
+20251016.125145:up=312.410:[agent]:     WebSocket(0000023C20DB4B30): TakeSocketAsServer: remoteAddress:'192.168.1.53:43328', ssl:1...
+20251016.125145:up=312.410:[agent]:     WebSocket(0000023C20DB4B30): Connected!
+20251016.125145:up=312.410:[agent]:     AgentDeviceHubService(fea5cddd-39f8-4c73-8656-ac7a4380b8ed) Device Connected (Id:1, Serial:AT2438A220)!
+20251016.125145:up=312.410:[main]:     ~~RecorderManager: Uplink(fea5cddd-39f8-4c73-8656-ac7a4380b8ed) UP: device:1, serial:AT2438A220, address:192.168.1.53
+20251016.125145:up=312.429:[8464]:     ~~RecorderManager: PreCheckRecorderConnectivity: Status: OK
+20251016.125145:up=312.429:[8464]:     ~~LocalDownloadManager: Job(105_13): Contacting recorder '13' (https.1.id:443 (Proxied))...
+20251016.125145:up=312.786:[8464]:     ~~RecorderUtils: Response: OK - https://https.1.id/tokens/local
+20251016.125145:up=312.795:[8464]:     ~~LocalDownloadManager: Job(105_13): Connected to recorder 'AT2438A220', delta time: -00:00:00.0335784, media cxn: http://http.1.id/ (Proxied)
+20251016.125145:up=312.801:[8464]:ERR: !!LocalDownloadManager: Job(105_13): Download channel text.channel@0934564f-0a42-4d5a-8b07-acbe53460f7d failed. (Error: No path to download or translator not functional)
+20251016.125145:up=312.803:[8464]:     ~~RecorderUtils: Response: OK - https://https.1.id/Logout
+20251016.125145:up=312.803:[8464]:     ~~ArchiveProxyJob: Job(105_13): State Active -> Waiting (CompletionState: )
+20251016.125145:up=312.803:[agent]:     HandleEvent:change:String: Name=extractor.transaction.job Value=Waiting Source=105_13
+20251016.125145:up=312.804:[8464]:     ~~RecorderManager: PreCheckRecorderConnectivity: Status: OK
+20251016.125145:up=312.804:[8464]:     ~~LocalDownloadManager: Job(POSSIM_13): Contacting recorder '13' (https.1.id:443 (Proxied))...
+20251016.125145:up=312.850:[8464]:     ~~RecorderUtils: Response: OK - https://https.1.id/tokens/local
+20251016.125145:up=312.859:[8464]:     ~~LocalDownloadManager: Job(POSSIM_13): Connected to recorder 'AT2438A220', delta time: -00:00:00.0335763, media cxn: http://http.1.id/ (Proxied)
+20251016.125145:up=312.864:[8464]:     ~~LocalDownloadManager: Job(POSSIM_13): Channel:text.channel@55a67631-8ffe-43e4-8632-95142029609e - Downloading 10/16/2025 12:45:35 PM to 10/16/2025 12:50:45 PM (UTC)... (Timeout: 00:01:00)
+20251016.125145:up=312.867:[8464]:     ExecutionContext: Initializing exec context with (100) max IO tasks and (2048) max IO Set
+20251016.125145:up=312.867:[8464]:     AgentMediaReceiver(1): connecting
+20251016.125145:up=312.867:[8464]:     receiver(1): starting_stream: http://http.1.id:80/stream/b4f5624f-f414-421c-a43f-ad293de96d98 via proxy http://127.0.0.1:8080
+20251016.125145:up=312.867:[8464]:     Ex(1): Entering Run Loop
+20251016.125145:up=312.868:[8464]:     receiver(1): Connected!
+20251016.125145:up=312.870:[8464]:     receiver(1): http_header: HTTP/1.1 200 OK
+Date: Thu, Oct 16 2025 12:51:45 GMT
+Content-Type: application/octet-stream
+Keep-alive: 30
+
+
+20251016.125145:up=312.870:[8464]:     receiver(1): ready: keepalive=1
+20251016.125145:up=312.873:[8464]:     receiver(1): received EndOfStream message
+20251016.125145:up=312.873:[8464]:     receiver(1): deleting_stream: http://http.1.id:80/stream/b4f5624f-f414-421c-a43f-ad293de96d98
+20251016.125145:up=312.873:[8464]:     Ex(1): Destructor.
+20251016.125145:up=312.875:[8464]:     ~~LocalDownloadManager: Job(POSSIM_13): Recorder:13 Channel:text.channel@55a67631-8ffe-43e4-8632-95142029609e - Download result: Success
+20251016.125145:up=312.877:[8464]:     ~~RecorderUtils: Response: OK - https://https.1.id/Logout
+20251016.125145:up=312.877:[8464]:     ~~ArchiveProxyJob: Job(POSSIM_13): State Active -> Waiting (CompletionState: )
+20251016.125145:up=312.877:[agent]:     HandleEvent:change:String: Name=extractor.transaction.job Value=Waiting Source=POSSIM_13
+20251016.125146:up=313.395:[agent]:     ServerConnectionClassic: EventNotifyMode_Event_Delivery_Wait
+20251016.125146:up=313.396:[main]:     ~~AsyncAgentHandler: CESNotify serverTime:1760619106199, localTime:1760619106200, rtt:1
+20251016.125146:up=313.398:[agent]:     ServerManager: sending 4 events...
+20251016.125146:up=313.398:[agent]:     ServerConnection: EventNotifyMode_Event_Wait
+20251016.125233:up=361.010:[main]:     ~~ArchiveProxy: HB
+20251016.125234:up=361.868:[8348]:     ~~TranslatorMonitor: local.dotNet-stdout: [Thr: 1] (info   ): Adding file 'C:/Command Media Archive/Transactions/Process/dotNet/Input/data_1760618916191_1760619044697_302204280d90400b9ddc11a59f02951b.txt' with group:default type:TXT
+20251016.125234:up=361.869:[8348]:     ~~TranslatorMonitor: local.dotNet-stdout: [Thr: 1] (info   ): File set ready, starting parse...
+20251016.125234:up=361.876:[8348]:     ~~TranslatorMonitor: local.dotNet-stdout: [Thr: 5] (info   ): Custom_Hub.Custom: Parsing file set complete.
+20251016.125234:up=361.929:[main]:     ~~TransactionManager: Dump folder scan complete. (files:2, bytes:3093)
+20251016.125239:up=366.581:[8660]:     ~~TranslatorMonitor: local.mapl-stdout: +++ Scanning: 'C:/Command Media Archive/Transactions/Process/mapl/Input/'
+20251016.125239:up=366.581:[8464]:     ~~TranslatorMonitor: local.mapl-stdout: +++ Scan complete, rescan in 60 seconds.
+20251016.125245:up=372.897:[agent]:     DeviceHubConnection(0000023C211763D0): Timeout, closing...
+20251016.125245:up=372.897:[agent]:     AgentDeviceHubService(fea5cddd-39f8-4c73-8656-ac7a4380b8ed): Device Disconnect (Id:1, Serial:AT2438A220)!
+20251016.125245:up=372.897:[main]:     ~~RecorderManager: Uplink(fea5cddd-39f8-4c73-8656-ac7a4380b8ed) DOWN: device:1, serial:AT2438A220
+20251016.125339:up=426.582:[8464]:     ~~TranslatorMonitor: local.mapl-stdout: +++ Scanning: 'C:/Command Media Archive/Transactions/Process/mapl/Input/'
+20251016.125339:up=426.583:[5364]:     ~~TranslatorMonitor: local.mapl-stdout: +++ Scan complete, rescan in 60 seconds.
+20251016.125433:up=481.025:[main]:     ~~ArchiveProxy: HB
+20251016.125434:up=481.929:[main]:     ~~TransactionManager: Dump folder scan complete. (files:2, bytes:3093)
+20251016.125439:up=486.582:[8612]:     ~~TranslatorMonitor: local.mapl-stdout: +++ Scanning: 'C:/Command Media Archive/Transactions/Process/mapl/Input/'
+20251016.125439:up=486.582:[2812]:     ~~TranslatorMonitor: local.mapl-stdout: +++ Scan complete, rescan in 60 seconds.
+20251016.125446:up=493.418:[agent]:     ServerConnection: EventNotifyMode_Event_Debounce
+20251016.125446:up=493.418:[agent]:     ServerConnectionClassic: EventNotifyMode_Event_Delivery_Wait
+20251016.125446:up=493.419:[agent]:     ServerConnection: EventNotifyMode_Event_Wait
+20251016.125446:up=493.419:[main]:     ~~AsyncAgentHandler: CESNotify serverTime:1760619286221, localTime:1760619286222, rtt:1
+20251016.125539:up=546.583:[2812]:     ~~TranslatorMonitor: local.mapl-stdout: +++ Scanning: 'C:/Command Media Archive/Transactions/Process/mapl/Input/'
+20251016.125539:up=546.583:[5364]:     ~~TranslatorMonitor: local.mapl-stdout: +++ Scan complete, rescan in 60 seconds.
+20251016.125604:up=571.271:[agent]:     session expired, sending to device: 8a85b209
+20251016.125604:up=571.271:[main]:     ~~ArchiveProxy: End Session:'8a85b209'
+20251016.125625:up=592.279:[8464]:     ~~ArchiveProxy: Service stop signaled...
+20251016.125625:up=592.285:[8660]:     CIModule: Stopping...
+20251016.125625:up=592.286:[agent]:     Agent exiting due to a USER_CLOSED
+20251016.125625:up=592.286:[agent]:     +++ Stopping DNS lookup thread...
+20251016.125625:up=592.286:[agent]:     +++ Closing all resources...
+20251016.125625:up=592.286:[agent]:     StreamsAuditManager: Terminated
+20251016.125625:up=592.286:[agent]:     WebServicesManager(00000042D11FE3B8) CONNECT service UNregistered.
+20251016.125625:up=592.286:[agent]:     DeviceHub: CloseAllConnections
+20251016.125625:up=592.286:[agent]:     DeviceHub: Destroyed
+20251016.125625:up=592.286:[agent]:     WebSocketService: Closing...
+20251016.125625:up=592.286:[agent]:     WebSocketService: Closed.
+20251016.125625:up=592.286:[agent]:ERR: WebRtcDaemonManager::Terminating Process.
+20251016.125625:up=592.286:[agent]:     CIStreamManager: shutting down (streams:0)
+20251016.125625:up=592.286:[agent]:     CIStreamManager: force unlink (streams:0)
+20251016.125625:up=592.286:[agent]:     CIStreamManager: stopping thread 0...
+20251016.125625:up=592.286:[agent]:     CIStreamThread(0) destroying...
+20251016.125625:up=592.286:[agent]:     CIStreamThread(0) destroyed.
+20251016.125625:up=592.286:[agent]:     Ex(0): Destructor.
+20251016.125625:up=592.286:[agent]:     CIStreamManager: stopped thread 0.
+20251016.125625:up=592.286:[agent]:     CIStreamManager: stopping thread 1...
+20251016.125625:up=592.286:[agent]:     CIStreamThread(1) destroying...
+20251016.125625:up=592.287:[agent]:     CIStreamThread(1) destroyed.
+20251016.125625:up=592.287:[agent]:     Ex(0): Destructor.
+20251016.125625:up=592.287:[agent]:     CIStreamManager: stopped thread 1.
+20251016.125625:up=592.287:[agent]:     CIStreamManager: processing last messages...
+20251016.125625:up=592.287:[agent]:     ServerWebsocketMux: LingerAndDelete(15.000000)
+20251016.125625:up=592.287:[agent]:     AgentSmsHandler::Destroyed
+20251016.125625:up=592.287:[agent]:     ServerConnectionManager: Reset...
+20251016.125625:up=592.287:[agent]:     AsyncQueryManager::Destructor
+20251016.125625:up=592.287:[agent]:     EventProcessor: Destroying...
+20251016.125625:up=592.287:[agent]:     CIModule: main thread exiting...
+20251016.125625:up=592.287:[8660]:     CIModule: Stopping (2)...
+20251016.125625:up=592.287:[8660]:     Ex(0): Destructor.
+20251016.125625:up=592.287:[8660]:     CIModule: Stopped.
+20251016.125625:up=592.289:[main]:     ~~ArchiveProxy: Shutdown Archive Proxy...
+20251016.125625:up=592.291:[main]:     ~~ImageExtractionManager: Stopping...
+20251016.125625:up=592.301:[main]:     ~~ImageExtractionManager: Joining...
+20251016.125625:up=592.302:[main]:     ~~ImageExtractionManager: SDK Stop...
+20251016.125625:up=592.302:[main]:     ~~ImageExtractionManager: Stopped...
+20251016.125625:up=592.303:[main]:     ~~ImageUploadManager: Stopping...
+20251016.125625:up=592.303:[main]:     ~~ImageUploadManager: Joining...
+20251016.125625:up=592.303:[main]:     ~~ImageUploadManager: Stopped...
+20251016.125625:up=592.304:[main]:     ~~ExtractionManager: Stopping...
+20251016.125625:up=592.305:[main]:     ~~ExtractionManager: Stopped
+20251016.125625:up=592.307:[main]:     ~~LocalDownloadManager: Stopping...
+20251016.125625:up=592.307:[main]:     ~~LocalDownloadManager: Stopped...
+20251016.125625:up=592.308:[main]:     ~~TranslatorMonitor: local.dotNet: Stopping...
+20251016.125625:up=592.309:[8348]:     ~~TranslatorMonitor: local.dotNet-stdout: [Thr: 6] (warning): Shutdown message received
+20251016.125625:up=592.309:[2812]:     ~~TranslatorMonitor: local.dotNet-stdout: [Thr: 1] (info   ): +++ Closing...
+20251016.125625:up=592.309:[1152]:     ~~MessagePipeServer: local.dotNet: Pipe closed.
+20251016.125625:up=592.310:[2812]:     ~~TranslatorMonitor: local.dotNet-stdout: [Thr: 6] (warning): Pipe: Disconnected
+20251016.125625:up=592.310:[main]:     ~~TranslatorMonitor: local.dotNet: Waiting for process...
+20251016.125625:up=592.312:[2812]:     ~~TranslatorMonitor: local.dotNet-stdout: [Thr: 1] (info   ): +++ Exiting...
+20251016.125625:up=592.320:[main]:     ~~TranslatorMonitor: local.dotNet: Translator exited (ExitCode: 0)
+20251016.125625:up=592.320:[main]:     ~~TranslatorMonitor: local.dotNet: Process exited=True.
+20251016.125625:up=592.320:[main]:     ~~TranslatorMonitor: local.mapl: Stopping...
+20251016.125625:up=592.320:[1152]:     ~~MessagePipeServer: local.mapl: Pipe closed.
+20251016.125625:up=592.320:[main]:     ~~TranslatorMonitor: local.mapl: Waiting for process...
+20251016.125625:up=592.320:[5364]:     ~~TranslatorMonitor: local.mapl-stdout: RD_PIPE: Waiting for next message...
+20251016.125625:up=592.320:[8348]:     ~~TranslatorMonitor: local.mapl-stdout: +++ pipe message received: {"msg":"server.shutdown"}
+20251016.125625:up=592.320:[8348]:     ~~TranslatorMonitor: local.mapl-stdout: RD_PIPE: Incorrect header length: 0, should be: 10
+20251016.125625:up=592.320:[8348]:     ~~TranslatorMonitor: local.mapl-stdout: +++ Shutdown message received, stopping...
+20251016.125625:up=592.321:[8348]:     ~~TranslatorMonitor: local.mapl-stdout: RD_PIPE: thread exiting...
+20251016.125625:up=592.321:[8348]:     ~~TranslatorMonitor: local.mapl-stdout: +++ Not in scan, exiting...
+20251016.125625:up=592.326:[main]:     ~~TranslatorMonitor: local.mapl: Translator exited (ExitCode: 0)
+20251016.125625:up=592.326:[main]:     ~~TranslatorMonitor: local.mapl: Process exited=True.
+20251016.125625:up=592.326:[main]:     ~~TranslatorMonitor: central_job.POSSimulator.Central: Stopping...
+20251016.125625:up=592.326:[1152]:     ~~MessagePipeServer: central_job.POSSimulator.Central: Pipe closed.
+20251016.125625:up=592.326:[8448]:     ~~TranslatorMonitor: central_job.POSSimulator.Central-stdout: [Thr: 5] (warning): Shutdown message received
+20251016.125625:up=592.326:[main]:     ~~TranslatorMonitor: central_job.POSSimulator.Central: Waiting for process...
+20251016.125625:up=592.326:[8448]:     ~~TranslatorMonitor: central_job.POSSimulator.Central-stdout: [Thr: 1] (info   ): +++ Closing...
+20251016.125625:up=592.328:[8448]:     ~~TranslatorMonitor: central_job.POSSimulator.Central-stdout: [Thr: 8] (warning): Pipe: Disconnected
+20251016.125625:up=592.330:[8448]:     ~~TranslatorMonitor: central_job.POSSimulator.Central-stdout: [Thr: 1] (info   ): +++ Exiting...
+20251016.125625:up=592.336:[main]:     ~~TranslatorMonitor: central_job.POSSimulator.Central: Translator exited (ExitCode: 0)
+20251016.125625:up=592.336:[main]:     ~~TranslatorMonitor: central_job.POSSimulator.Central: Process exited=True.
+20251016.125625:up=592.338:[main]:     ~~TransactionManager: process: wininit (588)
+20251016.125625:up=592.338:[main]:     ~~TransactionManager: process: msedge (6300)
+20251016.125625:up=592.338:[main]:     ~~TransactionManager: process: svchost (3344)
+20251016.125625:up=592.338:[main]:     ~~TransactionManager: process: svchost (1372)
+20251016.125625:up=592.338:[main]:     ~~TransactionManager: process: ApplicationFrameHost (7648)
+20251016.125625:up=592.338:[main]:     ~~TransactionManager: process: services (708)
+20251016.125625:up=592.338:[main]:     ~~TransactionManager: process: ShellExperienceHost (4716)
+20251016.125625:up=592.338:[main]:     ~~TransactionManager: process: notepad (820)
+20251016.125625:up=592.338:[main]:     ~~TransactionManager: process: svchost (6484)
+20251016.125625:up=592.338:[main]:     ~~TransactionManager: process: svchost (5196)
+20251016.125625:up=592.338:[main]:     ~~TransactionManager: process: svchost (1516)
+20251016.125625:up=592.338:[main]:     ~~TransactionManager: process: svchost (1556)
+20251016.125625:up=592.338:[main]:     ~~TransactionManager: process: smartscreen (4340)
+20251016.125625:up=592.338:[main]:     ~~TransactionManager: process: svchost (2488)
+20251016.125625:up=592.338:[main]:     ~~TransactionManager: process: msedge (4620)
+20251016.125625:up=592.338:[main]:     ~~TransactionManager: process: svchost (960)
+20251016.125625:up=592.338:[main]:     ~~TransactionManager: process: smss (368)
+20251016.125625:up=592.338:[main]:     ~~TransactionManager: process: csrss (564)
+20251016.125625:up=592.338:[main]:     ~~TransactionManager: process: WmiPrvSE (4700)
+20251016.125625:up=592.338:[main]:     ~~TransactionManager: process: CommandArchiver (6976)
+20251016.125625:up=592.338:[main]:     ~~TransactionManager: process: dllhost (4300)
+20251016.125625:up=592.338:[main]:     ~~TransactionManager: process: svchost (556)
+20251016.125625:up=592.338:[main]:     ~~TransactionManager: process: RuntimeBroker (948)
+20251016.125625:up=592.338:[main]:     ~~TransactionManager: process: svchost (2128)
+20251016.125625:up=592.338:[main]:     ~~TransactionManager: process: msedge (6460)
+20251016.125625:up=592.338:[main]:     ~~TransactionManager: process: svchost (1412)
+20251016.125625:up=592.338:[main]:     ~~TransactionManager: process: notepad (8736)
+20251016.125625:up=592.338:[main]:     ~~TransactionManager: process: ctfmon (1264)
+20251016.125625:up=592.338:[main]:     ~~TransactionManager: process: svchost (7200)
+20251016.125625:up=592.338:[main]:     ~~TransactionManager: process: msedge (7240)
+20251016.125625:up=592.338:[main]:     ~~TransactionManager: process: svchost (6056)
+20251016.125625:up=592.338:[main]:     ~~TransactionManager: process: svchost (3888)
+20251016.125625:up=592.338:[main]:     ~~TransactionManager: process: svchost (2508)
+20251016.125625:up=592.338:[main]:     ~~TransactionManager: process: svchost (1916)
+20251016.125625:up=592.338:[main]:     ~~TransactionManager: process: svchost (2112)
+20251016.125625:up=592.338:[main]:     ~~TransactionManager: process: svchost (1520)
+20251016.125625:up=592.338:[main]:     ~~TransactionManager: process: svchost (5848)
+20251016.125625:up=592.338:[main]:     ~~TransactionManager: process: lsass (728)
+20251016.125625:up=592.338:[main]:     ~~TransactionManager: process: svchost (1308)
+20251016.125625:up=592.338:[main]:     ~~TransactionManager: process: svchost (1908)
+20251016.125625:up=592.338:[main]:     ~~TransactionManager: process: svchost (4468)
+20251016.125625:up=592.338:[main]:     ~~TransactionManager: process: AzureArcSysTray (7164)
+20251016.125625:up=592.338:[main]:     ~~TransactionManager: process: msedge (4860)
+20251016.125625:up=592.338:[main]:     ~~TransactionManager: process: LogonUI (1116)
+20251016.125625:up=592.338:[main]:     ~~TransactionManager: process: RuntimeBroker (2484)
+20251016.125625:up=592.338:[main]:     ~~TransactionManager: process: ServerManager (4660)
+20251016.125625:up=592.338:[main]:     ~~TransactionManager: process: svchost (1900)
+20251016.125625:up=592.338:[main]:     ~~TransactionManager: process: svchost (3156)
+20251016.125625:up=592.338:[main]:     ~~TransactionManager: process: wlms (2292)
+20251016.125625:up=592.338:[main]:     ~~TransactionManager: process: Registry (124)
+20251016.125625:up=592.338:[main]:     ~~TransactionManager: process: svchost (516)
+20251016.125625:up=592.338:[main]:     ~~TransactionManager: process: mmc (7804)
+20251016.125625:up=592.340:[main]:     ~~TransactionManager: process: svchost (1696)
+20251016.125625:up=592.340:[main]:     ~~TransactionManager: process: svchost (1300)
+20251016.125625:up=592.340:[main]:     ~~TransactionManager: process: blnsvr (2284)
+20251016.125625:up=592.340:[main]:     ~~TransactionManager: process: msedge (5572)
+20251016.125625:up=592.340:[main]:     ~~TransactionManager: process: svchost (1096)
+20251016.125625:up=592.340:[main]:     ~~TransactionManager: process: svchost (1292)
+20251016.125625:up=592.340:[main]:     ~~TransactionManager: process: NisSrv (4836)
+20251016.125625:up=592.340:[main]:     ~~TransactionManager: process: msedge (8184)
+20251016.125625:up=592.340:[main]:     ~~TransactionManager: process: msedge (1836)
+20251016.125625:up=592.340:[main]:     ~~TransactionManager: process: WmiPrvSE (4044)
+20251016.125625:up=592.340:[main]:     ~~TransactionManager: process: svchost (1088)
+20251016.125625:up=592.340:[main]:     ~~TransactionManager: process: svchost (2072)
+20251016.125625:up=592.340:[main]:     ~~TransactionManager: process: svchost (1496)
+20251016.125625:up=592.340:[main]:     ~~TransactionManager: process: svchost (1672)
+20251016.125625:up=592.340:[main]:     ~~TransactionManager: process: svchost (1080)
+20251016.125625:up=592.340:[main]:     ~~TransactionManager: process: explorer (1276)
+20251016.125625:up=592.340:[main]:     ~~TransactionManager: process: MicrosoftEdgeUpdate (1936)
+20251016.125625:up=592.340:[main]:     ~~TransactionManager: process: msedge (7576)
+20251016.125625:up=592.340:[main]:     ~~TransactionManager: process: AggregatorHost (3996)
+20251016.125625:up=592.340:[main]:     ~~TransactionManager: process: fontdrvhost (876)
+20251016.125625:up=592.340:[main]:     ~~TransactionManager: process: dwm (1072)
+20251016.125625:up=592.340:[main]:     ~~TransactionManager: process: svchost (2252)
+20251016.125625:up=592.340:[main]:     ~~TransactionManager: process: fontdrvhost (872)
+20251016.125625:up=592.340:[main]:     ~~TransactionManager: process: csrss (476)
+20251016.125625:up=592.340:[main]:     ~~TransactionManager: process: notepad (6428)
+20251016.125625:up=592.340:[main]:     ~~TransactionManager: process: msedge (7172)
+20251016.125625:up=592.340:[main]:     ~~TransactionManager: process: RuntimeBroker (6380)
+20251016.125625:up=592.340:[main]:     ~~TransactionManager: process: csrss (5000)
+20251016.125625:up=592.340:[main]:     ~~TransactionManager: process: WUDFHost (5400)
+20251016.125625:up=592.340:[main]:     ~~TransactionManager: process: svchost (2240)
+20251016.125625:up=592.340:[main]:     ~~TransactionManager: process: svchost (1648)
+20251016.125625:up=592.340:[main]:     ~~TransactionManager: process: TextInputHost (2672)
+20251016.125625:up=592.340:[main]:     ~~TransactionManager: process: svchost (6052)
+20251016.125625:up=592.340:[main]:     ~~TransactionManager: process: svchost (3556)
+20251016.125625:up=592.340:[main]:     ~~TransactionManager: process: spoolsv (2036)
+20251016.125625:up=592.340:[main]:     ~~TransactionManager: process: svchost (2232)
+20251016.125625:up=592.340:[main]:     ~~TransactionManager: process: fontdrvhost (1640)
+20251016.125625:up=592.340:[main]:     ~~TransactionManager: process: svchost (5776)
+20251016.125625:up=592.340:[main]:     ~~TransactionManager: process: msedge (4396)
+20251016.125625:up=592.340:[main]:     ~~TransactionManager: process: RuntimeBroker (5052)
+20251016.125625:up=592.340:[main]:     ~~TransactionManager: process: taskhostw (452)
+20251016.125625:up=592.340:[main]:     ~~TransactionManager: process: svchost (844)
+20251016.125625:up=592.340:[main]:     ~~TransactionManager: process: msedge (4380)
+20251016.125625:up=592.340:[main]:     ~~TransactionManager: process: svchost (2220)
+20251016.125625:up=592.340:[main]:     ~~TransactionManager: process: dllhost (7340)
+20251016.125625:up=592.340:[main]:     ~~TransactionManager: process: StartMenuExperienceHost (2808)
+20251016.125625:up=592.340:[main]:     ~~TransactionManager: process: sihost (1624)
+20251016.125625:up=592.340:[main]:     ~~TransactionManager: process: svchost (5456)
+20251016.125625:up=592.340:[main]:     ~~TransactionManager: process: winlogon (636)
+20251016.125625:up=592.340:[main]:     ~~TransactionManager: process: msedge (7808)
+20251016.125625:up=592.340:[main]:     ~~TransactionManager: process: svchost (1384)
+20251016.125625:up=592.340:[main]:     ~~TransactionManager: process: svchost (2996)
+20251016.125625:up=592.340:[main]:     ~~TransactionManager: process: svchost (1812)
+20251016.125625:up=592.340:[main]:     ~~TransactionManager: process: msdtc (5948)
+20251016.125625:up=592.340:[main]:     ~~TransactionManager: process: svchost (2204)
+20251016.125625:up=592.340:[main]:     ~~TransactionManager: process: svchost (156)
+20251016.125625:up=592.340:[main]:     ~~TransactionManager: process: msedge (7324)
+20251016.125625:up=592.340:[main]:     ~~TransactionManager: process: svchost (1284)
+20251016.125625:up=592.340:[main]:     ~~TransactionManager: process: svchost (2988)
+20251016.125625:up=592.340:[main]:     ~~TransactionManager: process: svchost (1608)
+20251016.125625:up=592.340:[main]:     ~~TransactionManager: process: svchost (2592)
+20251016.125625:up=592.340:[main]:     ~~TransactionManager: process: svchost (2196)
+20251016.125625:up=592.340:[main]:     ~~TransactionManager: process: svchost (3180)
+20251016.125625:up=592.340:[main]:     ~~TransactionManager: process: svchost (1012)
+20251016.125625:up=592.340:[main]:     ~~TransactionManager: process: svchost (1600)
+20251016.125625:up=592.340:[main]:     ~~TransactionManager: process: winlogon (3372)
+20251016.125625:up=592.340:[main]:     ~~TransactionManager: process: svchost (2164)
+20251016.125625:up=592.340:[main]:     ~~TransactionManager: process: svchost (2188)
+20251016.125625:up=592.340:[main]:     ~~TransactionManager: process: MsMpEng (2580)
+20251016.125625:up=592.340:[main]:     ~~TransactionManager: process: svchost (2212)
+20251016.125625:up=592.340:[main]:     ~~TransactionManager: process: SearchApp (4744)
+20251016.125625:up=592.340:[main]:     ~~TransactionManager: process: msedge (4348)
+20251016.125625:up=592.340:[main]:     ~~TransactionManager: process: dwm (4752)
+20251016.125625:up=592.340:[main]:     ~~TransactionManager: process: svchost (2376)
+20251016.125625:up=592.340:[main]:     ~~TransactionManager: process: MpDefenderCoreService (2572)
+20251016.125625:up=592.340:[main]:     ~~TransactionManager: process: msedge (5132)
+20251016.125625:up=592.340:[main]:     ~~TransactionManager: process: msedge (8084)
+20251016.125625:up=592.340:[main]:     ~~TransactionManager: process: svchost (5300)
+20251016.125625:up=592.340:[main]:     ~~TransactionManager: process: svchost (2172)
+20251016.125625:up=592.340:[main]:     ~~TransactionManager: process: System (4)
+20251016.125625:up=592.340:[main]:     ~~TransactionManager: process: notepad (5432)
+20251016.125625:up=592.340:[main]:     ~~TransactionManager: process: rdpclip (5320)
+20251016.125625:up=592.340:[main]:     ~~TransactionManager: process: Idle (0)
+20251016.125626:up=593.343:[ImgRet]:     ~~ImageArchiveManager: ImageRetention: Exiting...
+20251016.125626:up=593.345:[main]:     ~~MediaExportManager: Stopping...
+20251016.125626:up=593.345:[main]:     ~~MediaExportManager: Stopped
+20251016.125626:up=593.345:[main]:     ~~Mp4MediaExportManager: Mp4MediaExportManager.Stop() - Stopping...
+20251016.125626:up=593.345:[main]:     ~~Mp4MediaExportManager: Mp4MediaExportManager.Stop() - Stopped
+20251016.125626:up=593.347:[main]:     ~~CmeCaseExportManager: Stopping...
+20251016.125626:up=593.347:[main]:     ~~CmeCaseExportManager: Stopped
+20251016.125626:up=593.347:[main]:     ~~ArchiveProxy: Disposing agent...
+20251016.125626:up=593.349:[main]:     CIModule: destroying...
+20251016.125626:up=593.349:[main]:     CIModule: destroyed.
+20251016.125626:up=593.351:[main]:     ~~ArchiveProxy: Disposing archive proxy...
+20251016.125626:up=593.353:[main]:     NativeSystemEvents: Disposed
+20251016.125626:up=593.353:[4812]:     NativeSystemEvents: Exit
+20251016.125626:up=593.355:[main]:     ~~LocalDownloadManager: Disposing...
+20251016.125626:up=593.355:[main]:     ~~ExtractionManager: Disposed
+20251016.125626:up=593.357:[main]:     ~~ImageExtractionManager: Disposing...
+20251016.125626:up=593.357:[main]:     ~~ImageUploadManager: Disposing...
+20251016.125626:up=593.357:[main]:     ~~MediaExportManager: Disposed
+20251016.125626:up=593.357:[main]:     ~~Mp4MediaExportManager: Mp4MediaExportManager.Dispose()
+20251016.125626:up=593.357:[main]:     ~~CmeCaseExportManager: Disposed
+20251016.125626:up=593.359:[main]:     ~~ArchiveProxy: Done. LastError:'', ExitCode: 0

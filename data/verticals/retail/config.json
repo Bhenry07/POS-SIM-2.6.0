@@ -211,13 +211,13 @@
     "enabled": true,
     "destination": {
       "host": "192.168.1.53",
-      "port": 1004,
+      "port": 1003,
       "protocol": "TCP",
       "format": "TEXT",
       "endpoint": "/api/transactions"
     },
     "frequency": {
-      "base_seconds": 60,
+      "base_seconds": 180,
       "peak_multiplier": 1.8,
       "randomization": 0.2
     },
@@ -412,7 +412,7 @@
     }
   },
   "target_host": "192.168.1.53",
-  "target_port": 1004,
+  "target_port": 1003,
   "target_proto": "TCP",
   "message_format": "TEXT",
   "line_timestamp": "EPOCH"

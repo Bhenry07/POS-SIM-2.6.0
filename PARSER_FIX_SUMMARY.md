@@ -13,19 +13,21 @@ The POSSimulator translator in the Command Media Archive was throwing `System.Fo
 ```
 error: System.FormatException: Input string was not in a correct format.
    at System.Number.ParseDouble(String value, NumberStyles options, NumberFormatInfo numfmt)
-   at MarchNetworks.Command.BI.Translator.Translator.Protocols.POSSimulator.<ParseData>d__37.MoveNext() 
+   at MarchNetworks.Command.BI.Translator.Translator.Protocols.POSSimulator.<ParseData>d__37.MoveNext()
    line: * Checking Account Monthly Fee	 $12.00\n
 ```
 
 ### Root Cause
 
 The parser was attempting to convert price strings directly to `double` without handling:
+
 1. **Dollar sign ($)** in the price format
 2. **Tab character** between item name and price
 3. **Space** before the dollar sign
 4. **Newline character** at the end
 
 The problematic format was:
+
 ```
 * Item Name[TAB] $12.00\n
 ```
@@ -41,6 +43,7 @@ Modified `app/services/formatters.py` to **remove dollar signs** from item line 
 ### Changes Made
 
 **Before (BROKEN):**
+
 ```python
 item_lines.append(f"* {name}\t ${unit_price:.2f}\n")
 item_lines.append(f"* {name}\t {qty} @ ${unit_price:.2f} = ${line_total:.2f}\n")
@@ -48,6 +51,7 @@ item_lines.append(f"* Discount\t 1 -${discount_total:.2f}\n")
 ```
 
 **After (FIXED):**
+
 ```python
 item_lines.append(f"* {name}\t {unit_price:.2f}\n")
 item_lines.append(f"* {name}\t {qty} @ {unit_price:.2f} = {line_total:.2f}\n")
@@ -57,6 +61,7 @@ item_lines.append(f"* Discount\t 1 -{discount_total:.2f}\n")
 ### New Format
 
 **Item lines (without $ sign):**
+
 ```
 * Chicken Sandwich	 11.99
 * Big Burger Combo	 12.99
@@ -64,6 +69,7 @@ item_lines.append(f"* Discount\t 1 -{discount_total:.2f}\n")
 ```
 
 **Summary lines (keep $ sign):**
+
 ```
 SubTotal: $62.30
 Tax: $8.10
@@ -76,12 +82,14 @@ Cash: $70.40
 ## 📊 Impact
 
 ### What Changed
+
 - ✅ Item line prices: No dollar sign (e.g., `11.99` instead of `$11.99`)
 - ✅ Quantity prices: No dollar signs (e.g., `2 @ 5.99 = 11.98`)
 - ✅ Discount lines: No dollar sign (e.g., `-5.00`)
 - ✅ Summary lines: **Keep dollar signs** (SubTotal, Tax, Total, Tender)
 
 ### What Stayed the Same
+
 - Tab character between item name and price (required by parser)
 - All header fields (Store, Terminal, Employee, etc.)
 - Transaction structure and ISO timestamps
@@ -134,6 +142,7 @@ EndTime: 2025-10-15T14:54:50.000
 ## 🔍 Error Samples (Before Fix)
 
 ### Banking Vertical Errors
+
 ```
 * Checking Account Monthly Fee	 $12.00
 * Overdraft Fee	 $35.00
@@ -148,6 +157,7 @@ EndTime: 2025-10-15T14:54:50.000
 ```
 
 ### Retail Vertical Errors
+
 ```
 * Chicken Sandwich Combo	 $11.99
 * Medium Soft Drink	 $2.49
@@ -168,16 +178,19 @@ All these now parse successfully without the `$` symbol.
 ### Steps to Apply Fix
 
 1. **Stop running services:**
+
    ```powershell
    ./stop_all.ps1
    ```
 
 2. **Verify changes:**
+
    ```powershell
    git diff app/services/formatters.py
    ```
 
 3. **Start services:**
+
    ```powershell
    ./start_all.ps1
    ```
@@ -192,15 +205,18 @@ All these now parse successfully without the `$` symbol.
 ## 💡 Lessons Learned
 
 ### Why This Happened
+
 - The parser expects **raw numeric values** for prices in item lines
 - Currency symbols should only appear in **summary lines** (SubTotal, Tax, Total)
 - The tab-delimited format is rigid and doesn't handle symbols in numeric fields
 
 ### Parser Expectations
+
 - **Item lines:** `* [Name][TAB] [Price as number]`
 - **Summary lines:** `[Label]: $[Amount]`
 
 ### Best Practices
+
 1. Keep numeric values clean (no symbols) in data fields
 2. Currency formatting should be in display/summary sections only
 3. Test parser compatibility with sample data before deployment

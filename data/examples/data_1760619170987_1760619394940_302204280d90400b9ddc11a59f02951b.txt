@@ -1,0 +1,11 @@
+1760619170.988 -------------- SALE ---------------\nStartTime: 2025-10-16T08:52:53.109\nStore: POSSIM\nTerminal: POSSIM\nEmployeeName: MN POS Sim\nEmployeeId: 1000\nId: 4\n
+1760619170.989 * Outerwear	 1 $10.21\n
+1760619171.297 * Swimwear	 1 $65.62\n
+1760619171.637 * Footwear	 1 $22.22\n
+1760619172.036 * Sleepwear	 1 $57.81\n
+1760619172.479 * Sportswear	 1 $11.93\n
+1760619172.913 * Sleepwear	 1 $57.81\n
+1760619173.246 * Footwear	 1 $22.22\n
+1760619173.588 * Swimwear	 1 $65.62\n
+1760619174.070 * Outerwear	 1 $10.21\n
+1760619175.517 SubTotal: $323.65\nTax: $42.07\nTotal: $365.72\nDiscount: $0.00\nCash: $365.72\nEndTime: 2025-10-16T08:52:57.639\n

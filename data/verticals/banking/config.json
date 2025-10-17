@@ -94,12 +94,7 @@
     "transfers": 0.2,
     "balance_inquiries": 0.15
   },
-  "payment_methods": [
-    "cash",
-    "check",
-    "debit_card",
-    "credit_card"
-  ],
+  "payment_methods": ["cash", "check", "debit_card", "credit_card"],
   "item_categories": [
     "account_fees",
     "transfer_fees",
@@ -112,18 +107,9 @@
   ],
   "average_transaction_value": 850,
   "peak_hours": [
-    [
-      9,
-      11
-    ],
-    [
-      12,
-      14
-    ],
-    [
-      16,
-      17
-    ]
+    [9, 11],
+    [12, 14],
+    [16, 17]
   ],
   "customer_flow_multiplier": 0.8,
   "supports_returns": false,
@@ -137,16 +123,7 @@
     "fallback_video": "UE5 TEST CAM-mn-at2438a220-20250824.142748-20250824.143407.mp4",
     "min_items_per_transaction": 1,
     "max_items_per_transaction": 2,
-    "peak_hours": [
-      9,
-      10,
-      11,
-      12,
-      13,
-      14,
-      16,
-      17
-    ],
+    "peak_hours": [9, 10, 11, 12, 13, 14, 16, 17],
     "peak_frequency_multiplier": 1
   },
   "transaction_control": {
@@ -159,7 +136,7 @@
       "endpoint": "/api/transactions"
     },
     "frequency": {
-      "base_seconds": 60,
+      "base_seconds": 180,
       "peak_multiplier": 1.8,
       "randomization": 0.2
     },

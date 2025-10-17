@@ -5,6 +5,7 @@
 
 // Global state
 let allVerticals = [];
+let allTerminals = []; // All terminals across all verticals
 let updateInterval = null;
 const verticalUptimes = {}; // Track stream start times
 const verticalTransactionCounts = {}; // Track transaction counts
@@ -12,7 +13,7 @@ const verticalTransactionCounts = {}; // Track transaction counts
 // Initialize dashboard on page load
 document.addEventListener("DOMContentLoaded", function () {
   console.log("Dashboard initializing...");
-  loadDashboardData();
+  loadDashboardData(); // This will load verticals, then terminals
   startRealTimeUpdates();
 });
 
@@ -40,6 +41,10 @@ async function loadDashboardData() {
 
     allVerticals = data.verticals || [];
     console.log(`Loaded ${allVerticals.length} verticals:`, allVerticals);
+
+    // Load terminals AFTER verticals are loaded
+    console.log("Loading terminals...");
+    await loadTerminalData();
 
     // Update stats
     console.log("Updating dashboard stats...");
@@ -720,6 +725,477 @@ function animateValue(element, start, end, duration) {
 }
 
 /**
+ * Load terminal data from all verticals
+ */
+async function loadTerminalData() {
+  try {
+    console.log("Loading terminal data...");
+    console.log("All verticals:", allVerticals);
+    allTerminals = [];
+
+    if (!allVerticals || allVerticals.length === 0) {
+      console.warn("No verticals available to load terminals from");
+      renderTerminalTable();
+      return;
+    }
+
+    for (const vertical of allVerticals) {
+      console.log(`Loading terminals for vertical: ${vertical.vertical_type}`);
+      try {
+        // Get terminals for this vertical
+        const terminalUrl = `/api/verticals/${vertical.vertical_type}/terminals`;
+        console.log(`Fetching: ${terminalUrl}`);
+        const response = await fetch(terminalUrl);
+        console.log(
+          `Response status for ${vertical.vertical_type}:`,
+          response.status
+        );
+
+        if (!response.ok) {
+          console.warn(
+            `Failed to load terminals for ${vertical.vertical_type}: ${response.status}`
+          );
+          continue;
+        }
+
+        const data = await response.json();
+        console.log(`Terminals data for ${vertical.vertical_type}:`, data);
+
+        // Get terminal status
+        const statusUrl = `/api/verticals/${vertical.vertical_type}/terminal-status`;
+        console.log(`Fetching status: ${statusUrl}`);
+        const statusResponse = await fetch(statusUrl);
+        const statusData = statusResponse.ok
+          ? await statusResponse.json()
+          : { terminals: {} };
+        console.log(`Status data for ${vertical.vertical_type}:`, statusData);
+
+        // Combine terminal data with status
+        if (data.terminals && Array.isArray(data.terminals)) {
+          data.terminals.forEach((terminal) => {
+            const terminalStatus =
+              statusData.terminals?.[terminal.terminal_id] || {};
+            const terminalData = {
+              ...terminal,
+              vertical_type: vertical.vertical_type,
+              chain_name: data.chain_name,
+              site_name: terminal.site_id, // Will be improved when site names are available
+              status: terminalStatus.status || "stopped",
+              frequency: terminalStatus.frequency || 180,
+              last_transaction: terminalStatus.last_transaction || null,
+            };
+            console.log(`Adding terminal:`, terminalData);
+            allTerminals.push(terminalData);
+          });
+        } else {
+          console.warn(
+            `No terminals array in response for ${vertical.vertical_type}`
+          );
+        }
+      } catch (error) {
+        console.error(
+          `Error loading terminals for ${vertical.vertical_type}:`,
+          error
+        );
+      }
+    }
+
+    console.log(`Loaded ${allTerminals.length} terminals total:`, allTerminals);
+    renderTerminalTable();
+  } catch (error) {
+    console.error("Error loading terminal data:", error);
+    renderTerminalTable(); // Render empty state
+  }
+}
+
+/**
+ * Render terminal control table
+ */
+function renderTerminalTable() {
+  console.log("renderTerminalTable() called, terminals:", allTerminals);
+  const tbody = document.getElementById("terminalTableBody");
+
+  if (!tbody) {
+    console.error("terminalTableBody element not found!");
+    return;
+  }
+
+  if (!allTerminals || allTerminals.length === 0) {
+    console.log("No terminals to display");
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="6" class="text-center" style="padding: 2rem; color: rgba(255, 255, 255, 0.5);">
+          <i class="bi bi-inbox" style="font-size: 2rem; opacity: 0.3;"></i>
+          <p class="mt-2">No terminals configured</p>
+        </td>
+      </tr>
+    `;
+    return;
+  }
+
+  let html = "";
+
+  allTerminals.forEach((terminal, index) => {
+    console.log(`Rendering terminal ${index + 1}:`, terminal);
+    const terminalKey = `${terminal.vertical_type}_${terminal.terminal_id}`;
+    const isRunning = terminal.status === "running";
+    const statusBadge = isRunning
+      ? `<span class="status-badge running"><i class="bi bi-broadcast"></i> Running</span>`
+      : `<span class="status-badge stopped"><i class="bi bi-circle-fill"></i> Stopped</span>`;
+
+    const lastTxDisplay = terminal.last_transaction
+      ? formatTimeAgo(terminal.last_transaction)
+      : '<span style="color: rgba(255,255,255,0.3);">Never</span>';
+
+    html += `
+      <tr id="terminal-row-${terminalKey}">
+        <td>
+          <input type="checkbox" class="terminal-checkbox" data-terminal-key="${terminalKey}" 
+                 data-vertical="${terminal.vertical_type}" data-terminal-id="${
+      terminal.terminal_id
+    }"
+                 onchange="updateSelectedControls()">
+        </td>
+        <td>
+          <div class="terminal-name">${
+            terminal.terminal_name || terminal.terminal_id
+          }</div>
+          <div class="terminal-id">${terminal.terminal_id}</div>
+          <div class="terminal-branch"><i class="bi bi-building"></i> ${
+            terminal.site_name || terminal.site_id || "Unknown Site"
+          }</div>
+        </td>
+        <td>${statusBadge}</td>
+        <td>
+          <div class="frequency-input-group">
+            <input type="number" class="frequency-input" id="freq-${terminalKey}" 
+                   value="${terminal.frequency}" min="10" max="3600" step="10"
+                   onchange="updateTerminalFrequency('${
+                     terminal.vertical_type
+                   }', '${terminal.terminal_id}', this.value)">
+            <span class="frequency-label">sec</span>
+          </div>
+        </td>
+        <td class="last-transaction-time">${lastTxDisplay}</td>
+        <td>
+          <div class="btn-group btn-group-sm" role="group">
+            <button class="btn btn-outline-success" onclick="startTerminal('${
+              terminal.vertical_type
+            }', '${terminal.terminal_id}')"
+                    ${isRunning ? "disabled" : ""} title="Start">
+              <i class="bi bi-play-fill"></i>
+            </button>
+            <button class="btn btn-outline-danger" onclick="stopTerminal('${
+              terminal.vertical_type
+            }', '${terminal.terminal_id}')"
+                    ${!isRunning ? "disabled" : ""} title="Stop">
+              <i class="bi bi-stop-fill"></i>
+            </button>
+          </div>
+        </td>
+      </tr>
+    `;
+  });
+
+  tbody.innerHTML = html;
+  console.log(`Rendered ${allTerminals.length} terminals to table`);
+}
+
+/**
+ * Toggle select all terminals
+ */
+function toggleSelectAll(checkbox) {
+  const checkboxes = document.querySelectorAll(".terminal-checkbox");
+  checkboxes.forEach((cb) => {
+    cb.checked = checkbox.checked;
+  });
+  updateSelectedControls();
+}
+
+/**
+ * Update selected terminal controls
+ */
+function updateSelectedControls() {
+  const selectedCheckboxes = document.querySelectorAll(
+    ".terminal-checkbox:checked"
+  );
+  const hasSelection = selectedCheckboxes.length > 0;
+
+  document.getElementById("btnStartSelected").disabled = !hasSelection;
+  document.getElementById("btnStopSelected").disabled = !hasSelection;
+}
+
+/**
+ * Start a single terminal
+ */
+async function startTerminal(verticalType, terminalId) {
+  try {
+    const response = await fetch(
+      `/api/verticals/${verticalType}/terminals/${terminalId}/start-transactions`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+      }
+    );
+
+    if (response.ok) {
+      showToast(`Started terminal ${terminalId}`, "success", "✅ Success");
+      await refreshTerminalStatus();
+    } else {
+      const error = await response.json();
+      showToast(
+        error.detail || "Failed to start terminal",
+        "danger",
+        "❌ Error"
+      );
+    }
+  } catch (error) {
+    console.error("Error starting terminal:", error);
+    showToast("Failed to start terminal", "danger", "❌ Error");
+  }
+}
+
+/**
+ * Stop a single terminal
+ */
+async function stopTerminal(verticalType, terminalId) {
+  try {
+    const response = await fetch(
+      `/api/verticals/${verticalType}/terminals/${terminalId}/stop-transactions`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+      }
+    );
+
+    if (response.ok) {
+      showToast(`Stopped terminal ${terminalId}`, "success", "✅ Success");
+      await refreshTerminalStatus();
+    } else {
+      const error = await response.json();
+      showToast(
+        error.detail || "Failed to stop terminal",
+        "danger",
+        "❌ Error"
+      );
+    }
+  } catch (error) {
+    console.error("Error stopping terminal:", error);
+    showToast("Failed to stop terminal", "danger", "❌ Error");
+  }
+}
+
+/**
+ * Start all terminals
+ */
+async function startAllTerminals() {
+  const btn = document.getElementById("btnStartAllTerminals");
+  btn.disabled = true;
+  btn.innerHTML =
+    '<span class="spinner-border spinner-border-sm me-1"></span> Starting...';
+
+  let successCount = 0;
+  let errorCount = 0;
+
+  for (const terminal of allTerminals) {
+    try {
+      const response = await fetch(
+        `/api/verticals/${terminal.vertical_type}/terminals/${terminal.terminal_id}/start-transactions`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+        }
+      );
+
+      if (response.ok) successCount++;
+      else errorCount++;
+    } catch (error) {
+      errorCount++;
+    }
+  }
+
+  btn.innerHTML = '<i class="bi bi-play-fill"></i> Start All';
+  btn.disabled = false;
+
+  showToast(
+    `Started ${successCount} terminal(s). ${errorCount} error(s).`,
+    errorCount === 0 ? "success" : "warning",
+    "🎯 Terminals"
+  );
+  await refreshTerminalStatus();
+}
+
+/**
+ * Stop all terminals
+ */
+async function stopAllTerminals() {
+  const btn = document.getElementById("btnStopAll");
+  btn.disabled = true;
+  btn.innerHTML =
+    '<span class="spinner-border spinner-border-sm me-1"></span> Stopping...';
+
+  let successCount = 0;
+  let errorCount = 0;
+
+  for (const terminal of allTerminals) {
+    try {
+      const response = await fetch(
+        `/api/verticals/${terminal.vertical_type}/terminals/${terminal.terminal_id}/stop-transactions`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+        }
+      );
+
+      if (response.ok) successCount++;
+      else errorCount++;
+    } catch (error) {
+      errorCount++;
+    }
+  }
+
+  btn.innerHTML = '<i class="bi bi-stop-fill"></i> Stop All';
+  btn.disabled = false;
+
+  showToast(
+    `Stopped ${successCount} terminal(s). ${errorCount} error(s).`,
+    errorCount === 0 ? "success" : "warning",
+    "🎯 Terminals"
+  );
+  await refreshTerminalStatus();
+}
+
+/**
+ * Start selected terminals
+ */
+async function startSelectedTerminals() {
+  const selected = document.querySelectorAll(".terminal-checkbox:checked");
+
+  let successCount = 0;
+  let errorCount = 0;
+
+  for (const checkbox of selected) {
+    const verticalType = checkbox.dataset.vertical;
+    const terminalId = checkbox.dataset.terminalId;
+
+    try {
+      const response = await fetch(
+        `/api/verticals/${verticalType}/terminals/${terminalId}/start-transactions`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+        }
+      );
+
+      if (response.ok) successCount++;
+      else errorCount++;
+    } catch (error) {
+      errorCount++;
+    }
+  }
+
+  showToast(
+    `Started ${successCount} terminal(s). ${errorCount} error(s).`,
+    errorCount === 0 ? "success" : "warning",
+    "🎯 Terminals"
+  );
+  await refreshTerminalStatus();
+}
+
+/**
+ * Stop selected terminals
+ */
+async function stopSelectedTerminals() {
+  const selected = document.querySelectorAll(".terminal-checkbox:checked");
+
+  let successCount = 0;
+  let errorCount = 0;
+
+  for (const checkbox of selected) {
+    const verticalType = checkbox.dataset.vertical;
+    const terminalId = checkbox.dataset.terminalId;
+
+    try {
+      const response = await fetch(
+        `/api/verticals/${verticalType}/terminals/${terminalId}/stop-transactions`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+        }
+      );
+
+      if (response.ok) successCount++;
+      else errorCount++;
+    } catch (error) {
+      errorCount++;
+    }
+  }
+
+  showToast(
+    `Stopped ${successCount} terminal(s). ${errorCount} error(s).`,
+    errorCount === 0 ? "success" : "warning",
+    "🎯 Terminals"
+  );
+  await refreshTerminalStatus();
+}
+
+/**
+ * Update terminal frequency
+ */
+async function updateTerminalFrequency(verticalType, terminalId, frequency) {
+  try {
+    const response = await fetch(
+      `/api/verticals/${verticalType}/terminals/${terminalId}/update-frequency`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          frequency: parseInt(frequency),
+        }),
+      }
+    );
+
+    if (response.ok) {
+      showToast(`Updated frequency for ${terminalId}`, "success", "✅ Success");
+    } else {
+      showToast("Failed to update frequency", "danger", "❌ Error");
+    }
+  } catch (error) {
+    console.error("Error updating frequency:", error);
+    showToast("Failed to update frequency", "danger", "❌ Error");
+  }
+}
+
+/**
+ * Refresh terminal status
+ */
+async function refreshTerminalStatus() {
+  console.log("Refreshing terminal status...");
+  await loadTerminalData();
+}
+
+/**
+ * Format time ago display
+ */
+function formatTimeAgo(timestamp) {
+  if (!timestamp) return "Never";
+
+  const now = Date.now();
+  const diff = now - timestamp;
+
+  const seconds = Math.floor(diff / 1000);
+  const minutes = Math.floor(seconds / 60);
+  const hours = Math.floor(minutes / 60);
+  const days = Math.floor(hours / 24);
+
+  if (days > 0) return `${days}d ago`;
+  if (hours > 0) return `${hours}h ago`;
+  if (minutes > 0) return `${minutes}m ago`;
+  if (seconds > 0) return `${seconds}s ago`;
+  return "Just now";
+}
+
+/**
  * Start real-time updates (every 5 seconds)
  */
 function startRealTimeUpdates() {
@@ -731,6 +1207,7 @@ function startRealTimeUpdates() {
     );
     await updateDashboardStats();
     await updateVerticalStatuses();
+    await refreshTerminalStatus();
   }, 5000);
 }
 

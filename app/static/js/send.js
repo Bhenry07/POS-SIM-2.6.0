@@ -9,29 +9,41 @@ let verticalCatalog = [];
 
 const TAX_RATE = 0.13; // Match backend tax rate
 
-// --- DOM refs ---
-const catTable = document.querySelector("#catTableSend tbody");
-const cartTable = document.querySelector("#cartTable tbody");
-const filterInput = document.getElementById("catFilter");
-const refreshCatBtn = document.getElementById("refreshCat");
-const subtotalEl = document.getElementById("subtotal");
-const taxEl = document.getElementById("tax");
-const grandEl = document.getElementById("grandTotal");
-const terminalSelect = document.getElementById("terminalSelect");
-const verticalSelect = document.getElementById("verticalSelect");
-
-const btnCash = document.getElementById("btnPayCash");
-const btnCredit = document.getElementById("btnPayCredit");
-const btnGift = document.getElementById("btnPayGift");
-const btnNewTxn = document.getElementById("btnNewTxn");
-const btnVoid = document.getElementById("btnVoid");
-const btnManagerOverride = document.getElementById("btnManagerOverride");
-
+// --- DOM refs (will be initialized on DOMContentLoaded) ---
+let catTable, cartTable, filterInput, subtotalEl, taxEl, grandEl;
+let terminalSelect, verticalSelect;
+let btnCash, btnCredit, btnGift, btnNewTxn, btnVoid, btnManagerOverride;
 let discountBtns = [];
+let txnJson, sendJsonBtn, sendResult;
 
-const txnJson = document.getElementById("txnJson");
-const sendJsonBtn = document.getElementById("sendJsonBtn");
-const sendResult = document.getElementById("sendResult");
+// Initialize DOM references
+function initDOMRefs() {
+  catTable = document.querySelector("#catTableSend tbody");
+  cartTable = document.querySelector("#cartTable tbody");
+  filterInput = document.getElementById("catFilter");
+  subtotalEl = document.getElementById("subtotal");
+  taxEl = document.getElementById("tax");
+  grandEl = document.getElementById("grandTotal");
+  terminalSelect = document.getElementById("terminalSelect");
+  verticalSelect = document.getElementById("verticalSelect");
+
+  btnCash = document.getElementById("btnPayCash");
+  btnCredit = document.getElementById("btnPayCredit");
+  btnGift = document.getElementById("btnPayGift");
+  btnNewTxn = document.getElementById("btnNewTxn");
+  btnVoid = document.getElementById("btnVoid");
+  btnManagerOverride = document.getElementById("btnManagerOverride");
+
+  txnJson = document.getElementById("txnJson");
+  sendJsonBtn = document.getElementById("sendJsonBtn");
+  sendResult = document.getElementById("sendResult");
+
+  console.log("DOM refs initialized:", {
+    catTable: !!catTable,
+    cartTable: !!cartTable,
+    filterInput: !!filterInput,
+  });
+}
 
 // --- helpers ---
 function money(x) {
@@ -44,15 +56,20 @@ function money(x) {
 }
 
 function renderCatalog() {
+  console.log("Rendering catalog with", filtered.length, "items");
+  if (!catTable) {
+    console.error("catTable element not found!");
+    return;
+  }
   catTable.innerHTML = "";
   filtered.forEach((it) => {
     const tr = document.createElement("tr");
     tr.innerHTML = `
-      <td>${it.sku}</td>
+      <td class="ps-3">${it.sku}</td>
       <td>${it.name}</td>
       <td class="text-end">${money(it.price)}</td>
       <td class="text-center"><input type="number" class="form-control form-control-sm qty" value="1" min="1" style="width:80px"></td>
-      <td><button class="btn btn-sm btn-outline-primary add">ADD</button></td>
+      <td class="text-center"><button class="btn btn-sm btn-outline-primary add">ADD</button></td>
     `;
     const qtyEl = tr.querySelector(".qty");
     tr.querySelector(".add").onclick = () => {
@@ -61,6 +78,7 @@ function renderCatalog() {
     };
     catTable.appendChild(tr);
   });
+  console.log("Catalog table now has", catTable.children.length, "rows");
 }
 
 function renderCart() {
@@ -186,10 +204,17 @@ function addToCart(item) {
 }
 
 async function loadCatalog() {
-  const r = await fetch("/api/catalog");
-  catalog = await r.json();
-  filtered = catalog.slice();
-  renderCatalog();
+  try {
+    console.log("Loading catalog...");
+    const r = await fetch("/api/catalog");
+    catalog = await r.json();
+    console.log("Catalog loaded:", catalog.length, "items");
+    filtered = catalog.slice();
+    renderCatalog();
+    console.log("Catalog rendered");
+  } catch (e) {
+    console.error("Failed to load catalog:", e);
+  }
 }
 
 async function loadTerminals() {
@@ -361,58 +386,64 @@ if (document.readyState === "loading") {
   setupPaymentAndDiscountButtons();
 }
 
-// --- events ---
-filterInput.oninput = applyFilter;
-refreshCatBtn.onclick = loadCatalog;
-
-btnCash.onclick = () => sendCart("Cash");
-btnCredit.onclick = () => sendCart("Credit");
-if (btnGift) btnGift.onclick = () => sendCart("Gift Card");
-
-// New Transaction: send cancellation event to backend, then clear cart
-btnNewTxn.onclick = async () => {
-  if (cart.length > 0) {
-    // Send cancellation event
-    const items = cart.map((it) => ({ sku: it.sku, qty: it.qty }));
-    const body = {
-      items,
-      payment_method: "Cancel",
-    };
-    // Add terminal if selected
-    if (terminalSelect && terminalSelect.value) {
-      body.terminal = terminalSelect.value;
-    }
-    await fetch("/api/transactions/from_items", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-    });
-  }
-  cart = [];
-  renderCart();
-};
-
-sendJsonBtn.onclick = async () => {
-  try {
-    const body = JSON.parse(txnJson.value);
-    const r = await fetch("/api/transactions/send", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-    });
-    const data = await r.json();
-    sendResult.textContent =
-      (data.status || "") + (data.bytes ? ` (${data.bytes} bytes)` : "");
-  } catch (e) {
-    sendResult.textContent = "ERROR: " + e;
-  }
-};
-
 // --- init ---
-loadCatalog();
-loadTerminals();
-loadVerticals();
-renderCart();
+// Wait for DOM to be ready before initializing
+document.addEventListener("DOMContentLoaded", function () {
+  console.log("DOM Content Loaded - Initializing Send page...");
+  initDOMRefs();
+
+  // --- events ---
+  filterInput.oninput = applyFilter;
+
+  btnCash.onclick = () => sendCart("Cash");
+  btnCredit.onclick = () => sendCart("Credit");
+  if (btnGift) btnGift.onclick = () => sendCart("Gift Card");
+
+  // New Transaction: send cancellation event to backend, then clear cart
+  btnNewTxn.onclick = async () => {
+    if (cart.length > 0) {
+      // Send cancellation event
+      const items = cart.map((it) => ({ sku: it.sku, qty: it.qty }));
+      const body = {
+        items,
+        payment_method: "Cancel",
+      };
+      // Add terminal if selected
+      if (terminalSelect && terminalSelect.value) {
+        body.terminal = terminalSelect.value;
+      }
+      await fetch("/api/transactions/from_items", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+    }
+    cart = [];
+    renderCart();
+  };
+
+  sendJsonBtn.onclick = async () => {
+    try {
+      const body = JSON.parse(txnJson.value);
+      const r = await fetch("/api/transactions/send", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      const data = await r.json();
+      sendResult.textContent =
+        (data.status || "") + (data.bytes ? ` (${data.bytes} bytes)` : "");
+    } catch (e) {
+      sendResult.textContent = "ERROR: " + e;
+    }
+  };
+
+  // Load data
+  loadCatalog();
+  loadTerminals();
+  loadVerticals();
+  renderCart();
+});
 
 // Check for vertical selection from session storage (from verticals page)
 if (sessionStorage.getItem("selectedVertical")) {

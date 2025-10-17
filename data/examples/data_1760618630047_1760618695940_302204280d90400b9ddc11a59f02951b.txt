@@ -1,0 +1,8 @@
+1760618630.047 -------------- SALE ---------------\nStartTime: 2025-10-16T08:43:52.178\nStore: POSSIM\nTerminal: POSSIM\nEmployeeName: MN POS Sim\nEmployeeId: 1000\nId: 1\n
+1760618630.049 * Outerwear	 1 $10.21\n
+1760618630.576 SubTotal: $10.21\nTax: $1.33\nTotal: $11.54\nDiscount: $0.00\nCash: $11.54\nEndTime: 2025-10-16T08:43:52.709\n
+1760618685.550 -------------- SALE ---------------\nStartTime: 2025-10-16T08:44:47.682\nStore: POSSIM\nTerminal: POSSIM\nEmployeeName: MN POS Sim\nEmployeeId: 1000\nId: 2\n
+1760618685.552 * Outerwear	 1 $10.21\n
+1760618685.707 * Outerwear	 1 $10.21\n
+1760618685.820 * Outerwear	 1 $10.21\n
+1760618686.398 SubTotal: $30.63\nTax: $3.98\nTotal: $34.61\nDiscount: $0.00\nCash: $34.61\nEndTime: 2025-10-16T08:44:48.530\n

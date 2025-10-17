@@ -90,20 +90,13 @@ def to_text_sections(txn: Dict[str, Any]) -> list:
         qty   = it.get("qty", 1)
         unit_price = it.get("price", 0.0)
         voided = it.get("void", False)
+        # Format: * ItemName\t quantity $price (matching working application format)
         if voided:
-            if qty == 1:
-                item_lines.append(f"* {name}\t {unit_price:.2f} (VOID)\n")
-            else:
-                line_total = qty * unit_price
-                item_lines.append(f"* {name}\t {qty} @ {unit_price:.2f} = {line_total:.2f} (VOID)\n")
+            item_lines.append(f"* {name}\t {qty} ${unit_price:.2f} (VOID)\n")
         else:
-            if qty == 1:
-                item_lines.append(f"* {name}\t {unit_price:.2f}\n")
-            else:
-                line_total = qty * unit_price
-                item_lines.append(f"* {name}\t {qty} @ {unit_price:.2f} = {line_total:.2f}\n")
+            item_lines.append(f"* {name}\t {qty} ${unit_price:.2f}\n")
     if discount_total is not None and discount_total > 0:
-        item_lines.append(f"* Discount\t 1 -{discount_total:.2f}\n")
+        item_lines.append(f"* Discount\t 1 -${discount_total:.2f}\n")
 
     # Footer (SubTotal, Tax, Total, Discount, Tender, EndTime)
     # Only include Discount in footer if discount_total > 0
@@ -312,23 +305,16 @@ def to_text(txn: Dict[str, Any], line_ts: str = "", **__) -> str:
         qty   = it.get("qty", 1)
         unit_price = it.get("price", 0.0)
         voided = it.get("void", False)
+        # Format: * ItemName\t quantity $price (matching working application format)
         if voided:
-            if qty == 1:
-                item_lines.append(f"* {name}\t {unit_price:.2f} (VOID)\n")
-            else:
-                line_total = qty * unit_price
-                item_lines.append(f"* {name}\t {qty} @ {unit_price:.2f} = {line_total:.2f} (VOID)\n")
+            item_lines.append(f"* {name}\t {qty} ${unit_price:.2f} (VOID)\n")
         else:
-            if qty == 1:
-                item_lines.append(f"* {name}\t {unit_price:.2f}\n")
-            else:
-                line_total = qty * unit_price
-                item_lines.append(f"* {name}\t {qty} @ {unit_price:.2f} = {line_total:.2f}\n")
+            item_lines.append(f"* {name}\t {qty} ${unit_price:.2f}\n")
     # Add a blank line after all items
 
     # Discount line (if discount present and > 0)
     if discount_total and discount_total > 0:
-        item_lines.append(f"* Discount\t 1 -{discount_total:.2f}\n")
+        item_lines.append(f"* Discount\t 1 -${discount_total:.2f}\n")
 
     # SubTotal line (no epoch prefix), followed by a blank line
     item_lines.append(f"SubTotal: ${subtotal:.2f}\n")

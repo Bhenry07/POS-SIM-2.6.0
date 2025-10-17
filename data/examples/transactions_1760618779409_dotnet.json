@@ -1,0 +1,116 @@
+[
+{
+  "$type": "PosTransaction",
+  "siteId": "POSSIM",
+  "terminalId": "POSSIM",
+  "operator": "1000",
+  "operatorName": "MN POS Sim",
+  "items": [
+    {
+      "text": "Outerwear",
+      "amount": 10.21,
+      "quantity": 1.0,
+      "type": "sale"
+    },
+    {
+      "subType": "Total Discount",
+      "amount": 0.0,
+      "type": "total"
+    },
+    {
+      "subType": "SubTotal",
+      "amount": 10.21,
+      "type": "total"
+    },
+    {
+      "amount": 1.33,
+      "type": "tax"
+    },
+    {
+      "amount": 11.54,
+      "type": "total"
+    },
+    {
+      "subType": "Cash",
+      "amount": 11.54,
+      "type": "cashTender"
+    }
+  ],
+  "transactionNumber": 1,
+  "transactionTypeCode": "SALE",
+  "amount": 11.54,
+  "isExternalTimeUTC": false,
+  "internalStartUTC": 1760618630047,
+  "externalStart": 1760604232178,
+  "internalEndUTC": 1760618630576,
+  "externalEnd": 1760604232709,
+  "extStr1": "Cash",
+  "extNum1": 0.0,
+  "extNum2": 8.43,
+  "extNum3": 0.0,
+  "protocolId": "POSSimulator.Custom"
+},
+{
+  "$type": "PosTransaction",
+  "siteId": "POSSIM",
+  "terminalId": "POSSIM",
+  "operator": "1000",
+  "operatorName": "MN POS Sim",
+  "items": [
+    {
+      "text": "Outerwear",
+      "amount": 10.21,
+      "quantity": 1.0,
+      "type": "sale"
+    },
+    {
+      "text": "Outerwear",
+      "amount": 10.21,
+      "quantity": 1.0,
+      "type": "sale"
+    },
+    {
+      "text": "Outerwear",
+      "amount": 10.21,
+      "quantity": 1.0,
+      "type": "sale"
+    },
+    {
+      "subType": "Total Discount",
+      "amount": 0.0,
+      "type": "total"
+    },
+    {
+      "subType": "SubTotal",
+      "amount": 30.63,
+      "type": "total"
+    },
+    {
+      "amount": 3.98,
+      "type": "tax"
+    },
+    {
+      "amount": 34.61,
+      "type": "total"
+    },
+    {
+      "subType": "Cash",
+      "amount": 34.61,
+      "type": "cashTender"
+    }
+  ],
+  "transactionNumber": 2,
+  "transactionTypeCode": "SALE",
+  "amount": 34.61,
+  "isExternalTimeUTC": false,
+  "internalStartUTC": 1760618685550,
+  "externalStart": 1760604287682,
+  "internalEndUTC": 1760618686398,
+  "externalEnd": 1760604288530,
+  "extStr1": "Cash",
+  "extNum1": 0.0,
+  "extNum2": 8.44,
+  "extNum3": 0.0,
+  "protocolId": "POSSimulator.Custom"
+}
+]

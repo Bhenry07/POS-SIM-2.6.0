@@ -592,3 +592,65 @@ async def stop_terminal_transactions(vertical_type: str, terminal_id: str):
     except Exception as e:
         logger.error(f"Error stopping terminal transactions: {e}")
         raise HTTPException(500, f"Failed to stop transactions for terminal {terminal_id}")
+
+@router.post("/{vertical_type}/terminals/{terminal_id}/update-frequency")
+async def update_terminal_frequency(vertical_type: str, terminal_id: str, request: Request):
+    """Update the transaction frequency for a specific terminal"""
+    try:
+        body = await request.json()
+        frequency_seconds = body.get("frequency")
+        
+        if not frequency_seconds or frequency_seconds < 1:
+            raise HTTPException(400, "Frequency must be at least 1 second")
+        
+        # Update the frequency in the status tracker
+        if (vertical_type in terminal_automation_status and 
+            terminal_id in terminal_automation_status[vertical_type]):
+            terminal_automation_status[vertical_type][terminal_id]["frequency"] = frequency_seconds
+            
+            # If terminal is running, restart it with new frequency
+            terminal_info = terminal_automation_status[vertical_type][terminal_id]
+            if terminal_info["status"] == "running":
+                # Cancel existing task
+                if "task" in terminal_info and terminal_info["task"]:
+                    terminal_info["task"].cancel()
+                
+                # Start new task with updated frequency
+                from app.services.automation.random_transaction import send_random_transaction
+                import asyncio
+                
+                async def send_periodic_transactions():
+                    while True:
+                        try:
+                            await send_random_transaction([terminal_id], 1, 5, None, vertical_type)
+                            await asyncio.sleep(frequency_seconds)
+                        except Exception as e:
+                            logger.error(f"Error sending transaction for {terminal_id}: {e}")
+                            break
+                
+                task = asyncio.create_task(send_periodic_transactions())
+                terminal_automation_status[vertical_type][terminal_id]["task"] = task
+        else:
+            # Terminal not currently tracked, just note the frequency
+            if vertical_type not in terminal_automation_status:
+                terminal_automation_status[vertical_type] = {}
+            terminal_automation_status[vertical_type][terminal_id] = {
+                "status": "stopped",
+                "task": None,
+                "frequency": frequency_seconds,
+                "last_transaction": None
+            }
+        
+        logger.info(f"Updated frequency for terminal {terminal_id} in {vertical_type} to {frequency_seconds} seconds")
+        return {
+            "message": f"Frequency updated for terminal {terminal_id}",
+            "terminal_id": terminal_id,
+            "vertical_type": vertical_type,
+            "frequency_seconds": frequency_seconds
+        }
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error updating terminal frequency: {e}")
+        raise HTTPException(500, f"Failed to update frequency for terminal {terminal_id}")
