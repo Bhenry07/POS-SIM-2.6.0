@@ -464,6 +464,155 @@
         }
       }
 
+      /* ===== THEME-AWARE UTILITY CLASSES ===== */
+      /* These classes automatically adapt to light/dark themes */
+      
+      /* Primary text colors */
+      .text-primary-theme {
+        color: var(--cello-navy);
+      }
+
+      body.dark-theme .text-primary-theme {
+        color: rgba(255, 255, 255, 0.87);
+      }
+
+      /* Secondary text colors */
+      .text-secondary-theme {
+        color: #6b7280;
+      }
+
+      body.dark-theme .text-secondary-theme {
+        color: rgba(255, 255, 255, 0.7);
+      }
+
+      /* Muted/hint text colors */
+      .text-muted-theme {
+        color: #9ca3af;
+      }
+
+      body.dark-theme .text-muted-theme {
+        color: rgba(255, 255, 255, 0.5);
+      }
+
+      /* Light text (use sparingly, mainly for badges/buttons) */
+      .text-light-theme {
+        color: #d1d5db;
+      }
+
+      body.dark-theme .text-light-theme {
+        color: rgba(255, 255, 255, 0.6);
+      }
+
+      /* Background colors */
+      .bg-primary-theme {
+        background: #ffffff;
+      }
+
+      body.dark-theme .bg-primary-theme {
+        background: rgba(255, 255, 255, 0.05);
+      }
+
+      .bg-secondary-theme {
+        background: #f9fafb;
+      }
+
+      body.dark-theme .bg-secondary-theme {
+        background: rgba(255, 255, 255, 0.03);
+      }
+
+      .bg-hover-theme {
+        background: transparent;
+        transition: background 0.2s ease;
+      }
+
+      .bg-hover-theme:hover {
+        background: #f3f4f6;
+      }
+
+      body.dark-theme .bg-hover-theme:hover {
+        background: rgba(255, 255, 255, 0.05);
+      }
+
+      /* Border colors */
+      .border-theme {
+        border-color: #e5e7eb;
+      }
+
+      body.dark-theme .border-theme {
+        border-color: rgba(255, 255, 255, 0.1);
+      }
+
+      /* Card and panel backgrounds */
+      .card-theme {
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        color: #2c3e50;
+      }
+
+      body.dark-theme .card-theme {
+        background: rgba(255, 255, 255, 0.05);
+        border-color: rgba(255, 255, 255, 0.1);
+        color: rgba(255, 255, 255, 0.87);
+      }
+
+      /* Modal backgrounds */
+      .modal-theme .modal-content {
+        background: #ffffff;
+        color: #2c3e50;
+      }
+
+      body.dark-theme .modal-theme .modal-content {
+        background: #2a2d35;
+        color: rgba(255, 255, 255, 0.87);
+      }
+
+      body.dark-theme .modal-theme .modal-header,
+      body.dark-theme .modal-theme .modal-footer {
+        border-color: rgba(255, 255, 255, 0.1);
+      }
+
+      /* Form controls - theme aware */
+      .form-control-theme {
+        background: #ffffff;
+        border: 1px solid #d1d5db;
+        color: #2c3e50;
+      }
+
+      body.dark-theme .form-control-theme {
+        background: rgba(255, 255, 255, 0.05);
+        border-color: rgba(255, 255, 255, 0.1);
+        color: rgba(255, 255, 255, 0.87);
+      }
+
+      .form-control-theme:focus {
+        border-color: var(--masitee-blue);
+        box-shadow: 0 0 0 3px rgba(0, 103, 171, 0.1);
+      }
+
+      body.dark-theme .form-control-theme:focus {
+        border-color: var(--cyan);
+        box-shadow: 0 0 0 3px rgba(0, 174, 239, 0.1);
+      }
+
+      /* Labels - theme aware */
+      .form-label-theme {
+        color: #4b5563;
+        font-weight: 500;
+      }
+
+      body.dark-theme .form-label-theme {
+        color: rgba(255, 255, 255, 0.7);
+      }
+
+      /* Empty state text */
+      .empty-state-theme {
+        color: #9ca3af;
+      }
+
+      body.dark-theme .empty-state-theme {
+        color: rgba(255, 255, 255, 0.5);
+      }
+
       /* Additional page-specific styles */
       {% block page_styles %}{% endblock %}
     </style>
