@@ -10,15 +10,15 @@
 
           <div class="row g-2 mb-3">
             <div class="col-md-6 d-flex gap-2">
-              <button id="addRow" class="btn btn-outline-secondary btn-sm">Add Row</button>
-              <button id="saveCat" class="btn btn-primary btn-sm">Save</button>
-              <button id="deleteAll" class="btn btn-outline-danger btn-sm ms-2">Delete All</button>
+              <button id="addRow" class="btn btn-outline-secondary btn-sm" data-permission="add_catalog_items">Add Row</button>
+              <button id="saveCat" class="btn btn-primary btn-sm" data-permission="edit_catalog_items">Save</button>
+              <button id="deleteAll" class="btn btn-outline-danger btn-sm ms-2" data-permission="delete_catalog_items">Delete All</button>
               <span id="saveMsg" class="ms-2 small"></span>
             </div>
             <div class="col-md-6 d-flex gap-2 justify-content-md-end">
               <input id="csvFile" class="form-control form-control-sm" type="file" accept=".csv">
-              <button id="uploadAppend" class="btn btn-sm btn-outline-primary">Upload (Append)</button>
-              <button id="uploadReplace" class="btn btn-sm btn-warning">Upload (Replace)</button>
+              <button id="uploadAppend" class="btn btn-sm btn-outline-primary" data-permission="import_export_catalog">Upload (Append)</button>
+              <button id="uploadReplace" class="btn btn-sm btn-warning" data-permission="import_export_catalog">Upload (Replace)</button>
             </div>
           </div>
 

@@ -17,6 +17,27 @@ if (-not $Bypass) {
 Write-Host "Starting POS-Sim-UI services..." -ForegroundColor Cyan
 Write-Host ""
 
+# Function to find virtual environment
+function Find-VirtualEnvironment {
+    $venvNames = @('venv', '.venv', 'env', '.env', 'virtualenv')
+    foreach ($name in $venvNames) {
+        $testPath = Join-Path $PSScriptRoot "$name\Scripts\Activate.ps1"
+        if (Test-Path $testPath) {
+            return @{
+                Name = $name
+                Path = Join-Path $PSScriptRoot $name
+                ActivateScript = $testPath
+            }
+        }
+    }
+    return $null
+}
+
+# Function to check if virtual environment is active
+function Test-VirtualEnvironmentActive {
+    return $null -ne $env:VIRTUAL_ENV
+}
+
 # Function to check if a port is listening
 function Test-Port {
     param(
@@ -57,7 +78,45 @@ Write-Host ""
 
 # Step 2: Start FastAPI backend (Uvicorn) in a new window
 Write-Host "[2/2] Starting FastAPI web application..." -ForegroundColor Yellow
-Start-Process powershell -ArgumentList "-NoExit", "-Command", "cd '$PSScriptRoot'; if (Test-Path '.\.venv\Scripts\Activate.ps1') { .\.venv\Scripts\Activate.ps1; python -m uvicorn app.main:app --host 0.0.0.0 --port 8090 --reload } else { Write-Host 'Virtual environment not found'; pause }"
+
+# Check for virtual environment
+$venvInfo = Find-VirtualEnvironment
+
+if ($venvInfo) {
+    Write-Host "       Found virtual environment: $($venvInfo.Name)" -ForegroundColor Gray
+    
+    # Create a command that activates venv if needed and runs the app
+    $startCommand = @"
+cd '$PSScriptRoot'
+
+# Check if venv is already active
+if (`$null -eq `$env:VIRTUAL_ENV) {
+    Write-Host 'Activating virtual environment...' -ForegroundColor Yellow
+    & '$($venvInfo.ActivateScript)'
+    Write-Host 'Virtual environment activated' -ForegroundColor Green
+} else {
+    Write-Host 'Virtual environment already active' -ForegroundColor Green
+}
+
+Write-Host 'Starting FastAPI application...' -ForegroundColor Cyan
+python -m uvicorn app.main:app --host 0.0.0.0 --port 8090 --reload
+"@
+    
+    Start-Process powershell -ArgumentList "-NoExit", "-Command", $startCommand
+} else {
+    $errorCommand = @"
+cd '$PSScriptRoot'
+Write-Host 'ERROR: Virtual environment not found!' -ForegroundColor Red
+Write-Host 'Searched in: venv, .venv, env, .env, virtualenv' -ForegroundColor Yellow
+Write-Host ''
+Write-Host 'Please run one of these commands to create it:' -ForegroundColor Cyan
+Write-Host '  .\setup.ps1' -ForegroundColor White
+Write-Host '  .\setup_venv.ps1' -ForegroundColor White
+Write-Host '  python -m venv venv' -ForegroundColor White
+pause
+"@
+    Start-Process powershell -ArgumentList "-NoExit", "-Command", $errorCommand
+}
 
 # Wait for web server to start and listen on port 8090
 Write-Host "       Waiting for web server to be ready (port 8090)..." -ForegroundColor Gray

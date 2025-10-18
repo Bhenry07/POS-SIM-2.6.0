@@ -667,6 +667,7 @@ Console{% endblock %} {% block page_styles %}
         class="control-btn btn btn-success"
         id="btnStartAllStreams"
         onclick="startAllStreams()"
+        data-permission="start_stop_streams"
       >
         <i class="bi bi-play-circle-fill"></i>
         <span>Start All RTSP</span>
@@ -677,6 +678,7 @@ Console{% endblock %} {% block page_styles %}
         class="control-btn btn btn-danger"
         id="btnStopAllStreams"
         onclick="stopAllStreams()"
+        data-permission="start_stop_streams"
       >
         <i class="bi bi-stop-circle-fill"></i>
         <span>Stop All RTSP</span>
@@ -688,6 +690,7 @@ Console{% endblock %} {% block page_styles %}
         class="control-btn btn btn-success"
         id="btnStartAllTransactions"
         onclick="startAllTransactions()"
+        data-permission="send_transaction"
       >
         <i class="bi bi-broadcast"></i>
         <span>Start All Transactions</span>
@@ -700,6 +703,7 @@ Console{% endblock %} {% block page_styles %}
         class="control-btn btn btn-danger"
         id="btnStopAllTransactions"
         onclick="stopAllTransactions()"
+        data-permission="send_transaction"
       >
         <i class="bi bi-stop-fill"></i>
         <span>Stop All Transactions</span>
@@ -724,6 +728,7 @@ Console{% endblock %} {% block page_styles %}
           class="btn btn-success btn-sm"
           id="btnStartAllTerminals"
           onclick="startAllTerminals()"
+          data-permission="send_transaction"
         >
           <i class="bi bi-play-fill"></i> Start All
         </button>
@@ -732,6 +737,7 @@ Console{% endblock %} {% block page_styles %}
           id="btnStartSelected"
           onclick="startSelectedTerminals()"
           disabled
+          data-permission="send_transaction"
         >
           <i class="bi bi-play"></i> Start Selected
         </button>
@@ -739,6 +745,7 @@ Console{% endblock %} {% block page_styles %}
           class="btn btn-danger btn-sm"
           id="btnStopAll"
           onclick="stopAllTerminals()"
+          data-permission="send_transaction"
         >
           <i class="bi bi-stop-fill"></i> Stop All
         </button>
@@ -747,6 +754,7 @@ Console{% endblock %} {% block page_styles %}
           id="btnStopSelected"
           onclick="stopSelectedTerminals()"
           disabled
+          data-permission="send_transaction"
         >
           <i class="bi bi-stop"></i> Stop Selected
         </button>

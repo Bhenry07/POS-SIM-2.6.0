@@ -1,10 +1,12 @@
-from fastapi import APIRouter, HTTPException, Request, UploadFile, File
+from fastapi import APIRouter, HTTPException, Request, UploadFile, File, Depends
 from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
 from typing import Dict, Any, List
 from app.services.vertical_manager import vertical_manager
 from app.services.vm_protection import vm_protection
 from app.utils.logger import get_logger
+from app.utils.auth import PermissionChecker, get_current_user
+from app.models.auth import User
 from pathlib import Path
 import os
 import json
@@ -19,7 +21,7 @@ templates = Jinja2Templates(directory="app/templates")
 # Format: {vertical_type: {terminal_id: {"status": "running"|"stopped", "task": task_ref, "frequency": seconds}}}
 terminal_automation_status: Dict[str, Dict[str, Dict]] = {}
 
-@router.get("/")
+@router.get("/", dependencies=[Depends(PermissionChecker("view_vertical"))])
 async def list_verticals():
     """Get all available verticals with summary info"""
     try:
@@ -33,7 +35,7 @@ async def list_verticals():
         logger.error(f"Error listing verticals: {e}")
         raise HTTPException(500, "Failed to retrieve verticals")
 
-@router.get("/{vertical_type}")
+@router.get("/{vertical_type}", dependencies=[Depends(PermissionChecker("view_vertical"))])
 async def get_vertical_details(vertical_type: str):
     """Get detailed information for a specific vertical"""
     try:
@@ -54,7 +56,7 @@ async def get_vertical_details(vertical_type: str):
         logger.error(f"Error getting vertical details: {e}")
         raise HTTPException(500, f"Failed to get details for {vertical_type}")
 
-@router.post("/")
+@router.post("/", dependencies=[Depends(PermissionChecker("create_vertical"))])
 async def create_vertical(payload: Dict[str, Any]):
     """Create a new vertical configuration"""
     try:
@@ -69,7 +71,7 @@ async def create_vertical(payload: Dict[str, Any]):
         logger.error(f"Error creating vertical: {e}")
         raise HTTPException(500, "Failed to create vertical")
 
-@router.put("/{vertical_type}")
+@router.put("/{vertical_type}", dependencies=[Depends(PermissionChecker("edit_vertical"))])
 async def update_vertical(vertical_type: str, payload: Dict[str, Any]):
     """Update existing vertical configuration"""
     try:
@@ -84,7 +86,7 @@ async def update_vertical(vertical_type: str, payload: Dict[str, Any]):
         logger.error(f"Error updating vertical: {e}")
         raise HTTPException(500, f"Failed to update {vertical_type}")
 
-@router.get("/{vertical_type}/terminals")
+@router.get("/{vertical_type}/terminals", dependencies=[Depends(PermissionChecker("view_vertical"))])
 async def get_vertical_terminals(vertical_type: str):
     """Get all terminals for a vertical"""
     try:
@@ -117,7 +119,7 @@ async def get_vertical_terminals(vertical_type: str):
         logger.error(f"Error getting terminals: {e}")
         raise HTTPException(500, f"Failed to get terminals for {vertical_type}")
 
-@router.get("/{vertical_type}/catalog")
+@router.get("/{vertical_type}/catalog", dependencies=[Depends(PermissionChecker("view_vertical"))])
 async def get_vertical_catalog(vertical_type: str):
     """Get product catalog for a vertical"""
     try:
@@ -153,7 +155,7 @@ async def get_vertical_catalog(vertical_type: str):
         logger.error(f"Error getting catalog: {e}")
         raise HTTPException(500, f"Failed to get catalog for {vertical_type}")
 
-@router.post("/generate_terminals")
+@router.post("/generate_terminals", dependencies=[Depends(PermissionChecker("create_vertical"))])
 async def generate_terminals(payload: Dict[str, Any]):
     """Generate terminal configurations for a new chain with customizable naming"""
     try:
@@ -183,7 +185,7 @@ async def generate_terminals(payload: Dict[str, Any]):
         logger.error(f"Error generating terminals: {e}")
         raise HTTPException(500, "Failed to generate terminals")
 
-@router.get("/{vertical_type}/rtsp_urls")
+@router.get("/{vertical_type}/rtsp_urls", dependencies=[Depends(PermissionChecker("view_streams"))])
 async def get_vertical_rtsp_urls(vertical_type: str):
     """Get all RTSP URLs for a vertical (for MediaMTX configuration)"""
     try:
@@ -207,7 +209,7 @@ async def get_vertical_rtsp_urls(vertical_type: str):
         raise HTTPException(500, f"Failed to get RTSP URLs for {vertical_type}")
 
     
-@router.get("/{vertical_type}/videos")
+@router.get("/{vertical_type}/videos", dependencies=[Depends(PermissionChecker("view_streams"))])
 async def list_vertical_videos(vertical_type: str):
     """List available videos for a vertical (in data/verticals/<type>/videos)."""
     try:
@@ -220,7 +222,7 @@ async def list_vertical_videos(vertical_type: str):
         logger.error(f"Error listing videos: {e}")
         raise HTTPException(500, f"Failed to list videos for {vertical_type}")
 
-@router.post("/{vertical_type}/videos")
+@router.post("/{vertical_type}/videos", dependencies=[Depends(PermissionChecker("configure_streams"))])
 async def upload_vertical_video(vertical_type: str, file: UploadFile = File(...)):
     """Upload a video into data/verticals/<type>/videos."""
     try:
@@ -239,7 +241,7 @@ async def upload_vertical_video(vertical_type: str, file: UploadFile = File(...)
         logger.error(f"Error uploading video: {e}")
         raise HTTPException(500, f"Failed to upload video for {vertical_type}")
 
-@router.post("/{vertical_type}/videos/multiple")
+@router.post("/{vertical_type}/videos/multiple", dependencies=[Depends(PermissionChecker("configure_streams"))])
 async def upload_multiple_vertical_videos(vertical_type: str, files: list[UploadFile] = File(...)):
     """Upload multiple videos into data/verticals/<type>/videos."""
     try:
@@ -275,7 +277,7 @@ async def upload_multiple_vertical_videos(vertical_type: str, files: list[Upload
         logger.error(f"Error uploading videos: {e}")
         raise HTTPException(500, f"Failed to upload videos for {vertical_type}")
 
-@router.delete("/{vertical_type}/videos/{filename}")
+@router.delete("/{vertical_type}/videos/{filename}", dependencies=[Depends(PermissionChecker("configure_streams"))])
 async def delete_vertical_video(vertical_type: str, filename: str):
     """Delete a video from data/verticals/<type>/videos."""
     try:
@@ -290,7 +292,7 @@ async def delete_vertical_video(vertical_type: str, filename: str):
         logger.error(f"Error deleting video: {e}")
         raise HTTPException(500, f"Failed to delete video for {vertical_type}")
 
-@router.put("/{vertical_type}/catalog")
+@router.put("/{vertical_type}/catalog", dependencies=[Depends(PermissionChecker("edit_catalog_items"))])
 async def update_vertical_catalog(vertical_type: str, catalog_data: Dict[str, Any]):
     """Update the product catalog for a vertical"""
     try:
@@ -305,7 +307,7 @@ async def update_vertical_catalog(vertical_type: str, catalog_data: Dict[str, An
         logger.error(f"Error updating vertical catalog: {e}")
         raise HTTPException(500, f"Failed to update catalog for {vertical_type}")
 
-@router.post("/test-transaction-connection")
+@router.post("/test-transaction-connection", dependencies=[Depends(PermissionChecker("send_transaction"))])
 async def test_transaction_connection(connection_data: Dict[str, Any]):
     """Test a transaction destination connection and send test message"""
     try:
@@ -387,7 +389,7 @@ async def test_transaction_connection(connection_data: Dict[str, Any]):
         logger.error(f"Transaction connection test failed: {e}")
         raise HTTPException(400, f"Connection test failed: {str(e)}")
 
-@router.put("/{vertical_type}/transaction-control")
+@router.put("/{vertical_type}/transaction-control", dependencies=[Depends(PermissionChecker("edit_vertical"))])
 async def update_transaction_control(vertical_type: str, transaction_control: Dict[str, Any]):
     """Update transaction control settings for a vertical"""
     try:
@@ -419,7 +421,7 @@ async def update_transaction_control(vertical_type: str, transaction_control: Di
         logger.error(f"Error updating transaction control: {e}")
         raise HTTPException(500, f"Failed to update transaction control for {vertical_type}")
 
-@router.put("/{vertical_type}/bad-actors")
+@router.put("/{vertical_type}/bad-actors", dependencies=[Depends(PermissionChecker("create_bad_actor_scenarios"))])
 async def update_bad_actors(vertical_type: str, bad_actors: Dict[str, Any]):
     """Update bad actors configuration for a vertical"""
     try:
@@ -451,7 +453,7 @@ async def update_bad_actors(vertical_type: str, bad_actors: Dict[str, Any]):
         logger.error(f"Error updating bad actors: {e}")
         raise HTTPException(500, f"Failed to update bad actors for {vertical_type}")
 
-@router.get("/vm-protection/status")
+@router.get("/vm-protection/status", dependencies=[Depends(PermissionChecker("view_system_resources"))])
 async def get_vm_protection_status():
     """Get VM protection monitoring status"""
     try:
@@ -465,7 +467,7 @@ async def get_vm_protection_status():
         logger.error(f"Error getting VM protection status: {e}")
         raise HTTPException(500, f"Failed to get VM protection status: {e}")
 
-@router.get("/{vertical_type}/terminal-status")
+@router.get("/{vertical_type}/terminal-status", dependencies=[Depends(PermissionChecker("view_vertical"))])
 async def get_terminal_status(vertical_type: str):
     """Get the current automation status for all terminals in a vertical"""
     try:
@@ -490,7 +492,7 @@ async def get_terminal_status(vertical_type: str):
         logger.error(f"Error getting terminal status: {e}")
         raise HTTPException(500, f"Failed to get terminal status for {vertical_type}")
 
-@router.post("/{vertical_type}/terminals/{terminal_id}/start-transactions")
+@router.post("/{vertical_type}/terminals/{terminal_id}/start-transactions", dependencies=[Depends(PermissionChecker("send_transaction"))])
 async def start_terminal_transactions(vertical_type: str, terminal_id: str):
     """Start transaction automation for a specific terminal"""
     try:
@@ -568,7 +570,7 @@ async def start_terminal_transactions(vertical_type: str, terminal_id: str):
         logger.error(f"Error starting terminal transactions: {e}")
         raise HTTPException(500, f"Failed to start transactions for terminal {terminal_id}")
 
-@router.post("/{vertical_type}/terminals/{terminal_id}/stop-transactions")
+@router.post("/{vertical_type}/terminals/{terminal_id}/stop-transactions", dependencies=[Depends(PermissionChecker("send_transaction"))])
 async def stop_terminal_transactions(vertical_type: str, terminal_id: str):
     """Stop transaction automation for a specific terminal"""
     try:
@@ -593,7 +595,7 @@ async def stop_terminal_transactions(vertical_type: str, terminal_id: str):
         logger.error(f"Error stopping terminal transactions: {e}")
         raise HTTPException(500, f"Failed to stop transactions for terminal {terminal_id}")
 
-@router.post("/{vertical_type}/terminals/{terminal_id}/update-frequency")
+@router.post("/{vertical_type}/terminals/{terminal_id}/update-frequency", dependencies=[Depends(PermissionChecker("edit_automation"))])
 async def update_terminal_frequency(vertical_type: str, terminal_id: str, request: Request):
     """Update the transaction frequency for a specific terminal"""
     try:

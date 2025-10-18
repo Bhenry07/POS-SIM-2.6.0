@@ -11,7 +11,7 @@
     <i class="bi bi-arrow-clockwise"></i>
     Refresh
   </button>
-  <button class="action-btn primary" onclick="showCreateVerticalModal()">
+  <button class="action-btn primary" onclick="showCreateVerticalModal()" data-permission="create_vertical">
     <i class="bi bi-plus-circle"></i>
     Create Vertical
   </button>
@@ -1646,6 +1646,7 @@
           type="button"
           class="btn btn-primary"
           onclick="createVertical()"
+          data-permission="create_vertical"
         >
           Create Vertical
         </button>

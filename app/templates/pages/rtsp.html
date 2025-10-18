@@ -4,10 +4,10 @@
 ></i
 >{% endblock %} {% block page_title %}RTSP Stream Manager{% endblock %} {% block
 top_actions %}
-<button class="action-btn" id="start-selected-streams">
+<button class="action-btn" id="start-selected-streams" data-permission="start_stop_streams">
   <i class="bi bi-play-fill"></i> Start Selected
 </button>
-<button class="action-btn btn-danger" id="stop-selected-streams">
+<button class="action-btn btn-danger" id="stop-selected-streams" data-permission="start_stop_streams">
   <i class="bi bi-stop-fill"></i> Stop Selected
 </button>
 {% endblock %} {% block content %}

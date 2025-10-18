@@ -15,7 +15,40 @@ from app.models.auth import Profile, Permission, ProfilePermission
 
 
 # Default profiles inspired by March Networks Command
+# Plus core access-level profiles
 DEFAULT_PROFILES = [
+    {
+        "name": "Administrator Profile",
+        "description": "Full system access - all features except dev mode",
+        "is_system": True,
+        "permissions": [
+            # Verticals
+            "view_vertical", "create_vertical", "edit_vertical", "delete_vertical",
+            # Transactions
+            "send_transaction", "view_transaction_history", "export_transactions",
+            "create_automation", "edit_automation", "delete_automation",
+            # RTSP
+            "view_streams", "start_stop_streams", "configure_streams", "record_streams",
+            # Catalog
+            "add_catalog_items", "edit_catalog_items", "delete_catalog_items", "import_export_catalog",
+            # Bad Actors
+            "create_bad_actor_scenarios", "execute_bad_actor_scenarios", "configure_risk_levels",
+            # System
+            "view_system_resources", "access_debug_features", "manage_users", "manage_permissions",
+            "modify_system_settings", "view_audit_logs", "backup_restore_data"
+        ]
+    },
+    {
+        "name": "Standard User Profile",
+        "description": "Read-only access - view verticals, streams, and transaction history",
+        "is_system": True,
+        "permissions": [
+            "view_vertical",
+            "view_streams",
+            "view_transaction_history",
+            "view_system_resources"
+        ]
+    },
     {
         "name": "Store Manager Profile",
         "description": "Full access to store operations - live monitoring, transaction review, catalog management",
