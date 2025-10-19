@@ -85,6 +85,13 @@ $venvInfo = Find-VirtualEnvironment
 if ($venvInfo) {
     Write-Host "       Found virtual environment: $($venvInfo.Name)" -ForegroundColor Gray
     
+    # Validate and escape the ActivateScript path
+    if (-not (Test-Path $venvInfo.ActivateScript)) {
+        Write-Host "ERROR: Activate script path is invalid or does not exist: $($venvInfo.ActivateScript)" -ForegroundColor Red
+        exit 1
+    }
+    $escapedActivateScript = '"' + $venvInfo.ActivateScript.Replace('"', '""') + '"'
+
     # Create a command that activates venv if needed and runs the app
     $startCommand = @"
 cd '$PSScriptRoot'
@@ -92,7 +99,7 @@ cd '$PSScriptRoot'
 # Check if venv is already active
 if (`$null -eq `$env:VIRTUAL_ENV) {
     Write-Host 'Activating virtual environment...' -ForegroundColor Yellow
-    & '$($venvInfo.ActivateScript)'
+    & $escapedActivateScript
     Write-Host 'Virtual environment activated' -ForegroundColor Green
 } else {
     Write-Host 'Virtual environment already active' -ForegroundColor Green

@@ -855,17 +855,13 @@
     color: var(--cello-navy);
   }
 
-  /* Split view container */
-  body:not(.dark-theme) .split-view-container {
-    background: white;
-    border: 1px solid rgba(0, 103, 171, 0.15);
-    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
-  }
-
-  /* Sidebar */
+  /* Sidebar - maintain glass-morphism look */
   body:not(.dark-theme) .verticals-sidebar {
-    background: #f8f9fa;
-    border-right: 1px solid rgba(0, 103, 171, 0.15);
+    background: rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(0, 103, 171, 0.15);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+    /* Same layout as dark mode, just lighter background */
   }
 
   body:not(.dark-theme) .verticals-sidebar h5 {
@@ -873,9 +869,10 @@
     border-bottom: 2px solid rgba(0, 174, 239, 0.3);
   }
 
-  /* Filter buttons */
+  /* Filter buttons - maintain glass-morphism style */
   body:not(.dark-theme) .btn-group {
-    background: white;
+    background: rgba(255, 255, 255, 0.6);
+    backdrop-filter: blur(10px);
     border: 1px solid rgba(0, 103, 171, 0.2);
     border-radius: 8px;
     padding: 0.25rem;
@@ -898,21 +895,26 @@
     border-color: var(--cyan);
   }
 
-  /* Vertical list items */
+  /* Vertical list items - maintain glass-morphism style */
   body:not(.dark-theme) .vertical-list-item {
-    background: white;
+    background: rgba(255, 255, 255, 0.6);
+    backdrop-filter: blur(10px);
     border: 1px solid rgba(0, 103, 171, 0.1);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
   }
 
   body:not(.dark-theme) .vertical-list-item:hover {
-    background: rgba(0, 174, 239, 0.05);
-    border-color: var(--cyan);
+    background: rgba(255, 255, 255, 0.8);
+    border-color: rgba(0, 174, 239, 0.3);
+    box-shadow: 0 4px 12px rgba(0, 174, 239, 0.1);
+    transform: translateX(4px);
   }
 
   body:not(.dark-theme) .vertical-list-item.active {
-    background: linear-gradient(135deg, rgba(0, 103, 171, 0.1), rgba(0, 174, 239, 0.1));
+    background: rgba(0, 103, 171, 0.1);
+    backdrop-filter: blur(10px);
     border-color: var(--cyan);
-    box-shadow: 0 2px 8px rgba(0, 174, 239, 0.2);
+    box-shadow: 0 4px 12px rgba(0, 174, 239, 0.2);
   }
 
   body:not(.dark-theme) .vertical-name {
@@ -928,9 +930,12 @@
     color: var(--cyan);
   }
 
-  /* Details panel */
+  /* Details panel - maintain glass-morphism style */
   body:not(.dark-theme) .vertical-details-panel {
-    background: white;
+    background: rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(0, 103, 171, 0.15);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
   }
 
   body:not(.dark-theme) .vertical-details-panel h3,
@@ -961,21 +966,25 @@
     color: rgba(40, 55, 98, 0.4);
   }
 
-  /* Status section */
+  /* Status section - maintain glass-morphism style */
   body:not(.dark-theme) .status-section {
-    background: transparent;
-    border: none;
+    background: rgba(255, 255, 255, 0.5);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(0, 103, 171, 0.1);
+    border-radius: 12px;
   }
 
   body:not(.dark-theme) .status-indicator {
-    background: #f8f9fa;
+    background: rgba(255, 255, 255, 0.6);
+    backdrop-filter: blur(10px);
     border: 1px solid rgba(0, 103, 171, 0.15);
     border-radius: 8px;
     padding: 0.75rem 1rem;
   }
 
   body:not(.dark-theme) .status-item {
-    background: #f8f9fa;
+    background: rgba(255, 255, 255, 0.6);
+    backdrop-filter: blur(10px);
     border: 1px solid rgba(0, 103, 171, 0.15);
   }
 
@@ -987,10 +996,12 @@
     color: var(--cello-navy) !important;
   }
 
-  /* Overview section */
+  /* Overview section - maintain glass-morphism style */
   body:not(.dark-theme) .overview-section {
-    background: #f8f9fa;
+    background: rgba(255, 255, 255, 0.5);
+    backdrop-filter: blur(10px);
     border: 1px solid rgba(0, 103, 171, 0.1);
+    border-radius: 12px;
   }
 
   body:not(.dark-theme) .info-grid {
@@ -999,9 +1010,10 @@
   }
 
   body:not(.dark-theme) .info-item {
-    background: #f8f9fa;
+    background: rgba(255, 255, 255, 0.6);
+    backdrop-filter: blur(10px);
     border: 1px solid rgba(0, 103, 171, 0.15);
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
   }
 
   body:not(.dark-theme) .info-label {
@@ -1013,10 +1025,12 @@
     color: var(--cello-navy);
   }
 
-  /* Quick actions */
+  /* Quick actions - maintain glass-morphism style */
   body:not(.dark-theme) .quick-actions-section {
-    background: #f8f9fa;
+    background: rgba(255, 255, 255, 0.5);
+    backdrop-filter: blur(10px);
     border: 1px solid rgba(0, 103, 171, 0.1);
+    border-radius: 12px;
   }
 
   /* Action buttons in light mode - fix text color */
