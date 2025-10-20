@@ -1,32 +1,32 @@
-fastapi==0.115.0
-uvicorn[standard]==0.30.6
-jinja2==3.1.4
-pydantic==2.9.2
-pydantic-settings==2.6.1
+fastapi==0.119.1
+uvicorn[standard]==0.38.0
+jinja2==3.1.6
+pydantic==2.12.3
+pydantic-settings==2.11.0
 orjson==3.10.7
 
 # Database
-sqlalchemy==2.0.35
-alembic==1.13.3
-aiosqlite==0.20.0  # Async SQLite driver
+sqlalchemy==2.0.44
+alembic==1.17.0
+aiosqlite==0.21.0  # Async SQLite driver
 asyncpg==0.29.0    # Async PostgreSQL driver (for future)
-greenlet==3.1.1    # Required for SQLAlchemy async
+greenlet==3.2.4    # Required for SQLAlchemy async
 
 # Security
 passlib[bcrypt]==1.7.4  # Password hashing
-bcrypt>=4.0.1,<5.0.0  # Compatible bcrypt version for passlib
+bcrypt>=5.0.0,<6.0.0  # Compatible bcrypt version for passlib
 python-jose[cryptography]==3.3.0  # JWT tokens
-python-multipart==0.0.12  # Form data parsing
+python-multipart==0.0.20  # Form data parsing
 
 # Validation
-email-validator==2.2.0  # Required for EmailStr in Pydantic
+email-validator==2.3.0  # Required for EmailStr in Pydantic
 
 # Automation
-apscheduler==3.10.4
+apscheduler==3.11.0
 
 # Network Tools
-aiohttp==3.10.5  # Async HTTP client for network tools
-psutil==5.9.8    # System monitoring (for future monitoring tab)
+aiohttp==3.13.1  # Async HTTP client for network tools
+psutil==7.1.1    # System monitoring (for future monitoring tab)
 
 # Packaging
 pyinstaller==6.1.0
