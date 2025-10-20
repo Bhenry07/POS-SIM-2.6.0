@@ -1,4 +1,4 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Query
 from typing import Dict, Any, Optional, List
 from ..utils.settings import settings
 from ..utils.logger import get_logger
@@ -6,7 +6,7 @@ import socket
 import time
 import asyncio
 import json
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 
 router = APIRouter(prefix="/api/debug", tags=["debug"])
@@ -160,6 +160,1131 @@ async def probe(payload: Dict[str, Any]) -> Dict[str, Any]:
     dur_ms = (time.monotonic_ns() - t0) / 1e6
     log.debug(f"probe {pr} {h}:{p} sent={sent} ok={ok} dur_ms={dur_ms:.2f} err={error}")
     return {"host": h, "port": p, "proto": pr, "ok": ok, "bytes": sent, "dur_ms": round(dur_ms, 2), "error": error}
+
+
+# Issue #32: Transaction Audit API Endpoints
+@router.get("/audit/transactions")
+async def get_transaction_audit_logs(
+    page: int = Query(1, ge=1),
+    page_size: int = Query(50, ge=1, le=500),
+    search: Optional[str] = None,
+    transaction_id: Optional[str] = None,
+    terminal: Optional[str] = None,
+    employee: Optional[str] = None,
+    status: Optional[str] = None,
+    start_date: Optional[str] = None,
+    end_date: Optional[str] = None,
+    sort_by: str = Query("timestamp", pattern="^(timestamp|transaction_id|terminal|employee|status|total)$"),
+    sort_order: str = Query("desc", pattern="^(asc|desc)$")
+) -> Dict[str, Any]:
+    """
+    Get paginated transaction audit logs with filtering and search.
+    """
+    try:
+        # Create audit directory if it doesn't exist
+        audit_dir = Path("data/audit")
+        audit_dir.mkdir(parents=True, exist_ok=True)
+        
+        # Mock transaction data for now - in production this would come from database
+        mock_transactions = []
+        
+        # Generate some sample transaction audit data
+        from datetime import datetime, timedelta
+        import random
+        
+        base_time = datetime.now()
+        transaction_statuses = ["completed", "voided", "refunded", "failed", "pending"]
+        terminals = ["T001", "T002", "T003", "T004", "T005"]
+        employees = ["John Doe", "Jane Smith", "Mike Johnson", "Sarah Wilson", "David Brown"]
+        
+        for i in range(200):  # Generate 200 sample transactions
+            timestamp = base_time - timedelta(hours=random.randint(1, 720))  # Last 30 days
+            txn_id = f"TXN-{timestamp.strftime('%Y%m%d')}-{i+1:06d}"
+            
+            mock_transactions.append({
+                "id": i + 1,
+                "transaction_id": txn_id,
+                "timestamp": timestamp.isoformat(),
+                "terminal": random.choice(terminals),
+                "employee": random.choice(employees),
+                "status": random.choice(transaction_statuses),
+                "total": round(random.uniform(5.0, 150.0), 2),
+                "payment_method": random.choice(["Cash", "Credit", "Debit", "Gift Card"]),
+                "items_count": random.randint(1, 10),
+                "details": {
+                    "subtotal": round(random.uniform(4.0, 135.0), 2),
+                    "tax": round(random.uniform(0.5, 15.0), 2),
+                    "discount": round(random.uniform(0.0, 20.0), 2) if random.random() > 0.7 else 0,
+                    "duration_seconds": random.randint(30, 300)
+                }
+            })
+        
+        # Apply filters
+        filtered_transactions = mock_transactions
+        
+        if search:
+            search_lower = search.lower()
+            filtered_transactions = [
+                t for t in filtered_transactions
+                if (search_lower in t["transaction_id"].lower() or
+                    search_lower in t["employee"].lower() or
+                    search_lower in t["terminal"].lower())
+            ]
+        
+        if transaction_id:
+            filtered_transactions = [t for t in filtered_transactions if transaction_id.lower() in t["transaction_id"].lower()]
+        
+        if terminal:
+            filtered_transactions = [t for t in filtered_transactions if t["terminal"] == terminal]
+        
+        if employee:
+            filtered_transactions = [t for t in filtered_transactions if employee.lower() in t["employee"].lower()]
+        
+        if status:
+            filtered_transactions = [t for t in filtered_transactions if t["status"] == status]
+        
+        if start_date:
+            try:
+                start_dt = datetime.fromisoformat(start_date.replace('Z', '+00:00'))
+                filtered_transactions = [t for t in filtered_transactions if datetime.fromisoformat(t["timestamp"]) >= start_dt]
+            except ValueError:
+                pass
+        
+        if end_date:
+            try:
+                end_dt = datetime.fromisoformat(end_date.replace('Z', '+00:00'))
+                filtered_transactions = [t for t in filtered_transactions if datetime.fromisoformat(t["timestamp"]) <= end_dt]
+            except ValueError:
+                pass
+        
+        # Apply sorting
+        reverse = sort_order == "desc"
+        if sort_by == "timestamp":
+            filtered_transactions.sort(key=lambda x: x["timestamp"], reverse=reverse)
+        elif sort_by == "transaction_id":
+            filtered_transactions.sort(key=lambda x: x["transaction_id"], reverse=reverse)
+        elif sort_by == "terminal":
+            filtered_transactions.sort(key=lambda x: x["terminal"], reverse=reverse)
+        elif sort_by == "employee":
+            filtered_transactions.sort(key=lambda x: x["employee"], reverse=reverse)
+        elif sort_by == "status":
+            filtered_transactions.sort(key=lambda x: x["status"], reverse=reverse)
+        elif sort_by == "total":
+            filtered_transactions.sort(key=lambda x: x["total"], reverse=reverse)
+        
+        # Apply pagination
+        total_count = len(filtered_transactions)
+        start_idx = (page - 1) * page_size
+        end_idx = start_idx + page_size
+        paginated_transactions = filtered_transactions[start_idx:end_idx]
+        
+        return {
+            "success": True,
+            "data": paginated_transactions,
+            "pagination": {
+                "page": page,
+                "page_size": page_size,
+                "total_count": total_count,
+                "total_pages": (total_count + page_size - 1) // page_size,
+                "has_next": end_idx < total_count,
+                "has_prev": page > 1
+            }
+        }
+        
+    except Exception as e:
+        log.error(f"Error fetching transaction audit logs: {e}")
+        raise HTTPException(500, f"Failed to fetch transaction audit logs: {e}")
+
+
+@router.get("/audit/transactions/{transaction_id}")
+async def get_transaction_details(transaction_id: str) -> Dict[str, Any]:
+    """
+    Get detailed information for a specific transaction.
+    """
+    try:
+        # In production, this would fetch from database
+        # For now, return mock detailed transaction data
+        mock_detail = {
+            "transaction_id": transaction_id,
+            "timestamp": "2025-10-20T14:30:45.123Z",
+            "terminal": "T001",
+            "employee": "John Doe",
+            "employee_id": "EMP001",
+            "status": "completed",
+            "payment_method": "Credit",
+            "subtotal": 45.67,
+            "tax": 5.94,
+            "discount": 5.00,
+            "total": 46.61,
+            "tender_amount": 50.00,
+            "change_amount": 3.39,
+            "duration_seconds": 120,
+            "items": [
+                {
+                    "sku": "ITEM001",
+                    "name": "Sample Product 1",
+                    "quantity": 2,
+                    "unit_price": 12.99,
+                    "total_price": 25.98,
+                    "voided": False
+                },
+                {
+                    "sku": "ITEM002", 
+                    "name": "Sample Product 2",
+                    "quantity": 1,
+                    "unit_price": 19.69,
+                    "total_price": 19.69,
+                    "voided": False
+                }
+            ],
+            "discounts": [
+                {
+                    "type": "amount",
+                    "description": "Customer Loyalty Discount",
+                    "amount": 5.00
+                }
+            ],
+            "audit_trail": [
+                {
+                    "timestamp": "2025-10-20T14:30:45.123Z",
+                    "action": "transaction_started",
+                    "user": "John Doe",
+                    "details": "Transaction initiated"
+                },
+                {
+                    "timestamp": "2025-10-20T14:31:15.456Z",
+                    "action": "items_added",
+                    "user": "John Doe", 
+                    "details": "Added 3 items to transaction"
+                },
+                {
+                    "timestamp": "2025-10-20T14:32:00.789Z",
+                    "action": "discount_applied",
+                    "user": "John Doe",
+                    "details": "Applied $5.00 loyalty discount"
+                },
+                {
+                    "timestamp": "2025-10-20T14:32:45.012Z",
+                    "action": "payment_processed",
+                    "user": "John Doe",
+                    "details": "Payment processed via Credit"
+                },
+                {
+                    "timestamp": "2025-10-20T14:32:45.123Z",
+                    "action": "transaction_completed",
+                    "user": "John Doe",
+                    "details": "Transaction completed successfully"
+                }
+            ]
+        }
+        
+        return {
+            "success": True,
+            "data": mock_detail
+        }
+        
+    except Exception as e:
+        log.error(f"Error fetching transaction details for {transaction_id}: {e}")
+        raise HTTPException(500, f"Failed to fetch transaction details: {e}")
+
+
+@router.get("/audit/statistics")
+async def get_transaction_statistics(
+    start_date: Optional[str] = None,
+    end_date: Optional[str] = None
+) -> Dict[str, Any]:
+    """
+    Get transaction statistics for the audit dashboard.
+    """
+    try:
+        # Mock statistics data
+        import random
+        
+        total_transactions = random.randint(500, 2000)
+        completed_transactions = int(total_transactions * 0.85)
+        failed_transactions = int(total_transactions * 0.08)
+        voided_transactions = int(total_transactions * 0.05)
+        refunded_transactions = total_transactions - completed_transactions - failed_transactions - voided_transactions
+        
+        stats = {
+            "total_transactions": total_transactions,
+            "success_rate": round((completed_transactions / total_transactions) * 100, 2),
+            "status_breakdown": {
+                "completed": completed_transactions,
+                "failed": failed_transactions,
+                "voided": voided_transactions,
+                "refunded": refunded_transactions
+            },
+            "total_revenue": round(random.uniform(15000, 85000), 2),
+            "average_transaction_value": round(random.uniform(25, 85), 2),
+            "transactions_per_hour": round(random.uniform(15, 45), 1),
+            "top_terminals": [
+                {"terminal": "T001", "count": random.randint(50, 200)},
+                {"terminal": "T002", "count": random.randint(45, 180)},
+                {"terminal": "T003", "count": random.randint(40, 170)},
+                {"terminal": "T004", "count": random.randint(35, 160)},
+                {"terminal": "T005", "count": random.randint(30, 150)}
+            ],
+            "top_employees": [
+                {"employee": "John Doe", "count": random.randint(40, 150)},
+                {"employee": "Jane Smith", "count": random.randint(35, 140)},
+                {"employee": "Mike Johnson", "count": random.randint(30, 130)},
+                {"employee": "Sarah Wilson", "count": random.randint(25, 120)},
+                {"employee": "David Brown", "count": random.randint(20, 110)}
+            ]
+        }
+        
+        return {
+            "success": True,
+            "data": stats
+        }
+        
+    except Exception as e:
+        log.error(f"Error fetching transaction statistics: {e}")
+        raise HTTPException(500, f"Failed to fetch transaction statistics: {e}")
+
+
+# Issue #33: System Logs API Endpoints
+@router.get("/logs/system")
+async def get_system_logs(
+    page: int = Query(1, ge=1),
+    page_size: int = Query(100, ge=1, le=1000),
+    level: Optional[str] = None,
+    source: Optional[str] = None,
+    search: Optional[str] = None,
+    start_date: Optional[str] = None,
+    end_date: Optional[str] = None
+) -> Dict[str, Any]:
+    """
+    Get paginated system logs with filtering.
+    """
+    try:
+        # Mock system logs data
+        import random
+        from datetime import datetime, timedelta
+        
+        log_levels = ["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"]
+        log_sources = ["app", "database", "rtsp", "authentication", "transactions", "automation"]
+        mock_messages = [
+            "Server started successfully",
+            "Database connection established",
+            "User authentication successful",
+            "Transaction processed successfully",
+            "RTSP stream connected",
+            "Configuration loaded",
+            "Health check passed",
+            "Cache cleared",
+            "Background task completed",
+            "API request processed",
+            "File uploaded successfully",
+            "Connection timeout detected",
+            "Invalid request format",
+            "Database query executed",
+            "Memory usage: 45%"
+        ]
+        
+        # Generate mock log entries
+        logs = []
+        base_time = datetime.now()
+        
+        for i in range(500):  # Generate 500 log entries
+            timestamp = base_time - timedelta(minutes=random.randint(1, 2880))  # Last 2 days
+            log_level = random.choice(log_levels)
+            log_source = random.choice(log_sources)
+            message = random.choice(mock_messages)
+            
+            # Adjust message based on log level
+            if log_level == "ERROR":
+                message = f"Error in {log_source}: {message.replace('successfully', 'failed')}"
+            elif log_level == "WARNING":
+                message = f"Warning in {log_source}: {message}"
+            elif log_level == "DEBUG":
+                message = f"Debug {log_source}: {message}"
+            
+            logs.append({
+                "id": i + 1,
+                "timestamp": timestamp.isoformat(),
+                "level": log_level,
+                "source": log_source,
+                "message": message,
+                "thread": f"Thread-{random.randint(1, 10)}",
+                "module": f"{log_source}.py",
+                "line_number": random.randint(10, 500)
+            })
+        
+        # Apply filters
+        filtered_logs = logs
+        
+        if level:
+            filtered_logs = [l for l in filtered_logs if l["level"] == level.upper()]
+        
+        if source:
+            filtered_logs = [l for l in filtered_logs if l["source"] == source]
+        
+        if search:
+            search_lower = search.lower()
+            filtered_logs = [
+                l for l in filtered_logs
+                if (search_lower in l["message"].lower() or
+                    search_lower in l["source"].lower() or
+                    search_lower in l["module"].lower())
+            ]
+        
+        if start_date:
+            try:
+                start_dt = datetime.fromisoformat(start_date.replace('Z', '+00:00'))
+                filtered_logs = [l for l in filtered_logs if datetime.fromisoformat(l["timestamp"]) >= start_dt]
+            except ValueError:
+                pass
+        
+        if end_date:
+            try:
+                end_dt = datetime.fromisoformat(end_date.replace('Z', '+00:00'))
+                filtered_logs = [l for l in filtered_logs if datetime.fromisoformat(l["timestamp"]) <= end_dt]
+            except ValueError:
+                pass
+        
+        # Sort by timestamp (newest first)
+        filtered_logs.sort(key=lambda x: x["timestamp"], reverse=True)
+        
+        # Apply pagination
+        total_count = len(filtered_logs)
+        start_idx = (page - 1) * page_size
+        end_idx = start_idx + page_size
+        paginated_logs = filtered_logs[start_idx:end_idx]
+        
+        return {
+            "success": True,
+            "data": paginated_logs,
+            "pagination": {
+                "page": page,
+                "page_size": page_size,
+                "total_count": total_count,
+                "total_pages": (total_count + page_size - 1) // page_size,
+                "has_next": end_idx < total_count,
+                "has_prev": page > 1
+            }
+        }
+        
+    except Exception as e:
+        log.error(f"Error fetching system logs: {e}")
+        raise HTTPException(500, f"Failed to fetch system logs: {e}")
+
+
+@router.get("/logs/files")
+async def get_log_files() -> Dict[str, Any]:
+    """
+    Get list of available log files.
+    """
+    try:
+        # Check common log directories
+        log_dirs = [
+            Path("logs"),
+            Path("data/logs"),
+            Path("app/logs"),
+            Path(".")  # Current directory for any .log files
+        ]
+        
+        log_files = []
+        
+        for log_dir in log_dirs:
+            if log_dir.exists() and log_dir.is_dir():
+                for log_file in log_dir.glob("*.log"):
+                    try:
+                        stat = log_file.stat()
+                        log_files.append({
+                            "name": log_file.name,
+                            "path": str(log_file),
+                            "size": stat.st_size,
+                            "modified": datetime.fromtimestamp(stat.st_mtime).isoformat(),
+                            "directory": str(log_dir)
+                        })
+                    except Exception:
+                        continue
+        
+        # Add some mock log files if none found
+        if not log_files:
+            mock_files = [
+                {
+                    "name": "app.log",
+                    "path": "logs/app.log",
+                    "size": 1024 * 50,  # 50KB
+                    "modified": datetime.now().isoformat(),
+                    "directory": "logs"
+                },
+                {
+                    "name": "error.log",
+                    "path": "logs/error.log", 
+                    "size": 1024 * 25,  # 25KB
+                    "modified": (datetime.now() - timedelta(hours=2)).isoformat(),
+                    "directory": "logs"
+                },
+                {
+                    "name": "access.log",
+                    "path": "logs/access.log",
+                    "size": 1024 * 100,  # 100KB
+                    "modified": (datetime.now() - timedelta(hours=1)).isoformat(),
+                    "directory": "logs"
+                }
+            ]
+            log_files = mock_files
+        
+        # Sort by modification time (newest first)
+        log_files.sort(key=lambda x: x["modified"], reverse=True)
+        
+        return {
+            "success": True,
+            "data": log_files
+        }
+        
+    except Exception as e:
+        log.error(f"Error fetching log files: {e}")
+        raise HTTPException(500, f"Failed to fetch log files: {e}")
+
+
+@router.get("/logs/files/{file_name}")
+async def get_log_file_content(
+    file_name: str,
+    tail: int = Query(100, ge=1, le=10000),
+    search: Optional[str] = None
+) -> Dict[str, Any]:
+    """
+    Get content of a specific log file.
+    """
+    try:
+        # In production, this would read the actual file
+        # For now, return mock log content
+        import random
+        
+        log_levels = ["DEBUG", "INFO", "WARNING", "ERROR"]
+        log_sources = ["app", "database", "rtsp", "auth"]
+        
+        lines = []
+        base_time = datetime.now()
+        
+        for i in range(tail):
+            timestamp = base_time - timedelta(minutes=random.randint(1, 60))
+            level = random.choice(log_levels)
+            source = random.choice(log_sources)
+            message = f"Sample log message {i+1} from {source}"
+            
+            line = f"{timestamp.strftime('%Y-%m-%d %H:%M:%S')} [{level}] {source}: {message}"
+            
+            if search:
+                if search.lower() in line.lower():
+                    lines.append(line)
+            else:
+                lines.append(line)
+        
+        # Reverse to show newest first
+        lines.reverse()
+        
+        return {
+            "success": True,
+            "data": {
+                "filename": file_name,
+                "lines": lines,
+                "total_lines": len(lines),
+                "file_size": sum(len(line) for line in lines)
+            }
+        }
+        
+    except Exception as e:
+        log.error(f"Error reading log file {file_name}: {e}")
+        raise HTTPException(500, f"Failed to read log file: {e}")
+
+
+# Issue #35: Session/Terminal/RTSP Metrics API Endpoints
+@router.get("/monitoring/session-metrics")
+async def get_session_metrics() -> Dict[str, Any]:
+    """
+    Get current session metrics and statistics.
+    """
+    try:
+        import random
+        from datetime import datetime, timedelta
+        
+        # Mock session data
+        session_start = datetime.now() - timedelta(hours=random.randint(1, 8))
+        session_duration = datetime.now() - session_start
+        last_activity = datetime.now() - timedelta(minutes=random.randint(1, 30))
+        idle_time = datetime.now() - last_activity
+        
+        session_metrics = {
+            "current_session": {
+                "start_time": session_start.isoformat(),
+                "duration_seconds": int(session_duration.total_seconds()),
+                "duration_formatted": str(session_duration).split('.')[0],  # Remove microseconds
+                "last_activity": last_activity.isoformat(),
+                "idle_time_seconds": int(idle_time.total_seconds()),
+                "idle_time_formatted": str(idle_time).split('.')[0],
+                "user": "admin",
+                "ip_address": "192.168.1.100",
+                "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"
+            },
+            "session_history": [
+                {
+                    "date": (datetime.now() - timedelta(days=i)).strftime("%Y-%m-%d"),
+                    "duration_hours": random.uniform(2, 8),
+                    "actions": random.randint(50, 300),
+                    "status": "completed"
+                } for i in range(1, 8)  # Last 7 days
+            ],
+            "activity_stats": {
+                "total_actions": random.randint(150, 500),
+                "page_views": random.randint(200, 800),
+                "transactions_processed": random.randint(50, 200),
+                "configurations_changed": random.randint(5, 25)
+            }
+        }
+        
+        return {
+            "success": True,
+            "data": session_metrics
+        }
+        
+    except Exception as e:
+        log.error(f"Error fetching session metrics: {e}")
+        raise HTTPException(500, f"Failed to fetch session metrics: {e}")
+
+
+@router.get("/monitoring/terminal-metrics")
+async def get_terminal_metrics() -> Dict[str, Any]:
+    """
+    Get terminal status and metrics.
+    """
+    try:
+        import random
+        from datetime import datetime, timedelta
+        
+        # Mock terminal data
+        terminals = []
+        terminal_statuses = ["active", "idle", "offline", "error"]
+        
+        for i in range(1, 6):  # 5 terminals
+            terminal_id = f"T{i:03d}"
+            status = random.choice(terminal_statuses)
+            uptime_hours = random.uniform(1, 168)  # Up to 1 week
+            
+            last_transaction = datetime.now() - timedelta(minutes=random.randint(1, 120))
+            transactions_today = random.randint(10, 150)
+            
+            terminals.append({
+                "terminal_id": terminal_id,
+                "status": status,
+                "uptime_hours": round(uptime_hours, 1),
+                "uptime_formatted": f"{int(uptime_hours // 24)}d {int(uptime_hours % 24)}h",
+                "last_transaction": last_transaction.isoformat(),
+                "transactions_today": transactions_today,
+                "revenue_today": round(random.uniform(500, 5000), 2),
+                "avg_transaction_time": round(random.uniform(1.5, 4.5), 1),
+                "error_count": random.randint(0, 10) if status == "error" else random.randint(0, 3),
+                "health_score": random.randint(70, 100) if status != "offline" else 0,
+                "location": f"Floor {random.randint(1, 3)}, Section {chr(65 + i)}",
+                "vertical": random.choice(["Retail", "QSR", "Hospitality"])
+            })
+        
+        # Calculate summary statistics
+        active_terminals = len([t for t in terminals if t["status"] == "active"])
+        total_transactions = sum(t["transactions_today"] for t in terminals)
+        total_revenue = sum(t["revenue_today"] for t in terminals)
+        avg_health_score = sum(t["health_score"] for t in terminals) / len(terminals)
+        
+        terminal_metrics = {
+            "summary": {
+                "total_terminals": len(terminals),
+                "active_terminals": active_terminals,
+                "idle_terminals": len([t for t in terminals if t["status"] == "idle"]),
+                "offline_terminals": len([t for t in terminals if t["status"] == "offline"]),
+                "error_terminals": len([t for t in terminals if t["status"] == "error"]),
+                "total_transactions_today": total_transactions,
+                "total_revenue_today": round(total_revenue, 2),
+                "avg_health_score": round(avg_health_score, 1)
+            },
+            "terminals": terminals,
+            "verticals": {
+                "Retail": len([t for t in terminals if t["vertical"] == "Retail"]),
+                "QSR": len([t for t in terminals if t["vertical"] == "QSR"]), 
+                "Hospitality": len([t for t in terminals if t["vertical"] == "Hospitality"])
+            }
+        }
+        
+        return {
+            "success": True,
+            "data": terminal_metrics
+        }
+        
+    except Exception as e:
+        log.error(f"Error fetching terminal metrics: {e}")
+        raise HTTPException(500, f"Failed to fetch terminal metrics: {e}")
+
+
+@router.get("/monitoring/rtsp-metrics")
+async def get_rtsp_metrics() -> Dict[str, Any]:
+    """
+    Get RTSP stream metrics and status.
+    """
+    try:
+        import random
+        from datetime import datetime, timedelta
+        
+        # Mock RTSP stream data
+        streams = []
+        stream_statuses = ["connected", "connecting", "disconnected", "error"]
+        
+        for i in range(1, 4):  # 3 streams
+            stream_id = f"stream_{i}"
+            status = random.choice(stream_statuses)
+            
+            if status == "connected":
+                uptime = random.uniform(1, 168)  # Hours
+                bitrate = random.uniform(500, 2500)  # Kbps
+                fps = random.uniform(15, 30)
+                resolution = random.choice(["1920x1080", "1280x720", "640x480"])
+                viewers = random.randint(0, 10)
+            else:
+                uptime = 0
+                bitrate = 0
+                fps = 0
+                resolution = "N/A"
+                viewers = 0
+            
+            last_connected = datetime.now() - timedelta(hours=random.uniform(0, 24))
+            
+            streams.append({
+                "stream_id": stream_id,
+                "name": f"Camera {i}",
+                "status": status,
+                "url": f"rtsp://192.168.1.{100 + i}:554/stream",
+                "uptime_hours": round(uptime, 1),
+                "uptime_formatted": f"{int(uptime // 24)}d {int(uptime % 24)}h",
+                "bitrate_kbps": round(bitrate, 0),
+                "fps": round(fps, 1),
+                "resolution": resolution,
+                "viewers": viewers,
+                "last_connected": last_connected.isoformat(),
+                "bytes_received": random.randint(1000000, 50000000),  # Bytes
+                "packets_lost": random.randint(0, 100),
+                "location": f"Location {i}",
+                "health_score": random.randint(80, 100) if status == "connected" else random.randint(0, 60)
+            })
+        
+        # Calculate summary statistics
+        connected_streams = len([s for s in streams if s["status"] == "connected"])
+        total_bitrate = sum(s["bitrate_kbps"] for s in streams if s["status"] == "connected")
+        total_viewers = sum(s["viewers"] for s in streams)
+        avg_health_score = sum(s["health_score"] for s in streams) / len(streams)
+        
+        rtsp_metrics = {
+            "summary": {
+                "total_streams": len(streams),
+                "connected_streams": connected_streams,
+                "disconnected_streams": len([s for s in streams if s["status"] == "disconnected"]),
+                "error_streams": len([s for s in streams if s["status"] == "error"]),
+                "total_bitrate_kbps": round(total_bitrate, 0),
+                "total_viewers": total_viewers,
+                "avg_health_score": round(avg_health_score, 1)
+            },
+            "streams": streams,
+            "bandwidth_usage": {
+                "current_mbps": round(total_bitrate / 1000, 2),
+                "peak_mbps": round(random.uniform(5, 15), 2),
+                "avg_mbps": round(random.uniform(2, 8), 2)
+            }
+        }
+        
+        return {
+            "success": True,
+            "data": rtsp_metrics
+        }
+        
+    except Exception as e:
+        log.error(f"Error fetching RTSP metrics: {e}")
+        raise HTTPException(500, f"Failed to fetch RTSP metrics: {e}")
+
+
+# Issue #34: Transaction Metrics API Endpoints
+@router.get("/metrics/realtime")
+async def get_realtime_transaction_metrics() -> Dict[str, Any]:
+    """
+    Get real-time transaction metrics and statistics.
+    """
+    try:
+        import random
+        from datetime import datetime, timedelta
+        
+        # Mock real-time transaction metrics
+        today_transactions = random.randint(150, 500)
+        today_revenue = random.uniform(3500, 15000)
+        success_rate = random.uniform(85, 99)
+        avg_transaction = today_revenue / today_transactions if today_transactions > 0 else 0
+        transactions_per_hour = random.uniform(15, 45)
+        
+        # Performance metrics
+        avg_processing_time = random.uniform(0.8, 3.2)
+        fastest_transaction = random.uniform(0.3, 1.0)
+        slowest_transaction = random.uniform(5.0, 15.0)
+        failed_transactions = random.randint(2, 20)
+        
+        # Peak hour (mock data)
+        peak_hour = random.randint(10, 16)  # 10 AM to 4 PM
+        peak_hour_count = random.randint(25, 75)
+        
+        # Hourly data for last 24 hours (mock)
+        hourly_data = []
+        base_time = datetime.now().replace(minute=0, second=0, microsecond=0)
+        for i in range(24):
+            hour_time = base_time - timedelta(hours=i)
+            hourly_data.append({
+                "hour": hour_time.strftime("%H:00"),
+                "timestamp": hour_time.isoformat(),
+                "transactions": random.randint(5, 50),
+                "revenue": random.uniform(200, 2000),
+                "avg_processing_time": random.uniform(0.5, 4.0)
+            })
+        
+        # Top performers (mock data)
+        top_employees = [
+            {"name": "John Doe", "transactions": random.randint(30, 80), "revenue": random.uniform(1200, 3500)},
+            {"name": "Jane Smith", "transactions": random.randint(25, 75), "revenue": random.uniform(1000, 3200)},
+            {"name": "Mike Johnson", "transactions": random.randint(20, 70), "revenue": random.uniform(800, 3000)},
+            {"name": "Sarah Wilson", "transactions": random.randint(15, 65), "revenue": random.uniform(600, 2800)},
+            {"name": "David Brown", "transactions": random.randint(10, 60), "revenue": random.uniform(400, 2500)}
+        ]
+        
+        top_terminals = [
+            {"terminal": "T001", "transactions": random.randint(40, 100), "uptime": random.uniform(95, 100)},
+            {"terminal": "T002", "transactions": random.randint(35, 95), "uptime": random.uniform(90, 100)},
+            {"terminal": "T003", "transactions": random.randint(30, 90), "uptime": random.uniform(85, 100)},
+            {"terminal": "T004", "transactions": random.randint(25, 85), "uptime": random.uniform(80, 100)},
+            {"terminal": "T005", "transactions": random.randint(20, 80), "uptime": random.uniform(75, 100)}
+        ]
+        
+        top_products = [
+            {"name": "Coffee", "quantity": random.randint(50, 150), "revenue": random.uniform(150, 450)},
+            {"name": "Sandwich", "quantity": random.randint(30, 100), "revenue": random.uniform(300, 800)},
+            {"name": "Soda", "quantity": random.randint(40, 120), "revenue": random.uniform(60, 180)},
+            {"name": "Pastry", "quantity": random.randint(20, 80), "revenue": random.uniform(100, 320)},
+            {"name": "Snack", "quantity": random.randint(25, 90), "revenue": random.uniform(75, 270)}
+        ]
+        
+        metrics = {
+            "summary": {
+                "today_transactions": today_transactions,
+                "today_revenue": round(today_revenue, 2),
+                "success_rate": round(success_rate, 1),
+                "avg_transaction": round(avg_transaction, 2),
+                "transactions_per_hour": round(transactions_per_hour, 1),
+                "peak_hour": f"{peak_hour:02d}:00",
+                "peak_hour_count": peak_hour_count,
+                "changes": {
+                    "transactions_change": random.uniform(-10, 25),
+                    "revenue_change": random.uniform(-5, 30),
+                    "success_rate_change": random.uniform(-2, 5),
+                    "avg_transaction_change": random.uniform(-8, 15)
+                }
+            },
+            "performance": {
+                "avg_processing_time": round(avg_processing_time, 1),
+                "fastest_transaction": round(fastest_transaction, 1),
+                "slowest_transaction": round(slowest_transaction, 1),
+                "failed_transactions": failed_transactions,
+                "processing_time_trend": random.uniform(-15, 10)
+            },
+            "hourly_data": hourly_data,
+            "top_performers": {
+                "employees": top_employees,
+                "terminals": top_terminals,
+                "products": top_products
+            }
+        }
+        
+        return {
+            "success": True,
+            "data": metrics
+        }
+        
+    except Exception as e:
+        log.error(f"Error fetching realtime transaction metrics: {e}")
+        raise HTTPException(500, f"Failed to fetch realtime metrics: {e}")
+
+
+@router.get("/metrics/historical")
+async def get_historical_transaction_metrics(
+    start_date: Optional[str] = None,
+    end_date: Optional[str] = None,
+    period: Optional[str] = Query("day", pattern="^(hour|day|week|month)$")
+) -> Dict[str, Any]:
+    """
+    Get historical transaction metrics for a specific date range.
+    """
+    try:
+        import random
+        from datetime import datetime, timedelta
+        
+        # Parse dates or use defaults
+        if start_date:
+            start_dt = datetime.fromisoformat(start_date.replace('Z', '+00:00'))
+        else:
+            start_dt = datetime.now() - timedelta(days=30)
+            
+        if end_date:
+            end_dt = datetime.fromisoformat(end_date.replace('Z', '+00:00'))
+        else:
+            end_dt = datetime.now()
+        
+        # Generate historical data points based on period
+        if period == "hour":
+            delta = timedelta(hours=1)
+        elif period == "day":
+            delta = timedelta(days=1)
+        elif period == "week":
+            delta = timedelta(weeks=1)
+        else:  # month
+            delta = timedelta(days=30)
+        
+        historical_data = []
+        current_dt = start_dt
+        
+        while current_dt <= end_dt:
+            transactions = random.randint(50, 300)
+            revenue = random.uniform(1500, 8000)
+            success_rate = random.uniform(85, 99)
+            
+            historical_data.append({
+                "timestamp": current_dt.isoformat(),
+                "date": current_dt.strftime("%Y-%m-%d"),
+                "period": current_dt.strftime("%Y-%m-%d %H:00" if period == "hour" else "%Y-%m-%d"),
+                "transactions": transactions,
+                "revenue": round(revenue, 2),
+                "success_rate": round(success_rate, 1),
+                "avg_transaction": round(revenue / transactions if transactions > 0 else 0, 2),
+                "failed_transactions": random.randint(1, 15)
+            })
+            
+            current_dt += delta
+        
+        # Calculate summary statistics
+        total_transactions = sum(d["transactions"] for d in historical_data)
+        total_revenue = sum(d["revenue"] for d in historical_data)
+        avg_success_rate = sum(d["success_rate"] for d in historical_data) / len(historical_data) if historical_data else 0
+        avg_transaction_value = total_revenue / total_transactions if total_transactions > 0 else 0
+        
+        summary = {
+            "period": f"{start_dt.strftime('%Y-%m-%d')} to {end_dt.strftime('%Y-%m-%d')}",
+            "total_transactions": total_transactions,
+            "total_revenue": round(total_revenue, 2),
+            "avg_success_rate": round(avg_success_rate, 1),
+            "avg_transaction_value": round(avg_transaction_value, 2),
+            "data_points": len(historical_data)
+        }
+        
+        return {
+            "success": True,
+            "data": {
+                "summary": summary,
+                "historical_data": historical_data
+            }
+        }
+        
+    except Exception as e:
+        log.error(f"Error fetching historical transaction metrics: {e}")
+        raise HTTPException(500, f"Failed to fetch historical metrics: {e}")
+
+
+@router.get("/metrics/chart-data")
+async def get_chart_data(
+    chart_type: str = Query(..., pattern="^(volume|revenue|success_rate|performance)$"),
+    period: str = Query("24h", pattern="^(24h|7d|30d)$")
+) -> Dict[str, Any]:
+    """
+    Get chart data for transaction metrics visualization.
+    """
+    try:
+        import random
+        from datetime import datetime, timedelta
+        
+        # Determine time range based on period
+        if period == "24h":
+            start_time = datetime.now() - timedelta(hours=24)
+            data_points = 24
+            time_delta = timedelta(hours=1)
+            format_str = "%H:00"
+        elif period == "7d":
+            start_time = datetime.now() - timedelta(days=7)
+            data_points = 7
+            time_delta = timedelta(days=1)
+            format_str = "%m/%d"
+        else:  # 30d
+            start_time = datetime.now() - timedelta(days=30)
+            data_points = 30
+            time_delta = timedelta(days=1)
+            format_str = "%m/%d"
+        
+        chart_data = []
+        current_time = start_time
+        
+        for i in range(data_points):
+            if chart_type == "volume":
+                value = random.randint(10, 50) if period == "24h" else random.randint(100, 400)
+                secondary_value = None
+            elif chart_type == "revenue":
+                value = random.uniform(300, 2000) if period == "24h" else random.uniform(2000, 15000)
+                secondary_value = None
+            elif chart_type == "success_rate":
+                value = random.uniform(85, 99)
+                secondary_value = random.randint(1, 10)  # Failed transactions
+            else:  # performance
+                value = random.uniform(0.5, 4.0)  # Processing time
+                secondary_value = random.uniform(85, 99)  # Success rate
+            
+            chart_data.append({
+                "timestamp": current_time.isoformat(),
+                "label": current_time.strftime(format_str),
+                "value": round(value, 2),
+                "secondary_value": round(secondary_value, 2) if secondary_value else None
+            })
+            
+            current_time += time_delta
+        
+        return {
+            "success": True,
+            "data": {
+                "chart_type": chart_type,
+                "period": period,
+                "data_points": chart_data
+            }
+        }
+        
+    except Exception as e:
+        log.error(f"Error fetching chart data: {e}")
+        raise HTTPException(500, f"Failed to fetch chart data: {e}")
+
+
+@router.post("/logs/export")
+async def export_logs(payload: Dict[str, Any]) -> Dict[str, Any]:
+    """
+    Export system logs to file.
+    """
+    try:
+        export_format = payload.get("format", "txt").lower()
+        filters = payload.get("filters", {})
+        
+        if export_format not in ["txt", "json", "csv"]:
+            raise HTTPException(400, "Export format must be 'txt', 'json', or 'csv'")
+        
+        # Create exports directory
+        export_dir = Path("data/exports")
+        export_dir.mkdir(parents=True, exist_ok=True)
+        
+        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        filename = f"system_logs_{timestamp}.{export_format}"
+        file_path = export_dir / filename
+        
+        # Mock export content
+        if export_format == "txt":
+            content = """2025-10-20 14:30:45 [INFO] app: Server started successfully
+2025-10-20 14:31:12 [DEBUG] database: Connection established
+2025-10-20 14:31:15 [WARNING] auth: Failed login attempt
+2025-10-20 14:32:01 [ERROR] rtsp: Stream connection failed"""
+            file_path.write_text(content, encoding="utf-8")
+        elif export_format == "json":
+            content = {
+                "export_info": {
+                    "timestamp": datetime.now().isoformat(),
+                    "filters": filters,
+                    "total_records": 4
+                },
+                "logs": [
+                    {
+                        "timestamp": "2025-10-20T14:30:45",
+                        "level": "INFO",
+                        "source": "app",
+                        "message": "Server started successfully"
+                    }
+                ]
+            }
+            file_path.write_text(json.dumps(content, indent=2), encoding="utf-8")
+        else:  # csv
+            content = """timestamp,level,source,message
+2025-10-20T14:30:45,INFO,app,Server started successfully
+2025-10-20T14:31:12,DEBUG,database,Connection established
+2025-10-20T14:31:15,WARNING,auth,Failed login attempt
+2025-10-20T14:32:01,ERROR,rtsp,Stream connection failed"""
+            file_path.write_text(content, encoding="utf-8")
+        
+        return {
+            "success": True,
+            "file_path": str(file_path),
+            "filename": filename,
+            "download_url": f"/api/debug/logs/download/{filename}"
+        }
+        
+    except Exception as e:
+        log.error(f"Error exporting logs: {e}")
+        raise HTTPException(500, f"Failed to export logs: {e}")
+
+
+@router.post("/audit/export")
+async def export_transaction_data(payload: Dict[str, Any]) -> Dict[str, Any]:
+    """
+    Export transaction audit data to CSV or JSON format.
+    """
+    try:
+        export_format = payload.get("format", "csv").lower()
+        filters = payload.get("filters", {})
+        
+        if export_format not in ["csv", "json"]:
+            raise HTTPException(400, "Export format must be 'csv' or 'json'")
+        
+        # Get filtered transaction data (reuse the logic from get_transaction_audit_logs)
+        # For now, return a mock export file path
+        export_dir = Path("data/exports")
+        export_dir.mkdir(parents=True, exist_ok=True)
+        
+        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        filename = f"transaction_audit_{timestamp}.{export_format}"
+        file_path = export_dir / filename
+        
+        if export_format == "csv":
+            # Mock CSV content
+            csv_content = """transaction_id,timestamp,terminal,employee,status,total,payment_method
+TXN-20251020-000001,2025-10-20T14:30:45.123Z,T001,John Doe,completed,46.61,Credit
+TXN-20251020-000002,2025-10-20T13:45:12.456Z,T002,Jane Smith,completed,23.45,Cash
+TXN-20251020-000003,2025-10-20T12:15:30.789Z,T001,John Doe,voided,0.00,Credit"""
+            file_path.write_text(csv_content, encoding="utf-8")
+        else:
+            # Mock JSON content
+            json_content = {
+                "export_info": {
+                    "timestamp": datetime.now().isoformat(),
+                    "filters": filters,
+                    "total_records": 3
+                },
+                "transactions": [
+                    {
+                        "transaction_id": "TXN-20251020-000001",
+                        "timestamp": "2025-10-20T14:30:45.123Z",
+                        "terminal": "T001",
+                        "employee": "John Doe",
+                        "status": "completed",
+                        "total": 46.61,
+                        "payment_method": "Credit"
+                    }
+                ]
+            }
+            file_path.write_text(json.dumps(json_content, indent=2), encoding="utf-8")
+        
+        return {
+            "success": True,
+            "file_path": str(file_path),
+            "filename": filename,
+            "download_url": f"/api/debug/audit/download/{filename}"
+        }
+        
+    except Exception as e:
+        log.error(f"Error exporting transaction data: {e}")
+        raise HTTPException(500, f"Failed to export transaction data: {e}")
 
 
 @router.post("/logs")
@@ -997,3 +2122,80 @@ async def get_health_checks() -> Dict[str, Any]:
     except Exception as e:
         log.error(f"Health checks error: {e}")
         return {"error": str(e)}
+
+
+# =====================================================
+# Debug Statistics Endpoints
+# =====================================================
+
+@router.get("/stats")
+async def get_debug_stats() -> Dict[str, Any]:
+    """
+    Get debug console statistics for the stats cards.
+    
+    Returns:
+        {
+            "uptime": {
+                "value": "24h",
+                "seconds": 86400,
+                "label": "Stable",
+                "since": "2025-10-19 08:00:00"
+            },
+            "requests": {
+                "value": 1247,
+                "label": "+12% from yesterday",
+                "total": 15000,
+                "avg_per_hour": 52.0
+            },
+            "warnings": {
+                "value": 3,
+                "label": "Minor issues",
+                "total": 45
+            },
+            "errors": {
+                "value": 0,
+                "label": "All clear",
+                "total": 12
+            },
+            "system": {
+                "last_updated": "2025-10-19T10:30:00",
+                "memory_usage_mb": 156.4
+            }
+        }
+    """
+    try:
+        from app.services.debug.stats_collector import get_stats_collector
+        collector = get_stats_collector()
+        return collector.get_stats()
+    except Exception as e:
+        log.error(f"Debug stats error: {e}")
+        return {
+            "error": str(e),
+            "uptime": {"value": "—", "seconds": 0, "label": "Error"},
+            "requests": {"value": 0, "label": "Error"},
+            "warnings": {"value": 0, "label": "Error"},
+            "errors": {"value": 0, "label": "Error"}
+        }
+
+
+@router.post("/test-increment")
+async def test_increment_transaction() -> Dict[str, Any]:
+    """
+    Test endpoint to manually increment transaction counter.
+    Used for testing the stats collector functionality.
+    """
+    try:
+        from app.services.debug.stats_collector import get_stats_collector
+        collector = get_stats_collector()
+        collector.increment_transaction()
+        return {
+            "status": "success",
+            "message": "Transaction counter incremented",
+            "current_stats": collector.get_stats()
+        }
+    except Exception as e:
+        log.error(f"Test increment error: {e}")
+        return {
+            "status": "error", 
+            "message": str(e)
+        }

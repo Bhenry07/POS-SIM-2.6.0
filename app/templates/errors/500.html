@@ -108,7 +108,7 @@
             align-items: center;
             justify-content: center;
             min-height: 100vh;
-            padding: 2rem;
+            padding: 1rem;
             position: relative;
             z-index: 1;
         }
@@ -124,10 +124,12 @@
             transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
             position: relative;
             overflow: hidden;
-            padding: 3rem;
-            max-width: 800px;
+            padding: 2rem;
+            max-width: 600px;
             width: 100%;
             text-align: center;
+            max-height: 90vh;
+            overflow-y: auto;
         }
 
         .error-card::before {
@@ -362,25 +364,106 @@
         }
 
         @media (max-width: 768px) {
-            .error-code {
-                font-size: 6rem;
-            }
-
-            .error-title {
-                font-size: 1.5rem;
-            }
-
-            .action-buttons {
-                flex-direction: column;
+            .error-container {
+                padding: 0.3rem;
+                min-height: 100vh;
                 align-items: center;
             }
 
             .error-card {
-                padding: 2rem;
+                padding: 0.8rem;
+                margin: 0 auto;
+            }
+
+            .error-code {
+                font-size: 2.2rem;
+                margin-bottom: 0.2rem;
+            }
+
+            .error-title {
+                font-size: 0.9rem;
+                margin: 0.2rem 0;
+            }
+
+            .error-description {
+                font-size: 0.75rem;
+                margin-bottom: 0.5rem;
+                line-height: 1.2;
+            }
+
+            .incident-info {
+                padding: 0.6rem;
+                margin: 0.5rem 0;
+            }
+
+            .incident-title {
+                font-size: 0.8rem;
+                margin-bottom: 0.3rem;
+            }
+
+            .incident-id {
+                font-size: 0.7rem;
+                padding: 0.3rem 0.6rem;
+                margin: 0.3rem 0;
             }
 
             .status-info {
                 grid-template-columns: 1fr;
+                gap: 0.3rem;
+                margin: 0.5rem 0;
+            }
+
+            .status-card {
+                padding: 0.6rem;
+            }
+
+            .status-icon {
+                font-size: 1.2rem;
+                margin-bottom: 0.3rem;
+            }
+
+            .status-title {
+                font-size: 0.8rem;
+                margin-bottom: 0.2rem;
+            }
+
+            .status-text {
+                font-size: 0.7rem;
+            }
+
+            .action-buttons {
+                flex-direction: row;
+                flex-wrap: wrap;
+                align-items: center;
+                gap: 0.25rem;
+                margin: 0.5rem 0;
+            }
+
+            .btn {
+                padding: 0.35rem 0.7rem;
+                font-size: 0.7rem;
+                flex: 1;
+                min-width: 110px;
+            }
+
+            .help-section {
+                padding: 0.6rem;
+                margin-top: 0.5rem;
+            }
+
+            .help-title {
+                font-size: 0.8rem;
+                margin-bottom: 0.25rem;
+            }
+
+            .help-list li {
+                padding: 0.1rem 0;
+                font-size: 0.7rem;
+            }
+
+            .emoji {
+                font-size: 1rem;
+                margin-bottom: 0.15rem;
             }
         }
     </style>

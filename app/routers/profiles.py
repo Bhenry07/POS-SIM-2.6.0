@@ -198,6 +198,7 @@ async def create_profile(
         name=new_profile.name,
         description=new_profile.description,
         is_system=new_profile.is_system,
+        is_admin=new_profile.is_admin,
         permission_count=len(profile_data.permission_ids),
         user_count=0
     )

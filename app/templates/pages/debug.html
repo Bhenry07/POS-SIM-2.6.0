@@ -53,6 +53,13 @@ top_actions %}
     >
       <i class="bi bi-file-text-fill"></i> System Logs
     </button>
+    <button
+      class="debug-tab"
+      data-section="metrics"
+      onclick="switchDebugSection('metrics')"
+    >
+      <i class="bi bi-graph-up"></i> Transaction Metrics
+    </button>
   </div>
 </div>
 
@@ -71,14 +78,14 @@ top_actions %}
 
   <div class="stat-card">
     <div class="stat-header">
-      <span class="stat-title">Requests Today</span>
+      <span class="stat-title">Transactions Today</span>
       <div class="stat-icon icon-green">
-        <i class="bi bi-check-circle"></i>
+        <i class="bi bi-credit-card"></i>
       </div>
     </div>
-    <div class="stat-value" id="statRequests">1,247</div>
+    <div class="stat-value" id="statRequests">0</div>
     <div class="stat-label">
-      <i class="bi bi-arrow-up"></i> +12% from yesterday
+      <i class="bi bi-arrow-up"></i> POS transactions sent
     </div>
   </div>
 
@@ -111,7 +118,7 @@ top_actions %}
     <h3 class="card-title">
       <i class="bi bi-sliders"></i> Debug Configuration
     </h3>
-    <button class="action-btn" onclick="resetDebugConfig()">
+    <button class="action-btn" onclick="confirmResetDebugConfig()">
       <i class="bi bi-arrow-counterclockwise"></i>
       Reset
     </button>
@@ -251,7 +258,7 @@ top_actions %}
   <div class="card-header">
     <h3 class="card-title"><i class="bi bi-terminal"></i> Live Debug Output</h3>
     <div style="display: flex; gap: 0.5rem">
-      <button class="action-btn" onclick="clearDebugOutput()">
+      <button class="action-btn" onclick="confirmClearDebugOutput()">
         <i class="bi bi-trash"></i>
         Clear
       </button>
@@ -1037,30 +1044,206 @@ DEBUG-PROBE</textarea
     <h3 class="card-title">
       <i class="bi bi-clipboard-data"></i> Transaction Audit
     </h3>
+    <div class="audit-controls">
+      <button class="action-btn" onclick="refreshAuditData()">
+        <i class="bi bi-arrow-clockwise"></i> Refresh
+      </button>
+      <button class="action-btn" onclick="exportAuditData('csv')">
+        <i class="bi bi-download"></i> Export CSV
+      </button>
+      <button class="action-btn" onclick="exportAuditData('json')">
+        <i class="bi bi-download"></i> Export JSON
+      </button>
+    </div>
   </div>
 
-  <div class="audit-status-card">
-    <div class="audit-status-indicator">
-      <span class="status-dot" id="auditStatusDot"></span>
-      <span>Audit Status:</span>
-      <strong id="auditEnabledStatus">Loading...</strong>
-    </div>
-    <div class="mt-3">
-      <div class="toggle-item">
-        <div class="toggle-item-info">
-          <div class="toggle-item-label">Enable Transaction Audit Logging</div>
-          <div class="toggle-item-desc">
-            Track all transaction activities and changes
-          </div>
+  <!-- Audit Statistics Cards -->
+  <div class="audit-stats-row">
+    <div class="stat-card audit-stat">
+      <div class="stat-header">
+        <span class="stat-title">Total Transactions</span>
+        <div class="stat-icon icon-blue">
+          <i class="bi bi-receipt"></i>
         </div>
-        <label class="toggle-switch">
-          <input
-            type="checkbox"
-            id="auditEnabledToggle"
-            onchange="toggleAuditLogging()"
-          />
-          <span class="toggle-slider"></span>
-        </label>
+      </div>
+      <div class="stat-value" id="auditTotalTransactions">0</div>
+      <div class="stat-label">Today</div>
+    </div>
+
+    <div class="stat-card audit-stat">
+      <div class="stat-header">
+        <span class="stat-title">Success Rate</span>
+        <div class="stat-icon icon-green">
+          <i class="bi bi-check-circle"></i>
+        </div>
+      </div>
+      <div class="stat-value" id="auditSuccessRate">0%</div>
+      <div class="stat-label">Completed transactions</div>
+    </div>
+
+    <div class="stat-card audit-stat">
+      <div class="stat-header">
+        <span class="stat-title">Total Revenue</span>
+        <div class="stat-icon icon-purple">
+          <i class="bi bi-currency-dollar"></i>
+        </div>
+      </div>
+      <div class="stat-value" id="auditTotalRevenue">$0.00</div>
+      <div class="stat-label">Today</div>
+    </div>
+
+    <div class="stat-card audit-stat">
+      <div class="stat-header">
+        <span class="stat-title">Avg Transaction</span>
+        <div class="stat-icon icon-amber">
+          <i class="bi bi-calculator"></i>
+        </div>
+      </div>
+      <div class="stat-value" id="auditAvgTransaction">$0.00</div>
+      <div class="stat-label">Per transaction</div>
+    </div>
+  </div>
+
+  <!-- Search and Filter Section -->
+  <div class="audit-filters-section">
+    <div class="filters-row">
+      <div class="filter-group">
+        <label>Search</label>
+        <input 
+          type="text" 
+          id="auditSearchInput" 
+          placeholder="Search transaction ID, employee, or terminal..."
+          oninput="filterAuditData()"
+        />
+      </div>
+      
+      <div class="filter-group">
+        <label>Terminal</label>
+        <select id="auditTerminalFilter" onchange="filterAuditData()">
+          <option value="">All Terminals</option>
+          <option value="T001">T001</option>
+          <option value="T002">T002</option>
+          <option value="T003">T003</option>
+          <option value="T004">T004</option>
+          <option value="T005">T005</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label>Employee</label>
+        <select id="auditEmployeeFilter" onchange="filterAuditData()">
+          <option value="">All Employees</option>
+          <option value="John Doe">John Doe</option>
+          <option value="Jane Smith">Jane Smith</option>
+          <option value="Mike Johnson">Mike Johnson</option>
+          <option value="Sarah Wilson">Sarah Wilson</option>
+          <option value="David Brown">David Brown</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label>Status</label>
+        <select id="auditStatusFilter" onchange="filterAuditData()">
+          <option value="">All Status</option>
+          <option value="completed">Completed</option>
+          <option value="voided">Voided</option>
+          <option value="refunded">Refunded</option>
+          <option value="failed">Failed</option>
+          <option value="pending">Pending</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label>Date Range</label>
+        <div class="date-range-inputs">
+          <input type="datetime-local" id="auditStartDate" onchange="filterAuditData()" />
+          <input type="datetime-local" id="auditEndDate" onchange="filterAuditData()" />
+        </div>
+      </div>
+    </div>
+
+    <div class="filters-actions">
+      <button class="action-btn secondary" onclick="clearAuditFilters()">
+        <i class="bi bi-x"></i> Clear Filters
+      </button>
+    </div>
+  </div>
+
+  <!-- Transaction Audit Table -->
+  <div class="audit-table-container">
+    <div class="table-loading" id="auditTableLoading" style="display: none;">
+      <div class="loading-spinner"></div>
+      <span>Loading transaction data...</span>
+    </div>
+
+    <table class="audit-table" id="auditTable" style="display: none;">
+      <thead>
+        <tr>
+          <th onclick="sortAuditData('transaction_id')">
+            Transaction ID <i class="bi bi-arrow-down-up sort-icon"></i>
+          </th>
+          <th onclick="sortAuditData('timestamp')">
+            Timestamp <i class="bi bi-arrow-down-up sort-icon"></i>
+          </th>
+          <th onclick="sortAuditData('terminal')">
+            Terminal <i class="bi bi-arrow-down-up sort-icon"></i>
+          </th>
+          <th onclick="sortAuditData('employee')">
+            Employee <i class="bi bi-arrow-down-up sort-icon"></i>
+          </th>
+          <th onclick="sortAuditData('status')">
+            Status <i class="bi bi-arrow-down-up sort-icon"></i>
+          </th>
+          <th onclick="sortAuditData('total')">
+            Total <i class="bi bi-arrow-down-up sort-icon"></i>
+          </th>
+          <th>Payment Method</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="auditTableBody">
+        <!-- Data will be populated via JavaScript -->
+      </tbody>
+    </table>
+
+    <div class="table-empty" id="auditTableEmpty" style="display: none;">
+      <i class="bi bi-inbox"></i>
+      <p>No transaction data found</p>
+    </div>
+  </div>
+
+  <!-- Pagination -->
+  <div class="audit-pagination" id="auditPagination" style="display: none;">
+    <div class="pagination-info">
+      <span id="auditPaginationInfo">Showing 0 - 0 of 0 transactions</span>
+    </div>
+    <div class="pagination-controls">
+      <button class="pagination-btn" id="auditPrevBtn" onclick="goToAuditPage('prev')" disabled>
+        <i class="bi bi-chevron-left"></i> Previous
+      </button>
+      <span class="pagination-pages" id="auditPaginationPages">
+        <!-- Page numbers will be populated via JavaScript -->
+      </span>
+      <button class="pagination-btn" id="auditNextBtn" onclick="goToAuditPage('next')" disabled>
+        Next <i class="bi bi-chevron-right"></i>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Transaction Details Modal -->
+<div class="modal fade" id="transactionDetailsModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">
+          <i class="bi bi-receipt"></i> Transaction Details
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="transactionDetailsContent">
+        <div class="loading-spinner"></div>
+        <span>Loading transaction details...</span>
       </div>
     </div>
   </div>
@@ -1430,6 +1613,126 @@ DEBUG-PROBE</textarea
     </div>
   </div>
 
+  <!-- Session/Terminal/RTSP Metrics Cards -->
+  <div class="row g-3 mb-4">
+    <!-- Session Status Card -->
+    <div class="col-lg-4 col-md-6">
+      <div
+        class="metric-card"
+        style="
+          background: linear-gradient(135deg, #1f9987 0%, #00aeef 100%);
+          border-radius: 8px;
+          padding: 1.5rem;
+          color: white;
+          min-height: 136px;
+        "
+      >
+        <div
+          style="
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: 1rem;
+          "
+        >
+          <div style="display: flex; align-items: center; gap: 0.75rem">
+            <i class="bi bi-person-circle" style="font-size: 2rem; opacity: 0.9"></i>
+            <div>
+              <div style="font-size: 0.875rem; opacity: 0.9">Session</div>
+              <div
+                style="font-size: 1.25rem; font-weight: 600; line-height: 1"
+                id="sessionDuration"
+              >
+                --
+              </div>
+            </div>
+          </div>
+        </div>
+        <div style="font-size: 0.75rem; opacity: 0.8" id="sessionDetails">
+          Loading session info...
+        </div>
+      </div>
+    </div>
+
+    <!-- Terminal Status Card -->
+    <div class="col-lg-4 col-md-6">
+      <div
+        class="metric-card"
+        style="
+          background: linear-gradient(135deg, #ffc40c 0%, #ff6b35 100%);
+          border-radius: 8px;
+          padding: 1.5rem;
+          color: white;
+          min-height: 136px;
+        "
+      >
+        <div
+          style="
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: 1rem;
+          "
+        >
+          <div style="display: flex; align-items: center; gap: 0.75rem">
+            <i class="bi bi-hdd-stack" style="font-size: 2rem; opacity: 0.9"></i>
+            <div>
+              <div style="font-size: 0.875rem; opacity: 0.9">Terminals</div>
+              <div
+                style="font-size: 1.25rem; font-weight: 600; line-height: 1"
+                id="terminalStatus"
+              >
+                --
+              </div>
+            </div>
+          </div>
+        </div>
+        <div style="font-size: 0.75rem; opacity: 0.8" id="terminalDetails">
+          Loading terminal status...
+        </div>
+      </div>
+    </div>
+
+    <!-- RTSP Streams Card -->
+    <div class="col-lg-4 col-md-6">
+      <div
+        class="metric-card"
+        style="
+          background: linear-gradient(135deg, #dd1c1a 0%, #ff6b6b 100%);
+          border-radius: 8px;
+          padding: 1.5rem;
+          color: white;
+          min-height: 136px;
+        "
+      >
+        <div
+          style="
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: 1rem;
+          "
+        >
+          <div style="display: flex; align-items: center; gap: 0.75rem">
+            <i class="bi bi-camera-video" style="font-size: 2rem; opacity: 0.9"></i>
+            <div>
+              <div style="font-size: 0.875rem; opacity: 0.9">RTSP Streams</div>
+              <div
+                style="font-size: 1.25rem; font-weight: 600; line-height: 1"
+                id="rtspStatus"
+              >
+                --
+              </div>
+            </div>
+          </div>
+        </div>
+        <div style="font-size: 0.75rem; opacity: 0.8" id="rtspDetails">
+          Loading stream status...
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Service Health Checks -->
   <div
     class="content-card mb-4"
@@ -1648,10 +1951,404 @@ DEBUG-PROBE</textarea
 <div class="content-card debug-section" id="section-logs" style="display: none">
   <div class="card-header">
     <h3 class="card-title"><i class="bi bi-file-text-fill"></i> System Logs</h3>
+    <div class="logs-controls">
+      <div class="btn-group" role="group">
+        <button class="action-btn" id="logsViewLive" onclick="switchLogsView('live')" style="background: var(--masitee-blue);">
+          <i class="bi bi-broadcast"></i> Live Logs
+        </button>
+        <button class="action-btn secondary" id="logsViewFiles" onclick="switchLogsView('files')">
+          <i class="bi bi-folder"></i> Log Files
+        </button>
+      </div>
+      <button class="action-btn" onclick="refreshLogs()" id="logsRefreshBtn">
+        <i class="bi bi-arrow-clockwise"></i> Refresh
+      </button>
+      <button class="action-btn" onclick="exportLogs()" id="logsExportBtn">
+        <i class="bi bi-download"></i> Export
+      </button>
+      <div class="form-check form-switch" style="display: inline-flex; align-items: center; margin-left: 1rem;">
+        <input class="form-check-input" type="checkbox" id="logsAutoRefresh" onchange="toggleLogsAutoRefresh()">
+        <label class="form-check-label" for="logsAutoRefresh" style="margin-left: 0.5rem; font-size: 0.875rem;">
+          Auto-refresh
+        </label>
+      </div>
+    </div>
   </div>
-  <p style="color: #6b7280">
-    Detailed system logs and history will appear here.
-  </p>
+
+  <!-- Live Logs View -->
+  <div id="logsLiveView">
+    <!-- Log Filters -->
+    <div class="logs-filters-section">
+      <div class="filters-row-logs">
+        <div class="filter-group">
+          <label>Search</label>
+          <input type="text" id="logsSearchInput" placeholder="Search logs..." oninput="filterLogs()">
+        </div>
+        
+        <div class="filter-group">
+          <label>Level</label>
+          <select id="logsLevelFilter" onchange="filterLogs()">
+            <option value="">All Levels</option>
+            <option value="DEBUG">Debug</option>
+            <option value="INFO">Info</option>
+            <option value="WARNING">Warning</option>
+            <option value="ERROR">Error</option>
+            <option value="CRITICAL">Critical</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label>Source</label>
+          <select id="logsSourceFilter" onchange="filterLogs()">
+            <option value="">All Sources</option>
+            <option value="app">App</option>
+            <option value="database">Database</option>
+            <option value="rtsp">RTSP</option>
+            <option value="authentication">Authentication</option>
+            <option value="transactions">Transactions</option>
+            <option value="automation">Automation</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label>Time Range</label>
+          <div class="date-range-inputs">
+            <input type="datetime-local" id="logsStartDate" onchange="filterLogs()">
+            <input type="datetime-local" id="logsEndDate" onchange="filterLogs()">
+          </div>
+        </div>
+      </div>
+
+      <div class="filters-actions">
+        <button class="action-btn secondary" onclick="clearLogsFilters()">
+          <i class="bi bi-x"></i> Clear Filters
+        </button>
+      </div>
+    </div>
+
+    <!-- Live Logs Display -->
+    <div class="logs-display-container">
+      <div class="logs-loading" id="logsLoading" style="display: none;">
+        <div class="loading-spinner"></div>
+        <span>Loading logs...</span>
+      </div>
+
+      <div class="logs-console" id="logsConsole">
+        <!-- Log entries will be populated here -->
+      </div>
+
+      <div class="logs-empty" id="logsEmpty" style="display: none;">
+        <i class="bi bi-journal-x"></i>
+        <p>No log entries found</p>
+      </div>
+    </div>
+
+    <!-- Logs Pagination -->
+    <div class="logs-pagination" id="logsPagination" style="display: none;">
+      <div class="pagination-info">
+        <span id="logsPaginationInfo">Showing 0 - 0 of 0 logs</span>
+      </div>
+      <div class="pagination-controls">
+        <button class="pagination-btn" id="logsPrevBtn" onclick="goToLogsPage('prev')" disabled>
+          <i class="bi bi-chevron-left"></i> Previous
+        </button>
+        <span class="pagination-pages" id="logsPaginationPages">
+          <!-- Page numbers will be populated via JavaScript -->
+        </span>
+        <button class="pagination-btn" id="logsNextBtn" onclick="goToLogsPage('next')" disabled>
+          Next <i class="bi bi-chevron-right"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Log Files View -->
+  <div id="logsFilesView" style="display: none;">
+    <div class="log-files-container">
+      <div class="log-files-loading" id="logFilesLoading" style="display: none;">
+        <div class="loading-spinner"></div>
+        <span>Loading log files...</span>
+      </div>
+
+      <div class="log-files-list" id="logFilesList">
+        <!-- Log files will be populated here -->
+      </div>
+
+      <div class="log-files-empty" id="logFilesEmpty" style="display: none;">
+        <i class="bi bi-folder-x"></i>
+        <p>No log files found</p>
+      </div>
+    </div>
+
+    <!-- Selected Log File Content -->
+    <div class="log-file-content" id="logFileContent" style="display: none;">
+      <div class="log-file-header">
+        <h5 id="logFileName">Log File</h5>
+        <div class="log-file-actions">
+          <button class="action-btn secondary" onclick="closeLogFile()">
+            <i class="bi bi-x"></i> Close
+          </button>
+          <button class="action-btn" onclick="downloadLogFile()">
+            <i class="bi bi-download"></i> Download
+          </button>
+        </div>
+      </div>
+      <div class="log-file-viewer" id="logFileViewer">
+        <!-- Log file content will be displayed here -->
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Transaction Metrics Section (Hidden by default) -->
+<div class="content-card debug-section" id="section-metrics" style="display: none">
+  <div class="card-header">
+    <h3 class="card-title"><i class="bi bi-graph-up"></i> Transaction Metrics</h3>
+    <div class="metrics-controls">
+      <div class="btn-group" role="group">
+        <button class="action-btn" id="metricsViewRealtime" onclick="switchMetricsView('realtime')" style="background: var(--masitee-blue);">
+          <i class="bi bi-activity"></i> Real-time
+        </button>
+        <button class="action-btn secondary" id="metricsViewHistorical" onclick="switchMetricsView('historical')">
+          <i class="bi bi-clock-history"></i> Historical
+        </button>
+      </div>
+      <button class="action-btn" onclick="refreshMetrics()" id="metricsRefreshBtn">
+        <i class="bi bi-arrow-clockwise"></i> Refresh
+      </button>
+      <div class="form-check form-switch" style="display: inline-flex; align-items: center; margin-left: 1rem;">
+        <input class="form-check-input" type="checkbox" id="metricsAutoRefresh" onchange="toggleMetricsAutoRefresh()">
+        <label class="form-check-label" for="metricsAutoRefresh" style="margin-left: 0.5rem; font-size: 0.875rem;">
+          Auto-refresh
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- Transaction Metrics Statistics Cards -->
+  <div class="metrics-stats-row">
+    <div class="stat-card metrics-stat">
+      <div class="stat-header">
+        <span class="stat-title">Transactions Today</span>
+        <div class="stat-icon icon-blue">
+          <i class="bi bi-receipt"></i>
+        </div>
+      </div>
+      <div class="stat-value" id="metricsTodayCount">0</div>
+      <div class="stat-label" id="metricsTodayChange">+0% from yesterday</div>
+    </div>
+
+    <div class="stat-card metrics-stat">
+      <div class="stat-header">
+        <span class="stat-title">Revenue Today</span>
+        <div class="stat-icon icon-green">
+          <i class="bi bi-currency-dollar"></i>
+        </div>
+      </div>
+      <div class="stat-value" id="metricsTodayRevenue">$0.00</div>
+      <div class="stat-label" id="metricsTodayRevenueChange">+0% from yesterday</div>
+    </div>
+
+    <div class="stat-card metrics-stat">
+      <div class="stat-header">
+        <span class="stat-title">Success Rate</span>
+        <div class="stat-icon icon-purple">
+          <i class="bi bi-check-circle"></i>
+        </div>
+      </div>
+      <div class="stat-value" id="metricsSuccessRate">0%</div>
+      <div class="stat-label" id="metricsSuccessChange">+0% from yesterday</div>
+    </div>
+
+    <div class="stat-card metrics-stat">
+      <div class="stat-header">
+        <span class="stat-title">Avg Transaction</span>
+        <div class="stat-icon icon-amber">
+          <i class="bi bi-calculator"></i>
+        </div>
+      </div>
+      <div class="stat-value" id="metricsAvgTransaction">$0.00</div>
+      <div class="stat-label" id="metricsAvgChange">+0% from yesterday</div>
+    </div>
+
+    <div class="stat-card metrics-stat">
+      <div class="stat-header">
+        <span class="stat-title">Transactions/Hour</span>
+        <div class="stat-icon icon-red">
+          <i class="bi bi-speedometer2"></i>
+        </div>
+      </div>
+      <div class="stat-value" id="metricsPerHour">0</div>
+      <div class="stat-label" id="metricsPerHourChange">Current rate</div>
+    </div>
+
+    <div class="stat-card metrics-stat">
+      <div class="stat-header">
+        <span class="stat-title">Peak Hour</span>
+        <div class="stat-icon icon-dark">
+          <i class="bi bi-graph-up-arrow"></i>
+        </div>
+      </div>
+      <div class="stat-value" id="metricsPeakHour">--:--</div>
+      <div class="stat-label" id="metricsPeakHourCount">0 transactions</div>
+    </div>
+  </div>
+
+  <!-- Real-time Metrics View -->
+  <div id="metricsRealtimeView">
+    <!-- Charts Row -->
+    <div class="metrics-charts-row">
+      <div class="chart-container">
+        <div class="chart-header">
+          <h5><i class="bi bi-graph-up"></i> Transaction Volume (Last 24 Hours)</h5>
+          <div class="chart-period-selector">
+            <button class="chart-period-btn active" onclick="setChartPeriod('24h')">24H</button>
+            <button class="chart-period-btn" onclick="setChartPeriod('7d')">7D</button>
+            <button class="chart-period-btn" onclick="setChartPeriod('30d')">30D</button>
+          </div>
+        </div>
+        <div class="chart-placeholder" id="volumeChart">
+          <div class="chart-loading">
+            <div class="loading-spinner"></div>
+            <span>Loading chart data...</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="chart-container">
+        <div class="chart-header">
+          <h5><i class="bi bi-currency-dollar"></i> Revenue Trend</h5>
+        </div>
+        <div class="chart-placeholder" id="revenueChart">
+          <div class="chart-loading">
+            <div class="loading-spinner"></div>
+            <span>Loading chart data...</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Performance Metrics -->
+    <div class="performance-metrics-section">
+      <div class="metrics-section-header">
+        <h5><i class="bi bi-speedometer2"></i> Performance Metrics</h5>
+      </div>
+      
+      <div class="performance-metrics-grid">
+        <div class="performance-metric">
+          <div class="metric-icon">
+            <i class="bi bi-clock"></i>
+          </div>
+          <div class="metric-info">
+            <div class="metric-label">Avg Processing Time</div>
+            <div class="metric-value" id="metricsAvgProcessingTime">0.0s</div>
+            <div class="metric-trend" id="metricsProcessingTimeTrend">--</div>
+          </div>
+        </div>
+
+        <div class="performance-metric">
+          <div class="metric-icon">
+            <i class="bi bi-lightning"></i>
+          </div>
+          <div class="metric-info">
+            <div class="metric-label">Fastest Transaction</div>
+            <div class="metric-value" id="metricsFastestTransaction">0.0s</div>
+            <div class="metric-trend">Today's best</div>
+          </div>
+        </div>
+
+        <div class="performance-metric">
+          <div class="metric-icon">
+            <i class="bi bi-hourglass-split"></i>
+          </div>
+          <div class="metric-info">
+            <div class="metric-label">Slowest Transaction</div>
+            <div class="metric-value" id="metricsSlowestTransaction">0.0s</div>
+            <div class="metric-trend">Needs attention</div>
+          </div>
+        </div>
+
+        <div class="performance-metric">
+          <div class="metric-icon">
+            <i class="bi bi-x-circle"></i>
+          </div>
+          <div class="metric-info">
+            <div class="metric-label">Failed Transactions</div>
+            <div class="metric-value" id="metricsFailedTransactions">0</div>
+            <div class="metric-trend" id="metricsFailedTrend">--</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Top Performers -->
+    <div class="top-performers-section">
+      <div class="performers-grid">
+        <div class="performer-card">
+          <div class="performer-header">
+            <h6><i class="bi bi-person-badge"></i> Top Employees</h6>
+          </div>
+          <div class="performer-list" id="topEmployeesList">
+            <div class="loading-spinner"></div>
+          </div>
+        </div>
+
+        <div class="performer-card">
+          <div class="performer-header">
+            <h6><i class="bi bi-hdd-stack"></i> Top Terminals</h6>
+          </div>
+          <div class="performer-list" id="topTerminalsList">
+            <div class="loading-spinner"></div>
+          </div>
+        </div>
+
+        <div class="performer-card">
+          <div class="performer-header">
+            <h6><i class="bi bi-bag-check"></i> Top Products</h6>
+          </div>
+          <div class="performer-list" id="topProductsList">
+            <div class="loading-spinner"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Historical Metrics View -->
+  <div id="metricsHistoricalView" style="display: none;">
+    <div class="historical-controls">
+      <div class="date-range-selector">
+        <label>Date Range:</label>
+        <input type="date" id="historicalStartDate" onchange="loadHistoricalMetrics()">
+        <span>to</span>
+        <input type="date" id="historicalEndDate" onchange="loadHistoricalMetrics()">
+      </div>
+      <div class="preset-ranges">
+        <button class="preset-btn" onclick="setHistoricalPreset('yesterday')">Yesterday</button>
+        <button class="preset-btn" onclick="setHistoricalPreset('week')">Last Week</button>
+        <button class="preset-btn" onclick="setHistoricalPreset('month')">Last Month</button>
+        <button class="preset-btn" onclick="setHistoricalPreset('quarter')">Last Quarter</button>
+      </div>
+    </div>
+
+    <div class="historical-summary" id="historicalSummary">
+      <!-- Historical summary cards will be populated here -->
+    </div>
+
+    <div class="historical-charts">
+      <div class="chart-container">
+        <div class="chart-header">
+          <h5><i class="bi bi-bar-chart"></i> Historical Transaction Volume</h5>
+        </div>
+        <div class="chart-placeholder" id="historicalVolumeChart">
+          <div class="chart-loading">
+            <div class="loading-spinner"></div>
+            <span>Loading historical data...</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
 {% endblock %} {% block page_styles %}
 <style>
@@ -2285,6 +2982,1066 @@ DEBUG-PROBE</textarea
     color: white;
   }
 
+  /* Transaction Audit Styles */
+  .audit-controls {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+  }
+
+  .audit-stats-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .audit-stat {
+    min-height: 100px;
+  }
+
+  .audit-filters-section {
+    background: rgba(0, 103, 171, 0.05);
+    border: 1px solid rgba(0, 103, 171, 0.1);
+    border-radius: 8px;
+    padding: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  body.dark-theme .audit-filters-section {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .filters-row {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr 2fr;
+    gap: 1rem;
+    align-items: end;
+    margin-bottom: 1rem;
+  }
+
+  .filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .filter-group label {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--cello-navy);
+  }
+
+  body.dark-theme .filter-group label {
+    color: rgba(255, 255, 255, 0.7);
+  }
+
+  .date-range-inputs {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .date-range-inputs input {
+    flex: 1;
+  }
+
+  .filters-actions {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .audit-table-container {
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    overflow: hidden;
+    margin-bottom: 1rem;
+  }
+
+  body.dark-theme .audit-table-container {
+    border-color: rgba(255, 255, 255, 0.2);
+  }
+
+  .audit-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+  }
+
+  body.dark-theme .audit-table {
+    background: rgba(255, 255, 255, 0.02);
+  }
+
+  .audit-table th {
+    background: #f9fafb;
+    padding: 0.75rem;
+    text-align: left;
+    font-weight: 600;
+    color: var(--cello-navy);
+    border-bottom: 1px solid #e5e7eb;
+    cursor: pointer;
+    position: relative;
+    user-select: none;
+  }
+
+  body.dark-theme .audit-table th {
+    background: rgba(255, 255, 255, 0.05);
+    color: rgba(255, 255, 255, 0.87);
+    border-bottom-color: rgba(255, 255, 255, 0.1);
+  }
+
+  .audit-table th:hover {
+    background: #f3f4f6;
+  }
+
+  body.dark-theme .audit-table th:hover {
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  .audit-table td {
+    padding: 0.75rem;
+    border-bottom: 1px solid #e5e7eb;
+    color: #374151;
+  }
+
+  body.dark-theme .audit-table td {
+    border-bottom-color: rgba(255, 255, 255, 0.1);
+    color: rgba(255, 255, 255, 0.7);
+  }
+
+  .audit-table tbody tr:hover {
+    background: rgba(0, 103, 171, 0.05);
+  }
+
+  body.dark-theme .audit-table tbody tr:hover {
+    background: rgba(255, 255, 255, 0.05);
+  }
+
+  .sort-icon {
+    margin-left: 0.25rem;
+    opacity: 0.5;
+    font-size: 0.75rem;
+  }
+
+  .audit-table th.sorted .sort-icon {
+    opacity: 1;
+    color: var(--masitee-blue);
+  }
+
+  .status-badge {
+    display: inline-block;
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+
+  .status-badge.completed {
+    background: rgba(34, 197, 94, 0.1);
+    color: #16a34a;
+  }
+
+  .status-badge.voided {
+    background: rgba(156, 163, 175, 0.2);
+    color: #6b7280;
+  }
+
+  .status-badge.refunded {
+    background: rgba(251, 191, 36, 0.2);
+    color: #d97706;
+  }
+
+  .status-badge.failed {
+    background: rgba(239, 68, 68, 0.1);
+    color: #dc2626;
+  }
+
+  .status-badge.pending {
+    background: rgba(59, 130, 246, 0.1);
+    color: #2563eb;
+  }
+
+  .table-loading,
+  .table-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 3rem;
+    color: #6b7280;
+  }
+
+  body.dark-theme .table-loading,
+  body.dark-theme .table-empty {
+    color: rgba(255, 255, 255, 0.5);
+  }
+
+  .table-loading .loading-spinner,
+  .table-empty i {
+    font-size: 2rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .audit-pagination {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 0;
+  }
+
+  .pagination-info {
+    color: #6b7280;
+    font-size: 0.875rem;
+  }
+
+  body.dark-theme .pagination-info {
+    color: rgba(255, 255, 255, 0.6);
+  }
+
+  .pagination-controls {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+  }
+
+  .pagination-btn {
+    padding: 0.5rem 1rem;
+    border: 1px solid #e5e7eb;
+    background: white;
+    color: #374151;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-size: 0.875rem;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  body.dark-theme .pagination-btn {
+    border-color: rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.05);
+    color: rgba(255, 255, 255, 0.7);
+  }
+
+  .pagination-btn:hover:not(:disabled) {
+    background: #f3f4f6;
+    border-color: #d1d5db;
+  }
+
+  body.dark-theme .pagination-btn:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.1);
+  }
+
+  .pagination-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .pagination-pages {
+    display: flex;
+    gap: 0.25rem;
+  }
+
+  .page-number {
+    width: 2rem;
+    height: 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #e5e7eb;
+    background: white;
+    color: #374151;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.875rem;
+    transition: all 0.2s ease;
+  }
+
+  body.dark-theme .page-number {
+    border-color: rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.05);
+    color: rgba(255, 255, 255, 0.7);
+  }
+
+  .page-number:hover {
+    background: #f3f4f6;
+  }
+
+  body.dark-theme .page-number:hover {
+    background: rgba(255, 255, 255, 0.1);
+  }
+
+  .page-number.active {
+    background: var(--masitee-blue);
+    color: white;
+    border-color: var(--masitee-blue);
+  }
+
+  /* Transaction Details Modal */
+  .transaction-details h6 {
+    color: var(--cello-navy);
+    margin-bottom: 0.75rem;
+    font-weight: 600;
+  }
+
+  body.dark-theme .transaction-details h6 {
+    color: rgba(255, 255, 255, 0.87);
+  }
+
+  .audit-timeline {
+    max-height: 300px;
+    overflow-y: auto;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    padding: 1rem;
+  }
+
+  body.dark-theme .audit-timeline {
+    border-color: rgba(255, 255, 255, 0.2);
+  }
+
+  .audit-entry {
+    padding: 0.75rem 0;
+    border-bottom: 1px solid #f3f4f6;
+  }
+
+  body.dark-theme .audit-entry {
+    border-bottom-color: rgba(255, 255, 255, 0.1);
+  }
+
+  .audit-entry:last-child {
+    border-bottom: none;
+  }
+
+  .audit-timestamp {
+    font-size: 0.75rem;
+    color: #6b7280;
+    margin-bottom: 0.25rem;
+  }
+
+  body.dark-theme .audit-timestamp {
+    color: rgba(255, 255, 255, 0.5);
+  }
+
+  .audit-action {
+    font-weight: 600;
+    color: var(--cello-navy);
+    text-transform: capitalize;
+    margin-bottom: 0.25rem;
+  }
+
+  body.dark-theme .audit-action {
+    color: rgba(255, 255, 255, 0.87);
+  }
+
+  .audit-user {
+    font-size: 0.875rem;
+    color: #374151;
+    margin-bottom: 0.25rem;
+  }
+
+  body.dark-theme .audit-user {
+    color: rgba(255, 255, 255, 0.7);
+  }
+
+  .audit-details {
+    font-size: 0.875rem;
+    color: #6b7280;
+  }
+
+  body.dark-theme .audit-details {
+    color: rgba(255, 255, 255, 0.5);
+  }
+
+  /* System Logs Styles */
+  .logs-controls {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .logs-filters-section {
+    background: rgba(0, 103, 171, 0.05);
+    border: 1px solid rgba(0, 103, 171, 0.1);
+    border-radius: 8px;
+    padding: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  body.dark-theme .logs-filters-section {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .filters-row-logs {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 2fr;
+    gap: 1rem;
+    align-items: end;
+    margin-bottom: 1rem;
+  }
+
+  .logs-display-container {
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    overflow: hidden;
+    margin-bottom: 1rem;
+    min-height: 400px;
+  }
+
+  body.dark-theme .logs-display-container {
+    border-color: rgba(255, 255, 255, 0.2);
+  }
+
+  .logs-console {
+    background: #1e1e1e;
+    color: #ffffff;
+    font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    max-height: 500px;
+    overflow-y: auto;
+    padding: 1rem;
+  }
+
+  body.dark-theme .logs-console {
+    background: #0f0f0f;
+  }
+
+  .log-entry {
+    margin-bottom: 0.25rem;
+    padding: 0.25rem 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    white-space: pre-wrap;
+    word-wrap: break-word;
+  }
+
+  .log-entry:last-child {
+    border-bottom: none;
+  }
+
+  .log-timestamp {
+    color: #888;
+    margin-right: 0.5rem;
+  }
+
+  .log-level {
+    font-weight: bold;
+    margin-right: 0.5rem;
+    padding: 0.125rem 0.375rem;
+    border-radius: 3px;
+    font-size: 0.75rem;
+    display: inline-block;
+    min-width: 60px;
+    text-align: center;
+  }
+
+  .log-level.DEBUG {
+    background: rgba(156, 163, 175, 0.2);
+    color: #9ca3af;
+  }
+
+  .log-level.INFO {
+    background: rgba(59, 130, 246, 0.2);
+    color: #3b82f6;
+  }
+
+  .log-level.WARNING {
+    background: rgba(251, 191, 36, 0.2);
+    color: #fbbf24;
+  }
+
+  .log-level.ERROR {
+    background: rgba(239, 68, 68, 0.2);
+    color: #ef4444;
+  }
+
+  .log-level.CRITICAL {
+    background: rgba(220, 38, 38, 0.3);
+    color: #dc2626;
+  }
+
+  .log-source {
+    color: #10b981;
+    margin-right: 0.5rem;
+    font-weight: 500;
+  }
+
+  .log-message {
+    color: #ffffff;
+  }
+
+  .logs-loading,
+  .logs-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 3rem;
+    color: #6b7280;
+  }
+
+  body.dark-theme .logs-loading,
+  body.dark-theme .logs-empty {
+    color: rgba(255, 255, 255, 0.5);
+  }
+
+  .logs-loading .loading-spinner,
+  .logs-empty i {
+    font-size: 2rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .logs-pagination {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 0;
+  }
+
+  /* Log Files View */
+  .log-files-container {
+    margin-bottom: 1.5rem;
+  }
+
+  .log-files-list {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .log-file-item {
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 1rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  body.dark-theme .log-file-item {
+    background: rgba(255, 255, 255, 0.02);
+    border-color: rgba(255, 255, 255, 0.1);
+  }
+
+  .log-file-item:hover {
+    background: #f9fafb;
+    border-color: var(--masitee-blue);
+    transform: translateY(-1px);
+  }
+
+  body.dark-theme .log-file-item:hover {
+    background: rgba(255, 255, 255, 0.05);
+  }
+
+  .log-file-info h6 {
+    margin: 0 0 0.25rem 0;
+    color: var(--cello-navy);
+    font-weight: 600;
+  }
+
+  body.dark-theme .log-file-info h6 {
+    color: rgba(255, 255, 255, 0.87);
+  }
+
+  .log-file-info p {
+    margin: 0;
+    font-size: 0.875rem;
+    color: #6b7280;
+  }
+
+  body.dark-theme .log-file-info p {
+    color: rgba(255, 255, 255, 0.6);
+  }
+
+  .log-file-meta {
+    text-align: right;
+    font-size: 0.75rem;
+    color: #9ca3af;
+  }
+
+  body.dark-theme .log-file-meta {
+    color: rgba(255, 255, 255, 0.5);
+  }
+
+  .log-files-loading,
+  .log-files-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 3rem;
+    color: #6b7280;
+  }
+
+  body.dark-theme .log-files-loading,
+  body.dark-theme .log-files-empty {
+    color: rgba(255, 255, 255, 0.5);
+  }
+
+  /* Log File Content Viewer */
+  .log-file-content {
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  body.dark-theme .log-file-content {
+    border-color: rgba(255, 255, 255, 0.2);
+  }
+
+  .log-file-header {
+    background: #f9fafb;
+    padding: 1rem;
+    border-bottom: 1px solid #e5e7eb;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  body.dark-theme .log-file-header {
+    background: rgba(255, 255, 255, 0.05);
+    border-bottom-color: rgba(255, 255, 255, 0.1);
+  }
+
+  .log-file-header h5 {
+    margin: 0;
+    color: var(--cello-navy);
+    font-weight: 600;
+  }
+
+  body.dark-theme .log-file-header h5 {
+    color: rgba(255, 255, 255, 0.87);
+  }
+
+  .log-file-actions {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .log-file-viewer {
+    background: #1e1e1e;
+    color: #ffffff;
+    font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    max-height: 600px;
+    overflow: auto;
+    padding: 1rem;
+  }
+
+  body.dark-theme .log-file-viewer {
+    background: #0f0f0f;
+  }
+
+  /* Transaction Metrics Styles */
+  .metrics-controls {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .metrics-stats-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+
+  .metrics-stat {
+    min-height: 100px;
+  }
+
+  .metrics-charts-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+  }
+
+  .chart-container {
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    overflow: hidden;
+    background: white;
+  }
+
+  body.dark-theme .chart-container {
+    border-color: rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.02);
+  }
+
+  .chart-header {
+    background: #f9fafb;
+    padding: 1rem;
+    border-bottom: 1px solid #e5e7eb;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  body.dark-theme .chart-header {
+    background: rgba(255, 255, 255, 0.05);
+    border-bottom-color: rgba(255, 255, 255, 0.1);
+  }
+
+  .chart-header h5 {
+    margin: 0;
+    color: var(--cello-navy);
+    font-weight: 600;
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  body.dark-theme .chart-header h5 {
+    color: rgba(255, 255, 255, 0.87);
+  }
+
+  .chart-period-selector {
+    display: flex;
+    gap: 0.25rem;
+  }
+
+  .chart-period-btn {
+    padding: 0.25rem 0.75rem;
+    border: 1px solid #e5e7eb;
+    background: white;
+    color: #374151;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.75rem;
+    font-weight: 500;
+    transition: all 0.2s ease;
+  }
+
+  body.dark-theme .chart-period-btn {
+    border-color: rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.05);
+    color: rgba(255, 255, 255, 0.7);
+  }
+
+  .chart-period-btn:hover {
+    background: #f3f4f6;
+    border-color: #d1d5db;
+  }
+
+  body.dark-theme .chart-period-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+  }
+
+  .chart-period-btn.active {
+    background: var(--masitee-blue);
+    color: white;
+    border-color: var(--masitee-blue);
+  }
+
+  .chart-placeholder {
+    height: 250px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #fafafa;
+  }
+
+  body.dark-theme .chart-placeholder {
+    background: rgba(255, 255, 255, 0.02);
+  }
+
+  .chart-loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    color: #6b7280;
+  }
+
+  body.dark-theme .chart-loading {
+    color: rgba(255, 255, 255, 0.5);
+  }
+
+  /* Performance Metrics */
+  .performance-metrics-section {
+    margin-bottom: 2rem;
+  }
+
+  .metrics-section-header {
+    margin-bottom: 1rem;
+  }
+
+  .metrics-section-header h5 {
+    color: var(--cello-navy);
+    font-weight: 600;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  body.dark-theme .metrics-section-header h5 {
+    color: rgba(255, 255, 255, 0.87);
+  }
+
+  .performance-metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1rem;
+  }
+
+  .performance-metric {
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    transition: all 0.2s ease;
+  }
+
+  body.dark-theme .performance-metric {
+    background: rgba(255, 255, 255, 0.02);
+    border-color: rgba(255, 255, 255, 0.1);
+  }
+
+  .performance-metric:hover {
+    border-color: var(--masitee-blue);
+    transform: translateY(-1px);
+  }
+
+  .metric-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 103, 171, 0.1);
+    color: var(--masitee-blue);
+    font-size: 1.25rem;
+  }
+
+  .metric-info {
+    flex: 1;
+  }
+
+  .metric-label {
+    font-size: 0.875rem;
+    color: #6b7280;
+    margin-bottom: 0.25rem;
+  }
+
+  body.dark-theme .metric-label {
+    color: rgba(255, 255, 255, 0.6);
+  }
+
+  .metric-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--cello-navy);
+    margin-bottom: 0.25rem;
+  }
+
+  body.dark-theme .metric-value {
+    color: rgba(255, 255, 255, 0.87);
+  }
+
+  .metric-trend {
+    font-size: 0.75rem;
+    color: #10b981;
+    font-weight: 500;
+  }
+
+  /* Top Performers */
+  .top-performers-section {
+    margin-bottom: 2rem;
+  }
+
+  .performers-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .performer-card {
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  body.dark-theme .performer-card {
+    background: rgba(255, 255, 255, 0.02);
+    border-color: rgba(255, 255, 255, 0.1);
+  }
+
+  .performer-header {
+    background: #f9fafb;
+    padding: 1rem;
+    border-bottom: 1px solid #e5e7eb;
+  }
+
+  body.dark-theme .performer-header {
+    background: rgba(255, 255, 255, 0.05);
+    border-bottom-color: rgba(255, 255, 255, 0.1);
+  }
+
+  .performer-header h6 {
+    margin: 0;
+    color: var(--cello-navy);
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  body.dark-theme .performer-header h6 {
+    color: rgba(255, 255, 255, 0.87);
+  }
+
+  .performer-list {
+    padding: 1rem;
+    min-height: 200px;
+  }
+
+  .performer-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid #f3f4f6;
+  }
+
+  body.dark-theme .performer-item {
+    border-bottom-color: rgba(255, 255, 255, 0.1);
+  }
+
+  .performer-item:last-child {
+    border-bottom: none;
+  }
+
+  .performer-info {
+    flex: 1;
+  }
+
+  .performer-name {
+    font-weight: 600;
+    color: var(--cello-navy);
+    margin-bottom: 0.25rem;
+  }
+
+  body.dark-theme .performer-name {
+    color: rgba(255, 255, 255, 0.87);
+  }
+
+  .performer-details {
+    font-size: 0.875rem;
+    color: #6b7280;
+  }
+
+  body.dark-theme .performer-details {
+    color: rgba(255, 255, 255, 0.6);
+  }
+
+  .performer-stats {
+    text-align: right;
+  }
+
+  .performer-primary {
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: var(--masitee-blue);
+  }
+
+  .performer-secondary {
+    font-size: 0.875rem;
+    color: #6b7280;
+  }
+
+  body.dark-theme .performer-secondary {
+    color: rgba(255, 255, 255, 0.5);
+  }
+
+  /* Historical View */
+  .historical-controls {
+    background: rgba(0, 103, 171, 0.05);
+    border: 1px solid rgba(0, 103, 171, 0.1);
+    border-radius: 8px;
+    padding: 1rem;
+    margin-bottom: 2rem;
+    display: flex;
+    gap: 2rem;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  body.dark-theme .historical-controls {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .date-range-selector {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .date-range-selector label {
+    font-weight: 600;
+    color: var(--cello-navy);
+  }
+
+  body.dark-theme .date-range-selector label {
+    color: rgba(255, 255, 255, 0.87);
+  }
+
+  .preset-ranges {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .preset-btn {
+    padding: 0.375rem 0.75rem;
+    border: 1px solid #e5e7eb;
+    background: white;
+    color: #374151;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.875rem;
+    transition: all 0.2s ease;
+  }
+
+  body.dark-theme .preset-btn {
+    border-color: rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.05);
+    color: rgba(255, 255, 255, 0.7);
+  }
+
+  .preset-btn:hover {
+    background: var(--masitee-blue);
+    color: white;
+    border-color: var(--masitee-blue);
+  }
+
+  .historical-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+
+  .historical-charts {
+    display: grid;
+    gap: 1.5rem;
+  }
+
   /* Responsive */
   @media (max-width: 768px) {
     .debug-tabs {
@@ -2299,6 +4056,33 @@ DEBUG-PROBE</textarea
 
     .config-grid {
       grid-template-columns: 1fr;
+    }
+
+    .filters-row {
+      grid-template-columns: 1fr;
+      gap: 0.75rem;
+    }
+
+    .audit-controls {
+      flex-wrap: wrap;
+    }
+
+    .audit-stats-row {
+      grid-template-columns: 1fr;
+    }
+
+    .audit-table-container {
+      overflow-x: auto;
+    }
+
+    .audit-pagination {
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .pagination-controls {
+      flex-wrap: wrap;
+      justify-content: center;
     }
   }
 </style>
@@ -2443,38 +4227,62 @@ DEBUG-PROBE</textarea
     // fetch('/api/debug/config', { method: 'POST', body: JSON.stringify(debugConfig) });
   }
 
+  // Confirmation wrapper for reset debug configuration
+  function confirmResetDebugConfig() {
+    showConfirmationDialog({
+      title: "Reset Debug Configuration",
+      message: "Are you sure you want to reset all debug settings to defaults?",
+      details: "This will clear all current debug flags and feature settings.",
+      confirmText: "Reset Configuration",
+      cancelText: "Cancel",
+      type: "warning",
+      onConfirm: resetDebugConfig
+    });
+  }
+
   // Reset debug configuration
   function resetDebugConfig() {
-    if (confirm("Reset all debug settings to defaults?")) {
-      // Reset checkboxes
-      document.querySelectorAll(".toggle-switch input").forEach((input) => {
-        input.checked = false;
-      });
+    // Reset checkboxes
+    document.querySelectorAll(".toggle-switch input").forEach((input) => {
+      input.checked = false;
+    });
 
-      // Reset timestamps to checked
-      const timestampsInput = document.querySelector(
-        'input[onchange*="timestamps"]'
-      );
-      if (timestampsInput) {
-        timestampsInput.checked = true;
-      }
-
-      // Reset config object
-      debugConfig.flags = {
-        ui: false,
-        transactions: false,
-        automation: false,
-        network: false,
-      };
-      debugConfig.features = {
-        timestamps: true,
-        stacktraces: false,
-        filelogging: false,
-        auditlogging: false,
-      };
-
-      addDebugLine("info", "Debug configuration reset to defaults");
+    // Reset timestamps to checked
+    const timestampsInput = document.querySelector(
+      'input[onchange*="timestamps"]'
+    );
+    if (timestampsInput) {
+      timestampsInput.checked = true;
     }
+
+    // Reset config object
+    debugConfig.flags = {
+      ui: false,
+      transactions: false,
+      automation: false,
+      network: false,
+    };
+    debugConfig.features = {
+      timestamps: true,
+      stacktraces: false,
+      filelogging: false,
+      auditlogging: false,
+    };
+
+    addDebugLine("info", "Debug configuration reset to defaults");
+  }
+
+  // Confirmation wrapper for clear debug output
+  function confirmClearDebugOutput() {
+    showConfirmationDialog({
+      title: "Clear Debug Output",
+      message: "Are you sure you want to clear all debug output?",
+      details: "This will permanently remove all current debug messages from the display.",
+      confirmText: "Clear Output",
+      cancelText: "Cancel",
+      type: "warning",
+      onConfirm: clearDebugOutput
+    });
   }
 
   // Clear debug output
@@ -2550,7 +4358,14 @@ DEBUG-PROBE</textarea
       showMonitoringLoading();
 
       // Load all monitoring data
-      Promise.all([loadSystemMetrics(), loadHealthChecks(), loadProcessList()])
+      Promise.all([
+        loadSystemMetrics(), 
+        loadHealthChecks(), 
+        loadProcessList(),
+        loadSessionMetrics(),
+        loadTerminalMetrics(),
+        loadRTSPMetrics()
+      ])
         .then(() => {
           addDebugLine("success", "Monitoring data loaded successfully");
         })
@@ -3274,6 +5089,9 @@ DEBUG-PROBE</textarea
       await Promise.all([
         loadSystemMetrics(),
         loadHealthChecks(),
+        loadSessionMetrics(),
+        loadTerminalMetrics(),
+        loadRTSPMetrics(),
         loadProcessList(),
       ]);
       addDebugLine("success", "Monitoring data refreshed");
@@ -3340,6 +5158,248 @@ DEBUG-PROBE</textarea
     loadProcessList();
   }
 
+  // Issue #35: Session/Terminal/RTSP Metrics Functions
+  async function loadSessionMetrics() {
+    try {
+      const response = await fetch("/api/debug/monitoring/session-metrics");
+      const data = await response.json();
+      
+      if (data.success) {
+        const session = data.data.current_session;
+        const activity = data.data.activity_stats;
+        
+        document.getElementById("sessionDuration").textContent = session.duration_formatted;
+        document.getElementById("sessionDetails").innerHTML = 
+          `User: ${session.user}<br/>` +
+          `Idle: ${session.idle_time_formatted}<br/>` +
+          `Actions: ${activity.total_actions}`;
+      } else {
+        console.error("Failed to load session metrics:", data.error);
+        document.getElementById("sessionDuration").textContent = "ERROR";
+        document.getElementById("sessionDetails").textContent = "Failed to load session data";
+      }
+    } catch (error) {
+      console.error("Error loading session metrics:", error);
+      document.getElementById("sessionDuration").textContent = "ERROR";
+      document.getElementById("sessionDetails").textContent = "Connection error";
+    }
+  }
+
+  async function loadTerminalMetrics() {
+    try {
+      const response = await fetch("/api/debug/monitoring/terminal-metrics");
+      const data = await response.json();
+      
+      if (data.success) {
+        const summary = data.data.summary;
+        
+        document.getElementById("terminalStatus").textContent = 
+          `${summary.active_terminals}/${summary.total_terminals}`;
+        document.getElementById("terminalDetails").innerHTML = 
+          `Active: ${summary.active_terminals}<br/>` +
+          `Idle: ${summary.idle_terminals}<br/>` +
+          `Health: ${summary.avg_health_score}%`;
+      } else {
+        console.error("Failed to load terminal metrics:", data.error);
+        document.getElementById("terminalStatus").textContent = "ERROR";
+        document.getElementById("terminalDetails").textContent = "Failed to load terminal data";
+      }
+    } catch (error) {
+      console.error("Error loading terminal metrics:", error);
+      document.getElementById("terminalStatus").textContent = "ERROR";
+      document.getElementById("terminalDetails").textContent = "Connection error";
+    }
+  }
+
+  async function loadRTSPMetrics() {
+    try {
+      const response = await fetch("/api/debug/monitoring/rtsp-metrics");
+      const data = await response.json();
+      
+      if (data.success) {
+        const summary = data.data.summary;
+        const bandwidth = data.data.bandwidth_usage;
+        
+        document.getElementById("rtspStatus").textContent = 
+          `${summary.connected_streams}/${summary.total_streams}`;
+        document.getElementById("rtspDetails").innerHTML = 
+          `Connected: ${summary.connected_streams}<br/>` +
+          `Bandwidth: ${bandwidth.current_mbps} Mbps<br/>` +
+          `Health: ${summary.avg_health_score}%`;
+      } else {
+        console.error("Failed to load RTSP metrics:", data.error);
+        document.getElementById("rtspStatus").textContent = "ERROR";
+        document.getElementById("rtspDetails").textContent = "Failed to load RTSP data";
+      }
+    } catch (error) {
+      console.error("Error loading RTSP metrics:", error);
+      document.getElementById("rtspStatus").textContent = "ERROR";
+      document.getElementById("rtspDetails").textContent = "Connection error";
+    }
+  }
+
+  // Debug Stats Real-time Updates
+  let debugStatsUpdateInterval = null;
+
+  /**
+   * Start real-time updates for debug stats cards
+   */
+  function startDebugStatsUpdates() {
+    // Update immediately
+    updateDebugStats();
+    
+    // Then update every 5 seconds
+    if (debugStatsUpdateInterval) {
+      clearInterval(debugStatsUpdateInterval);
+    }
+    
+    debugStatsUpdateInterval = setInterval(updateDebugStats, 5000);
+    console.log("[DEBUG] Started real-time stats updates (5 second interval)");
+  }
+
+  /**
+   * Stop real-time updates
+   */
+  function stopDebugStatsUpdates() {
+    if (debugStatsUpdateInterval) {
+      clearInterval(debugStatsUpdateInterval);
+      debugStatsUpdateInterval = null;
+      console.log("[DEBUG] Stopped real-time stats updates");
+    }
+  }
+
+  /**
+   * Update debug statistics cards
+   */
+  async function updateDebugStats() {
+    try {
+      const response = await fetch('/api/debug/stats');
+      const data = await response.json();
+      
+      if (data.error) {
+        console.error('[DEBUG] Failed to fetch stats:', data.error);
+        return;
+      }
+      
+      console.log('[DEBUG] Stats updated:', data);
+      
+      // Update uptime
+      const uptimeElement = document.getElementById('statUptime');
+      const uptimeLabelElement = uptimeElement?.nextElementSibling;
+      if (uptimeElement) {
+        animateStatValue(uptimeElement, data.uptime.value);
+      }
+      if (uptimeLabelElement) {
+        uptimeLabelElement.innerHTML = `<i class="bi bi-arrow-up"></i> ${data.uptime.label}`;
+      }
+      
+      // Update transactions
+      const requestsElement = document.getElementById('statRequests');
+      const requestsLabelElement = requestsElement?.nextElementSibling;
+      if (requestsElement) {
+        animateStatValue(requestsElement, data.requests.value.toLocaleString());
+      }
+      if (requestsLabelElement) {
+        requestsLabelElement.innerHTML = `<i class="bi bi-credit-card"></i> POS transactions sent`;
+      }
+      
+      // Update warnings
+      const warningsElement = document.getElementById('statWarnings');
+      const warningsLabelElement = warningsElement?.nextElementSibling;
+      if (warningsElement) {
+        animateStatValue(warningsElement, data.warnings.value);
+      }
+      if (warningsLabelElement) {
+        warningsLabelElement.innerHTML = `<i class="bi bi-dash-circle"></i> ${data.warnings.label}`;
+      }
+      
+      // Update errors
+      const errorsElement = document.getElementById('statErrors');
+      const errorsLabelElement = errorsElement?.nextElementSibling;
+      if (errorsElement) {
+        animateStatValue(errorsElement, data.errors.value);
+      }
+      if (errorsLabelElement) {
+        errorsLabelElement.innerHTML = `<i class="bi bi-${data.errors.value === 0 ? 'check-circle' : 'x-circle'}"></i> ${data.errors.label}`;
+      }
+      
+      // Update stat card colors based on values
+      updateStatCardStyles(data);
+      
+    } catch (error) {
+      console.error('[DEBUG] Error updating stats:', error);
+    }
+  }
+
+  /**
+   * Animate stat value changes with smooth transitions
+   */
+  function animateStatValue(element, newValue) {
+    if (!element) return;
+    
+    const currentValue = element.textContent;
+    if (currentValue === newValue.toString()) return; // No change
+    
+    // Add a brief highlight animation
+    element.style.transform = 'scale(1.05)';
+    element.style.transition = 'all 0.3s ease';
+    
+    setTimeout(() => {
+      element.textContent = newValue;
+      element.style.transform = 'scale(1)';
+    }, 150);
+  }
+
+  /**
+   * Update stat card visual styles based on current values
+   */
+  function updateStatCardStyles(data) {
+    // Update uptime card based on status
+    const uptimeCard = document.querySelector('#statUptime')?.closest('.stat-card');
+    if (uptimeCard) {
+      const iconWrapper = uptimeCard.querySelector('.stat-icon');
+      if (iconWrapper) {
+        if (data.uptime.label === 'Issues') {
+          iconWrapper.className = 'stat-icon icon-red';
+        } else if (data.uptime.label === 'Starting') {
+          iconWrapper.className = 'stat-icon icon-amber';
+        } else {
+          iconWrapper.className = 'stat-icon icon-blue';
+        }
+      }
+    }
+    
+    // Update warnings card color
+    const warningsCard = document.querySelector('#statWarnings')?.closest('.stat-card');
+    if (warningsCard) {
+      const iconWrapper = warningsCard.querySelector('.stat-icon');
+      if (iconWrapper) {
+        if (data.warnings.value > 10) {
+          iconWrapper.className = 'stat-icon icon-red';
+        } else if (data.warnings.value > 0) {
+          iconWrapper.className = 'stat-icon icon-amber';
+        } else {
+          iconWrapper.className = 'stat-icon icon-green';
+        }
+      }
+    }
+    
+    // Update errors card color
+    const errorsCard = document.querySelector('#statErrors')?.closest('.stat-card');
+    if (errorsCard) {
+      const iconWrapper = errorsCard.querySelector('.stat-icon');
+      if (iconWrapper) {
+        if (data.errors.value > 5) {
+          iconWrapper.className = 'stat-icon icon-red';
+        } else if (data.errors.value > 0) {
+          iconWrapper.className = 'stat-icon icon-amber';
+        } else {
+          iconWrapper.className = 'stat-icon icon-green';
+        }
+      }
+    }
+  }
+
   // Initialize
   document.addEventListener("DOMContentLoaded", () => {
     console.log("Debug console v2 initialized");
@@ -3350,6 +5410,28 @@ DEBUG-PROBE</textarea
     // Initialize network tools
     initializeNetworkTools();
 
+    // Initialize debug stats updates
+    startDebugStatsUpdates();
+
+    // Stop updates when leaving the page
+    window.addEventListener('beforeunload', stopDebugStatsUpdates);
+    
+    // Handle debug tab switching
+    document.addEventListener('click', (e) => {
+      if (e.target.classList.contains('debug-tab')) {
+        if (e.target.dataset.section === 'configuration') {
+          startDebugStatsUpdates();
+        } else {
+          stopDebugStatsUpdates();
+        }
+        
+        // Load audit data when switching to audit tab
+        if (e.target.dataset.section === 'audit') {
+          loadAuditData();
+        }
+      }
+    });
+
     // Simulate some activity
     setTimeout(() => {
       addDebugLine("info", "System health check: All services running");
@@ -3359,5 +5441,1110 @@ DEBUG-PROBE</textarea
       addDebugLine("success", "Connected to active terminals");
     }, 3000);
   });
+
+  // Transaction Audit JavaScript Functions
+  let auditData = [];
+  let currentPage = 1;
+  let pageSize = 50;
+  let sortBy = 'timestamp';
+  let sortOrder = 'desc';
+  let auditFilters = {};
+
+  async function loadAuditData() {
+    try {
+      showAuditLoading(true);
+      
+      // Build query parameters
+      const params = new URLSearchParams({
+        page: currentPage,
+        page_size: pageSize,
+        sort_by: sortBy,
+        sort_order: sortOrder,
+        ...auditFilters
+      });
+
+      const response = await fetch(`/api/debug/audit/transactions?${params}`);
+      const result = await response.json();
+
+      if (result.success) {
+        auditData = result.data;
+        updateAuditTable();
+        updateAuditPagination(result.pagination);
+        await loadAuditStatistics();
+      } else {
+        showToast('error', 'Failed to load audit data');
+      }
+    } catch (error) {
+      console.error('Error loading audit data:', error);
+      showToast('error', 'Error loading audit data');
+    } finally {
+      showAuditLoading(false);
+    }
+  }
+
+  async function loadAuditStatistics() {
+    try {
+      const response = await fetch('/api/debug/audit/statistics');
+      const result = await response.json();
+
+      if (result.success) {
+        const stats = result.data;
+        document.getElementById('auditTotalTransactions').textContent = stats.total_transactions.toLocaleString();
+        document.getElementById('auditSuccessRate').textContent = `${stats.success_rate}%`;
+        document.getElementById('auditTotalRevenue').textContent = `$${stats.total_revenue.toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
+        document.getElementById('auditAvgTransaction').textContent = `$${stats.average_transaction_value.toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
+      }
+    } catch (error) {
+      console.error('Error loading audit statistics:', error);
+    }
+  }
+
+  function showAuditLoading(show) {
+    const loading = document.getElementById('auditTableLoading');
+    const table = document.getElementById('auditTable');
+    const empty = document.getElementById('auditTableEmpty');
+    const pagination = document.getElementById('auditPagination');
+
+    if (show) {
+      loading.style.display = 'flex';
+      table.style.display = 'none';
+      empty.style.display = 'none';
+      pagination.style.display = 'none';
+    } else {
+      loading.style.display = 'none';
+      if (auditData.length > 0) {
+        table.style.display = 'table';
+        pagination.style.display = 'flex';
+        empty.style.display = 'none';
+      } else {
+        table.style.display = 'none';
+        pagination.style.display = 'none';
+        empty.style.display = 'flex';
+      }
+    }
+  }
+
+  function updateAuditTable() {
+    const tbody = document.getElementById('auditTableBody');
+    tbody.innerHTML = '';
+
+    auditData.forEach(transaction => {
+      const row = document.createElement('tr');
+      row.innerHTML = `
+        <td>
+          <code>${transaction.transaction_id}</code>
+        </td>
+        <td>
+          ${new Date(transaction.timestamp).toLocaleString()}
+        </td>
+        <td>
+          <span class="badge bg-secondary">${transaction.terminal}</span>
+        </td>
+        <td>${transaction.employee}</td>
+        <td>
+          <span class="status-badge ${transaction.status}">${transaction.status}</span>
+        </td>
+        <td>
+          <strong>$${transaction.total.toFixed(2)}</strong>
+        </td>
+        <td>${transaction.payment_method}</td>
+        <td>
+          <button class="btn btn-sm btn-outline-primary" onclick="viewTransactionDetails('${transaction.transaction_id}')">
+            <i class="bi bi-eye"></i> View
+          </button>
+        </td>
+      `;
+      tbody.appendChild(row);
+    });
+  }
+
+  function updateAuditPagination(pagination) {
+    if (!pagination) return;
+
+    document.getElementById('auditPaginationInfo').textContent = 
+      `Showing ${((pagination.page - 1) * pagination.page_size) + 1} - ${Math.min(pagination.page * pagination.page_size, pagination.total_count)} of ${pagination.total_count} transactions`;
+
+    document.getElementById('auditPrevBtn').disabled = !pagination.has_prev;
+    document.getElementById('auditNextBtn').disabled = !pagination.has_next;
+
+    // Update page numbers
+    const pagesContainer = document.getElementById('auditPaginationPages');
+    pagesContainer.innerHTML = '';
+
+    const maxVisiblePages = 5;
+    const startPage = Math.max(1, pagination.page - Math.floor(maxVisiblePages / 2));
+    const endPage = Math.min(pagination.total_pages, startPage + maxVisiblePages - 1);
+
+    for (let i = startPage; i <= endPage; i++) {
+      const pageBtn = document.createElement('span');
+      pageBtn.className = `page-number ${i === pagination.page ? 'active' : ''}`;
+      pageBtn.textContent = i;
+      pageBtn.onclick = () => goToAuditPage(i);
+      pagesContainer.appendChild(pageBtn);
+    }
+  }
+
+  function goToAuditPage(page) {
+    if (page === 'prev') {
+      currentPage = Math.max(1, currentPage - 1);
+    } else if (page === 'next') {
+      currentPage = currentPage + 1;
+    } else {
+      currentPage = page;
+    }
+    loadAuditData();
+  }
+
+  function sortAuditData(column) {
+    if (sortBy === column) {
+      sortOrder = sortOrder === 'asc' ? 'desc' : 'asc';
+    } else {
+      sortBy = column;
+      sortOrder = 'desc';
+    }
+
+    // Update sort indicators
+    document.querySelectorAll('.audit-table th').forEach(th => {
+      th.classList.remove('sorted');
+      const icon = th.querySelector('.sort-icon');
+      if (icon) {
+        icon.className = 'bi bi-arrow-down-up sort-icon';
+      }
+    });
+
+    const sortedTh = document.querySelector(`[onclick="sortAuditData('${column}')"]`);
+    if (sortedTh) {
+      sortedTh.classList.add('sorted');
+      const icon = sortedTh.querySelector('.sort-icon');
+      if (icon) {
+        icon.className = `bi bi-arrow-${sortOrder === 'asc' ? 'up' : 'down'} sort-icon`;
+      }
+    }
+
+    currentPage = 1;
+    loadAuditData();
+  }
+
+  function filterAuditData() {
+    const search = document.getElementById('auditSearchInput').value;
+    const terminal = document.getElementById('auditTerminalFilter').value;
+    const employee = document.getElementById('auditEmployeeFilter').value;
+    const status = document.getElementById('auditStatusFilter').value;
+    const startDate = document.getElementById('auditStartDate').value;
+    const endDate = document.getElementById('auditEndDate').value;
+
+    auditFilters = {};
+    if (search) auditFilters.search = search;
+    if (terminal) auditFilters.terminal = terminal;
+    if (employee) auditFilters.employee = employee;
+    if (status) auditFilters.status = status;
+    if (startDate) auditFilters.start_date = startDate;
+    if (endDate) auditFilters.end_date = endDate;
+
+    currentPage = 1;
+    loadAuditData();
+  }
+
+  function clearAuditFilters() {
+    document.getElementById('auditSearchInput').value = '';
+    document.getElementById('auditTerminalFilter').value = '';
+    document.getElementById('auditEmployeeFilter').value = '';
+    document.getElementById('auditStatusFilter').value = '';
+    document.getElementById('auditStartDate').value = '';
+    document.getElementById('auditEndDate').value = '';
+    
+    auditFilters = {};
+    currentPage = 1;
+    loadAuditData();
+  }
+
+  function refreshAuditData() {
+    loadAuditData();
+  }
+
+  async function exportAuditData(format) {
+    try {
+      showToast('info', `Preparing ${format.toUpperCase()} export...`);
+      
+      const response = await fetch('/api/debug/audit/export', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          format: format,
+          filters: auditFilters
+        })
+      });
+
+      const result = await response.json();
+      
+      if (result.success) {
+        showToast('success', `Export generated: ${result.filename}`);
+        // In a real implementation, this would trigger a download
+        console.log('Export file:', result.file_path);
+      } else {
+        showToast('error', 'Export failed');
+      }
+    } catch (error) {
+      console.error('Error exporting data:', error);
+      showToast('error', 'Export error');
+    }
+  }
+
+  async function viewTransactionDetails(transactionId) {
+    try {
+      const modal = new bootstrap.Modal(document.getElementById('transactionDetailsModal'));
+      const content = document.getElementById('transactionDetailsContent');
+      
+      // Show loading
+      content.innerHTML = `
+        <div class="d-flex align-items-center justify-content-center p-4">
+          <div class="spinner-border text-primary me-2" role="status"></div>
+          <span>Loading transaction details...</span>
+        </div>
+      `;
+      
+      modal.show();
+
+      const response = await fetch(`/api/debug/audit/transactions/${transactionId}`);
+      const result = await response.json();
+
+      if (result.success) {
+        const txn = result.data;
+        content.innerHTML = `
+          <div class="transaction-details">
+            <div class="row mb-3">
+              <div class="col-md-6">
+                <h6>Transaction Information</h6>
+                <table class="table table-sm">
+                  <tr><td><strong>ID:</strong></td><td><code>${txn.transaction_id}</code></td></tr>
+                  <tr><td><strong>Status:</strong></td><td><span class="status-badge ${txn.status}">${txn.status}</span></td></tr>
+                  <tr><td><strong>Terminal:</strong></td><td>${txn.terminal}</td></tr>
+                  <tr><td><strong>Employee:</strong></td><td>${txn.employee} (${txn.employee_id})</td></tr>
+                  <tr><td><strong>Date:</strong></td><td>${new Date(txn.timestamp).toLocaleString()}</td></tr>
+                  <tr><td><strong>Duration:</strong></td><td>${txn.duration_seconds}s</td></tr>
+                </table>
+              </div>
+              <div class="col-md-6">
+                <h6>Financial Details</h6>
+                <table class="table table-sm">
+                  <tr><td><strong>Subtotal:</strong></td><td>$${txn.subtotal.toFixed(2)}</td></tr>
+                  <tr><td><strong>Tax:</strong></td><td>$${txn.tax.toFixed(2)}</td></tr>
+                  <tr><td><strong>Discount:</strong></td><td>$${txn.discount.toFixed(2)}</td></tr>
+                  <tr><td><strong>Total:</strong></td><td><strong>$${txn.total.toFixed(2)}</strong></td></tr>
+                  <tr><td><strong>Tender:</strong></td><td>$${txn.tender_amount.toFixed(2)}</td></tr>
+                  <tr><td><strong>Change:</strong></td><td>$${txn.change_amount.toFixed(2)}</td></tr>
+                </table>
+              </div>
+            </div>
+            
+            <div class="mb-3">
+              <h6>Items (${txn.items.length})</h6>
+              <table class="table table-striped table-sm">
+                <thead>
+                  <tr>
+                    <th>SKU</th>
+                    <th>Name</th>
+                    <th>Qty</th>
+                    <th>Unit Price</th>
+                    <th>Total</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${txn.items.map(item => `
+                    <tr class="${item.voided ? 'text-muted' : ''}">
+                      <td><code>${item.sku}</code></td>
+                      <td>${item.name}</td>
+                      <td>${item.quantity}</td>
+                      <td>$${item.unit_price.toFixed(2)}</td>
+                      <td>$${item.total_price.toFixed(2)}</td>
+                      <td>${item.voided ? '<span class="badge bg-secondary">Voided</span>' : '<span class="badge bg-success">Active</span>'}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+
+            ${txn.discounts && txn.discounts.length > 0 ? `
+            <div class="mb-3">
+              <h6>Discounts</h6>
+              <table class="table table-sm">
+                <thead>
+                  <tr>
+                    <th>Type</th>
+                    <th>Description</th>
+                    <th>Amount</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${txn.discounts.map(discount => `
+                    <tr>
+                      <td>${discount.type}</td>
+                      <td>${discount.description}</td>
+                      <td>$${discount.amount.toFixed(2)}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+            ` : ''}
+
+            <div>
+              <h6>Audit Trail</h6>
+              <div class="audit-timeline">
+                ${txn.audit_trail.map(entry => `
+                  <div class="audit-entry">
+                    <div class="audit-timestamp">${new Date(entry.timestamp).toLocaleString()}</div>
+                    <div class="audit-action"><strong>${entry.action.replace(/_/g, ' ')}</strong></div>
+                    <div class="audit-user">by ${entry.user}</div>
+                    <div class="audit-details text-muted">${entry.details}</div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      } else {
+        content.innerHTML = `
+          <div class="alert alert-danger">
+            <i class="bi bi-exclamation-triangle"></i>
+            Failed to load transaction details
+          </div>
+        `;
+      }
+    } catch (error) {
+      console.error('Error loading transaction details:', error);
+      document.getElementById('transactionDetailsContent').innerHTML = `
+        <div class="alert alert-danger">
+          <i class="bi bi-exclamation-triangle"></i>
+          Error loading transaction details
+        </div>
+      `;
+    }
+  }
+
+  // System Logs JavaScript Functions
+  let logsData = [];
+  let logsCurrentPage = 1;
+  let logsPageSize = 100;
+  let logsFilters = {};
+  let logsAutoRefreshInterval = null;
+  let currentLogsView = 'live';
+  let logFiles = [];
+  let selectedLogFile = null;
+
+  function switchLogsView(view) {
+    currentLogsView = view;
+    
+    // Update button states
+    document.getElementById('logsViewLive').className = view === 'live' ? 'action-btn' : 'action-btn secondary';
+    document.getElementById('logsViewFiles').className = view === 'files' ? 'action-btn' : 'action-btn secondary';
+    
+    // Show/hide views
+    document.getElementById('logsLiveView').style.display = view === 'live' ? 'block' : 'none';
+    document.getElementById('logsFilesView').style.display = view === 'files' ? 'block' : 'none';
+    
+    // Load appropriate data
+    if (view === 'live') {
+      loadSystemLogs();
+    } else {
+      loadLogFiles();
+    }
+  }
+
+  async function loadSystemLogs() {
+    try {
+      showLogsLoading(true);
+      
+      // Build query parameters
+      const params = new URLSearchParams({
+        page: logsCurrentPage,
+        page_size: logsPageSize,
+        ...logsFilters
+      });
+
+      const response = await fetch(`/api/debug/logs/system?${params}`);
+      const result = await response.json();
+
+      if (result.success) {
+        logsData = result.data;
+        updateLogsDisplay();
+        updateLogsPagination(result.pagination);
+      } else {
+        showToast('error', 'Failed to load system logs');
+      }
+    } catch (error) {
+      console.error('Error loading system logs:', error);
+      showToast('error', 'Error loading system logs');
+    } finally {
+      showLogsLoading(false);
+    }
+  }
+
+  async function loadLogFiles() {
+    try {
+      showLogFilesLoading(true);
+      
+      const response = await fetch('/api/debug/logs/files');
+      const result = await response.json();
+
+      if (result.success) {
+        logFiles = result.data;
+        updateLogFilesList();
+      } else {
+        showToast('error', 'Failed to load log files');
+      }
+    } catch (error) {
+      console.error('Error loading log files:', error);
+      showToast('error', 'Error loading log files');
+    } finally {
+      showLogFilesLoading(false);
+    }
+  }
+
+  function showLogsLoading(show) {
+    const loading = document.getElementById('logsLoading');
+    const console = document.getElementById('logsConsole');
+    const empty = document.getElementById('logsEmpty');
+    const pagination = document.getElementById('logsPagination');
+
+    if (show) {
+      loading.style.display = 'flex';
+      console.style.display = 'none';
+      empty.style.display = 'none';
+      pagination.style.display = 'none';
+    } else {
+      loading.style.display = 'none';
+      if (logsData.length > 0) {
+        console.style.display = 'block';
+        pagination.style.display = 'flex';
+        empty.style.display = 'none';
+      } else {
+        console.style.display = 'none';
+        pagination.style.display = 'none';
+        empty.style.display = 'flex';
+      }
+    }
+  }
+
+  function showLogFilesLoading(show) {
+    const loading = document.getElementById('logFilesLoading');
+    const list = document.getElementById('logFilesList');
+    const empty = document.getElementById('logFilesEmpty');
+
+    if (show) {
+      loading.style.display = 'flex';
+      list.style.display = 'none';
+      empty.style.display = 'none';
+    } else {
+      loading.style.display = 'none';
+      if (logFiles.length > 0) {
+        list.style.display = 'block';
+        empty.style.display = 'none';
+      } else {
+        list.style.display = 'none';
+        empty.style.display = 'flex';
+      }
+    }
+  }
+
+  function updateLogsDisplay() {
+    const console = document.getElementById('logsConsole');
+    console.innerHTML = '';
+
+    logsData.forEach(logEntry => {
+      const entry = document.createElement('div');
+      entry.className = 'log-entry';
+      
+      const timestamp = new Date(logEntry.timestamp).toLocaleString();
+      entry.innerHTML = `<span class="log-timestamp">${timestamp}</span><span class="log-level ${logEntry.level}">${logEntry.level}</span><span class="log-source">[${logEntry.source}]</span><span class="log-message">${logEntry.message}</span>`;
+      
+      console.appendChild(entry);
+    });
+
+    // Auto-scroll to bottom for newest logs
+    console.scrollTop = console.scrollHeight;
+  }
+
+  function updateLogFilesList() {
+    const list = document.getElementById('logFilesList');
+    list.innerHTML = '';
+
+    logFiles.forEach(file => {
+      const item = document.createElement('div');
+      item.className = 'log-file-item';
+      item.onclick = () => openLogFile(file);
+      
+      const sizeKB = (file.size / 1024).toFixed(1);
+      const modified = new Date(file.modified).toLocaleString();
+      
+      item.innerHTML = `
+        <div class="log-file-info">
+          <h6><i class="bi bi-file-text"></i> ${file.name}</h6>
+          <p>${file.directory}</p>
+        </div>
+        <div class="log-file-meta">
+          <div>${sizeKB} KB</div>
+          <div>${modified}</div>
+        </div>
+      `;
+      
+      list.appendChild(item);
+    });
+  }
+
+  async function openLogFile(file) {
+    try {
+      selectedLogFile = file;
+      const content = document.getElementById('logFileContent');
+      const fileName = document.getElementById('logFileName');
+      const viewer = document.getElementById('logFileViewer');
+      
+      fileName.textContent = file.name;
+      viewer.innerHTML = '<div class="loading-spinner"></div><span>Loading file content...</span>';
+      content.style.display = 'block';
+      
+      const response = await fetch(`/api/debug/logs/files/${encodeURIComponent(file.name)}?tail=200`);
+      const result = await response.json();
+      
+      if (result.success) {
+        const lines = result.data.lines;
+        viewer.innerHTML = lines.map(line => `<div class="log-line">${line}</div>`).join('');
+      } else {
+        viewer.innerHTML = '<div class="text-danger">Failed to load file content</div>';
+      }
+    } catch (error) {
+      console.error('Error opening log file:', error);
+      document.getElementById('logFileViewer').innerHTML = '<div class="text-danger">Error loading file</div>';
+    }
+  }
+
+  function closeLogFile() {
+    selectedLogFile = null;
+    document.getElementById('logFileContent').style.display = 'none';
+  }
+
+  function downloadLogFile() {
+    if (selectedLogFile) {
+      showToast('info', `Downloading ${selectedLogFile.name}...`);
+      // In a real implementation, this would trigger a file download
+      console.log('Download file:', selectedLogFile.path);
+    }
+  }
+
+  function updateLogsPagination(pagination) {
+    if (!pagination) return;
+
+    document.getElementById('logsPaginationInfo').textContent = 
+      `Showing ${((pagination.page - 1) * pagination.page_size) + 1} - ${Math.min(pagination.page * pagination.page_size, pagination.total_count)} of ${pagination.total_count} logs`;
+
+    document.getElementById('logsPrevBtn').disabled = !pagination.has_prev;
+    document.getElementById('logsNextBtn').disabled = !pagination.has_next;
+
+    // Update page numbers
+    const pagesContainer = document.getElementById('logsPaginationPages');
+    pagesContainer.innerHTML = '';
+
+    const maxVisiblePages = 5;
+    const startPage = Math.max(1, pagination.page - Math.floor(maxVisiblePages / 2));
+    const endPage = Math.min(pagination.total_pages, startPage + maxVisiblePages - 1);
+
+    for (let i = startPage; i <= endPage; i++) {
+      const pageBtn = document.createElement('span');
+      pageBtn.className = `page-number ${i === pagination.page ? 'active' : ''}`;
+      pageBtn.textContent = i;
+      pageBtn.onclick = () => goToLogsPage(i);
+      pagesContainer.appendChild(pageBtn);
+    }
+  }
+
+  function goToLogsPage(page) {
+    if (page === 'prev') {
+      logsCurrentPage = Math.max(1, logsCurrentPage - 1);
+    } else if (page === 'next') {
+      logsCurrentPage = logsCurrentPage + 1;
+    } else {
+      logsCurrentPage = page;
+    }
+    loadSystemLogs();
+  }
+
+  function filterLogs() {
+    const search = document.getElementById('logsSearchInput').value;
+    const level = document.getElementById('logsLevelFilter').value;
+    const source = document.getElementById('logsSourceFilter').value;
+    const startDate = document.getElementById('logsStartDate').value;
+    const endDate = document.getElementById('logsEndDate').value;
+
+    logsFilters = {};
+    if (search) logsFilters.search = search;
+    if (level) logsFilters.level = level;
+    if (source) logsFilters.source = source;
+    if (startDate) logsFilters.start_date = startDate;
+    if (endDate) logsFilters.end_date = endDate;
+
+    logsCurrentPage = 1;
+    loadSystemLogs();
+  }
+
+  function clearLogsFilters() {
+    document.getElementById('logsSearchInput').value = '';
+    document.getElementById('logsLevelFilter').value = '';
+    document.getElementById('logsSourceFilter').value = '';
+    document.getElementById('logsStartDate').value = '';
+    document.getElementById('logsEndDate').value = '';
+    
+    logsFilters = {};
+    logsCurrentPage = 1;
+    loadSystemLogs();
+  }
+
+  function refreshLogs() {
+    if (currentLogsView === 'live') {
+      loadSystemLogs();
+    } else {
+      loadLogFiles();
+    }
+  }
+
+  function toggleLogsAutoRefresh() {
+    const enabled = document.getElementById('logsAutoRefresh').checked;
+    
+    if (enabled) {
+      logsAutoRefreshInterval = setInterval(() => {
+        if (currentLogsView === 'live') {
+          loadSystemLogs();
+        }
+      }, 5000); // Refresh every 5 seconds
+      showToast('info', 'Auto-refresh enabled (5s intervals)');
+    } else {
+      if (logsAutoRefreshInterval) {
+        clearInterval(logsAutoRefreshInterval);
+        logsAutoRefreshInterval = null;
+      }
+      showToast('info', 'Auto-refresh disabled');
+    }
+  }
+
+  async function exportLogs() {
+    try {
+      showToast('info', 'Preparing logs export...');
+      
+      const response = await fetch('/api/debug/logs/export', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          format: 'txt',
+          filters: logsFilters
+        })
+      });
+
+      const result = await response.json();
+      
+      if (result.success) {
+        showToast('success', `Export generated: ${result.filename}`);
+        console.log('Export file:', result.file_path);
+      } else {
+        showToast('error', 'Export failed');
+      }
+    } catch (error) {
+      console.error('Error exporting logs:', error);
+      showToast('error', 'Export error');
+    }
+  }
+
+  // Load logs when switching to logs tab
+  document.addEventListener('click', (e) => {
+    if (e.target.classList.contains('debug-tab') && e.target.dataset.section === 'logs') {
+      switchLogsView('live');
+    }
+    
+    // Load metrics when switching to metrics tab
+    if (e.target.classList.contains('debug-tab') && e.target.dataset.section === 'metrics') {
+      switchMetricsView('realtime');
+    }
+  });
+
+  // Transaction Metrics JavaScript Functions
+  let metricsData = {};
+  let metricsAutoRefreshInterval = null;
+  let currentMetricsView = 'realtime';
+  let currentChartPeriod = '24h';
+
+  function switchMetricsView(view) {
+    currentMetricsView = view;
+    
+    // Update button states
+    document.getElementById('metricsViewRealtime').className = view === 'realtime' ? 'action-btn' : 'action-btn secondary';
+    document.getElementById('metricsViewHistorical').className = view === 'historical' ? 'action-btn' : 'action-btn secondary';
+    
+    // Show/hide views
+    document.getElementById('metricsRealtimeView').style.display = view === 'realtime' ? 'block' : 'none';
+    document.getElementById('metricsHistoricalView').style.display = view === 'historical' ? 'block' : 'none';
+    
+    // Load appropriate data
+    if (view === 'realtime') {
+      loadRealtimeMetrics();
+    } else {
+      loadHistoricalMetrics();
+    }
+  }
+
+  async function loadRealtimeMetrics() {
+    try {
+      const response = await fetch('/api/debug/metrics/realtime');
+      const result = await response.json();
+
+      if (result.success) {
+        metricsData = result.data;
+        updateMetricsSummary();
+        updatePerformanceMetrics();
+        updateTopPerformers();
+        loadChartData('volume', currentChartPeriod);
+        loadChartData('revenue', currentChartPeriod);
+      } else {
+        showToast('error', 'Failed to load metrics data');
+      }
+    } catch (error) {
+      console.error('Error loading realtime metrics:', error);
+      showToast('error', 'Error loading metrics data');
+    }
+  }
+
+  function updateMetricsSummary() {
+    const summary = metricsData.summary;
+    const changes = summary.changes;
+    
+    // Update main metrics
+    document.getElementById('metricsTodayCount').textContent = summary.today_transactions.toLocaleString();
+    document.getElementById('metricsTodayRevenue').textContent = `$${summary.today_revenue.toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
+    document.getElementById('metricsSuccessRate').textContent = `${summary.success_rate}%`;
+    document.getElementById('metricsAvgTransaction').textContent = `$${summary.avg_transaction.toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
+    document.getElementById('metricsPerHour').textContent = summary.transactions_per_hour.toFixed(1);
+    document.getElementById('metricsPeakHour').textContent = summary.peak_hour;
+    
+    // Update change indicators
+    updateChangeIndicator('metricsTodayChange', changes.transactions_change, 'from yesterday');
+    updateChangeIndicator('metricsTodayRevenueChange', changes.revenue_change, 'from yesterday');
+    updateChangeIndicator('metricsSuccessChange', changes.success_rate_change, 'from yesterday');
+    updateChangeIndicator('metricsAvgChange', changes.avg_transaction_change, 'from yesterday');
+    document.getElementById('metricsPerHourChange').textContent = 'Current rate';
+    document.getElementById('metricsPeakHourCount').textContent = `${summary.peak_hour_count} transactions`;
+  }
+
+  function updateChangeIndicator(elementId, change, suffix) {
+    const element = document.getElementById(elementId);
+    const isPositive = change >= 0;
+    const icon = isPositive ? 'bi-arrow-up' : 'bi-arrow-down';
+    const color = isPositive ? '#10b981' : '#ef4444';
+    
+    element.innerHTML = `<i class="bi ${icon}" style="color: ${color}"></i> ${Math.abs(change).toFixed(1)}% ${suffix}`;
+    element.style.color = color;
+  }
+
+  function updatePerformanceMetrics() {
+    const performance = metricsData.performance;
+    
+    document.getElementById('metricsAvgProcessingTime').textContent = `${performance.avg_processing_time}s`;
+    document.getElementById('metricsFastestTransaction').textContent = `${performance.fastest_transaction}s`;
+    document.getElementById('metricsSlowestTransaction').textContent = `${performance.slowest_transaction}s`;
+    document.getElementById('metricsFailedTransactions').textContent = performance.failed_transactions.toLocaleString();
+    
+    // Update processing time trend
+    const trend = performance.processing_time_trend;
+    const trendElement = document.getElementById('metricsProcessingTimeTrend');
+    const isImprovement = trend < 0; // Negative is good for processing time
+    const icon = isImprovement ? 'bi-arrow-down' : 'bi-arrow-up';
+    const color = isImprovement ? '#10b981' : '#ef4444';
+    
+    trendElement.innerHTML = `<i class="bi ${icon}" style="color: ${color}"></i> ${Math.abs(trend).toFixed(1)}%`;
+    trendElement.style.color = color;
+    
+    // Update failed transactions trend
+    const failedTrendElement = document.getElementById('metricsFailedTrend');
+    const failedChange = Math.random() * 20 - 10; // Mock change
+    const failedIsGood = failedChange < 0;
+    const failedIcon = failedIsGood ? 'bi-arrow-down' : 'bi-arrow-up';
+    const failedColor = failedIsGood ? '#10b981' : '#ef4444';
+    
+    failedTrendElement.innerHTML = `<i class="bi ${failedIcon}" style="color: ${failedColor}"></i> ${Math.abs(failedChange).toFixed(1)}%`;
+    failedTrendElement.style.color = failedColor;
+  }
+
+  function updateTopPerformers() {
+    const performers = metricsData.top_performers;
+    
+    // Top Employees
+    const employeesList = document.getElementById('topEmployeesList');
+    employeesList.innerHTML = performers.employees.map((employee, index) => `
+      <div class="performer-item">
+        <div class="performer-info">
+          <div class="performer-name">#${index + 1} ${employee.name}</div>
+          <div class="performer-details">${employee.transactions} transactions</div>
+        </div>
+        <div class="performer-stats">
+          <div class="performer-primary">$${employee.revenue.toFixed(0)}</div>
+          <div class="performer-secondary">revenue</div>
+        </div>
+      </div>
+    `).join('');
+    
+    // Top Terminals
+    const terminalsList = document.getElementById('topTerminalsList');
+    terminalsList.innerHTML = performers.terminals.map((terminal, index) => `
+      <div class="performer-item">
+        <div class="performer-info">
+          <div class="performer-name">#${index + 1} ${terminal.terminal}</div>
+          <div class="performer-details">${terminal.uptime.toFixed(1)}% uptime</div>
+        </div>
+        <div class="performer-stats">
+          <div class="performer-primary">${terminal.transactions}</div>
+          <div class="performer-secondary">transactions</div>
+        </div>
+      </div>
+    `).join('');
+    
+    // Top Products
+    const productsList = document.getElementById('topProductsList');
+    productsList.innerHTML = performers.products.map((product, index) => `
+      <div class="performer-item">
+        <div class="performer-info">
+          <div class="performer-name">#${index + 1} ${product.name}</div>
+          <div class="performer-details">${product.quantity} sold</div>
+        </div>
+        <div class="performer-stats">
+          <div class="performer-primary">$${product.revenue.toFixed(0)}</div>
+          <div class="performer-secondary">revenue</div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  async function loadChartData(chartType, period) {
+    try {
+      const response = await fetch(`/api/debug/metrics/chart-data?chart_type=${chartType}&period=${period}`);
+      const result = await response.json();
+
+      if (result.success) {
+        updateChart(chartType, result.data);
+      }
+    } catch (error) {
+      console.error(`Error loading ${chartType} chart data:`, error);
+    }
+  }
+
+  function updateChart(chartType, data) {
+    const chartId = `${chartType}Chart`;
+    const chartElement = document.getElementById(chartId);
+    
+    if (!chartElement) return;
+    
+    // Simple chart visualization (in production, you'd use Chart.js or similar)
+    const maxValue = Math.max(...data.data_points.map(d => d.value));
+    const chartHeight = 200;
+    
+    const chartHTML = `
+      <div style="display: flex; height: ${chartHeight}px; align-items: end; gap: 2px; padding: 1rem;">
+        ${data.data_points.map(point => {
+          const height = (point.value / maxValue) * (chartHeight - 40);
+          return `
+            <div style="flex: 1; display: flex; flex-direction: column; align-items: center;">
+              <div style="
+                height: ${height}px; 
+                background: linear-gradient(135deg, var(--masitee-blue), var(--cyan));
+                width: 100%;
+                border-radius: 2px 2px 0 0;
+                margin-bottom: 4px;
+                opacity: 0.8;
+              "></div>
+              <div style="font-size: 0.7rem; color: #6b7280; writing-mode: vertical-rl; text-orientation: mixed;">
+                ${point.label}
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+    
+    chartElement.innerHTML = chartHTML;
+  }
+
+  function setChartPeriod(period) {
+    currentChartPeriod = period;
+    
+    // Update button states
+    document.querySelectorAll('.chart-period-btn').forEach(btn => {
+      btn.classList.remove('active');
+    });
+    document.querySelector(`[onclick="setChartPeriod('${period}')"]`).classList.add('active');
+    
+    // Reload chart data
+    loadChartData('volume', period);
+    loadChartData('revenue', period);
+  }
+
+  async function loadHistoricalMetrics() {
+    try {
+      const startDate = document.getElementById('historicalStartDate').value;
+      const endDate = document.getElementById('historicalEndDate').value;
+      
+      const params = new URLSearchParams();
+      if (startDate) params.set('start_date', startDate);
+      if (endDate) params.set('end_date', endDate);
+      
+      const response = await fetch(`/api/debug/metrics/historical?${params}`);
+      const result = await response.json();
+
+      if (result.success) {
+        updateHistoricalSummary(result.data.summary);
+        updateHistoricalChart(result.data.historical_data);
+      } else {
+        showToast('error', 'Failed to load historical metrics');
+      }
+    } catch (error) {
+      console.error('Error loading historical metrics:', error);
+      showToast('error', 'Error loading historical metrics');
+    }
+  }
+
+  function updateHistoricalSummary(summary) {
+    const summaryElement = document.getElementById('historicalSummary');
+    summaryElement.innerHTML = `
+      <div class="stat-card">
+        <div class="stat-header">
+          <span class="stat-title">Total Transactions</span>
+          <div class="stat-icon icon-blue"><i class="bi bi-receipt"></i></div>
+        </div>
+        <div class="stat-value">${summary.total_transactions.toLocaleString()}</div>
+        <div class="stat-label">${summary.period}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-header">
+          <span class="stat-title">Total Revenue</span>
+          <div class="stat-icon icon-green"><i class="bi bi-currency-dollar"></i></div>
+        </div>
+        <div class="stat-value">$${summary.total_revenue.toLocaleString('en-US', { minimumFractionDigits: 2 })}</div>
+        <div class="stat-label">${summary.period}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-header">
+          <span class="stat-title">Avg Success Rate</span>
+          <div class="stat-icon icon-purple"><i class="bi bi-check-circle"></i></div>
+        </div>
+        <div class="stat-value">${summary.avg_success_rate.toFixed(1)}%</div>
+        <div class="stat-label">${summary.data_points} data points</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-header">
+          <span class="stat-title">Avg Transaction</span>
+          <div class="stat-icon icon-amber"><i class="bi bi-calculator"></i></div>
+        </div>
+        <div class="stat-value">$${summary.avg_transaction_value.toFixed(2)}</div>
+        <div class="stat-label">Per transaction</div>
+      </div>
+    `;
+  }
+
+  function updateHistoricalChart(historicalData) {
+    const chartElement = document.getElementById('historicalVolumeChart');
+    
+    if (historicalData.length === 0) {
+      chartElement.innerHTML = '<div class="chart-loading"><span>No data available for selected period</span></div>';
+      return;
+    }
+    
+    // Simple historical chart visualization
+    const maxValue = Math.max(...historicalData.map(d => d.transactions));
+    const chartHeight = 300;
+    
+    const chartHTML = `
+      <div style="display: flex; height: ${chartHeight}px; align-items: end; gap: 1px; padding: 1rem;">
+        ${historicalData.map(point => {
+          const height = (point.transactions / maxValue) * (chartHeight - 60);
+          return `
+            <div style="flex: 1; display: flex; flex-direction: column; align-items: center;">
+              <div style="
+                height: ${height}px; 
+                background: linear-gradient(135deg, var(--persian-green), var(--cyan));
+                width: 100%;
+                border-radius: 2px 2px 0 0;
+                margin-bottom: 4px;
+                opacity: 0.8;
+              "></div>
+              <div style="font-size: 0.6rem; color: #6b7280; writing-mode: vertical-rl; text-orientation: mixed;">
+                ${point.period.split('-').slice(1).join('/')}
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+    
+    chartElement.innerHTML = chartHTML;
+  }
+
+  function setHistoricalPreset(preset) {
+    const today = new Date();
+    const startDate = document.getElementById('historicalStartDate');
+    const endDate = document.getElementById('historicalEndDate');
+    
+    endDate.value = today.toISOString().split('T')[0];
+    
+    switch (preset) {
+      case 'yesterday':
+        const yesterday = new Date(today);
+        yesterday.setDate(today.getDate() - 1);
+        startDate.value = yesterday.toISOString().split('T')[0];
+        break;
+      case 'week':
+        const weekAgo = new Date(today);
+        weekAgo.setDate(today.getDate() - 7);
+        startDate.value = weekAgo.toISOString().split('T')[0];
+        break;
+      case 'month':
+        const monthAgo = new Date(today);
+        monthAgo.setMonth(today.getMonth() - 1);
+        startDate.value = monthAgo.toISOString().split('T')[0];
+        break;
+      case 'quarter':
+        const quarterAgo = new Date(today);
+        quarterAgo.setMonth(today.getMonth() - 3);
+        startDate.value = quarterAgo.toISOString().split('T')[0];
+        break;
+    }
+    
+    loadHistoricalMetrics();
+  }
+
+  function refreshMetrics() {
+    if (currentMetricsView === 'realtime') {
+      loadRealtimeMetrics();
+    } else {
+      loadHistoricalMetrics();
+    }
+  }
+
+  function toggleMetricsAutoRefresh() {
+    const enabled = document.getElementById('metricsAutoRefresh').checked;
+    
+    if (enabled) {
+      metricsAutoRefreshInterval = setInterval(() => {
+        if (currentMetricsView === 'realtime') {
+          loadRealtimeMetrics();
+        }
+      }, 10000); // Refresh every 10 seconds
+      showToast('info', 'Auto-refresh enabled (10s intervals)');
+    } else {
+      if (metricsAutoRefreshInterval) {
+        clearInterval(metricsAutoRefreshInterval);
+        metricsAutoRefreshInterval = null;
+      }
+      showToast('info', 'Auto-refresh disabled');
+    }
+  }
 </script>
 {% endblock %}

@@ -1024,3 +1024,195 @@ document.getElementById("btnProbe").onclick = async () => {
   });
   show(outProbe, await r.json());
 };
+
+// =====================================================
+// Debug Stats Real-time Updates
+// =====================================================
+
+let debugStatsUpdateInterval = null;
+
+/**
+ * Start real-time updates for debug stats cards
+ */
+function startDebugStatsUpdates() {
+  // Update immediately
+  updateDebugStats();
+  
+  // Then update every 5 seconds
+  if (debugStatsUpdateInterval) {
+    clearInterval(debugStatsUpdateInterval);
+  }
+  
+  debugStatsUpdateInterval = setInterval(updateDebugStats, 5000);
+  console.log("[DEBUG] Started real-time stats updates (5 second interval)");
+}
+
+/**
+ * Stop real-time updates
+ */
+function stopDebugStatsUpdates() {
+  if (debugStatsUpdateInterval) {
+    clearInterval(debugStatsUpdateInterval);
+    debugStatsUpdateInterval = null;
+    console.log("[DEBUG] Stopped real-time stats updates");
+  }
+}
+
+/**
+ * Update debug statistics cards
+ */
+async function updateDebugStats() {
+  try {
+    const response = await fetch('/api/debug/stats');
+    const data = await response.json();
+    
+    if (data.error) {
+      console.error('[DEBUG] Failed to fetch stats:', data.error);
+      return;
+    }
+    
+    // Update uptime
+    const uptimeElement = document.getElementById('statUptime');
+    const uptimeLabelElement = document.querySelector('#statUptime').nextElementSibling;
+    if (uptimeElement) {
+      animateStatValue(uptimeElement, data.uptime.value);
+    }
+    if (uptimeLabelElement) {
+      uptimeLabelElement.innerHTML = `<i class="bi bi-arrow-up"></i> ${data.uptime.label}`;
+    }
+    
+    // Update requests
+    const requestsElement = document.getElementById('statRequests');
+    const requestsLabelElement = document.querySelector('#statRequests').nextElementSibling;
+    if (requestsElement) {
+      animateStatValue(requestsElement, data.requests.value.toLocaleString());
+    }
+    if (requestsLabelElement) {
+      requestsLabelElement.innerHTML = `<i class="bi bi-arrow-up"></i> ${data.requests.label}`;
+    }
+    
+    // Update warnings
+    const warningsElement = document.getElementById('statWarnings');
+    const warningsLabelElement = document.querySelector('#statWarnings').nextElementSibling;
+    if (warningsElement) {
+      animateStatValue(warningsElement, data.warnings.value);
+    }
+    if (warningsLabelElement) {
+      warningsLabelElement.innerHTML = `<i class="bi bi-dash-circle"></i> ${data.warnings.label}`;
+    }
+    
+    // Update errors
+    const errorsElement = document.getElementById('statErrors');
+    const errorsLabelElement = document.querySelector('#statErrors').nextElementSibling;
+    if (errorsElement) {
+      animateStatValue(errorsElement, data.errors.value);
+    }
+    if (errorsLabelElement) {
+      errorsLabelElement.innerHTML = `<i class="bi bi-${data.errors.value === 0 ? 'check-circle' : 'x-circle'}"></i> ${data.errors.label}`;
+    }
+    
+    // Update stat card colors based on values
+    updateStatCardStyles(data);
+    
+  } catch (error) {
+    console.error('[DEBUG] Error updating stats:', error);
+  }
+}
+
+/**
+ * Animate stat value changes with smooth transitions
+ */
+function animateStatValue(element, newValue) {
+  if (!element) return;
+  
+  const currentValue = element.textContent;
+  if (currentValue === newValue.toString()) return; // No change
+  
+  // Add a brief highlight animation
+  element.style.transform = 'scale(1.05)';
+  element.style.transition = 'all 0.3s ease';
+  
+  setTimeout(() => {
+    element.textContent = newValue;
+    element.style.transform = 'scale(1)';
+  }, 150);
+}
+
+/**
+ * Update stat card visual styles based on current values
+ */
+function updateStatCardStyles(data) {
+  // Update uptime card based on status
+  const uptimeCard = document.querySelector('#statUptime').closest('.stat-card');
+  if (uptimeCard) {
+    const iconWrapper = uptimeCard.querySelector('.stat-icon');
+    if (iconWrapper) {
+      if (data.uptime.label === 'Issues') {
+        iconWrapper.className = 'stat-icon icon-red';
+      } else if (data.uptime.label === 'Starting') {
+        iconWrapper.className = 'stat-icon icon-amber';
+      } else {
+        iconWrapper.className = 'stat-icon icon-blue';
+      }
+    }
+  }
+  
+  // Update warnings card color
+  const warningsCard = document.querySelector('#statWarnings').closest('.stat-card');
+  if (warningsCard) {
+    const iconWrapper = warningsCard.querySelector('.stat-icon');
+    if (iconWrapper) {
+      if (data.warnings.value > 10) {
+        iconWrapper.className = 'stat-icon icon-red';
+      } else if (data.warnings.value > 0) {
+        iconWrapper.className = 'stat-icon icon-amber';
+      } else {
+        iconWrapper.className = 'stat-icon icon-green';
+      }
+    }
+  }
+  
+  // Update errors card color
+  const errorsCard = document.querySelector('#statErrors').closest('.stat-card');
+  if (errorsCard) {
+    const iconWrapper = errorsCard.querySelector('.stat-icon');
+    if (iconWrapper) {
+      if (data.errors.value > 5) {
+        iconWrapper.className = 'stat-icon icon-red';
+      } else if (data.errors.value > 0) {
+        iconWrapper.className = 'stat-icon icon-amber';
+      } else {
+        iconWrapper.className = 'stat-icon icon-green';
+      }
+    }
+  }
+}
+
+/**
+ * Initialize debug stats when debug page loads
+ */
+function initDebugStatsUpdates() {
+  // Check if we're on the debug page
+  if (window.location.pathname === '/debug' || window.location.pathname.includes('debug')) {
+    startDebugStatsUpdates();
+    
+    // Stop updates when leaving the page
+    window.addEventListener('beforeunload', stopDebugStatsUpdates);
+    
+    // Stop updates when switching debug tabs (if not on main tab)
+    document.addEventListener('click', (e) => {
+      if (e.target.classList.contains('debug-tab') && e.target.dataset.section !== 'configuration') {
+        stopDebugStatsUpdates();
+      } else if (e.target.classList.contains('debug-tab') && e.target.dataset.section === 'configuration') {
+        startDebugStatsUpdates();
+      }
+    });
+  }
+}
+
+// Initialize stats updates when DOM is ready
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initDebugStatsUpdates);
+} else {
+  initDebugStatsUpdates();
+}

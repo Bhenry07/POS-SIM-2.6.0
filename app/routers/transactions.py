@@ -250,6 +250,17 @@ async def _send_and_record(txn: Dict[str, Any]) -> Dict[str, Any]:
         txn["operator_name"] = term_cfg.get("operator_name", txn.get("operator_name"))
         # terminal_id already set
     ok, sent = await send_to_target(txn, host, port, proto, fmt, line_ts)
+    
+    # Track successful POS transactions in debug stats
+    if ok and sent > 0:
+        try:
+            from app.services.debug.stats_collector import get_stats_collector
+            collector = get_stats_collector()
+            collector.increment_transaction()
+        except Exception as e:
+            # Don't let stats tracking break transaction processing
+            pass
+    
     evt = {
         "ts": int(time.time() * 1000),
         "status": "OK" if ok else "FAILED",

@@ -705,6 +705,8 @@ function showCreateVerticalModal() {
 }
 
 async function createVertical() {
+  const createButton = document.querySelector('#createVerticalModal button[onclick="createVertical()"]');
+  
   try {
     // Get form data
     const verticalType = document.getElementById("verticalType").value;
@@ -730,9 +732,15 @@ async function createVertical() {
 
     // Validation
     if (!chainName || siteCount <= 0 || terminalsPerSite <= 0) {
-      showError("Please fill in all required fields");
+      LoadingManager.showCompletionToast("Please fill in all required fields", "warning", "⚠️ Validation Error");
       return;
     }
+
+    // Show loading states
+    if (createButton) {
+      LoadingManager.showButtonLoading(createButton.id || 'createVerticalBtn', "Creating vertical...");
+    }
+    LoadingManager.showInlineLoading('createVerticalModal', "Creating vertical configuration...");
 
     // Prepare vertical data
     const verticalData = {
@@ -751,6 +759,8 @@ async function createVertical() {
       supports_employee_discount: supportsEmployeeDiscount,
     };
 
+    console.log("Creating vertical with data:", verticalData);
+
     // Create the vertical
     const response = await fetch("/api/verticals/", {
       method: "POST",
@@ -761,21 +771,45 @@ async function createVertical() {
     });
 
     if (response.ok) {
-      showSuccess(`Created ${chainName} vertical successfully!`);
+      const result = await response.json();
+      console.log("Vertical created successfully:", result);
+      
+      LoadingManager.showCompletionToast(
+        `Created ${chainName} vertical successfully!`, 
+        "success", 
+        "✅ Vertical Created"
+      );
+      
       // Close modal
       const modal = bootstrap.Modal.getInstance(
         document.getElementById("createVerticalModal")
       );
       modal.hide();
+      
       // Refresh verticals list
       await loadVerticals();
     } else {
       const error = await response.text();
-      showError(`Failed to create vertical: ${error}`);
+      console.error("Failed to create vertical:", response.status, error);
+      LoadingManager.showCompletionToast(
+        `Failed to create vertical: ${error}`, 
+        "danger", 
+        "❌ Creation Failed"
+      );
     }
   } catch (error) {
     console.error("Error creating vertical:", error);
-    showError("Failed to create vertical");
+    LoadingManager.showCompletionToast(
+      "Failed to create vertical due to network error", 
+      "danger", 
+      "❌ Network Error"
+    );
+  } finally {
+    // Hide loading states
+    if (createButton) {
+      LoadingManager.hideButtonLoading(createButton.id || 'createVerticalBtn');
+    }
+    LoadingManager.hideInlineLoading('createVerticalModal');
   }
 }
 
@@ -2317,8 +2351,23 @@ async function loadStreamGrid(verticalType) {
 
 // Terminal-specific stream control functions
 async function startTerminalStream(rtspUrl, terminalShortId, verticalType) {
+  const startButton = document.querySelector(`button[onclick*="startTerminalStream('${rtspUrl}'"`);
+  
   try {
     console.log(`Starting terminal stream: ${rtspUrl}`);
+
+    // Show loading state on the specific terminal card
+    const card = document.getElementById(`card-${terminalShortId}`);
+    if (card) {
+      card.classList.add('loading');
+    }
+
+    // Update status to show starting
+    const statusElement = document.getElementById(`status-${terminalShortId}`);
+    if (statusElement) {
+      const statusText = statusElement.querySelector('.status-text');
+      if (statusText) statusText.textContent = 'Starting...';
+    }
 
     // Get vertical config to determine video file
     const configResponse = await fetch(`/api/verticals/${verticalType}`);
@@ -2350,13 +2399,19 @@ async function startTerminalStream(rtspUrl, terminalShortId, verticalType) {
       const result = await response.json();
       console.log(`Terminal stream started:`, result);
 
-      const statusBadge = document.getElementById(`status-${terminalShortId}`);
-      if (statusBadge) {
-        statusBadge.className = "badge bg-success";
-        statusBadge.textContent = "On";
+      // Update status to streaming
+      if (statusElement) {
+        const statusText = statusElement.querySelector('.status-text');
+        const statusDot = statusElement.querySelector('.status-dot');
+        if (statusText) statusText.textContent = 'Streaming';
+        if (statusDot) statusDot.classList.add('active');
       }
 
-      showSuccess(`Stream started for terminal`);
+      LoadingManager.showCompletionToast(
+        `Stream started for terminal ${terminalShortId}`, 
+        "success", 
+        "✅ Stream Started"
+      );
 
       // Update overall vertical status
       setTimeout(updateVerticalStatuses, 1000);
@@ -2365,18 +2420,46 @@ async function startTerminalStream(rtspUrl, terminalShortId, verticalType) {
     }
   } catch (error) {
     console.error("Error starting terminal stream:", error);
-    const statusBadge = document.getElementById(`status-${terminalShortId}`);
-    if (statusBadge) {
-      statusBadge.className = "badge bg-danger";
-      statusBadge.textContent = "Error";
+    
+    // Update status to show error
+    const statusElement = document.getElementById(`status-${terminalShortId}`);
+    if (statusElement) {
+      const statusText = statusElement.querySelector('.status-text');
+      if (statusText) statusText.textContent = 'Error';
     }
-    showError(`Failed to start terminal stream: ${error.message}`);
+    
+    LoadingManager.showCompletionToast(
+      `Failed to start terminal stream: ${error.message}`, 
+      "danger", 
+      "❌ Stream Error"
+    );
+  } finally {
+    // Remove loading state from card
+    const card = document.getElementById(`card-${terminalShortId}`);
+    if (card) {
+      card.classList.remove('loading');
+    }
   }
 }
 
 async function stopTerminalStream(rtspUrl, terminalShortId, verticalType) {
+  const stopButton = document.querySelector(`button[onclick*="stopTerminalStream('${rtspUrl}'"`);
+  
   try {
     console.log(`Stopping terminal stream: ${rtspUrl}`);
+
+    // Show loading state on the specific terminal card
+    const card = document.getElementById(`card-${terminalShortId}`);
+    if (card) {
+      card.classList.add('loading');
+    }
+
+    // Update status to show stopping
+    const statusElement = document.getElementById(`status-${terminalShortId}`);
+    if (statusElement) {
+      const statusText = statusElement.querySelector('.status-text');
+      if (statusText) statusText.textContent = 'Stopping...';
+    }
 
     const response = await fetch(
       `/api/rtsp/streams/stop?url=${encodeURIComponent(rtspUrl)}`,
@@ -2387,13 +2470,19 @@ async function stopTerminalStream(rtspUrl, terminalShortId, verticalType) {
       const result = await response.json();
       console.log(`Terminal stream stopped:`, result);
 
-      const statusBadge = document.getElementById(`status-${terminalShortId}`);
-      if (statusBadge) {
-        statusBadge.className = "badge bg-secondary";
-        statusBadge.textContent = "Off";
+      // Update status to offline
+      if (statusElement) {
+        const statusText = statusElement.querySelector('.status-text');
+        const statusDot = statusElement.querySelector('.status-dot');
+        if (statusText) statusText.textContent = 'Offline';
+        if (statusDot) statusDot.classList.remove('active');
       }
 
-      showSuccess(`Stream stopped for terminal`);
+      LoadingManager.showCompletionToast(
+        `Stream stopped for terminal ${terminalShortId}`, 
+        "success", 
+        "✅ Stream Stopped"
+      );
 
       // Update overall vertical status
       setTimeout(updateVerticalStatuses, 1000);
@@ -2402,12 +2491,25 @@ async function stopTerminalStream(rtspUrl, terminalShortId, verticalType) {
     }
   } catch (error) {
     console.error("Error stopping terminal stream:", error);
-    const statusBadge = document.getElementById(`status-${terminalShortId}`);
-    if (statusBadge) {
-      statusBadge.className = "badge bg-danger";
-      statusBadge.textContent = "Error";
+    
+    // Update status to show error
+    const statusElement = document.getElementById(`status-${terminalShortId}`);
+    if (statusElement) {
+      const statusText = statusElement.querySelector('.status-text');
+      if (statusText) statusText.textContent = 'Error';
     }
-    showError(`Failed to stop terminal stream: ${error.message}`);
+    
+    LoadingManager.showCompletionToast(
+      `Failed to stop terminal stream: ${error.message}`, 
+      "danger", 
+      "❌ Stream Error"
+    );
+  } finally {
+    // Remove loading state from card
+    const card = document.getElementById(`card-${terminalShortId}`);
+    if (card) {
+      card.classList.remove('loading');
+    }
   }
 }
 
@@ -2451,8 +2553,19 @@ async function updateTerminalStreamStatuses(verticalType, terminals) {
 }
 
 async function startAllStreams(verticalType) {
+  const startButton = document.querySelector(`button[onclick="startAllStreams('${verticalType}')"]`);
+  
   try {
     console.log(`Starting all streams for ${verticalType}...`);
+    
+    // Show button loading state
+    if (startButton) {
+      LoadingManager.showButtonLoading(startButton.id || `start-${verticalType}`, "Starting streams...");
+    }
+
+    // Show inline loading for the stream controls section
+    LoadingManager.showInlineLoading(`stream-controls-${verticalType}`, "Starting all streams...");
+
     const response = await fetch(
       `/api/verticals/${verticalType}/streams/start`,
       {
@@ -2463,9 +2576,9 @@ async function startAllStreams(verticalType) {
     if (response.ok) {
       const result = await response.json();
       console.log(`All streams started for ${verticalType}:`, result);
-      showSuccess(
-        `Started ${result.streams_started}/${result.total_streams} streams for ${verticalType}`
-      );
+      
+      const message = `Started ${result.streams_started}/${result.total_streams} streams for ${verticalType}`;
+      LoadingManager.showCompletionToast(message, "success", `✅ ${verticalType.toUpperCase()}`);
 
       // Refresh the stream grid and status
       setTimeout(() => {
@@ -2480,13 +2593,34 @@ async function startAllStreams(verticalType) {
     }
   } catch (error) {
     console.error(`Error starting all streams for ${verticalType}:`, error);
-    showError(`Failed to start ${verticalType} streams: ${error.message}`);
+    LoadingManager.showCompletionToast(
+      `Failed to start ${verticalType} streams: ${error.message}`, 
+      "danger", 
+      `❌ ${verticalType.toUpperCase()}`
+    );
+  } finally {
+    // Hide loading states
+    if (startButton) {
+      LoadingManager.hideButtonLoading(startButton.id || `start-${verticalType}`);
+    }
+    LoadingManager.hideInlineLoading(`stream-controls-${verticalType}`);
   }
 }
 
 async function stopAllStreams(verticalType) {
+  const stopButton = document.querySelector(`button[onclick="stopAllStreams('${verticalType}')"]`);
+  
   try {
     console.log(`Stopping all streams for ${verticalType}...`);
+    
+    // Show button loading state
+    if (stopButton) {
+      LoadingManager.showButtonLoading(stopButton.id || `stop-${verticalType}`, "Stopping streams...");
+    }
+
+    // Show inline loading for the stream controls section
+    LoadingManager.showInlineLoading(`stream-controls-${verticalType}`, "Stopping all streams...");
+
     const response = await fetch(
       `/api/verticals/${verticalType}/streams/stop`,
       {
@@ -2497,7 +2631,9 @@ async function stopAllStreams(verticalType) {
     if (response.ok) {
       const result = await response.json();
       console.log(`All streams stopped for ${verticalType}:`, result);
-      showSuccess(`Stopped streams for ${verticalType}`);
+      
+      const message = `Stopped streams for ${verticalType}`;
+      LoadingManager.showCompletionToast(message, "success", `✅ ${verticalType.toUpperCase()}`);
 
       // Refresh the stream grid and status
       setTimeout(() => {
@@ -2512,7 +2648,17 @@ async function stopAllStreams(verticalType) {
     }
   } catch (error) {
     console.error(`Error stopping all streams for ${verticalType}:`, error);
-    showError(`Failed to stop ${verticalType} streams: ${error.message}`);
+    LoadingManager.showCompletionToast(
+      `Failed to stop ${verticalType} streams: ${error.message}`, 
+      "danger", 
+      `❌ ${verticalType.toUpperCase()}`
+    );
+  } finally {
+    // Hide loading states
+    if (stopButton) {
+      LoadingManager.hideButtonLoading(stopButton.id || `stop-${verticalType}`);
+    }
+    LoadingManager.hideInlineLoading(`stream-controls-${verticalType}`);
   }
 }
 

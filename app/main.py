@@ -24,6 +24,7 @@ from app.routers import vertical_feeds as vertical_feeds_router
 from app.routers import vertical_control as vertical_control_router
 from app.routers import users as users_router
 from app.routers import profiles as profiles_router
+from app.routers import permissions as permissions_router
 from app.routers import auth as auth_router
 
 # ---------------- Jinja ----------------
@@ -139,6 +140,10 @@ class AuthenticationMiddleware(BaseHTTPMiddleware):
 # Add authentication middleware
 app.add_middleware(AuthenticationMiddleware)
 
+# Add debug statistics middleware
+from app.services.debug.middleware import DebugStatsMiddleware
+app.add_middleware(DebugStatsMiddleware)
+
 # static
 app.mount("/static", StaticFiles(directory=os.path.join(get_app_base_path(), "app/static")), name="static")
 
@@ -159,6 +164,7 @@ app.include_router(vertical_feeds_router.router)
 app.include_router(vertical_control_router.router)
 app.include_router(users_router.router)
 app.include_router(profiles_router.router)
+app.include_router(permissions_router.router)
 app.include_router(auth_router.router)
 
 # ✅ Register structured error handlers

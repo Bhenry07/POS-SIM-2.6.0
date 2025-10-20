@@ -54,3 +54,11 @@ data/outbox/
 data/outgoing/
 mediamtx/
 app/bin/
+
+# Database and sensitive data files
+data/pos_sim.db*
+data/debug_stats.json
+data/config.json
+
+# Test files
+test_*.py

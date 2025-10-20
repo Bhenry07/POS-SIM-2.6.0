@@ -39,11 +39,21 @@ saveCat.onclick = async ()=>{
   else { saveMsg.textContent = "Error saving"; }
 };
 
-deleteAll.onclick = async ()=>{
-  if (!confirm("Delete ALL catalog items?")) return;
+deleteAll.onclick = ()=>{
+  showConfirmationDialog({
+    title: "Delete All Catalog Items",
+    message: "Are you sure you want to delete ALL catalog items?",
+    details: "This will permanently remove every item from the catalog. This action cannot be undone.",
+    confirmText: "Delete All Items",
+    cancelText: "Cancel",
+    onConfirm: deleteAllCatalogItems
+  });
+};
+
+async function deleteAllCatalogItems() {
   const r = await fetch('/api/catalog', {method: 'DELETE'});
   if (r.ok){ load(); }
-};
+}
 
 async function uploadCSV(mode){
   const file = csvFile.files[0];

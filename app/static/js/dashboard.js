@@ -488,15 +488,52 @@ async function updateControlButtonStates() {
  * Start all RTSP streams
  */
 async function startAllStreams() {
-  const button = document.getElementById("btnStartAllStreams");
-  button.disabled = true;
-  button.innerHTML =
-    '<span class="spinner-border spinner-border-sm me-2"></span>Starting...';
+  const totalVerticals = allVerticals.length;
+  
+  if (totalVerticals === 0) {
+    LoadingManager.showCompletionToast("No verticals configured", "warning", "🎥 RTSP Streams");
+    return;
+  }
+
+  // Show button loading state
+  LoadingManager.showButtonLoading("btnStartAllStreams", "Starting streams...");
+
+  // Show overlay with progress for multiple verticals
+  if (totalVerticals > 1) {
+    LoadingManager.showOverlay("Starting RTSP streams...", 0, `0/${totalVerticals} verticals`);
+  }
 
   let successCount = 0;
   let errorCount = 0;
+  let operationCancelled = false;
 
-  for (const vertical of allVerticals) {
+  // Add cancellation support for long operations
+  const cancelCallback = () => {
+    operationCancelled = true;
+    LoadingManager.hideOverlay();
+    LoadingManager.hideButtonLoading("btnStartAllStreams");
+    LoadingManager.showCompletionToast("Operation cancelled by user", "warning", "🎥 RTSP Streams");
+  };
+
+  if (totalVerticals > 3) {
+    LoadingManager.showCancellableOperation("Starting RTSP streams...", cancelCallback, 0);
+  }
+
+  for (let i = 0; i < allVerticals.length; i++) {
+    if (operationCancelled) break;
+
+    const vertical = allVerticals[i];
+    const progress = Math.round(((i + 1) / totalVerticals) * 100);
+    
+    // Update progress
+    if (totalVerticals > 1) {
+      LoadingManager.updateProgress(
+        "Starting RTSP streams...", 
+        progress, 
+        `${i + 1}/${totalVerticals} verticals • Processing ${vertical.vertical_type}`
+      );
+    }
+
     try {
       const response = await fetch(
         `/api/verticals/${vertical.vertical_type}/streams/start`,
@@ -509,6 +546,7 @@ async function startAllStreams() {
         successCount++;
       } else {
         errorCount++;
+        console.error(`Failed to start streams for ${vertical.vertical_type}: ${response.status}`);
       }
     } catch (error) {
       console.error(
@@ -517,36 +555,82 @@ async function startAllStreams() {
       );
       errorCount++;
     }
+
+    // Small delay to show progress on fast operations
+    if (totalVerticals > 1) {
+      await new Promise(resolve => setTimeout(resolve, 200));
+    }
   }
 
-  showToast(
-    `Started ${successCount} vertical stream(s). ${errorCount} error(s).`,
-    errorCount === 0 ? "success" : "warning",
-    "🎥 RTSP Streams"
-  );
+  // Hide loading states
+  LoadingManager.hideOverlay();
+  LoadingManager.hideButtonLoading("btnStartAllStreams");
 
-  // Reset button first
-  button.innerHTML =
-    '<i class="bi bi-play-circle-fill"></i><span>Start All RTSP</span><span class="status-count" id="streamsOfflineCount">(0 offline)</span>';
+  // Show completion message
+  if (!operationCancelled) {
+    const message = `Started ${successCount} vertical stream(s). ${errorCount} error(s).`;
+    LoadingManager.showCompletionToast(
+      message,
+      errorCount === 0 ? "success" : "warning",
+      "🎥 RTSP Streams"
+    );
 
-  // Refresh data and update button states
-  await updateDashboardStats();
-  await updateVerticalStatuses();
+    // Refresh data and update button states
+    await updateDashboardStats();
+    await updateVerticalStatuses();
+  }
 }
 
 /**
  * Stop all RTSP streams
  */
 async function stopAllStreams() {
-  const button = document.getElementById("btnStopAllStreams");
-  button.disabled = true;
-  button.innerHTML =
-    '<span class="spinner-border spinner-border-sm me-2"></span>Stopping...';
+  const totalVerticals = allVerticals.length;
+  
+  if (totalVerticals === 0) {
+    LoadingManager.showCompletionToast("No verticals configured", "warning", "🎥 RTSP Streams");
+    return;
+  }
+
+  // Show button loading state
+  LoadingManager.showButtonLoading("btnStopAllStreams", "Stopping streams...");
+
+  // Show overlay with progress for multiple verticals
+  if (totalVerticals > 1) {
+    LoadingManager.showOverlay("Stopping RTSP streams...", 0, `0/${totalVerticals} verticals`);
+  }
 
   let successCount = 0;
   let errorCount = 0;
+  let operationCancelled = false;
 
-  for (const vertical of allVerticals) {
+  // Add cancellation support for long operations
+  const cancelCallback = () => {
+    operationCancelled = true;
+    LoadingManager.hideOverlay();
+    LoadingManager.hideButtonLoading("btnStopAllStreams");
+    LoadingManager.showCompletionToast("Operation cancelled by user", "warning", "🎥 RTSP Streams");
+  };
+
+  if (totalVerticals > 3) {
+    LoadingManager.showCancellableOperation("Stopping RTSP streams...", cancelCallback, 0);
+  }
+
+  for (let i = 0; i < allVerticals.length; i++) {
+    if (operationCancelled) break;
+
+    const vertical = allVerticals[i];
+    const progress = Math.round(((i + 1) / totalVerticals) * 100);
+    
+    // Update progress
+    if (totalVerticals > 1) {
+      LoadingManager.updateProgress(
+        "Stopping RTSP streams...", 
+        progress, 
+        `${i + 1}/${totalVerticals} verticals • Processing ${vertical.vertical_type}`
+      );
+    }
+
     try {
       const response = await fetch(
         `/api/verticals/${vertical.vertical_type}/streams/stop`,
@@ -559,6 +643,7 @@ async function stopAllStreams() {
         successCount++;
       } else {
         errorCount++;
+        console.error(`Failed to stop streams for ${vertical.vertical_type}: ${response.status}`);
       }
     } catch (error) {
       console.error(
@@ -567,36 +652,82 @@ async function stopAllStreams() {
       );
       errorCount++;
     }
+
+    // Small delay to show progress on fast operations
+    if (totalVerticals > 1) {
+      await new Promise(resolve => setTimeout(resolve, 200));
+    }
   }
 
-  showToast(
-    `Stopped ${successCount} vertical stream(s). ${errorCount} error(s).`,
-    errorCount === 0 ? "success" : "warning",
-    "🎥 RTSP Streams"
-  );
+  // Hide loading states
+  LoadingManager.hideOverlay();
+  LoadingManager.hideButtonLoading("btnStopAllStreams");
 
-  // Reset button first
-  button.innerHTML =
-    '<i class="bi bi-stop-circle-fill"></i><span>Stop All RTSP</span><span class="status-count" id="streamsOnlineCount">(0 running)</span>';
+  // Show completion message
+  if (!operationCancelled) {
+    const message = `Stopped ${successCount} vertical stream(s). ${errorCount} error(s).`;
+    LoadingManager.showCompletionToast(
+      message,
+      errorCount === 0 ? "success" : "warning",
+      "🎥 RTSP Streams"
+    );
 
-  // Refresh data and update button states
-  await updateDashboardStats();
-  await updateVerticalStatuses();
+    // Refresh data and update button states
+    await updateDashboardStats();
+    await updateVerticalStatuses();
+  }
 }
 
 /**
  * Start all transaction feeds
  */
 async function startAllTransactions() {
-  const button = document.getElementById("btnStartAllTransactions");
-  button.disabled = true;
-  button.innerHTML =
-    '<span class="spinner-border spinner-border-sm me-2"></span>Starting...';
+  const totalVerticals = allVerticals.length;
+  
+  if (totalVerticals === 0) {
+    LoadingManager.showCompletionToast("No verticals configured", "warning", "📊 Transaction Feeds");
+    return;
+  }
+
+  // Show button loading state
+  LoadingManager.showButtonLoading("btnStartAllTransactions", "Starting transactions...");
+
+  // Show overlay with progress for multiple verticals
+  if (totalVerticals > 1) {
+    LoadingManager.showOverlay("Starting transaction feeds...", 0, `0/${totalVerticals} verticals`);
+  }
 
   let successCount = 0;
   let errorCount = 0;
+  let operationCancelled = false;
 
-  for (const vertical of allVerticals) {
+  // Add cancellation support for long operations
+  const cancelCallback = () => {
+    operationCancelled = true;
+    LoadingManager.hideOverlay();
+    LoadingManager.hideButtonLoading("btnStartAllTransactions");
+    LoadingManager.showCompletionToast("Operation cancelled by user", "warning", "📊 Transaction Feeds");
+  };
+
+  if (totalVerticals > 3) {
+    LoadingManager.showCancellableOperation("Starting transaction feeds...", cancelCallback, 0);
+  }
+
+  for (let i = 0; i < allVerticals.length; i++) {
+    if (operationCancelled) break;
+
+    const vertical = allVerticals[i];
+    const progress = Math.round(((i + 1) / totalVerticals) * 100);
+    
+    // Update progress
+    if (totalVerticals > 1) {
+      LoadingManager.updateProgress(
+        "Starting transaction feeds...", 
+        progress, 
+        `${i + 1}/${totalVerticals} verticals • Processing ${vertical.vertical_type}`
+      );
+    }
+
     try {
       const response = await fetch(
         `/api/verticals/${vertical.vertical_type}/feeds/start`,
@@ -609,6 +740,7 @@ async function startAllTransactions() {
         successCount++;
       } else {
         errorCount++;
+        console.error(`Failed to start transactions for ${vertical.vertical_type}: ${response.status}`);
       }
     } catch (error) {
       console.error(
@@ -617,21 +749,30 @@ async function startAllTransactions() {
       );
       errorCount++;
     }
+
+    // Small delay to show progress on fast operations
+    if (totalVerticals > 1) {
+      await new Promise(resolve => setTimeout(resolve, 200));
+    }
   }
 
-  showToast(
-    `Started ${successCount} transaction feed(s). ${errorCount} error(s).`,
-    errorCount === 0 ? "success" : "warning",
-    "📊 Transaction Feeds"
-  );
+  // Hide loading states
+  LoadingManager.hideOverlay();  
+  LoadingManager.hideButtonLoading("btnStartAllTransactions");
 
-  // Reset button first
-  button.innerHTML =
-    '<i class="bi bi-broadcast"></i><span>Start All Transactions</span><span class="status-count" id="transactionsOfflineCount">(0 offline)</span>';
+  // Show completion message
+  if (!operationCancelled) {
+    const message = `Started ${successCount} transaction feed(s). ${errorCount} error(s).`;
+    LoadingManager.showCompletionToast(
+      message,
+      errorCount === 0 ? "success" : "warning",
+      "📊 Transaction Feeds"
+    );
 
-  // Refresh data and update button states
-  await updateDashboardStats();
-  await updateVerticalStatuses();
+    // Refresh data and update button states
+    await updateDashboardStats();
+    await updateVerticalStatuses();
+  }
 }
 
 /**
@@ -989,15 +1130,52 @@ async function stopTerminal(verticalType, terminalId) {
  * Start all terminals
  */
 async function startAllTerminals() {
-  const btn = document.getElementById("btnStartAllTerminals");
-  btn.disabled = true;
-  btn.innerHTML =
-    '<span class="spinner-border spinner-border-sm me-1"></span> Starting...';
+  const totalTerminals = allTerminals.length;
+  
+  if (totalTerminals === 0) {
+    LoadingManager.showCompletionToast("No terminals configured", "warning", "🎯 Terminals");
+    return;
+  }
+
+  // Show button loading state
+  LoadingManager.showButtonLoading("btnStartAllTerminals", "Starting terminals...");
+
+  // Show overlay with progress for many terminals
+  if (totalTerminals > 2) {
+    LoadingManager.showOverlay("Starting terminals...", 0, `0/${totalTerminals} terminals`);
+  }
 
   let successCount = 0;
   let errorCount = 0;
+  let operationCancelled = false;
 
-  for (const terminal of allTerminals) {
+  // Add cancellation support for operations with many terminals
+  const cancelCallback = () => {
+    operationCancelled = true;
+    LoadingManager.hideOverlay();
+    LoadingManager.hideButtonLoading("btnStartAllTerminals");
+    LoadingManager.showCompletionToast("Operation cancelled by user", "warning", "🎯 Terminals");
+  };
+
+  if (totalTerminals > 5) {
+    LoadingManager.showCancellableOperation("Starting terminals...", cancelCallback, 0);
+  }
+
+  for (let i = 0; i < allTerminals.length; i++) {
+    if (operationCancelled) break;
+
+    const terminal = allTerminals[i];
+    const progress = Math.round(((i + 1) / totalTerminals) * 100);
+    
+    // Update progress
+    if (totalTerminals > 2) {
+      LoadingManager.updateProgress(
+        "Starting terminals...", 
+        progress, 
+        `${i + 1}/${totalTerminals} terminals • Processing ${terminal.terminal_id}`
+      );
+    }
+
     try {
       const response = await fetch(
         `/api/verticals/${terminal.vertical_type}/terminals/${terminal.terminal_id}/start-transactions`,
@@ -1007,37 +1185,90 @@ async function startAllTerminals() {
         }
       );
 
-      if (response.ok) successCount++;
-      else errorCount++;
+      if (response.ok) {
+        successCount++;
+      } else {
+        errorCount++;
+        console.error(`Failed to start terminal ${terminal.terminal_id}: ${response.status}`);
+      }
     } catch (error) {
       errorCount++;
+      console.error(`Error starting terminal ${terminal.terminal_id}:`, error);
+    }
+
+    // Small delay to show progress
+    if (totalTerminals > 2) {
+      await new Promise(resolve => setTimeout(resolve, 100));
     }
   }
 
-  btn.innerHTML = '<i class="bi bi-play-fill"></i> Start All';
-  btn.disabled = false;
+  // Hide loading states
+  LoadingManager.hideOverlay();
+  LoadingManager.hideButtonLoading("btnStartAllTerminals");
 
-  showToast(
-    `Started ${successCount} terminal(s). ${errorCount} error(s).`,
-    errorCount === 0 ? "success" : "warning",
-    "🎯 Terminals"
-  );
-  await refreshTerminalStatus();
+  // Show completion message
+  if (!operationCancelled) {
+    const message = `Started ${successCount} terminal(s). ${errorCount} error(s).`;
+    LoadingManager.showCompletionToast(
+      message,
+      errorCount === 0 ? "success" : "warning",
+      "🎯 Terminals"
+    );
+    
+    await refreshTerminalStatus();
+  }
 }
 
 /**
  * Stop all terminals
  */
 async function stopAllTerminals() {
-  const btn = document.getElementById("btnStopAll");
-  btn.disabled = true;
-  btn.innerHTML =
-    '<span class="spinner-border spinner-border-sm me-1"></span> Stopping...';
+  const totalTerminals = allTerminals.length;
+  
+  if (totalTerminals === 0) {
+    LoadingManager.showCompletionToast("No terminals configured", "warning", "🎯 Terminals");
+    return;
+  }
+
+  // Show button loading state
+  LoadingManager.showButtonLoading("btnStopAll", "Stopping terminals...");
+
+  // Show overlay with progress for many terminals
+  if (totalTerminals > 2) {
+    LoadingManager.showOverlay("Stopping terminals...", 0, `0/${totalTerminals} terminals`);
+  }
 
   let successCount = 0;
   let errorCount = 0;
+  let operationCancelled = false;
 
-  for (const terminal of allTerminals) {
+  // Add cancellation support for operations with many terminals
+  const cancelCallback = () => {
+    operationCancelled = true;
+    LoadingManager.hideOverlay();
+    LoadingManager.hideButtonLoading("btnStopAll");
+    LoadingManager.showCompletionToast("Operation cancelled by user", "warning", "🎯 Terminals");
+  };
+
+  if (totalTerminals > 5) {
+    LoadingManager.showCancellableOperation("Stopping terminals...", cancelCallback, 0);
+  }
+
+  for (let i = 0; i < allTerminals.length; i++) {
+    if (operationCancelled) break;
+
+    const terminal = allTerminals[i];
+    const progress = Math.round(((i + 1) / totalTerminals) * 100);
+    
+    // Update progress
+    if (totalTerminals > 2) {
+      LoadingManager.updateProgress(
+        "Stopping terminals...", 
+        progress, 
+        `${i + 1}/${totalTerminals} terminals • Processing ${terminal.terminal_id}`
+      );
+    }
+
     try {
       const response = await fetch(
         `/api/verticals/${terminal.vertical_type}/terminals/${terminal.terminal_id}/stop-transactions`,
@@ -1047,22 +1278,38 @@ async function stopAllTerminals() {
         }
       );
 
-      if (response.ok) successCount++;
-      else errorCount++;
+      if (response.ok) {
+        successCount++;
+      } else {
+        errorCount++;
+        console.error(`Failed to stop terminal ${terminal.terminal_id}: ${response.status}`);
+      }
     } catch (error) {
       errorCount++;
+      console.error(`Error stopping terminal ${terminal.terminal_id}:`, error);
+    }
+
+    // Small delay to show progress
+    if (totalTerminals > 2) {
+      await new Promise(resolve => setTimeout(resolve, 100));
     }
   }
 
-  btn.innerHTML = '<i class="bi bi-stop-fill"></i> Stop All';
-  btn.disabled = false;
+  // Hide loading states
+  LoadingManager.hideOverlay();
+  LoadingManager.hideButtonLoading("btnStopAll");
 
-  showToast(
-    `Stopped ${successCount} terminal(s). ${errorCount} error(s).`,
-    errorCount === 0 ? "success" : "warning",
-    "🎯 Terminals"
-  );
-  await refreshTerminalStatus();
+  // Show completion message
+  if (!operationCancelled) {
+    const message = `Stopped ${successCount} terminal(s). ${errorCount} error(s).`;
+    LoadingManager.showCompletionToast(
+      message,
+      errorCount === 0 ? "success" : "warning",
+      "🎯 Terminals"
+    );
+    
+    await refreshTerminalStatus();
+  }
 }
 
 /**
@@ -1293,4 +1540,50 @@ function removeToast(toast) {
       }
     }
   }, 150);
+}
+
+// =============================================================================
+// Confirmation Dialog Wrappers for Destructive Actions
+// =============================================================================
+
+/**
+ * Confirm before stopping all RTSP streams
+ */
+function confirmStopAllStreams() {
+  showConfirmationDialog({
+    title: "Stop All RTSP Streams",
+    message: "Are you sure you want to stop all running RTSP streams?",
+    details: "This will terminate all active video streams and may affect monitoring operations.",
+    confirmText: "Stop All Streams",
+    cancelText: "Cancel",
+    onConfirm: stopAllStreams
+  });
+}
+
+/**
+ * Confirm before stopping all transactions
+ */
+function confirmStopAllTransactions() {
+  showConfirmationDialog({
+    title: "Stop All Transactions",
+    message: "Are you sure you want to stop all running transaction feeds?",
+    details: "This will halt all automated transaction generation across all terminals.",
+    confirmText: "Stop All Transactions",
+    cancelText: "Cancel",
+    onConfirm: stopAllTransactions
+  });
+}
+
+/**
+ * Confirm before stopping all terminal operations
+ */
+function confirmStopAllTerminals() {
+  showConfirmationDialog({
+    title: "Stop All Terminals",
+    message: "Are you sure you want to stop all terminal operations?",
+    details: "This will halt all automated transactions and operations across all terminals.",
+    confirmText: "Stop All Terminals",
+    cancelText: "Cancel",
+    onConfirm: stopAllTerminals
+  });
 }

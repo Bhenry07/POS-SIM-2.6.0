@@ -40,5 +40,6 @@
     }
   ],
   "audit_enabled": false,
-  "save_text_messages": false
+  "save_text_messages": false,
+  "dev_mode": false
 }
