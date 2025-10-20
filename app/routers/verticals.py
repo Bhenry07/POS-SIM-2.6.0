@@ -7,6 +7,13 @@ from app.services.vm_protection import vm_protection
 from app.utils.logger import get_logger
 from app.utils.auth import PermissionChecker, get_current_user
 from app.models.auth import User
+from app.utils.structured_exceptions import (
+    StructuredHTTPException, 
+    create_validation_error, 
+    create_not_found_error, 
+    create_system_error
+)
+from app.utils.error_codes import ErrorCodes
 from pathlib import Path
 import os
 import json
@@ -33,7 +40,11 @@ async def list_verticals():
         return {"verticals": verticals}
     except Exception as e:
         logger.error(f"Error listing verticals: {e}")
-        raise HTTPException(500, "Failed to retrieve verticals")
+        raise create_system_error(
+            ErrorCodes.SERVICE_UNAVAILABLE,
+            technical_details=f"Failed to retrieve verticals: {str(e)}",
+            custom_message="Unable to load vertical list. Please try again in a moment."
+        )
 
 @router.get("/{vertical_type}", dependencies=[Depends(PermissionChecker("view_vertical"))])
 async def get_vertical_details(vertical_type: str):
@@ -43,7 +54,12 @@ async def get_vertical_details(vertical_type: str):
         catalog = vertical_manager.load_vertical_catalog(vertical_type)
         
         if not config:
-            raise HTTPException(404, f"Vertical {vertical_type} not found")
+            raise create_not_found_error(
+                ErrorCodes.VERTICAL_NOT_FOUND,
+                resource_type="vertical",
+                resource_id=vertical_type,
+                custom_message=f"The vertical '{vertical_type}' could not be found. It may have been deleted or the name is incorrect."
+            )
         
         return {
             "config": config.dict() if config else None,
@@ -54,22 +70,62 @@ async def get_vertical_details(vertical_type: str):
         raise
     except Exception as e:
         logger.error(f"Error getting vertical details: {e}")
-        raise HTTPException(500, f"Failed to get details for {vertical_type}")
+        raise create_system_error(
+            ErrorCodes.SERVICE_UNAVAILABLE,
+            technical_details=f"Failed to get details for {vertical_type}: {str(e)}",
+            custom_message=f"Unable to load details for vertical '{vertical_type}'. Please try again."
+        )
 
 @router.post("/", dependencies=[Depends(PermissionChecker("create_vertical"))])
 async def create_vertical(payload: Dict[str, Any]):
     """Create a new vertical configuration"""
     try:
+        # Validate required fields
+        if not payload.get("vertical_type"):
+            raise create_validation_error(
+                ErrorCodes.MISSING_REQUIRED_FIELD,
+                resource_type="vertical",
+                custom_message="Vertical type is required to create a new vertical.",
+                technical_details="Missing 'vertical_type' in request payload"
+            )
+        
+        if not payload.get("chain_name"):
+            raise create_validation_error(
+                ErrorCodes.INVALID_CHAIN_NAME,
+                resource_type="vertical",
+                resource_id=payload.get("vertical_type"),
+                custom_message="Chain name is required when creating a vertical.",
+                technical_details="Missing 'chain_name' in request payload"
+            )
+        
+        # Check if vertical already exists
+        existing_config = vertical_manager.load_vertical_config(payload.get("vertical_type"))
+        if existing_config:
+            raise create_validation_error(
+                ErrorCodes.DUPLICATE_VERTICAL_NAME,
+                resource_type="vertical",
+                resource_id=payload.get("vertical_type"),
+                custom_message=f"A vertical named '{payload.get('vertical_type')}' already exists."
+            )
+        
         success = vertical_manager.create_new_vertical(payload)
         if not success:
-            raise HTTPException(400, "Failed to create vertical")
+            raise create_system_error(
+                ErrorCodes.PROCESSING_FAILED,
+                technical_details="vertical_manager.create_new_vertical() returned False",
+                custom_message="Failed to create the vertical due to an internal error. Please try again."
+            )
         
         return {"message": "Vertical created successfully", "vertical_type": payload.get("vertical_type")}
     except HTTPException:
         raise
     except Exception as e:
         logger.error(f"Error creating vertical: {e}")
-        raise HTTPException(500, "Failed to create vertical")
+        raise create_system_error(
+            ErrorCodes.PROCESSING_FAILED,
+            technical_details=f"Failed to create vertical: {str(e)}",
+            custom_message="An unexpected error occurred while creating the vertical. Please try again."
+        )
 
 @router.put("/{vertical_type}", dependencies=[Depends(PermissionChecker("edit_vertical"))])
 async def update_vertical(vertical_type: str, payload: Dict[str, Any]):
@@ -165,7 +221,12 @@ async def generate_terminals(payload: Dict[str, Any]):
         terminal_naming_per_site = payload.get("terminal_naming_per_site", [])
         
         if not chain_name:
-            raise HTTPException(400, "chain_name is required")
+            raise create_validation_error(
+                ErrorCodes.INVALID_CHAIN_NAME,
+                resource_type="vertical",
+                custom_message="Chain name is required to generate terminal configurations.",
+                technical_details="Missing 'chain_name' in request payload"
+            )
         
         terminals = vertical_manager.generate_terminal_ids(
             chain_name, site_count, terminals_per_site, terminal_naming_per_site

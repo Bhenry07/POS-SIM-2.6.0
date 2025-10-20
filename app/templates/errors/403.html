@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>403 - Access Forbidden | POS Simulator</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        @import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap");
+
+        /* March Horizon Design System Variables */
+        :root {
+            --masitee-blue: #0067ab;
+            --cello-navy: #283762;
+            --cyan: #00aeef;
+            --persian-green: #1f9987;
+            --amber: #ffc40c;
+            --red-orange: #dd1c1a;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: #0a0e27;
+            min-height: 100vh;
+            color: #ffffff;
+            position: relative;
+            overflow-x: hidden;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Animated gradient background overlay - March Horizon colors */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(
+                circle at 20% 50%,
+                rgba(0, 103, 171, 0.2),
+                transparent 50%
+            ),
+            radial-gradient(circle at 80% 80%, rgba(40, 55, 98, 0.3), transparent 50%),
+            radial-gradient(circle at 40% 20%, rgba(31, 153, 135, 0.2), transparent 50%);
+            animation: gradientPulse 15s ease infinite;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        @keyframes gradientPulse {
+            0%, 100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+            50% {
+                opacity: 0.8;
+                transform: scale(1.1);
+            }
+        }
+
+        /* Floating particles background */
+        body::after {
+            content: "";
+            position: fixed;
+            top: -10%;
+            left: -10%;
+            width: 120%;
+            height: 120%;
+            background-image: radial-gradient(
+                circle at 20% 30%,
+                rgba(255, 255, 255, 0.05) 1px,
+                transparent 1px
+            ),
+            radial-gradient(
+                circle at 60% 70%,
+                rgba(255, 255, 255, 0.03) 1px,
+                transparent 1px
+            ),
+            radial-gradient(
+                circle at 80% 10%,
+                rgba(255, 255, 255, 0.04) 1px,
+                transparent 1px
+            );
+            background-size: 100px 100px, 150px 150px, 200px 200px;
+            animation: float 30s linear infinite;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translate(0, 0);
+            }
+            100% {
+                transform: translate(50px, 50px);
+            }
+        }
+
+        .error-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 2rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .error-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(255, 255, 255, 0.05),
+                inset 0 0 0 1px rgba(255, 255, 255, 0.03);
+            color: #ffffff;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            padding: 3rem;
+            max-width: 700px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .error-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(
+                90deg,
+                transparent,
+                rgba(255, 255, 255, 0.05),
+                transparent
+            );
+            transition: left 0.6s ease;
+        }
+
+        .error-card:hover::before {
+            left: 100%;
+        }
+
+        .error-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 16px 48px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(221, 28, 26, 0.3),
+                inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+            border-color: rgba(221, 28, 26, 0.4);
+        }
+
+        .error-code {
+            font-size: 8rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--red-orange), #ff6b6b, #ff8a65);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin: 0;
+            line-height: 1;
+            text-shadow: 0 4px 8px rgba(221, 28, 26, 0.3);
+        }
+
+        .error-title {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #ffffff;
+            margin: 1rem 0;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .error-description {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1.1rem;
+            margin-bottom: 2rem;
+            line-height: 1.6;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 2rem 0;
+        }
+
+        .btn {
+            background: linear-gradient(
+                135deg,
+                var(--masitee-blue) 0%,
+                var(--cyan) 50%,
+                var(--persian-green) 100%
+            );
+            background-size: 200% 100%;
+            background-position: 0% 0%;
+            color: #ffffff;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            padding: 0.75rem 1.75rem;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 20px rgba(0, 103, 171, 0.4),
+                inset 0 -2px 4px rgba(0, 0, 0, 0.2);
+            position: relative;
+            overflow: hidden;
+            letter-spacing: 0.02em;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn::before {
+            content: "";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.6s ease, height 0.6s ease;
+        }
+
+        .btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 28px rgba(0, 103, 171, 0.5),
+                inset 0 -2px 4px rgba(0, 0, 0, 0.2);
+            background-position: 100% 0%;
+            color: #ffffff;
+            text-decoration: none;
+        }
+
+        .btn-outline {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(0, 103, 171, 0.5);
+            color: var(--cyan);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-outline:hover {
+            background: linear-gradient(135deg, var(--masitee-blue) 0%, var(--cyan) 100%);
+            background-size: 200% 100%;
+            border-color: transparent;
+            color: #ffffff;
+        }
+
+        .permission-info {
+            background: rgba(221, 28, 26, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(221, 28, 26, 0.3);
+            border-radius: 15px;
+            padding: 2rem;
+            margin: 2rem 0;
+            text-align: left;
+        }
+
+        .permission-title {
+            font-weight: 700;
+            color: #ff6b6b;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .permission-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .permission-list li {
+            padding: 0.5rem 0;
+            color: rgba(255, 255, 255, 0.9);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .permission-list li i {
+            color: var(--red-orange);
+        }
+
+        .help-section {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 2rem;
+            margin-top: 2rem;
+            text-align: left;
+        }
+
+        .help-title {
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .help-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .help-list li {
+            padding: 0.5rem 0;
+            color: rgba(255, 255, 255, 0.9);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .help-list li i {
+            color: var(--cyan);
+        }
+
+        .emoji {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        @media (max-width: 768px) {
+            .error-code {
+                font-size: 6rem;
+            }
+
+            .error-title {
+                font-size: 1.5rem;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .error-card {
+                padding: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="error-container">
+        <div class="error-card">
+            <div class="emoji">🔒</div>
+            <div class="error-code">403</div>
+            <h1 class="error-title">Access Forbidden</h1>
+            <p class="error-description">
+                You don't have permission to access this resource. This could be due to insufficient 
+                privileges, expired authentication, or restricted access controls.
+            </p>
+
+            <div class="permission-info">
+                <h4 class="permission-title">
+                    <i class="bi bi-shield-exclamation"></i>
+                    Permission Required
+                </h4>
+                <ul class="permission-list">
+                    <li>
+                        <i class="bi bi-x-circle"></i>
+                        Your current role may not have the required permissions
+                    </li>
+                    <li>
+                        <i class="bi bi-x-circle"></i>
+                        You may need to be logged in with appropriate credentials
+                    </li>
+                    <li>
+                        <i class="bi bi-x-circle"></i>
+                        This resource might be restricted to administrators only
+                    </li>
+                    <li>
+                        <i class="bi bi-x-circle"></i>
+                        Your session may have expired and needs renewal
+                    </li>
+                </ul>
+            </div>
+            
+            <div class="action-buttons">
+                <a href="/" class="btn">
+                    <i class="bi bi-house-door me-2"></i>
+                    Go to Dashboard
+                </a>
+                <a href="/login" class="btn btn-outline">
+                    <i class="bi bi-person-check me-2"></i>
+                    Login Again
+                </a>
+            </div>
+
+            <div class="help-section">
+                <h4 class="help-title">
+                    <i class="bi bi-lightbulb-fill"></i>
+                    What you can do:
+                </h4>
+                <ul class="help-list">
+                    <li>
+                        <i class="bi bi-check2-circle"></i>
+                        Contact your administrator to request access
+                    </li>
+                    <li>
+                        <i class="bi bi-check2-circle"></i>
+                        Verify you're logged in with the correct account
+                    </li>
+                    <li>
+                        <i class="bi bi-check2-circle"></i>
+                        Check if your account has the necessary role/permissions
+                    </li>
+                    <li>
+                        <i class="bi bi-check2-circle"></i>
+                        Try refreshing your browser or logging out and back in
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -161,11 +161,137 @@ app.include_router(users_router.router)
 app.include_router(profiles_router.router)
 app.include_router(auth_router.router)
 
+# ✅ Register structured error handlers
+from fastapi import HTTPException
+from fastapi.responses import HTMLResponse
+from app.utils.structured_exceptions import (
+    StructuredHTTPException, 
+    structured_error_handler, 
+    generic_error_handler, 
+    internal_error_handler
+)
+
+# Register error handlers
+app.add_exception_handler(StructuredHTTPException, structured_error_handler)
+app.add_exception_handler(HTTPException, generic_error_handler)
+app.add_exception_handler(Exception, internal_error_handler)
+
+# Add custom error pages for common HTTP errors
+@app.exception_handler(404)
+async def not_found_handler(request: Request, exc):
+    """Custom 404 page with helpful navigation and search"""
+    try:
+        return HTMLResponse(
+            content=Path(os.path.join(get_app_base_path(), "app/templates/errors/404.html")).read_text(encoding='utf-8'),
+            status_code=404
+        )
+    except Exception as e:
+        # Fallback to simple HTML if template fails
+        return HTMLResponse(
+            content="""
+            <!DOCTYPE html>
+            <html><head><title>404 - Page Not Found</title></head>
+            <body style="font-family: Arial, sans-serif; text-align: center; padding: 50px;">
+                <h1>404 - Page Not Found</h1>
+                <p>The page you're looking for doesn't exist.</p>
+                <a href="/">Go to Dashboard</a>
+            </body></html>
+            """,
+            status_code=404
+        )
+
+@app.exception_handler(403)
+async def forbidden_handler(request: Request, exc):
+    """Custom 403 page with permission information"""
+    try:
+        return HTMLResponse(
+            content=Path(os.path.join(get_app_base_path(), "app/templates/errors/403.html")).read_text(encoding='utf-8'),
+            status_code=403
+        )
+    except Exception as e:
+        return HTMLResponse(
+            content="""
+            <!DOCTYPE html>
+            <html><head><title>403 - Access Forbidden</title></head>
+            <body style="font-family: Arial, sans-serif; text-align: center; padding: 50px;">
+                <h1>403 - Access Forbidden</h1>
+                <p>You don't have permission to access this resource.</p>
+                <a href="/">Go to Dashboard</a>
+            </body></html>
+            """,
+            status_code=403
+        )
+
+@app.exception_handler(405)
+async def method_not_allowed_handler(request: Request, exc):
+    """Custom 405 page with HTTP method guidance"""
+    try:
+        return HTMLResponse(
+            content=Path(os.path.join(get_app_base_path(), "app/templates/errors/405.html")).read_text(encoding='utf-8'),
+            status_code=405
+        )
+    except Exception as e:
+        return HTMLResponse(
+            content="""
+            <!DOCTYPE html>
+            <html><head><title>405 - Method Not Allowed</title></head>
+            <body style="font-family: Arial, sans-serif; text-align: center; padding: 50px;">
+                <h1>405 - Method Not Allowed</h1>
+                <p>The HTTP method you used is not allowed for this endpoint.</p>
+                <a href="/">Go to Dashboard</a>
+            </body></html>
+            """,
+            status_code=405
+        )
+
+@app.exception_handler(500)
+async def internal_error_handler_page(request: Request, exc):
+    """Custom 500 page with incident tracking"""
+    try:
+        return HTMLResponse(
+            content=Path(os.path.join(get_app_base_path(), "app/templates/errors/500.html")).read_text(encoding='utf-8'),
+            status_code=500
+        )
+    except Exception as e:
+        return HTMLResponse(
+            content="""
+            <!DOCTYPE html>
+            <html><head><title>500 - Internal Server Error</title></head>
+            <body style="font-family: Arial, sans-serif; text-align: center; padding: 50px;">
+                <h1>500 - Internal Server Error</h1>
+                <p>Something went wrong on our end. Please try again later.</p>
+                <a href="/">Go to Dashboard</a>
+            </body></html>
+            """,
+            status_code=500
+        )
+
 # ---------------- Pages ----------------
 # Login page (no authentication required)
 @app.get("/login")
 def login_page(request: Request):
-    return HTMLResponse(Path(os.path.join(get_app_base_path(), "app/templates/login.html")).read_text())
+    try:
+        return HTMLResponse(Path(os.path.join(get_app_base_path(), "app/templates/login.html")).read_text(encoding='utf-8'))
+    except Exception as e:
+        # Fallback login form if template fails
+        return HTMLResponse("""
+        <!DOCTYPE html>
+        <html><head><title>Login - POS Simulator</title></head>
+        <body style="font-family: Arial, sans-serif; max-width: 400px; margin: 100px auto; padding: 20px;">
+            <h2>Login</h2>
+            <form method="post" action="/login">
+                <div style="margin-bottom: 15px;">
+                    <label>Username:</label><br>
+                    <input type="text" name="username" required style="width: 100%; padding: 8px;">
+                </div>
+                <div style="margin-bottom: 15px;">
+                    <label>Password:</label><br>
+                    <input type="password" name="password" required style="width: 100%; padding: 8px;">
+                </div>
+                <button type="submit" style="background: #007bff; color: white; padding: 10px 20px; border: none; cursor: pointer;">Login</button>
+            </form>
+        </body></html>
+        """)
 
 @app.get("/")
 def index_page(request: Request):
