@@ -1,0 +1,663 @@
+{% extends "layouts/sidebar_layout.html" %}
+
+{% block page_icon %}<i class="bi bi-gear"></i>{% endblock %}
+{% block page_title %}User Settings{% endblock %}
+
+{% block page_styles %}
+<style>
+  /* User Settings Page Styles */
+  .settings-container {
+    padding: 2rem;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .settings-section {
+    background: white;
+    border-radius: 12px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    transition: all 0.3s ease;
+  }
+
+  body.dark-theme .settings-section {
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+  }
+
+  .settings-section:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+  }
+
+  body.dark-theme .settings-section:hover {
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 2px solid var(--masitee-blue);
+  }
+
+  .section-icon {
+    width: 32px;
+    height: 32px;
+    background: linear-gradient(135deg, var(--masitee-blue), var(--cyan));
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1rem;
+  }
+
+  .section-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--cello-navy);
+    margin: 0;
+  }
+
+  body.dark-theme .section-title {
+    color: rgba(255, 255, 255, 0.87);
+  }
+
+  .settings-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .setting-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .setting-label {
+    font-weight: 500;
+    color: var(--cello-navy);
+    font-size: 0.95rem;
+  }
+
+  body.dark-theme .setting-label {
+    color: rgba(255, 255, 255, 0.75);
+  }
+
+  .setting-description {
+    font-size: 0.875rem;
+    color: #6b7280;
+    margin-bottom: 0.5rem;
+  }
+
+  body.dark-theme .setting-description {
+    color: rgba(255, 255, 255, 0.5);
+  }
+
+  .form-control, .form-select {
+    border: 2px solid #e5e5e5;
+    border-radius: 8px;
+    padding: 0.75rem;
+    font-size: 0.95rem;
+    transition: all 0.3s ease;
+    background: white;
+  }
+
+  body.dark-theme .form-control,
+  body.dark-theme .form-select {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.1);
+    color: rgba(255, 255, 255, 0.87);
+  }
+
+  .form-control:focus, .form-select:focus {
+    border-color: var(--masitee-blue);
+    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+    outline: 0;
+  }
+
+  .form-check {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem;
+    border: 2px solid #e5e5e5;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+    background: white;
+  }
+
+  body.dark-theme .form-check {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.1);
+  }
+
+  .form-check:hover {
+    border-color: var(--masitee-blue);
+    background: rgba(0, 123, 255, 0.02);
+  }
+
+  .form-check-input {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+  }
+
+  .form-check-label {
+    font-weight: 500;
+    color: var(--cello-navy);
+    margin: 0;
+    cursor: pointer;
+  }
+
+  body.dark-theme .form-check-label {
+    color: rgba(255, 255, 255, 0.75);
+  }
+
+  .actions-section {
+    background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+    border-radius: 12px;
+    padding: 2rem;
+    text-align: center;
+    margin-top: 2rem;
+  }
+
+  body.dark-theme .actions-section {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02));
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--masitee-blue), var(--cyan));
+    border: none;
+    padding: 0.75rem 2rem;
+    border-radius: 8px;
+    font-weight: 500;
+    margin: 0 0.5rem;
+    transition: all 0.3s ease;
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 123, 255, 0.3);
+  }
+
+  .btn-secondary {
+    background: #6c757d;
+    border: none;
+    padding: 0.75rem 2rem;
+    border-radius: 8px;
+    font-weight: 500;
+    margin: 0 0.5rem;
+    transition: all 0.3s ease;
+    color: white;
+  }
+
+  .btn-secondary:hover {
+    background: #5a6268;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(108, 117, 125, 0.3);
+  }
+
+  .btn-outline-danger {
+    border: 2px solid #dc3545;
+    color: #dc3545;
+    background: transparent;
+    padding: 0.75rem 2rem;
+    border-radius: 8px;
+    font-weight: 500;
+    margin: 0 0.5rem;
+    transition: all 0.3s ease;
+  }
+
+  .btn-outline-danger:hover {
+    background: #dc3545;
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(220, 53, 69, 0.3);
+  }
+
+  /* Loading state */
+  .settings-loading {
+    display: none;
+    text-align: center;
+    padding: 2rem;
+  }
+
+  .loading-spinner {
+    display: inline-block;
+    width: 2rem;
+    height: 2rem;
+    border: 3px solid rgba(0, 123, 255, 0.3);
+    border-radius: 50%;
+    border-top-color: var(--masitee-blue);
+    animation: spin 1s ease-in-out infinite;
+  }
+
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  /* Success message */
+  .alert-success {
+    background: linear-gradient(135deg, #d4edda, #c3e6cb);
+    border: 1px solid #28a745;
+    color: #155724;
+    border-radius: 8px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+    display: none;
+  }
+
+  body.dark-theme .alert-success {
+    background: rgba(40, 167, 69, 0.1);
+    border-color: rgba(40, 167, 69, 0.3);
+    color: #4cae4c;
+  }
+
+  /* Responsive design */
+  @media (max-width: 768px) {
+    .settings-container {
+      padding: 1rem;
+    }
+    
+    .settings-grid {
+      grid-template-columns: 1fr;
+    }
+    
+    .actions-section .btn {
+      display: block;
+      width: 100%;
+      margin: 0.5rem 0;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="settings-container">
+  
+  <!-- Success Alert -->
+  <div class="alert alert-success" id="successAlert">
+    <i class="bi bi-check-circle me-2"></i>
+    Settings saved successfully!
+  </div>
+
+  <!-- Loading State -->
+  <div class="settings-loading" id="settingsLoading">
+    <div class="loading-spinner"></div>
+    <p class="mt-2">Loading your settings...</p>
+  </div>
+
+  <!-- Settings Form -->
+  <form id="settingsForm" style="display: none;">
+    
+    <!-- Display Preferences -->
+    <div class="settings-section">
+      <div class="section-header">
+        <div class="section-icon">
+          <i class="bi bi-palette"></i>
+        </div>
+        <h3 class="section-title">Display Preferences</h3>
+      </div>
+      
+      <div class="settings-grid">
+        <div class="setting-item">
+          <label class="setting-label" for="theme">Theme</label>
+          <div class="setting-description">Choose your preferred color scheme</div>
+          <select class="form-select" id="theme" name="theme">
+            <option value="auto">Auto (System)</option>
+            <option value="light">Light Mode</option>
+            <option value="dark">Dark Mode</option>
+          </select>
+        </div>
+        
+        <div class="setting-item">
+          <label class="setting-label" for="language">Language</label>
+          <div class="setting-description">Select your preferred language</div>
+          <select class="form-select" id="language" name="language">
+            <option value="en">English</option>
+            <option value="es">Spanish</option>
+            <option value="fr">French</option>
+          </select>
+        </div>
+        
+        <div class="setting-item">
+          <label class="setting-label" for="timezone">Timezone</label>
+          <div class="setting-description">Set your local timezone for timestamps</div>
+          <select class="form-select" id="timezone" name="timezone">
+            <option value="UTC">UTC</option>
+            <option value="America/New_York">Eastern Time</option>
+            <option value="America/Chicago">Central Time</option>
+            <option value="America/Denver">Mountain Time</option>
+            <option value="America/Los_Angeles">Pacific Time</option>
+          </select>
+        </div>
+        
+        <div class="setting-item">
+          <label class="setting-label" for="dateFormat">Date Format</label>
+          <div class="setting-description">Choose how dates are displayed</div>
+          <select class="form-select" id="dateFormat" name="date_format">
+            <option value="MM/DD/YYYY">MM/DD/YYYY</option>
+            <option value="DD/MM/YYYY">DD/MM/YYYY</option>
+            <option value="YYYY-MM-DD">YYYY-MM-DD</option>
+          </select>
+        </div>
+        
+        <div class="setting-item">
+          <label class="setting-label" for="timeFormat">Time Format</label>
+          <div class="setting-description">Choose 12 or 24 hour time format</div>
+          <select class="form-select" id="timeFormat" name="time_format">
+            <option value="12h">12 Hour (AM/PM)</option>
+            <option value="24h">24 Hour</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dashboard Preferences -->
+    <div class="settings-section">
+      <div class="section-header">
+        <div class="section-icon">
+          <i class="bi bi-speedometer2"></i>
+        </div>
+        <h3 class="section-title">Dashboard Preferences</h3>
+      </div>
+      
+      <div class="settings-grid">
+        <div class="setting-item">
+          <label class="setting-label" for="refreshRate">Auto-Refresh Rate</label>
+          <div class="setting-description">How often to refresh dashboard data</div>
+          <select class="form-select" id="refreshRate" name="dashboard_refresh_rate">
+            <option value="15">15 seconds</option>
+            <option value="30">30 seconds</option>
+            <option value="60">1 minute</option>
+            <option value="300">5 minutes</option>
+          </select>
+        </div>
+        
+        <div class="setting-item">
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" id="showStats" name="show_statistics_cards">
+            <label class="form-check-label" for="showStats">
+              Show Statistics Cards
+            </label>
+          </div>
+          <div class="setting-description">Display system statistics on dashboard</div>
+        </div>
+        
+        <div class="setting-item">
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" id="showActivity" name="show_recent_activity">
+            <label class="form-check-label" for="showActivity">
+              Show Recent Activity
+            </label>
+          </div>
+          <div class="setting-description">Display recent user activity on dashboard</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Notification Preferences -->
+    <div class="settings-section">
+      <div class="section-header">
+        <div class="section-icon">
+          <i class="bi bi-bell"></i>
+        </div>
+        <h3 class="section-title">Notification Preferences</h3>
+      </div>
+      
+      <div class="settings-grid">
+        <div class="setting-item">
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" id="emailNotifications" name="email_notifications">
+            <label class="form-check-label" for="emailNotifications">
+              Email Notifications
+            </label>
+          </div>
+          <div class="setting-description">Receive notifications via email</div>
+        </div>
+        
+        <div class="setting-item">
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" id="browserNotifications" name="browser_notifications">
+            <label class="form-check-label" for="browserNotifications">
+              Browser Notifications
+            </label>
+          </div>
+          <div class="setting-description">Show notifications in your browser</div>
+        </div>
+        
+        <div class="setting-item">
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" id="notificationSound" name="notification_sound">
+            <label class="form-check-label" for="notificationSound">
+              Notification Sounds
+            </label>
+          </div>
+          <div class="setting-description">Play sounds for notifications</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Table Preferences -->
+    <div class="settings-section">
+      <div class="section-header">
+        <div class="section-icon">
+          <i class="bi bi-table"></i>
+        </div>
+        <h3 class="section-title">Table & Display Preferences</h3>
+      </div>
+      
+      <div class="settings-grid">
+        <div class="setting-item">
+          <label class="setting-label" for="pageSize">Default Page Size</label>
+          <div class="setting-description">Number of items to show per page in tables</div>
+          <select class="form-select" id="pageSize" name="default_page_size">
+            <option value="25">25 per page</option>
+            <option value="50">50 per page</option>
+            <option value="100">100 per page</option>
+            <option value="200">200 per page</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+  </form>
+
+  <!-- Action Buttons -->
+  <div class="actions-section">
+    <h4>Save Your Settings</h4>
+    <p class="text-muted mb-3">Changes are saved automatically when you modify settings</p>
+    
+    <button type="button" class="btn btn-primary" onclick="saveSettings()">
+      <i class="bi bi-check2 me-2"></i>Save Changes
+    </button>
+    
+    <button type="button" class="btn btn-secondary" onclick="loadSettings()">
+      <i class="bi bi-arrow-clockwise me-2"></i>Reload Settings
+    </button>
+    
+    <button type="button" class="btn btn-outline-danger" onclick="resetSettings()">
+      <i class="bi bi-arrow-counterclockwise me-2"></i>Reset to Defaults
+    </button>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block page_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  loadSettings();
+});
+
+// Load user settings from API
+async function loadSettings() {
+  const loadingDiv = document.getElementById('settingsLoading');
+  const formDiv = document.getElementById('settingsForm');
+  
+  loadingDiv.style.display = 'block';
+  formDiv.style.display = 'none';
+  
+  try {
+    const response = await fetch('/api/user-settings/preferences');
+    if (response.ok) {
+      const preferences = await response.json();
+      populateForm(preferences);
+      
+      loadingDiv.style.display = 'none';
+      formDiv.style.display = 'block';
+    } else {
+      console.error('Failed to load settings:', response.statusText);
+      showError('Failed to load settings');
+    }
+  } catch (error) {
+    console.error('Error loading settings:', error);
+    showError('Error loading settings');
+  }
+}
+
+// Populate form with preferences data
+function populateForm(preferences) {
+  // Display preferences
+  document.getElementById('theme').value = preferences.theme || 'auto';
+  document.getElementById('language').value = preferences.language || 'en';
+  document.getElementById('timezone').value = preferences.timezone || 'UTC';
+  document.getElementById('dateFormat').value = preferences.date_format || 'MM/DD/YYYY';
+  document.getElementById('timeFormat').value = preferences.time_format || '12h';
+  
+  // Dashboard preferences
+  document.getElementById('refreshRate').value = preferences.dashboard_refresh_rate || 30;
+  document.getElementById('showStats').checked = preferences.show_statistics_cards !== false;
+  document.getElementById('showActivity').checked = preferences.show_recent_activity !== false;
+  
+  // Notification preferences
+  document.getElementById('emailNotifications').checked = preferences.email_notifications !== false;
+  document.getElementById('browserNotifications').checked = preferences.browser_notifications === true;
+  document.getElementById('notificationSound').checked = preferences.notification_sound !== false;
+  
+  // Table preferences
+  document.getElementById('pageSize').value = preferences.default_page_size || 50;
+}
+
+// Save settings to API
+async function saveSettings() {
+  const formData = new FormData(document.getElementById('settingsForm'));
+  const preferences = {};
+  
+  // Convert form data to object
+  for (let [key, value] of formData.entries()) {
+    if (value === 'on') {
+      preferences[key] = true;
+    } else if (value === 'off' || value === '') {
+      preferences[key] = false;
+    } else if (!isNaN(value) && value !== '') {
+      preferences[key] = parseInt(value);
+    } else {
+      preferences[key] = value;
+    }
+  }
+  
+  // Handle checkboxes that weren't checked (they don't appear in FormData)
+  const checkboxes = ['show_statistics_cards', 'show_recent_activity', 'email_notifications', 'browser_notifications', 'notification_sound'];
+  checkboxes.forEach(checkbox => {
+    if (!(checkbox in preferences)) {
+      preferences[checkbox] = false;
+    }
+  });
+  
+  try {
+    const response = await fetch('/api/user-settings/preferences', {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(preferences)
+    });
+    
+    if (response.ok) {
+      showSuccess('Settings saved successfully!');
+      
+      // Apply theme immediately if changed
+      if (preferences.theme && preferences.theme !== 'auto') {
+        applyTheme(preferences.theme);
+      }
+    } else {
+      const error = await response.json();
+      showError('Failed to save settings: ' + (error.detail || 'Unknown error'));
+    }
+  } catch (error) {
+    console.error('Error saving settings:', error);
+    showError('Error saving settings');
+  }
+}
+
+// Reset settings to defaults
+async function resetSettings() {
+  if (!confirm('Are you sure you want to reset all settings to defaults? This cannot be undone.')) {
+    return;
+  }
+  
+  try {
+    const response = await fetch('/api/user-settings/preferences/reset', {
+      method: 'POST'
+    });
+    
+    if (response.ok) {
+      showSuccess('Settings reset to defaults successfully!');
+      loadSettings(); // Reload the form with default values
+    } else {
+      const error = await response.json();
+      showError('Failed to reset settings: ' + (error.detail || 'Unknown error'));
+    }
+  } catch (error) {
+    console.error('Error resetting settings:', error);
+    showError('Error resetting settings');
+  }
+}
+
+// Show success message
+function showSuccess(message) {
+  const alert = document.getElementById('successAlert');
+  alert.textContent = message;
+  alert.style.display = 'block';
+  
+  setTimeout(() => {
+    alert.style.display = 'none';
+  }, 3000);
+}
+
+// Show error message
+function showError(message) {
+  console.error(message);
+  // You could implement a toast notification or error alert here
+}
+
+// Apply theme immediately
+function applyTheme(theme) {
+  if (theme === 'dark') {
+    document.body.classList.add('dark-theme');
+  } else if (theme === 'light') {
+    document.body.classList.remove('dark-theme');
+  }
+  // 'auto' would require system preference detection
+}
+
+// Auto-save when form fields change
+document.addEventListener('change', function(e) {
+  if (e.target.closest('#settingsForm')) {
+    // Debounce the save operation
+    clearTimeout(window.settingsTimeout);
+    window.settingsTimeout = setTimeout(saveSettings, 1000);
+  }
+});
+</script>
+{% endblock %}

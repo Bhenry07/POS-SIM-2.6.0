@@ -52,6 +52,12 @@ class User(Base):
         foreign_keys="AuditLog.user_id",
         cascade="all, delete-orphan"
     )
+    preferences: Mapped[Optional["UserPreferences"]] = relationship(
+        "UserPreferences",
+        back_populates="user",
+        uselist=False,
+        cascade="all, delete-orphan"
+    )
     
     def __repr__(self):
         return f"<User(id={self.id}, username='{self.username}', is_admin={self.is_admin})>"
@@ -188,6 +194,47 @@ class ProfilePermission(Base):
     
     def __repr__(self):
         return f"<ProfilePermission(profile_id={self.profile_id}, permission_id={self.permission_id})>"
+
+
+class UserPreferences(Base):
+    """User personal preferences and settings"""
+    __tablename__ = "user_preferences"
+    
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    user_id: Mapped[int] = mapped_column(Integer, ForeignKey("users.id"), nullable=False, unique=True)
+    
+    # Display preferences
+    theme: Mapped[str] = mapped_column(String(20), default="auto", nullable=False)  # 'light', 'dark', 'auto'
+    language: Mapped[str] = mapped_column(String(10), default="en", nullable=False)
+    timezone: Mapped[str] = mapped_column(String(50), default="UTC", nullable=False)
+    date_format: Mapped[str] = mapped_column(String(20), default="MM/DD/YYYY", nullable=False)
+    time_format: Mapped[str] = mapped_column(String(10), default="12h", nullable=False)  # '12h' or '24h'
+    
+    # Dashboard preferences
+    dashboard_refresh_rate: Mapped[int] = mapped_column(Integer, default=30, nullable=False)  # seconds
+    show_statistics_cards: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    show_recent_activity: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    
+    # Notification preferences
+    email_notifications: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    browser_notifications: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    notification_sound: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    
+    # Table preferences
+    default_page_size: Mapped[int] = mapped_column(Integer, default=50, nullable=False)
+    
+    # Advanced preferences (JSON field for extensibility)
+    advanced_settings: Mapped[Optional[dict]] = mapped_column(JSON)
+    
+    # Timestamps
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=datetime.utcnow, nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
+    
+    # Relationship
+    user: Mapped["User"] = relationship("User", back_populates="preferences")
+    
+    def __repr__(self):
+        return f"<UserPreferences(id={self.id}, user_id={self.user_id}, theme='{self.theme}')>"
 
 
 class UserProfile(Base):

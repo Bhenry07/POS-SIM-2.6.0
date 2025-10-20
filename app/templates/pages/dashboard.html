@@ -614,13 +614,23 @@ Console{% endblock %} {% block page_styles %}
 {% endblock %} {% block content %}
 <div class="dashboard-container">
   <!-- Page Header -->
-  <div class="mb-4">
-    <h2 class="text-primary-theme" style="font-weight: 700; margin-bottom: 0.5rem">
-      <i class="bi bi-speedometer2"></i> Dashboard
-    </h2>
-    <p class="text-secondary-theme" style="margin: 0">
-      System overview and quick controls for all verticals
-    </p>
+  <div class="mb-4 d-flex justify-content-between align-items-center">
+    <div>
+      <h2 class="text-primary-theme" style="font-weight: 700; margin-bottom: 0.5rem">
+        <i class="bi bi-speedometer2"></i> Dashboard
+      </h2>
+      <p class="text-secondary-theme" style="margin: 0">
+        System overview and quick controls for all verticals
+      </p>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="/vertical-creation-wizard" class="btn btn-primary" title="Guided vertical creation">
+        <i class="bi bi-magic"></i> Creation Wizard
+      </a>
+      <a href="/multi-vertical-management" class="btn btn-outline-secondary" title="Advanced vertical management">
+        <i class="bi bi-sliders"></i> Advanced
+      </a>
+    </div>
   </div>
 
   <!-- Stats Row - Reused from users.html pattern -->

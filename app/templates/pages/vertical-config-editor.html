@@ -1256,28 +1256,134 @@
 
       <!-- Bad Actors Tab -->
       <div class="tab-pane fade" id="bad-actors-pane" role="tabpanel">
+        <!-- Statistics Overview -->
+        <div class="row mb-4">
+          <div class="col-md-3">
+            <div class="card text-center">
+              <div class="card-body">
+                <h5 class="card-title text-primary" id="totalBadActors">0</h5>
+                <p class="card-text mb-0">Total Bad Actors</p>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="card text-center">
+              <div class="card-body">
+                <h5 class="card-title text-success" id="activeBadActors">0</h5>
+                <p class="card-text mb-0">Active</p>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="card text-center">
+              <div class="card-body">
+                <h5 class="card-title text-warning" id="detectedEvents">0</h5>
+                <p class="card-text mb-0">Events Today</p>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="card text-center">
+              <div class="card-body">
+                <h5 class="card-title text-danger" id="riskLevel">Low</h5>
+                <p class="card-text mb-0">Risk Level</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Global Settings -->
+        <div class="row mb-4">
+          <div class="col-12">
+            <div class="card">
+              <div class="card-header">
+                <h6 class="mb-0"><i class="bi bi-gear-fill me-2"></i>Global Settings</h6>
+              </div>
+              <div class="card-body">
+                <div class="row">
+                  <div class="col-md-6">
+                    <div class="form-check mb-3">
+                      <input class="form-check-input" type="checkbox" id="detectionAlertsEnabled" checked>
+                      <label class="form-check-label" for="detectionAlertsEnabled">
+                        <strong>Detection Alerts</strong>
+                        <small class="d-block text-muted">Send alerts when bad actor behavior is detected</small>
+                      </label>
+                    </div>
+                    
+                    <div class="form-check mb-3">
+                      <input class="form-check-input" type="checkbox" id="auditLoggingEnabled" checked>
+                      <label class="form-check-label" for="auditLoggingEnabled">
+                        <strong>Audit Logging</strong>
+                        <small class="d-block text-muted">Log all bad actor activities for compliance</small>
+                      </label>
+                    </div>
+                    
+                    <div class="form-check mb-3">
+                      <input class="form-check-input" type="checkbox" id="autoEscalationEnabled">
+                      <label class="form-check-label" for="autoEscalationEnabled">
+                        <strong>Auto Escalation</strong>
+                        <small class="d-block text-muted">Automatically escalate repeated violations</small>
+                      </label>
+                    </div>
+                  </div>
+                  
+                  <div class="col-md-6">
+                    <h6 class="text-primary mb-3">Escalation Thresholds</h6>
+                    
+                    <div class="mb-3">
+                      <label for="singleTransactionThreshold" class="form-label">Single Transaction ($)</label>
+                      <input type="number" class="form-control" id="singleTransactionThreshold" value="500" min="1">
+                      <small class="text-muted">Threshold for single transaction alerts</small>
+                    </div>
+                    
+                    <div class="mb-3">
+                      <label for="dailyTotalThreshold" class="form-label">Daily Total ($)</label>
+                      <input type="number" class="form-control" id="dailyTotalThreshold" value="2000" min="1">
+                      <small class="text-muted">Daily cumulative threshold</small>
+                    </div>
+                    
+                    <div class="mb-3">
+                      <label for="weeklyPatternThreshold" class="form-label">Weekly Pattern ($)</label>
+                      <input type="number" class="form-control" id="weeklyPatternThreshold" value="5000" min="1">
+                      <small class="text-muted">Weekly pattern detection threshold</small>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bad Actors Management -->
         <div class="row">
           <div class="col-12">
             <div class="card">
-              <div
-                class="card-header d-flex justify-content-between align-items-center"
-              >
-                <h6 class="mb-0">Bad Actor Management</h6>
+              <div class="card-header d-flex justify-content-between align-items-center">
                 <div>
-                  <div class="form-check form-switch d-inline-block me-3">
-                    <input
-                      class="form-check-input"
-                      type="checkbox"
-                      id="badActorsEnabled"
-                    />
-                    <label class="form-check-label" for="badActorsEnabled"
-                      >Enable Bad Actors</label
-                    >
+                  <h6 class="mb-0"><i class="bi bi-people-fill me-2"></i>Bad Actor Profiles</h6>
+                </div>
+                <div class="d-flex align-items-center gap-3">
+                  <!-- Search and Filter -->
+                  <div class="input-group" style="width: 250px;">
+                    <span class="input-group-text"><i class="bi bi-search"></i></span>
+                    <input type="text" class="form-control form-control-sm" id="badActorSearch" placeholder="Search actors...">
                   </div>
-                  <button
-                    class="btn btn-outline-primary btn-sm"
-                    onclick="createNewBadActor()"
-                  >
+                  
+                  <select class="form-select form-select-sm" id="badActorFilter" style="width: auto;">
+                    <option value="">All Types</option>
+                    <option value="employee">Employees</option>
+                    <option value="customer">Customers</option>
+                    <option value="external">External</option>
+                  </select>
+                  
+                  <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" id="badActorsEnabled">
+                    <label class="form-check-label" for="badActorsEnabled">
+                      <strong>Enable System</strong>
+                    </label>
+                  </div>
+                  
+                  <button class="btn btn-outline-primary btn-sm" onclick="createNewBadActor()">
                     <i class="bi bi-plus-lg"></i> New Bad Actor
                   </button>
                 </div>
@@ -1285,6 +1391,51 @@
               <div class="card-body">
                 <div id="badActorsList">
                   <!-- Bad actors will be dynamically loaded here -->
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Activity Log -->
+        <div class="row mt-4">
+          <div class="col-12">
+            <div class="card">
+              <div class="card-header d-flex justify-content-between align-items-center">
+                <h6 class="mb-0"><i class="bi bi-journal-text me-2"></i>Recent Activity Log</h6>
+                <div>
+                  <button class="btn btn-outline-secondary btn-sm me-2" onclick="refreshActivityLog()">
+                    <i class="bi bi-arrow-clockwise"></i> Refresh
+                  </button>
+                  <button class="btn btn-outline-primary btn-sm" onclick="exportActivityLog()">
+                    <i class="bi bi-download"></i> Export
+                  </button>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="table-responsive">
+                  <table class="table table-sm table-hover">
+                    <thead class="table-light">
+                      <tr>
+                        <th>Timestamp</th>
+                        <th>Actor</th>
+                        <th>Event Type</th>
+                        <th>Terminal</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody id="activityLogTable">
+                      <tr>
+                        <td colspan="7" class="text-center text-muted py-4">
+                          <i class="bi bi-clock-history display-6"></i>
+                          <p class="mb-0 mt-2">No recent activity to display</p>
+                          <small>Activity will appear here when bad actors are detected</small>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
                 </div>
               </div>
             </div>
@@ -1792,12 +1943,390 @@
       </div>
 
       <div class="tab-pane fade" id="advanced-pane" role="tabpanel">
-        <div class="card">
+        <!-- API & Webhook Settings -->
+        <div class="card mb-4">
           <div class="card-header">
-            <h6 class="mb-0">Advanced Configuration</h6>
+            <h6 class="mb-0"><i class="bi bi-cloud-arrow-up me-2"></i>API & Webhook Settings</h6>
           </div>
           <div class="card-body">
-            <p class="text-muted">Advanced settings coming soon...</p>
+            <div class="row">
+              <div class="col-md-6">
+                <div class="form-check mb-3">
+                  <input class="form-check-input" type="checkbox" id="webhookEnabled">
+                  <label class="form-check-label" for="webhookEnabled">
+                    <strong>Enable Webhooks</strong>
+                  </label>
+                </div>
+                
+                <div class="mb-3">
+                  <label for="webhookUrl" class="form-label">Webhook URL</label>
+                  <input type="url" class="form-control" id="webhookUrl" 
+                         placeholder="https://your-server.com/webhook" 
+                         onchange="markAdvancedAsModified()">
+                </div>
+                
+                <div class="mb-3">
+                  <label for="webhookAuth" class="form-label">Authentication Type</label>
+                  <select class="form-select" id="webhookAuth" onchange="toggleWebhookAuth(); markAdvancedAsModified()">
+                    <option value="none">None</option>
+                    <option value="bearer_token">Bearer Token</option>
+                    <option value="api_key">API Key</option>
+                    <option value="basic_auth">Basic Authentication</option>
+                  </select>
+                </div>
+                
+                <div id="webhookAuthFields">
+                  <!-- Dynamic auth fields populated by JavaScript -->
+                </div>
+                
+                <div class="row">
+                  <div class="col-6">
+                    <label for="webhookRetries" class="form-label">Retry Attempts</label>
+                    <input type="number" class="form-control" id="webhookRetries" 
+                           min="0" max="10" value="3" onchange="markAdvancedAsModified()">
+                  </div>
+                  <div class="col-6">
+                    <label for="webhookTimeout" class="form-label">Timeout (seconds)</label>
+                    <input type="number" class="form-control" id="webhookTimeout" 
+                           min="5" max="300" value="30" onchange="markAdvancedAsModified()">
+                  </div>
+                </div>
+              </div>
+              
+              <div class="col-md-6">
+                <label class="form-label">Webhook Events</label>
+                <div class="border rounded p-3 mb-3" style="max-height: 200px; overflow-y: auto;">
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="eventTransactionStart" checked>
+                    <label class="form-check-label" for="eventTransactionStart">Transaction Start</label>
+                  </div>
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="eventTransactionComplete" checked>
+                    <label class="form-check-label" for="eventTransactionComplete">Transaction Complete</label>
+                  </div>
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="eventTerminalStatus">
+                    <label class="form-check-label" for="eventTerminalStatus">Terminal Status Change</label>
+                  </div>
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="eventSystemError">
+                    <label class="form-check-label" for="eventSystemError">System Error</label>
+                  </div>
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="eventConfigChange">
+                    <label class="form-check-label" for="eventConfigChange">Configuration Change</label>
+                  </div>
+                </div>
+                
+                <button type="button" class="btn btn-outline-primary btn-sm" onclick="testWebhook()">
+                  <i class="bi bi-send me-1"></i>Test Webhook
+                </button>
+                <div id="webhookTestResult" class="mt-2"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Custom Fields Configuration -->
+        <div class="card mb-4">
+          <div class="card-header">
+            <h6 class="mb-0"><i class="bi bi-plus-square me-2"></i>Custom Fields</h6>
+          </div>
+          <div class="card-body">
+            <div class="form-check mb-3">
+              <input class="form-check-input" type="checkbox" id="customFieldsEnabled" onchange="toggleCustomFields(); markAdvancedAsModified()">
+              <label class="form-check-label" for="customFieldsEnabled">
+                <strong>Enable Custom Fields</strong>
+              </label>
+            </div>
+            
+            <div id="customFieldsContainer" style="display: none;">
+              <p class="text-muted mb-3">Add custom fields to transaction data</p>
+              
+              <div id="customFieldsList">
+                <!-- Custom fields will be populated here -->
+              </div>
+              
+              <button type="button" class="btn btn-outline-success btn-sm" onclick="addCustomField()">
+                <i class="bi bi-plus me-1"></i>Add Custom Field
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Data Export Settings -->
+        <div class="card mb-4">
+          <div class="card-header">
+            <h6 class="mb-0"><i class="bi bi-download me-2"></i>Data Export Settings</h6>
+          </div>
+          <div class="card-body">
+            <div class="row">
+              <div class="col-md-6">
+                <div class="form-check mb-3">
+                  <input class="form-check-input" type="checkbox" id="autoExportEnabled" onchange="toggleAutoExport(); markAdvancedAsModified()">
+                  <label class="form-check-label" for="autoExportEnabled">
+                    <strong>Enable Auto Export</strong>
+                  </label>
+                </div>
+                
+                <div id="exportSettings" style="display: none;">
+                  <div class="mb-3">
+                    <label for="exportFormat" class="form-label">Export Format</label>
+                    <select class="form-select" id="exportFormat" onchange="markAdvancedAsModified()">
+                      <option value="json">JSON</option>
+                      <option value="csv">CSV</option>
+                      <option value="xml">XML</option>
+                    </select>
+                  </div>
+                  
+                  <div class="mb-3">
+                    <label for="exportSchedule" class="form-label">Export Schedule</label>
+                    <select class="form-select" id="exportSchedule" onchange="markAdvancedAsModified()">
+                      <option value="hourly">Hourly</option>
+                      <option value="daily">Daily</option>
+                      <option value="weekly">Weekly</option>
+                    </select>
+                  </div>
+                  
+                  <div class="mb-3">
+                    <label for="exportPath" class="form-label">Export Path</label>
+                    <input type="text" class="form-control" id="exportPath" 
+                           value="/exports/" onchange="markAdvancedAsModified()">
+                  </div>
+                  
+                  <div class="mb-3">
+                    <label for="retentionDays" class="form-label">Retention Days</label>
+                    <input type="number" class="form-control" id="retentionDays" 
+                           min="1" max="365" value="30" onchange="markAdvancedAsModified()">
+                  </div>
+                </div>
+              </div>
+              
+              <div class="col-md-6">
+                <div class="mb-3">
+                  <label for="exportDestination" class="form-label">Export Destination</label>
+                  <select class="form-select" id="exportDestination" onchange="toggleExportDestination(); markAdvancedAsModified()">
+                    <option value="local">Local Storage</option>
+                    <option value="ftp">FTP Server</option>
+                    <option value="sftp">SFTP Server</option>
+                    <option value="webhook">Webhook</option>
+                  </select>
+                </div>
+                
+                <div id="exportDestinationFields">
+                  <!-- Dynamic destination fields -->
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Performance Settings -->
+        <div class="card mb-4">
+          <div class="card-header">
+            <h6 class="mb-0"><i class="bi bi-speedometer2 me-2"></i>Performance Settings</h6>
+          </div>
+          <div class="card-body">
+            <div class="row">
+              <div class="col-md-6">
+                <div class="mb-3">
+                  <label for="maxConcurrentTransactions" class="form-label">Max Concurrent Transactions</label>
+                  <input type="number" class="form-control" id="maxConcurrentTransactions" 
+                         min="1" max="100" value="10" onchange="markAdvancedAsModified()">
+                  <div class="form-text">Maximum number of simultaneous transactions</div>
+                </div>
+                
+                <div class="mb-3">
+                  <label for="transactionBufferSize" class="form-label">Transaction Buffer Size</label>
+                  <input type="number" class="form-control" id="transactionBufferSize" 
+                         min="10" max="1000" value="100" onchange="markAdvancedAsModified()">
+                  <div class="form-text">Number of transactions to buffer in memory</div>
+                </div>
+              </div>
+              
+              <div class="col-md-6">
+                <div class="mb-3">
+                  <label for="memoryLimitMb" class="form-label">Memory Limit (MB)</label>
+                  <input type="number" class="form-control" id="memoryLimitMb" 
+                         min="128" max="2048" value="512" onchange="markAdvancedAsModified()">
+                  <div class="form-text">Maximum memory usage for this vertical</div>
+                </div>
+                
+                <div class="mb-3">
+                  <label for="logLevel" class="form-label">Log Level</label>
+                  <select class="form-select" id="logLevel" onchange="markAdvancedAsModified()">
+                    <option value="DEBUG">DEBUG</option>
+                    <option value="INFO" selected>INFO</option>
+                    <option value="WARNING">WARNING</option>
+                    <option value="ERROR">ERROR</option>
+                  </select>
+                </div>
+                
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" id="enableProfiling" onchange="markAdvancedAsModified()">
+                  <label class="form-check-label" for="enableProfiling">
+                    Enable Performance Profiling
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Security Settings -->
+        <div class="card mb-4">
+          <div class="card-header">
+            <h6 class="mb-0"><i class="bi bi-shield-check me-2"></i>Security Settings</h6>
+          </div>
+          <div class="card-body">
+            <div class="row">
+              <div class="col-md-6">
+                <div class="form-check mb-3">
+                  <input class="form-check-input" type="checkbox" id="encryptData" checked onchange="markAdvancedAsModified()">
+                  <label class="form-check-label" for="encryptData">
+                    <strong>Encrypt Data at Rest</strong>
+                  </label>
+                </div>
+                
+                <div class="form-check mb-3">
+                  <input class="form-check-input" type="checkbox" id="requireSsl" checked onchange="markAdvancedAsModified()">
+                  <label class="form-check-label" for="requireSsl">
+                    <strong>Require SSL/TLS</strong>
+                  </label>
+                </div>
+                
+                <div class="form-check mb-3">
+                  <input class="form-check-input" type="checkbox" id="rateLimitingEnabled" onchange="toggleRateLimiting(); markAdvancedAsModified()">
+                  <label class="form-check-label" for="rateLimitingEnabled">
+                    <strong>Enable Rate Limiting</strong>
+                  </label>
+                </div>
+                
+                <div id="rateLimitingSettings" style="display: none;">
+                  <div class="mb-3">
+                    <label for="requestsPerMinute" class="form-label">Requests per Minute</label>
+                    <input type="number" class="form-control" id="requestsPerMinute" 
+                           min="1" max="1000" value="60" onchange="markAdvancedAsModified()">
+                  </div>
+                </div>
+              </div>
+              
+              <div class="col-md-6">
+                <div class="mb-3">
+                  <label for="allowedIps" class="form-label">Allowed IP Addresses</label>
+                  <textarea class="form-control" id="allowedIps" rows="4" 
+                            placeholder="192.168.1.0/24&#10;10.0.0.0/8&#10;One IP or CIDR range per line" 
+                            onchange="markAdvancedAsModified()"></textarea>
+                  <div class="form-text">Leave empty to allow all IPs. One IP address or CIDR range per line.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Integration Settings -->
+        <div class="card mb-4">
+          <div class="card-header">
+            <h6 class="mb-0"><i class="bi bi-puzzle me-2"></i>External Integrations</h6>
+          </div>
+          <div class="card-body">
+            <div class="row">
+              <div class="col-md-6">
+                <h6 class="text-primary">External POS System</h6>
+                <div class="form-check mb-3">
+                  <input class="form-check-input" type="checkbox" id="externalPosEnabled" onchange="toggleExternalPos(); markAdvancedAsModified()">
+                  <label class="form-check-label" for="externalPosEnabled">
+                    <strong>Enable External POS Integration</strong>
+                  </label>
+                </div>
+                
+                <div id="externalPosSettings" style="display: none;">
+                  <div class="mb-3">
+                    <label for="posSystemType" class="form-label">POS System Type</label>
+                    <select class="form-select" id="posSystemType" onchange="markAdvancedAsModified()">
+                      <option value="generic">Generic</option>
+                      <option value="square">Square</option>
+                      <option value="stripe">Stripe</option>
+                      <option value="toast">Toast</option>
+                    </select>
+                  </div>
+                  
+                  <div class="mb-3">
+                    <label for="posApiEndpoint" class="form-label">API Endpoint</label>
+                    <input type="url" class="form-control" id="posApiEndpoint" 
+                           placeholder="https://api.pos-system.com" onchange="markAdvancedAsModified()">
+                  </div>
+                  
+                  <div class="mb-3">
+                    <label for="posApiKey" class="form-label">API Key</label>
+                    <input type="password" class="form-control" id="posApiKey" 
+                           placeholder="Enter API key" onchange="markAdvancedAsModified()">
+                  </div>
+                  
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="posSyncEnabled" onchange="markAdvancedAsModified()">
+                    <label class="form-check-label" for="posSyncEnabled">
+                      Enable Data Synchronization
+                    </label>
+                  </div>
+                </div>
+              </div>
+              
+              <div class="col-md-6">
+                <h6 class="text-primary">Database Sync</h6>
+                <div class="form-check mb-3">
+                  <input class="form-check-input" type="checkbox" id="dbSyncEnabled" onchange="toggleDbSync(); markAdvancedAsModified()">
+                  <label class="form-check-label" for="dbSyncEnabled">
+                    <strong>Enable Database Sync</strong>
+                  </label>
+                </div>
+                
+                <div id="dbSyncSettings" style="display: none;">
+                  <div class="mb-3">
+                    <label for="dbConnectionString" class="form-label">Connection String</label>
+                    <input type="text" class="form-control" id="dbConnectionString" 
+                           placeholder="Server=localhost;Database=pos;..." onchange="markAdvancedAsModified()">
+                  </div>
+                  
+                  <div class="mb-3">
+                    <label for="syncInterval" class="form-label">Sync Interval (seconds)</label>
+                    <input type="number" class="form-control" id="syncInterval" 
+                           min="60" max="3600" value="300" onchange="markAdvancedAsModified()">
+                  </div>
+                  
+                  <div class="mb-3">
+                    <label class="form-label">Tables to Sync</label>
+                    <div class="form-check">
+                      <input class="form-check-input" type="checkbox" id="syncTransactions" checked>
+                      <label class="form-check-label" for="syncTransactions">Transactions</label>
+                    </div>
+                    <div class="form-check">
+                      <input class="form-check-input" type="checkbox" id="syncProducts" checked>
+                      <label class="form-check-label" for="syncProducts">Products</label>
+                    </div>
+                    <div class="form-check">
+                      <input class="form-check-input" type="checkbox" id="syncCustomers">
+                      <label class="form-check-label" for="syncCustomers">Customers</label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Save/Reset Actions -->
+        <div class="card">
+          <div class="card-body text-center">
+            <button type="button" class="btn btn-primary me-2" onclick="saveAdvancedConfig()">
+              <i class="bi bi-check-circle me-1"></i>Save Advanced Settings
+            </button>
+            <button type="button" class="btn btn-outline-secondary me-2" onclick="loadAdvancedConfig()">
+              <i class="bi bi-arrow-clockwise me-1"></i>Reload Settings
+            </button>
+            <button type="button" class="btn btn-outline-danger" onclick="resetAdvancedConfig()">
+              <i class="bi bi-arrow-counterclockwise me-1"></i>Reset to Defaults
+            </button>
           </div>
         </div>
       </div>
@@ -3205,7 +3734,23 @@
 
     document.getElementById("badActorsEnabled").checked = data.enabled || false;
     badActorsData = data.profiles || [];
+    
+    // Load global settings
+    if (data.global_settings) {
+      const settings = data.global_settings;
+      document.getElementById("detectionAlertsEnabled").checked = settings.detection_alerts !== false;
+      document.getElementById("auditLoggingEnabled").checked = settings.audit_logging !== false;
+      document.getElementById("autoEscalationEnabled").checked = settings.auto_escalation || false;
+      
+      if (settings.escalation_thresholds) {
+        document.getElementById("singleTransactionThreshold").value = settings.escalation_thresholds.single_transaction || 500;
+        document.getElementById("dailyTotalThreshold").value = settings.escalation_thresholds.daily_total || 2000;
+        document.getElementById("weeklyPatternThreshold").value = settings.escalation_thresholds.weekly_pattern || 5000;
+      }
+    }
+    
     renderBadActorsList();
+    updateBadActorStats();
   }
 
   function renderBadActorsList() {
@@ -3430,9 +3975,13 @@
     if (actor) {
       actor.active = !actor.active;
       renderBadActorsList();
+      updateBadActorStats();
       // Auto-save the config
       saveBadActorsData();
       saveConfigToServer();
+      
+      const actionText = actor.active ? "activated" : "deactivated";
+      showToast(`Bad actor "${actor.name}" has been ${actionText}`, actor.active ? "warning" : "success");
     }
   }
 
@@ -3516,12 +4065,16 @@
     }
 
     renderBadActorsList();
+    updateBadActorStats();
     saveBadActorsData();
 
     const modal = bootstrap.Modal.getInstance(
       document.getElementById("badActorModal")
     );
     modal.hide();
+    
+    const actionText = currentBadActorId ? "updated" : "created";
+    showToast(`Bad actor "${formData.name}" has been ${actionText} successfully`, "success");
   }
 
   async function deleteBadActor() {
@@ -3533,8 +4086,10 @@
     );
 
     if (confirmed) {
+      const actorName = badActorsData.find(a => a.id === currentBadActorId)?.name || "Unknown";
       badActorsData = badActorsData.filter((a) => a.id !== currentBadActorId);
       renderBadActorsList();
+      updateBadActorStats();
       saveBadActorsData();
 
       const modal = bootstrap.Modal.getInstance(
@@ -3542,7 +4097,7 @@
       );
       modal.hide();
 
-      showToast("Bad actor deleted successfully", "success", "✓ Deleted");
+      showToast(`Bad actor "${actorName}" deleted successfully`, "success", "✓ Deleted");
     }
   }
 
@@ -3550,17 +4105,411 @@
     if (!currentConfig) currentConfig = {};
     if (!currentConfig.bad_actors) currentConfig.bad_actors = {};
 
-    currentConfig.bad_actors.enabled =
-      document.getElementById("badActorsEnabled").checked;
+    currentConfig.bad_actors.enabled = document.getElementById("badActorsEnabled").checked;
     currentConfig.bad_actors.profiles = badActorsData;
     currentConfig.bad_actors.global_settings = {
-      detection_alerts: true,
-      audit_logging: true,
+      detection_alerts: document.getElementById("detectionAlertsEnabled").checked,
+      audit_logging: document.getElementById("auditLoggingEnabled").checked,
+      auto_escalation: document.getElementById("autoEscalationEnabled").checked,
       escalation_thresholds: {
-        single_transaction: 500,
-        daily_total: 2000,
-        weekly_pattern: 5000,
+        single_transaction: parseInt(document.getElementById("singleTransactionThreshold").value) || 500,
+        daily_total: parseInt(document.getElementById("dailyTotalThreshold").value) || 2000,
+        weekly_pattern: parseInt(document.getElementById("weeklyPatternThreshold").value) || 5000,
       },
+    };
+  }
+
+  // Update bad actor statistics
+  function updateBadActorStats() {
+    const total = badActorsData.length;
+    const active = badActorsData.filter(actor => actor.active).length;
+    
+    document.getElementById("totalBadActors").textContent = total;
+    document.getElementById("activeBadActors").textContent = active;
+    
+    // Calculate risk level based on active actors and their difficulty
+    let riskLevel = "Low";
+    let riskClass = "text-success";
+    
+    if (active > 0) {
+      const expertActors = badActorsData.filter(actor => actor.active && actor.detection_difficulty === "expert").length;
+      const hardActors = badActorsData.filter(actor => actor.active && actor.detection_difficulty === "hard").length;
+      
+      if (expertActors > 2 || (expertActors > 0 && hardActors > 1)) {
+        riskLevel = "Critical";
+        riskClass = "text-danger";
+      } else if (expertActors > 0 || hardActors > 2 || active > 5) {
+        riskLevel = "High";
+        riskClass = "text-danger";
+      } else if (hardActors > 0 || active > 2) {
+        riskLevel = "Medium";
+        riskClass = "text-warning";
+      }
+    }
+    
+    const riskElement = document.getElementById("riskLevel");
+    riskElement.textContent = riskLevel;
+    riskElement.className = `card-title ${riskClass}`;
+    
+    // Simulate detected events (in real implementation, this would come from backend)
+    const eventsToday = Math.floor(Math.random() * active * 3);
+    document.getElementById("detectedEvents").textContent = eventsToday;
+  }
+
+  // Filter and search functionality
+  function filterBadActors() {
+    const searchTerm = document.getElementById("badActorSearch").value.toLowerCase();
+    const filterType = document.getElementById("badActorFilter").value;
+    
+    let filteredData = badActorsData;
+    
+    // Apply search filter
+    if (searchTerm) {
+      filteredData = filteredData.filter(actor => 
+        actor.name.toLowerCase().includes(searchTerm) ||
+        actor.description.toLowerCase().includes(searchTerm)
+      );
+    }
+    
+    // Apply type filter
+    if (filterType) {
+      filteredData = filteredData.filter(actor => actor.type === filterType);
+    }
+    
+    renderBadActorsList(filteredData);
+  }
+
+  // Enhanced render function with filtering support
+  function renderBadActorsList(dataToRender = null) {
+    const container = document.getElementById("badActorsList");
+    const data = dataToRender || badActorsData;
+
+    if (data.length === 0) {
+      const emptyMessage = dataToRender && dataToRender !== badActorsData 
+        ? "No bad actors match your search criteria."
+        : "No bad actors configured. Click \"New Bad Actor\" to create one.";
+      
+      container.innerHTML = `
+        <div class="text-center py-4">
+          <i class="bi bi-shield-check display-4 text-muted"></i>
+          <p class="text-muted mt-2">${emptyMessage}</p>
+          ${dataToRender && dataToRender !== badActorsData ? 
+            '<button class="btn btn-outline-secondary btn-sm" onclick="clearBadActorFilters()">Clear Filters</button>' : 
+            ''}
+        </div>
+      `;
+      return;
+    }
+
+    let html = "";
+    data.forEach((actor) => {
+      const statusBadge = actor.active
+        ? '<span class="badge bg-danger">Active</span>'
+        : '<span class="badge bg-secondary">Inactive</span>';
+
+      const typeBadge = {
+        'employee': '<span class="badge bg-warning text-dark">Employee</span>',
+        'customer': '<span class="badge bg-info">Customer</span>',
+        'external': '<span class="badge bg-dark">External</span>'
+      }[actor.type] || '<span class="badge bg-secondary">Unknown</span>';
+
+      const difficultyBadge = {
+        'easy': '<span class="badge bg-success">Easy</span>',
+        'medium': '<span class="badge bg-warning text-dark">Medium</span>',
+        'hard': '<span class="badge bg-orange text-white">Hard</span>',
+        'expert': '<span class="badge bg-danger">Expert</span>'
+      }[actor.detection_difficulty] || '<span class="badge bg-light text-dark">N/A</span>';
+
+      // Count enabled fraud types
+      const fraudTypes = [];
+      if (actor.behavior_patterns?.transaction_modifications) {
+        const mods = actor.behavior_patterns.transaction_modifications;
+        if (mods.apply_unauthorized_discounts?.enabled) fraudTypes.push("Discounts");
+        if (mods.void_transactions?.enabled) fraudTypes.push("Voids");
+        if (mods.cash_handling?.enabled) fraudTypes.push("Cash");
+      }
+
+      html += `
+        <div class="card mb-3 ${actor.active ? 'border-danger' : ''}">
+          <div class="card-body">
+            <div class="row align-items-center">
+              <div class="col-md-5">
+                <div class="d-flex align-items-center mb-2">
+                  <h6 class="mb-0 me-2">${actor.name}</h6>
+                  ${actor.active ? '<i class="bi bi-circle-fill text-danger" title="Active"></i>' : '<i class="bi bi-circle text-muted" title="Inactive"></i>'}
+                </div>
+                <p class="text-muted small mb-2">${actor.description || 'No description'}</p>
+                <div class="d-flex gap-2 flex-wrap">
+                  ${typeBadge}
+                  ${statusBadge}
+                  ${difficultyBadge}
+                </div>
+              </div>
+              <div class="col-md-3">
+                <small class="text-muted">Frequency:</small><br>
+                <span class="fw-bold">${actor.behavior_patterns?.frequency || "N/A"}</span>
+                <br><small class="text-muted">Fraud Types:</small><br>
+                <span class="small">${fraudTypes.length > 0 ? fraudTypes.join(", ") : "None"}</span>
+              </div>
+              <div class="col-md-2">
+                <small class="text-muted">Terminals:</small><br>
+                <span class="fw-bold">${actor.assigned_terminals?.length || 0}</span>
+                <br><small class="text-muted">Employees:</small><br>
+                <span class="fw-bold">${actor.assigned_employees?.length || 0}</span>
+              </div>
+              <div class="col-md-2 text-end">
+                <div class="btn-group-vertical d-grid gap-1">
+                  <button class="btn btn-outline-primary btn-sm" onclick="editBadActor('${actor.id}')" title="Edit Actor">
+                    <i class="bi bi-pencil"></i> Edit
+                  </button>
+                  <button class="btn btn-outline-${actor.active ? "warning" : "success"} btn-sm" onclick="toggleBadActor('${actor.id}')" title="${actor.active ? 'Deactivate' : 'Activate'} Actor">
+                    <i class="bi bi-${actor.active ? "pause" : "play"}"></i> ${actor.active ? "Pause" : "Start"}
+                  </button>
+                  <button class="btn btn-outline-info btn-sm" onclick="viewActorHistory('${actor.id}')" title="View History">
+                    <i class="bi bi-clock-history"></i> History
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    });
+
+    container.innerHTML = html;
+  }
+
+  // Clear search and filters
+  function clearBadActorFilters() {
+    document.getElementById("badActorSearch").value = "";
+    document.getElementById("badActorFilter").value = "";
+    renderBadActorsList();
+  }
+
+  // View actor history
+  function viewActorHistory(actorId) {
+    const actor = badActorsData.find(a => a.id === actorId);
+    if (!actor) return;
+    
+    // In a real implementation, this would fetch from backend
+    const mockHistory = [
+      { date: "2025-10-20 14:30", event: "Discount Applied", terminal: "T001", amount: "$45.67", status: "Flagged" },
+      { date: "2025-10-20 15:15", event: "Void Transaction", terminal: "T002", amount: "$23.45", status: "Reviewed" },
+      { date: "2025-10-19 16:45", event: "Cash Shortage", terminal: "T001", amount: "$15.00", status: "Escalated" }
+    ];
+    
+    let historyHtml = `
+      <div class="modal fade" id="actorHistoryModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h5 class="modal-title">
+                <i class="bi bi-clock-history"></i> Activity History - ${actor.name}
+              </h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+              <div class="table-responsive">
+                <table class="table table-sm">
+                  <thead class="table-light">
+                    <tr>
+                      <th>Date/Time</th>
+                      <th>Event</th>
+                      <th>Terminal</th>
+                      <th>Amount</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>`;
+    
+    if (mockHistory.length === 0) {
+      historyHtml += `
+                    <tr>
+                      <td colspan="5" class="text-center text-muted py-3">No activity recorded for this actor</td>
+                    </tr>`;
+    } else {
+      mockHistory.forEach(event => {
+        const statusClass = {
+          'Flagged': 'warning',
+          'Reviewed': 'info', 
+          'Escalated': 'danger',
+          'Cleared': 'success'
+        }[event.status] || 'secondary';
+        
+        historyHtml += `
+                    <tr>
+                      <td><small>${event.date}</small></td>
+                      <td>${event.event}</td>
+                      <td>${event.terminal}</td>
+                      <td>${event.amount}</td>
+                      <td><span class="badge bg-${statusClass}">${event.status}</span></td>
+                    </tr>`;
+      });
+    }
+    
+    historyHtml += `
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+              <button type="button" class="btn btn-primary" onclick="exportActorHistory('${actorId}')">
+                <i class="bi bi-download"></i> Export
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>`;
+    
+    // Remove any existing modal
+    const existingModal = document.getElementById('actorHistoryModal');
+    if (existingModal) existingModal.remove();
+    
+    // Add to DOM and show
+    document.body.insertAdjacentHTML('beforeend', historyHtml);
+    const modal = new bootstrap.Modal(document.getElementById('actorHistoryModal'));
+    modal.show();
+    
+    // Clean up after modal closes
+    document.getElementById('actorHistoryModal').addEventListener('hidden.bs.modal', function() {
+      this.remove();
+    });
+  }
+
+  // Export actor history
+  function exportActorHistory(actorId) {
+    const actor = badActorsData.find(a => a.id === actorId);
+    if (!actor) return;
+    
+    showToast(`Exporting history for ${actor.name}...`, 'info');
+    // In real implementation, this would call backend API
+  }
+
+  // Refresh activity log
+  function refreshActivityLog() {
+    // In real implementation, this would fetch from backend
+    const mockActivity = [
+      {
+        timestamp: "2025-10-20 15:42:33",
+        actor: "John Doe",
+        eventType: "Unauthorized Discount",
+        terminal: "T001",
+        amount: "$67.50",
+        status: "Under Review"
+      },
+      {
+        timestamp: "2025-10-20 14:18:22",
+        actor: "Jane Smith", 
+        eventType: "Transaction Void",
+        terminal: "T003",
+        amount: "$34.25",
+        status: "Escalated"
+      },
+      {
+        timestamp: "2025-10-20 13:05:11",
+        actor: "Mike Johnson",
+        eventType: "Cash Shortage",
+        terminal: "T002", 
+        amount: "$15.00",
+        status: "Flagged"
+      }
+    ];
+    
+    const tableBody = document.getElementById("activityLogTable");
+    
+    if (mockActivity.length === 0) {
+      tableBody.innerHTML = `
+        <tr>
+          <td colspan="7" class="text-center text-muted py-4">
+            <i class="bi bi-clock-history display-6"></i>
+            <p class="mb-0 mt-2">No recent activity to display</p>
+            <small>Activity will appear here when bad actors are detected</small>
+          </td>
+        </tr>`;
+      return;
+    }
+    
+    let html = "";
+    mockActivity.forEach(activity => {
+      const statusClass = {
+        'Flagged': 'warning',
+        'Under Review': 'info',
+        'Escalated': 'danger',
+        'Resolved': 'success'
+      }[activity.status] || 'secondary';
+      
+      html += `
+        <tr>
+          <td><small>${activity.timestamp}</small></td>
+          <td>${activity.actor}</td>
+          <td>
+            <span class="badge bg-light text-dark">${activity.eventType}</span>
+          </td>
+          <td>${activity.terminal}</td>
+          <td><strong>${activity.amount}</strong></td>
+          <td><span class="badge bg-${statusClass}">${activity.status}</span></td>
+          <td>
+            <button class="btn btn-outline-primary btn-xs" onclick="viewEventDetails('${activity.timestamp}')">
+              <i class="bi bi-eye"></i>
+            </button>
+          </td>
+        </tr>`;
+    });
+    
+    tableBody.innerHTML = html;
+    showToast("Activity log refreshed", "success");
+  }
+
+  // Export activity log
+  function exportActivityLog() {
+    showToast("Exporting activity log...", "info");
+    // In real implementation, this would call backend API
+  }
+
+  // View event details
+  function viewEventDetails(timestamp) {
+    showToast(`Viewing details for event at ${timestamp}`, "info");
+    // In real implementation, this would show detailed event information
+  }
+
+  // Add event listeners for search and filter
+  document.addEventListener('DOMContentLoaded', function() {
+    // Search functionality
+    const searchInput = document.getElementById('badActorSearch');
+    if (searchInput) {
+      searchInput.addEventListener('input', debounce(filterBadActors, 300));
+    }
+    
+    // Filter functionality
+    const filterSelect = document.getElementById('badActorFilter');
+    if (filterSelect) {
+      filterSelect.addEventListener('change', filterBadActors);
+    }
+    
+    // Global settings change handlers
+    ['detectionAlertsEnabled', 'auditLoggingEnabled', 'autoEscalationEnabled', 
+     'singleTransactionThreshold', 'dailyTotalThreshold', 'weeklyPatternThreshold'].forEach(id => {
+      const element = document.getElementById(id);
+      if (element) {
+        element.addEventListener('change', function() {
+          saveBadActorsData();
+          showToast("Global settings updated", "success");
+        });
+      }
+    });
+  });
+
+  // Utility function for debouncing search
+  function debounce(func, wait) {
+    let timeout;
+    return function executedFunction(...args) {
+      const later = () => {
+        clearTimeout(timeout);
+        func(...args);
+      };
+      clearTimeout(timeout);
+      timeout = setTimeout(later, wait);
     };
   }
 
@@ -3571,6 +4520,644 @@
     saveBadActorsData();
     return originalSaveConfigToServer();
   };
+
+  // Dedicated function to save bad actors to backend
+  async function saveBadActorsToBackend() {
+    try {
+      if (!verticalType) {
+        showToast("No vertical type specified", "error");
+        return false;
+      }
+
+      saveBadActorsData();
+      
+      const badActorsConfig = currentConfig.bad_actors || {};
+      
+      const response = await fetch(`/api/verticals/${verticalType}/bad-actors`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${localStorage.getItem('access_token')}`
+        },
+        body: JSON.stringify(badActorsConfig)
+      });
+
+      if (response.ok) {
+        console.log('Bad actors configuration saved to backend successfully');
+        return true;
+      } else {
+        const error = await response.json();
+        console.error('Error saving bad actors to backend:', error);
+        showToast(`Error saving bad actors: ${error.detail}`, 'error');
+        return false;
+      }
+    } catch (error) {
+      console.error('Error saving bad actors to backend:', error);
+      showToast('Error saving bad actors configuration', 'error');
+      return false;
+    }
+  }
+
+  // Auto-save bad actors when changes are made
+  async function autoSaveBadActors() {
+    const saved = await saveBadActorsToBackend();
+    if (saved) {
+      showToast("Bad actors configuration auto-saved", "success", "💾 Auto-saved");
+    }
+  }
+
+  // ========== ADVANCED CONFIGURATION FUNCTIONS ==========
+  
+  // Advanced Configuration Variables
+  let advancedConfigModified = false;
+  let customFieldCounter = 0;
+  let currentVerticalId = verticalType; // Use the existing verticalType variable
+
+  // Mark advanced config as modified
+  function markAdvancedAsModified() {
+    advancedConfigModified = true;
+    console.log('Advanced config marked as modified');
+  }
+
+  // Toggle webhook authentication fields
+  function toggleWebhookAuth() {
+    const authType = document.getElementById('webhookAuth').value;
+    const authFields = document.getElementById('webhookAuthFields');
+    
+    let html = '';
+    switch(authType) {
+      case 'bearer_token':
+        html = `
+          <div class="mb-3">
+            <label for="webhookToken" class="form-label">Bearer Token</label>
+            <input type="password" class="form-control" id="webhookToken" 
+                   placeholder="Enter bearer token" onchange="markAdvancedAsModified()">
+          </div>`;
+        break;
+      case 'api_key':
+        html = `
+          <div class="mb-3">
+            <label for="webhookApiKey" class="form-label">API Key</label>
+            <input type="password" class="form-control" id="webhookApiKey" 
+                   placeholder="Enter API key" onchange="markAdvancedAsModified()">
+          </div>
+          <div class="mb-3">
+            <label for="apiKeyHeader" class="form-label">Header Name</label>
+            <input type="text" class="form-control" id="apiKeyHeader" 
+                   value="X-API-Key" onchange="markAdvancedAsModified()">
+          </div>`;
+        break;
+      case 'basic_auth':
+        html = `
+          <div class="row">
+            <div class="col-6">
+              <label for="webhookUsername" class="form-label">Username</label>
+              <input type="text" class="form-control" id="webhookUsername" 
+                     placeholder="Username" onchange="markAdvancedAsModified()">
+            </div>
+            <div class="col-6">
+              <label for="webhookPassword" class="form-label">Password</label>
+              <input type="password" class="form-control" id="webhookPassword" 
+                     placeholder="Password" onchange="markAdvancedAsModified()">
+            </div>
+          </div>`;
+        break;
+    }
+    authFields.innerHTML = html;
+  }
+
+  // Test webhook functionality
+  async function testWebhook() {
+    const webhookUrl = document.getElementById('webhookUrl').value;
+    const resultDiv = document.getElementById('webhookTestResult');
+    
+    if (!webhookUrl) {
+      resultDiv.innerHTML = '<div class="alert alert-warning alert-sm">Please enter a webhook URL first</div>';
+      return;
+    }
+
+    resultDiv.innerHTML = '<div class="spinner-border spinner-border-sm me-2"></div>Testing webhook...';
+    
+    try {
+      const response = await fetch(`/api/verticals/${currentVerticalId}/advanced/test-webhook`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${localStorage.getItem('access_token')}`
+        },
+        body: JSON.stringify({
+          webhook_url: webhookUrl,
+          auth_type: document.getElementById('webhookAuth').value,
+          auth_config: getWebhookAuthConfig()
+        })
+      });
+
+      const result = await response.json();
+      
+      if (response.ok) {
+        resultDiv.innerHTML = '<div class="alert alert-success alert-sm">✅ Webhook test successful!</div>';
+      } else {
+        resultDiv.innerHTML = `<div class="alert alert-danger alert-sm">❌ Webhook test failed: ${result.detail}</div>`;
+      }
+    } catch (error) {
+      resultDiv.innerHTML = `<div class="alert alert-danger alert-sm">❌ Error: ${error.message}</div>`;
+    }
+  }
+
+  // Get webhook auth configuration
+  function getWebhookAuthConfig() {
+    const authType = document.getElementById('webhookAuth').value;
+    const config = {};
+    
+    switch(authType) {
+      case 'bearer_token':
+        const token = document.getElementById('webhookToken');
+        if (token) config.token = token.value;
+        break;
+      case 'api_key':
+        const apiKey = document.getElementById('webhookApiKey');
+        const header = document.getElementById('apiKeyHeader');
+        if (apiKey) config.api_key = apiKey.value;
+        if (header) config.header = header.value;
+        break;
+      case 'basic_auth':
+        const username = document.getElementById('webhookUsername');
+        const password = document.getElementById('webhookPassword');
+        if (username) config.username = username.value;
+        if (password) config.password = password.value;
+        break;
+    }
+    
+    return config;
+  }
+
+  // Toggle custom fields
+  function toggleCustomFields() {
+    const enabled = document.getElementById('customFieldsEnabled').checked;
+    const container = document.getElementById('customFieldsContainer');
+    container.style.display = enabled ? 'block' : 'none';
+    
+    if (enabled && document.getElementById('customFieldsList').children.length === 0) {
+      // Add a default custom field
+      addCustomField();
+    }
+  }
+
+  // Add custom field
+  function addCustomField() {
+    customFieldCounter++;
+    const fieldsList = document.getElementById('customFieldsList');
+    
+    const fieldHtml = `
+      <div class="card mb-2" id="customField${customFieldCounter}">
+        <div class="card-body py-2">
+          <div class="row align-items-center">
+            <div class="col-3">
+              <input type="text" class="form-control form-control-sm" 
+                     placeholder="Field Name" onchange="markAdvancedAsModified()">
+            </div>
+            <div class="col-2">
+              <select class="form-select form-select-sm" onchange="markAdvancedAsModified()">
+                <option value="text">Text</option>
+                <option value="number">Number</option>
+                <option value="boolean">Boolean</option>
+                <option value="date">Date</option>
+              </select>
+            </div>
+            <div class="col-3">
+              <input type="text" class="form-control form-control-sm" 
+                     placeholder="Default Value" onchange="markAdvancedAsModified()">
+            </div>
+            <div class="col-2">
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" onchange="markAdvancedAsModified()">
+                <label class="form-check-label">Required</label>
+              </div>
+            </div>
+            <div class="col-2">
+              <button type="button" class="btn btn-outline-danger btn-sm" 
+                      onclick="removeCustomField(${customFieldCounter})">
+                <i class="bi bi-trash"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>`;
+    
+    fieldsList.insertAdjacentHTML('beforeend', fieldHtml);
+  }
+
+  // Remove custom field
+  function removeCustomField(fieldId) {
+    const field = document.getElementById(`customField${fieldId}`);
+    if (field) {
+      field.remove();
+      markAdvancedAsModified();
+    }
+  }
+
+  // Toggle auto export
+  function toggleAutoExport() {
+    const enabled = document.getElementById('autoExportEnabled').checked;
+    const settings = document.getElementById('exportSettings');
+    settings.style.display = enabled ? 'block' : 'none';
+  }
+
+  // Toggle export destination fields
+  function toggleExportDestination() {
+    const destination = document.getElementById('exportDestination').value;
+    const fieldsDiv = document.getElementById('exportDestinationFields');
+    
+    let html = '';
+    switch(destination) {
+      case 'ftp':
+      case 'sftp':
+        html = `
+          <div class="mb-3">
+            <label class="form-label">Server Address</label>
+            <input type="text" class="form-control" placeholder="ftp.example.com" onchange="markAdvancedAsModified()">
+          </div>
+          <div class="row">
+            <div class="col-6">
+              <label class="form-label">Username</label>
+              <input type="text" class="form-control" onchange="markAdvancedAsModified()">
+            </div>
+            <div class="col-6">
+              <label class="form-label">Password</label>
+              <input type="password" class="form-control" onchange="markAdvancedAsModified()">
+            </div>
+          </div>`;
+        break;
+      case 'webhook':
+        html = `
+          <div class="mb-3">
+            <label class="form-label">Webhook URL</label>
+            <input type="url" class="form-control" placeholder="https://api.example.com/export" onchange="markAdvancedAsModified()">
+          </div>`;
+        break;
+    }
+    fieldsDiv.innerHTML = html;
+  }
+
+  // Toggle rate limiting
+  function toggleRateLimiting() {
+    const enabled = document.getElementById('rateLimitingEnabled').checked;
+    const settings = document.getElementById('rateLimitingSettings');
+    settings.style.display = enabled ? 'block' : 'none';
+  }
+
+  // Toggle external POS
+  function toggleExternalPos() {
+    const enabled = document.getElementById('externalPosEnabled').checked;
+    const settings = document.getElementById('externalPosSettings');
+    settings.style.display = enabled ? 'block' : 'none';
+  }
+
+  // Toggle database sync
+  function toggleDbSync() {
+    const enabled = document.getElementById('dbSyncEnabled').checked;
+    const settings = document.getElementById('dbSyncSettings');
+    settings.style.display = enabled ? 'block' : 'none';
+  }
+
+  // Load advanced configuration
+  async function loadAdvancedConfig() {
+    if (!currentVerticalId) return;
+    
+    try {
+      const response = await fetch(`/api/verticals/${currentVerticalId}/advanced`, {
+        headers: {
+          'Authorization': `Bearer ${localStorage.getItem('access_token')}`
+        }
+      });
+      
+      if (response.ok) {
+        const config = await response.json();
+        populateAdvancedForm(config);
+        advancedConfigModified = false;
+      }
+    } catch (error) {
+      console.error('Error loading advanced config:', error);
+      showToast('Error loading advanced configuration', 'error');
+    }
+  }
+
+  // Populate advanced form with data
+  function populateAdvancedForm(config) {
+    console.log('Populating advanced form with config:', config);
+    
+    // API & Webhook settings
+    if (config.api_settings) {
+      const api = config.api_settings;
+      document.getElementById('webhookEnabled').checked = api.webhook_enabled || false;
+      document.getElementById('webhookUrl').value = api.webhook_url || '';
+      document.getElementById('webhookAuth').value = api.auth_type || 'none';
+      document.getElementById('webhookRetries').value = api.retries || 3;
+      document.getElementById('webhookTimeout').value = api.timeout || 30;
+      
+      // Set webhook events
+      if (api.events) {
+        api.events.forEach(event => {
+          const checkbox = document.getElementById(`event${event.charAt(0).toUpperCase() + event.slice(1).replace('_', '')}`);
+          if (checkbox) checkbox.checked = true;
+        });
+      }
+      
+      toggleWebhookAuth();
+    }
+
+    // Custom fields
+    if (config.custom_fields) {
+      document.getElementById('customFieldsEnabled').checked = config.custom_fields.enabled || false;
+      toggleCustomFields();
+      
+      if (config.custom_fields.fields) {
+        const fieldsList = document.getElementById('customFieldsList');
+        fieldsList.innerHTML = '';
+        customFieldCounter = 0;
+        
+        config.custom_fields.fields.forEach(field => {
+          addCustomField();
+          const fieldDiv = document.getElementById(`customField${customFieldCounter}`);
+          const inputs = fieldDiv.querySelectorAll('input, select');
+          inputs[0].value = field.name || '';
+          inputs[1].value = field.type || 'text';
+          inputs[2].value = field.default_value || '';
+          inputs[3].checked = field.required || false;
+        });
+      }
+    }
+
+    // Data export settings
+    if (config.data_export) {
+      const exp = config.data_export;
+      document.getElementById('autoExportEnabled').checked = exp.enabled || false;
+      document.getElementById('exportFormat').value = exp.format || 'json';
+      document.getElementById('exportSchedule').value = exp.schedule || 'daily';
+      document.getElementById('exportPath').value = exp.path || '/exports/';
+      document.getElementById('retentionDays').value = exp.retention_days || 30;
+      document.getElementById('exportDestination').value = exp.destination || 'local';
+      
+      toggleAutoExport();
+      toggleExportDestination();
+    }
+
+    // Performance settings
+    if (config.performance) {
+      const perf = config.performance;
+      document.getElementById('maxConcurrentTransactions').value = perf.max_concurrent || 10;
+      document.getElementById('transactionBufferSize').value = perf.buffer_size || 100;
+      document.getElementById('memoryLimitMb').value = perf.memory_limit_mb || 512;
+      document.getElementById('logLevel').value = perf.log_level || 'INFO';
+      document.getElementById('enableProfiling').checked = perf.enable_profiling || false;
+    }
+
+    // Security settings
+    if (config.security) {
+      const sec = config.security;
+      document.getElementById('encryptData').checked = sec.encrypt_data !== false;
+      document.getElementById('requireSsl').checked = sec.require_ssl !== false;
+      document.getElementById('rateLimitingEnabled').checked = sec.rate_limiting?.enabled || false;
+      document.getElementById('requestsPerMinute').value = sec.rate_limiting?.requests_per_minute || 60;
+      document.getElementById('allowedIps').value = (sec.allowed_ips || []).join('\n');
+      
+      toggleRateLimiting();
+    }
+
+    // Integration settings
+    if (config.integrations) {
+      const int = config.integrations;
+      
+      // External POS
+      if (int.external_pos) {
+        document.getElementById('externalPosEnabled').checked = int.external_pos.enabled || false;
+        document.getElementById('posSystemType').value = int.external_pos.system_type || 'generic';
+        document.getElementById('posApiEndpoint').value = int.external_pos.api_endpoint || '';
+        document.getElementById('posApiKey').value = int.external_pos.api_key || '';
+        document.getElementById('posSyncEnabled').checked = int.external_pos.sync_enabled || false;
+        toggleExternalPos();
+      }
+      
+      // Database sync
+      if (int.database_sync) {
+        document.getElementById('dbSyncEnabled').checked = int.database_sync.enabled || false;
+        document.getElementById('dbConnectionString').value = int.database_sync.connection_string || '';
+        document.getElementById('syncInterval').value = int.database_sync.sync_interval || 300;
+        document.getElementById('syncTransactions').checked = int.database_sync.sync_tables?.includes('transactions') || false;
+        document.getElementById('syncProducts').checked = int.database_sync.sync_tables?.includes('products') || false;
+        document.getElementById('syncCustomers').checked = int.database_sync.sync_tables?.includes('customers') || false;
+        toggleDbSync();
+      }
+    }
+  }
+
+  // Save advanced configuration
+  async function saveAdvancedConfig() {
+    if (!currentVerticalId) {
+      showToast('No vertical selected', 'error');
+      return;
+    }
+
+    const config = collectAdvancedFormData();
+    
+    try {
+      const response = await fetch(`/api/verticals/${currentVerticalId}/advanced`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${localStorage.getItem('access_token')}`
+        },
+        body: JSON.stringify(config)
+      });
+
+      if (response.ok) {
+        showToast('Advanced settings saved successfully', 'success');
+        advancedConfigModified = false;
+      } else {
+        const error = await response.json();
+        showToast(`Error saving settings: ${error.detail}`, 'error');
+      }
+    } catch (error) {
+      console.error('Error saving advanced config:', error);
+      showToast('Error saving advanced settings', 'error');
+    }
+  }
+
+  // Collect advanced form data
+  function collectAdvancedFormData() {
+    const config = {
+      api_settings: {
+        webhook_enabled: document.getElementById('webhookEnabled').checked,
+        webhook_url: document.getElementById('webhookUrl').value,
+        auth_type: document.getElementById('webhookAuth').value,
+        auth_config: getWebhookAuthConfig(),
+        retries: parseInt(document.getElementById('webhookRetries').value),
+        timeout: parseInt(document.getElementById('webhookTimeout').value),
+        events: []
+      },
+      custom_fields: {
+        enabled: document.getElementById('customFieldsEnabled').checked,
+        fields: []
+      },
+      data_export: {
+        enabled: document.getElementById('autoExportEnabled').checked,
+        format: document.getElementById('exportFormat').value,
+        schedule: document.getElementById('exportSchedule').value,
+        path: document.getElementById('exportPath').value,
+        retention_days: parseInt(document.getElementById('retentionDays').value),
+        destination: document.getElementById('exportDestination').value
+      },
+      performance: {
+        max_concurrent: parseInt(document.getElementById('maxConcurrentTransactions').value),
+        buffer_size: parseInt(document.getElementById('transactionBufferSize').value),
+        memory_limit_mb: parseInt(document.getElementById('memoryLimitMb').value),
+        log_level: document.getElementById('logLevel').value,
+        enable_profiling: document.getElementById('enableProfiling').checked
+      },
+      security: {
+        encrypt_data: document.getElementById('encryptData').checked,
+        require_ssl: document.getElementById('requireSsl').checked,
+        rate_limiting: {
+          enabled: document.getElementById('rateLimitingEnabled').checked,
+          requests_per_minute: parseInt(document.getElementById('requestsPerMinute').value)
+        },
+        allowed_ips: document.getElementById('allowedIps').value.split('\n').filter(ip => ip.trim())
+      },
+      integrations: {
+        external_pos: {
+          enabled: document.getElementById('externalPosEnabled').checked,
+          system_type: document.getElementById('posSystemType').value,
+          api_endpoint: document.getElementById('posApiEndpoint').value,
+          api_key: document.getElementById('posApiKey').value,
+          sync_enabled: document.getElementById('posSyncEnabled').checked
+        },
+        database_sync: {
+          enabled: document.getElementById('dbSyncEnabled').checked,
+          connection_string: document.getElementById('dbConnectionString').value,
+          sync_interval: parseInt(document.getElementById('syncInterval').value),
+          sync_tables: []
+        }
+      }
+    };
+
+    // Collect webhook events
+    ['transactionStart', 'transactionComplete', 'terminalStatus', 'systemError', 'configChange'].forEach(event => {
+      if (document.getElementById(`event${event}`).checked) {
+        config.api_settings.events.push(event.replace(/([A-Z])/g, '_$1').toLowerCase());
+      }
+    });
+
+    // Collect custom fields
+    if (config.custom_fields.enabled) {
+      document.querySelectorAll('#customFieldsList .card').forEach(fieldCard => {
+        const inputs = fieldCard.querySelectorAll('input, select');
+        if (inputs[0].value.trim()) {
+          config.custom_fields.fields.push({
+            name: inputs[0].value.trim(),
+            type: inputs[1].value,
+            default_value: inputs[2].value,
+            required: inputs[3].checked
+          });
+        }
+      });
+    }
+
+    // Collect database sync tables
+    if (config.integrations.database_sync.enabled) {
+      if (document.getElementById('syncTransactions').checked) {
+        config.integrations.database_sync.sync_tables.push('transactions');
+      }
+      if (document.getElementById('syncProducts').checked) {
+        config.integrations.database_sync.sync_tables.push('products');
+      }
+      if (document.getElementById('syncCustomers').checked) {
+        config.integrations.database_sync.sync_tables.push('customers');
+      }
+    }
+
+    return config;
+  }
+
+  // Reset advanced configuration to defaults
+  function resetAdvancedConfig() {
+    if (confirm('Are you sure you want to reset all advanced settings to defaults? This action cannot be undone.')) {
+      // Reset all form fields to their default values
+      document.getElementById('webhookEnabled').checked = false;
+      document.getElementById('webhookUrl').value = '';
+      document.getElementById('webhookAuth').value = 'none';
+      document.getElementById('webhookRetries').value = 3;
+      document.getElementById('webhookTimeout').value = 30;
+      
+      // Reset webhook events
+      document.querySelectorAll('[id^="event"]').forEach(cb => cb.checked = false);
+      document.getElementById('eventTransactionStart').checked = true;
+      document.getElementById('eventTransactionComplete').checked = true;
+      
+      // Reset custom fields
+      document.getElementById('customFieldsEnabled').checked = false;
+      document.getElementById('customFieldsList').innerHTML = '';
+      toggleCustomFields();
+      
+      // Reset export settings
+      document.getElementById('autoExportEnabled').checked = false;
+      document.getElementById('exportFormat').value = 'json';
+      document.getElementById('exportSchedule').value = 'daily';
+      document.getElementById('exportPath').value = '/exports/';
+      document.getElementById('retentionDays').value = 30;
+      document.getElementById('exportDestination').value = 'local';
+      toggleAutoExport();
+      
+      // Reset performance
+      document.getElementById('maxConcurrentTransactions').value = 10;
+      document.getElementById('transactionBufferSize').value = 100;
+      document.getElementById('memoryLimitMb').value = 512;
+      document.getElementById('logLevel').value = 'INFO';
+      document.getElementById('enableProfiling').checked = false;
+      
+      // Reset security
+      document.getElementById('encryptData').checked = true;
+      document.getElementById('requireSsl').checked = true;
+      document.getElementById('rateLimitingEnabled').checked = false;
+      document.getElementById('requestsPerMinute').value = 60;
+      document.getElementById('allowedIps').value = '';
+      toggleRateLimiting();
+      
+      // Reset integrations
+      document.getElementById('externalPosEnabled').checked = false;
+      document.getElementById('posSystemType').value = 'generic';
+      document.getElementById('posApiEndpoint').value = '';
+      document.getElementById('posApiKey').value = '';
+      document.getElementById('posSyncEnabled').checked = false;
+      toggleExternalPos();
+      
+      document.getElementById('dbSyncEnabled').checked = false;
+      document.getElementById('dbConnectionString').value = '';
+      document.getElementById('syncInterval').value = 300;
+      document.getElementById('syncTransactions').checked = true;
+      document.getElementById('syncProducts').checked = true;
+      document.getElementById('syncCustomers').checked = false;
+      toggleDbSync();
+      
+      // Reset auth fields
+      toggleWebhookAuth();
+      toggleExportDestination();
+      
+      advancedConfigModified = true;
+      showToast('Advanced settings reset to defaults', 'info');
+    }
+  }
+
+  // Add tab switching handler for advanced tab
+  document.addEventListener('DOMContentLoaded', function() {
+    // Listen for advanced tab activation
+    const advancedTab = document.querySelector('[data-bs-target="#advanced-pane"]');
+    if (advancedTab) {
+      advancedTab.addEventListener('shown.bs.tab', function() {
+        console.log('Advanced tab activated, loading config...');
+        loadAdvancedConfig();
+      });
+    }
+  });
 </script>
 
 {% endblock %}

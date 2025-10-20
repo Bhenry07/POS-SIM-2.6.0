@@ -26,6 +26,7 @@ from app.routers import users as users_router
 from app.routers import profiles as profiles_router
 from app.routers import permissions as permissions_router
 from app.routers import auth as auth_router
+from app.routers import user_settings as user_settings_router
 
 # ---------------- Jinja ----------------
 def get_app_base_path():
@@ -166,6 +167,7 @@ app.include_router(users_router.router)
 app.include_router(profiles_router.router)
 app.include_router(permissions_router.router)
 app.include_router(auth_router.router)
+app.include_router(user_settings_router.router)
 
 # ✅ Register structured error handlers
 from fastapi import HTTPException
@@ -313,6 +315,10 @@ def dashboard_page(request: Request):
 def profile_page(request: Request):
     return render("pages/profile.html", page="profile")
 
+@app.get("/user-settings")
+def user_settings_page(request: Request):
+    return render("pages/user-settings.html", page="user-settings")
+
 @app.get("/send")
 def send_page(request: Request):
     return render("pages/send.html", page="send", cfg=_effective_cfg())
@@ -390,6 +396,11 @@ def automation_page(request: Request):
 @app.get("/multi-vertical-management")
 def multi_vertical_management_page(request: Request):
     return render("pages/multi-vertical-management.html", page="multi-vertical-management", cfg=_effective_cfg())
+
+# Vertical Creation Wizard - DISABLED
+# @app.get("/vertical-creation-wizard")
+# def vertical_creation_wizard_page(request: Request):
+#     return render("pages/vertical-creation-wizard.html", page="vertical-creation-wizard", cfg=_effective_cfg())
 
 # Old Multi-Vertical Management UI (for comparison)
 @app.get("/multi-vertical-management-old")

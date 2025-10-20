@@ -1,0 +1,585 @@
+{% extends "layouts/sidebar_layout.html" %}
+
+{% block title %}Vertical Creation Wizard - POS Console{% endblock %}
+
+{% block page_styles %}
+<style>
+  .wizard-container {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 2rem;
+  }
+
+  .wizard-header {
+    text-align: center;
+    margin-bottom: 3rem;
+  }
+
+  .wizard-header h2 {
+    color: var(--cello-navy);
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+  }
+
+  body.dark-theme .wizard-header h2 {
+    color: rgba(255, 255, 255, 0.87);
+  }
+
+  .wizard-progress {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 3rem;
+  }
+
+  .progress-step {
+    display: flex;
+    align-items: center;
+    position: relative;
+  }
+
+  .progress-step:not(:last-child)::after {
+    content: '';
+    width: 100px;
+    height: 2px;
+    background: #e5e7eb;
+    position: absolute;
+    left: calc(100% + 10px);
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 1;
+  }
+
+  body.dark-theme .progress-step:not(:last-child)::after {
+    background: rgba(255, 255, 255, 0.1);
+  }
+
+  .progress-step.active::after {
+    background: var(--cyan);
+  }
+
+  .step-indicator {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #e5e7eb;
+    color: #6b7280;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    position: relative;
+    z-index: 2;
+    margin: 0 60px;
+  }
+
+  body.dark-theme .step-indicator {
+    background: rgba(255, 255, 255, 0.1);
+    color: rgba(255, 255, 255, 0.6);
+  }
+
+  .progress-step.active .step-indicator {
+    background: var(--cyan);
+    color: white;
+  }
+
+  .progress-step.completed .step-indicator {
+    background: var(--persian-green);
+    color: white;
+  }
+
+  .step-label {
+    position: absolute;
+    top: 50px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 0.875rem;
+    color: #6b7280;
+    white-space: nowrap;
+  }
+
+  body.dark-theme .step-label {
+    color: rgba(255, 255, 255, 0.6);
+  }
+
+  .progress-step.active .step-label {
+    color: var(--cyan);
+    font-weight: 600;
+  }
+
+  .wizard-content {
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+    min-height: 600px;
+  }
+
+  body.dark-theme .wizard-content {
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+  }
+
+  .step-content {
+    padding: 3rem;
+    display: none;
+  }
+
+  .step-content.active {
+    display: block;
+  }
+
+  .step-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--cello-navy);
+    margin-bottom: 1rem;
+  }
+
+  body.dark-theme .step-title {
+    color: rgba(255, 255, 255, 0.87);
+  }
+
+  .step-description {
+    color: #6b7280;
+    margin-bottom: 2rem;
+  }
+
+  body.dark-theme .step-description {
+    color: rgba(255, 255, 255, 0.6);
+  }
+
+  .wizard-navigation {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 2rem 3rem;
+    border-top: 1px solid #e5e7eb;
+    background: #f9fafb;
+  }
+
+  body.dark-theme .wizard-navigation {
+    border-top-color: rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.02);
+  }
+
+  .vertical-type-card {
+    border: 2px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 2rem;
+    margin-bottom: 1rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-align: center;
+  }
+
+  body.dark-theme .vertical-type-card {
+    border-color: rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.02);
+  }
+
+  .vertical-type-card:hover {
+    border-color: var(--cyan);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+  }
+
+  body.dark-theme .vertical-type-card:hover {
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+  }
+
+  .vertical-type-card.selected {
+    border-color: var(--cyan) !important;
+    background: rgba(0, 174, 239, 0.1) !important;
+    box-shadow: 0 0 0 3px rgba(0, 174, 239, 0.2) !important;
+    transform: translateY(-5px) !important;
+    position: relative;
+  }
+
+  .vertical-type-card.selected::after {
+    content: "✓";
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: var(--cyan);
+    color: white;
+    border-radius: 50%;
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 1.1rem;
+  }
+
+  body.dark-theme .vertical-type-card.selected {
+    border-color: var(--cyan) !important;
+    background: rgba(0, 174, 239, 0.15) !important;
+    box-shadow: 0 0 0 3px rgba(0, 174, 239, 0.3) !important;
+    transform: translateY(-5px) !important;
+  }
+
+  .vertical-type-icon {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+    color: var(--cyan);
+  }
+
+  .vertical-type-name {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--cello-navy);
+    margin-bottom: 0.5rem;
+  }
+
+  body.dark-theme .vertical-type-name {
+    color: rgba(255, 255, 255, 0.87);
+  }
+
+  .vertical-type-description {
+    color: #6b7280;
+    font-size: 0.875rem;
+  }
+
+  body.dark-theme .vertical-type-description {
+    color: rgba(255, 255, 255, 0.6);
+  }
+
+  .site-terminal-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+    margin-top: 2rem;
+  }
+
+  .site-card {
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 1.5rem;
+    background: #f9fafb;
+  }
+
+  body.dark-theme .site-card {
+    border-color: rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.02);
+  }
+
+  .terminal-list {
+    max-height: 200px;
+    overflow-y: auto;
+  }
+
+  .terminal-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid #e5e7eb;
+  }
+
+  body.dark-theme .terminal-item {
+    border-bottom-color: rgba(255, 255, 255, 0.1);
+  }
+
+  .terminal-item:last-child {
+    border-bottom: none;
+  }
+
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+    margin-top: 2rem;
+  }
+
+  .summary-card {
+    background: #f9fafb;
+    border-radius: 12px;
+    padding: 1.5rem;
+    border: 1px solid #e5e7eb;
+  }
+
+  body.dark-theme .summary-card {
+    background: rgba(255, 255, 255, 0.02);
+    border-color: rgba(255, 255, 255, 0.1);
+  }
+
+  .summary-card h6 {
+    color: var(--cyan);
+    font-weight: 600;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+    margin-top: 1.5rem;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="wizard-container">
+  <!-- Wizard Header -->
+  <div class="wizard-header">
+    <h2><i class="bi bi-magic"></i> Vertical Creation Wizard</h2>
+    <p class="text-muted">Follow these simple steps to create a new vertical configuration</p>
+  </div>
+
+  <!-- Progress Indicator -->
+  <div class="wizard-progress">
+    <div class="progress-step active" data-step="1">
+      <div class="step-indicator">1</div>
+      <div class="step-label">Vertical Type</div>
+    </div>
+    <div class="progress-step" data-step="2">
+      <div class="step-indicator">2</div>
+      <div class="step-label">Basic Configuration</div>
+    </div>
+    <div class="progress-step" data-step="3">
+      <div class="step-indicator">3</div>
+      <div class="step-label">Sites & Terminals</div>
+    </div>
+    <div class="progress-step" data-step="4">
+      <div class="step-indicator">4</div>
+      <div class="step-label">Connection Settings</div>
+    </div>
+    <div class="progress-step" data-step="5">
+      <div class="step-indicator">5</div>
+      <div class="step-label">Review & Create</div>
+    </div>
+  </div>
+
+  <!-- Wizard Content -->
+  <div class="wizard-content">
+    <!-- Step 1: Vertical Type Selection -->
+    <div class="step-content active" id="step1">
+      <div class="step-title">Choose Your Vertical Type</div>
+      <div class="step-description">
+        Select the type of business vertical you want to create. Each type comes with pre-configured templates and industry-specific settings.
+      </div>
+
+      <div class="row">
+        <div class="col-md-4">
+          <div class="vertical-type-card" data-type="banking" onclick="selectVerticalType('banking')">
+            <div class="vertical-type-icon">
+              <i class="bi bi-bank"></i>
+            </div>
+            <div class="vertical-type-name">Banking</div>
+            <div class="vertical-type-description">
+              Bank branches, ATMs, and financial services terminals
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="vertical-type-card" data-type="qsr" onclick="selectVerticalType('qsr')">
+            <div class="vertical-type-icon">
+              <i class="bi bi-cup-hot"></i>
+            </div>
+            <div class="vertical-type-name">Quick Service Restaurant</div>
+            <div class="vertical-type-description">
+              Fast food restaurants, drive-thrus, and quick service locations
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="vertical-type-card" data-type="retail" onclick="selectVerticalType('retail')">
+            <div class="vertical-type-icon">
+              <i class="bi bi-shop"></i>
+            </div>
+            <div class="vertical-type-name">Retail</div>
+            <div class="vertical-type-description">
+              Retail stores, shopping centers, and point-of-sale terminals
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 2: Basic Configuration -->
+    <div class="step-content" id="step2">
+      <div class="step-title">Basic Configuration</div>
+      <div class="step-description">
+        Set up the basic information for your vertical including the business name and network settings.
+      </div>
+
+      <div class="form-grid">
+        <div>
+          <label for="chainName" class="form-label">Chain/Business Name *</label>
+          <input type="text" class="form-control" id="chainName" placeholder="e.g., FirstNational Bank" required>
+          <small class="form-text text-muted">This will be the display name for your vertical</small>
+        </div>
+        <div>
+          <label for="baseRtspPort" class="form-label">Base RTSP Port *</label>
+          <input type="number" class="form-control" id="baseRtspPort" value="8554" min="1024" max="65535" required>
+          <small class="form-text text-muted">Starting port for RTSP streams (auto-incremented for each terminal)</small>
+        </div>
+        <div>
+          <label for="averageTransaction" class="form-label">Average Transaction Value *</label>
+          <input type="number" class="form-control" id="averageTransaction" placeholder="850" step="0.01" min="0" required>
+          <small class="form-text text-muted">Average transaction amount in dollars</small>
+        </div>
+        <div>
+          <label for="lineTimestamp" class="form-label">Line Timestamp Format</label>
+          <select class="form-select" id="lineTimestamp">
+            <option value="EPOCH">EPOCH (Unix timestamp)</option>
+            <option value="ISO8601">ISO8601 (YYYY-MM-DDTHH:MM:SS)</option>
+            <option value="CUSTOM">Custom format</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 3: Sites & Terminals -->
+    <div class="step-content" id="step3">
+      <div class="step-title">Sites & Terminals Configuration</div>
+      <div class="step-description">
+        Add your business locations and configure the terminals for each site.
+      </div>
+
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6>Business Locations</h6>
+        <button class="btn btn-outline-primary btn-sm" onclick="addNewSite()">
+          <i class="bi bi-plus-circle"></i> Add Site
+        </button>
+      </div>
+
+      <div id="sitesContainer">
+        <!-- Sites will be added dynamically -->
+      </div>
+
+      <div class="alert alert-info mt-3">
+        <i class="bi bi-info-circle"></i>
+        <strong>Tip:</strong> You can add more sites and terminals later through the configuration editor.
+      </div>
+    </div>
+
+    <!-- Step 4: Connection Settings -->
+    <div class="step-content" id="step4">
+      <div class="step-title">Connection Settings</div>
+      <div class="step-description">
+        Configure how transaction data will be sent and processed.
+      </div>
+
+      <div class="row">
+        <div class="col-md-6">
+          <h6 class="text-primary mb-3">Transaction Destination</h6>
+          <div class="form-grid">
+            <div>
+              <label for="destinationHost" class="form-label">Host/IP Address *</label>
+              <input type="text" class="form-control" id="destinationHost" value="192.168.1.53" required>
+            </div>
+            <div>
+              <label for="destinationPort" class="form-label">Port *</label>
+              <input type="number" class="form-control" id="destinationPort" value="8554" min="1" max="65535" required>
+            </div>
+            <div>
+              <label for="protocol" class="form-label">Protocol</label>
+              <select class="form-select" id="protocol">
+                <option value="TCP">TCP</option>
+                <option value="UDP">UDP</option>
+                <option value="HTTP">HTTP</option>
+                <option value="HTTPS">HTTPS</option>
+              </select>
+            </div>
+            <div>
+              <label for="messageFormat" class="form-label">Message Format</label>
+              <select class="form-select" id="messageFormat">
+                <option value="TEXT">TEXT</option>
+                <option value="JSON">JSON</option>
+                <option value="XML">XML</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <h6 class="text-primary mb-3">Transaction Control</h6>
+          <div class="form-grid">
+            <div>
+              <label for="baseFrequency" class="form-label">Base Frequency (seconds)</label>
+              <input type="number" class="form-control" id="baseFrequency" value="30" min="1" max="3600">
+              <small class="form-text text-muted">Default time between transactions</small>
+            </div>
+            <div>
+              <label for="randomization" class="form-label">Randomization (%)</label>
+              <input type="number" class="form-control" id="randomization" value="20" min="0" max="100">
+              <small class="form-text text-muted">Add randomness to transaction timing</small>
+            </div>
+            <div class="col-12">
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="enableTransactionControl" checked>
+                <label class="form-check-label" for="enableTransactionControl">
+                  Enable automatic transaction control
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 5: Review & Create -->
+    <div class="step-content" id="step5">
+      <div class="step-title">Review Your Configuration</div>
+      <div class="step-description">
+        Review all settings before creating your new vertical. You can modify these settings later if needed.
+      </div>
+
+      <div class="summary-grid">
+        <div class="summary-card">
+          <h6><i class="bi bi-info-circle"></i> Basic Information</h6>
+          <div><strong>Type:</strong> <span id="summaryType">-</span></div>
+          <div><strong>Chain Name:</strong> <span id="summaryChainName">-</span></div>
+          <div><strong>RTSP Port:</strong> <span id="summaryRtspPort">-</span></div>
+          <div><strong>Avg Transaction:</strong> $<span id="summaryAvgTransaction">-</span></div>
+        </div>
+
+        <div class="summary-card">
+          <h6><i class="bi bi-building"></i> Sites & Terminals</h6>
+          <div><strong>Total Sites:</strong> <span id="summarySiteCount">0</span></div>
+          <div><strong>Total Terminals:</strong> <span id="summaryTerminalCount">0</span></div>
+          <div id="summarySitesList" class="mt-2"></div>
+        </div>
+
+        <div class="summary-card">
+          <h6><i class="bi bi-wifi"></i> Connection Settings</h6>
+          <div><strong>Destination:</strong> <span id="summaryDestination">-</span></div>
+          <div><strong>Protocol:</strong> <span id="summaryProtocol">-</span></div>
+          <div><strong>Format:</strong> <span id="summaryFormat">-</span></div>
+          <div><strong>Frequency:</strong> <span id="summaryFrequency">-</span>s</div>
+        </div>
+      </div>
+
+      <div class="alert alert-success mt-3">
+        <i class="bi bi-check-circle"></i>
+        <strong>Ready to Create:</strong> Your vertical configuration is complete and ready to be created.
+      </div>
+    </div>
+
+    <!-- Navigation -->
+    <div class="wizard-navigation">
+      <button class="btn btn-outline-secondary" id="prevBtn" onclick="previousStep()" style="display: none;">
+        <i class="bi bi-arrow-left"></i> Previous
+      </button>
+      <div class="d-flex gap-2">
+        <button class="btn btn-outline-secondary" onclick="cancelWizard()">
+          <i class="bi bi-x-circle"></i> Cancel
+        </button>
+        <button class="btn btn-primary" id="nextBtn" onclick="nextStep()">
+          Next <i class="bi bi-arrow-right"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block page_scripts %}
+<script src="/static/js/vertical-creation-wizard.js"></script>
+{% endblock %}

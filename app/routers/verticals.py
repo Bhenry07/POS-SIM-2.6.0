@@ -717,3 +717,183 @@ async def update_terminal_frequency(vertical_type: str, terminal_id: str, reques
     except Exception as e:
         logger.error(f"Error updating terminal frequency: {e}")
         raise HTTPException(500, f"Failed to update frequency for terminal {terminal_id}")
+
+
+# Advanced Configuration Endpoints
+@router.get("/{vertical_type}/advanced-config", dependencies=[Depends(PermissionChecker("view_vertical"))])
+async def get_advanced_config(vertical_type: str):
+    """Get advanced configuration settings for a vertical"""
+    try:
+        config = vertical_manager.get_vertical_config(vertical_type)
+        
+        # Extract or create advanced configuration section
+        advanced_config = config.get("advanced_settings", {
+            "api_settings": {
+                "webhook_url": "",
+                "webhook_enabled": False,
+                "webhook_authentication": {
+                    "type": "none",  # none, bearer_token, api_key, basic_auth
+                    "bearer_token": "",
+                    "api_key": "",
+                    "basic_username": "",
+                    "basic_password": ""
+                },
+                "webhook_events": ["transaction_start", "transaction_complete", "terminal_status_change"],
+                "retry_attempts": 3,
+                "timeout_seconds": 30
+            },
+            "custom_fields": {
+                "enabled": False,
+                "fields": [
+                    {"name": "employee_id", "type": "string", "required": False, "default": ""},
+                    {"name": "department", "type": "select", "options": ["Electronics", "Clothing", "Grocery"], "default": ""},
+                    {"name": "discount_code", "type": "string", "required": False, "default": ""}
+                ]
+            },
+            "data_export": {
+                "auto_export_enabled": False,
+                "export_format": "json",  # json, csv, xml
+                "export_destination": "local",  # local, ftp, sftp, webhook
+                "export_schedule": "daily",  # hourly, daily, weekly
+                "export_path": "/exports/",
+                "retention_days": 30
+            },
+            "integration": {
+                "external_pos_system": {
+                    "enabled": False,
+                    "system_type": "generic",  # generic, square, stripe, toast
+                    "api_endpoint": "",
+                    "api_key": "",
+                    "sync_enabled": False
+                },
+                "database_sync": {
+                    "enabled": False,
+                    "connection_string": "",
+                    "sync_interval": 300,  # seconds
+                    "tables": ["transactions", "products", "customers"]
+                }
+            },
+            "performance": {
+                "max_concurrent_transactions": 10,
+                "transaction_buffer_size": 100,
+                "memory_limit_mb": 512,
+                "log_level": "INFO",
+                "enable_profiling": False
+            },
+            "security": {
+                "encrypt_data": True,
+                "require_ssl": True,
+                "allowed_ips": [],
+                "rate_limiting": {
+                    "enabled": False,
+                    "requests_per_minute": 60
+                }
+            }
+        })
+        
+        return {"advanced_config": advanced_config}
+        
+    except Exception as e:
+        logger.error(f"Error getting advanced config for {vertical_type}: {e}")
+        raise create_system_error(
+            ErrorCodes.SERVICE_UNAVAILABLE,
+            technical_details=f"Failed to get advanced config: {str(e)}",
+            custom_message="Unable to load advanced configuration. Please try again."
+        )
+
+
+@router.put("/{vertical_type}/advanced-config", dependencies=[Depends(PermissionChecker("edit_vertical"))])
+async def update_advanced_config(vertical_type: str, advanced_config: Dict[str, Any]):
+    """Update advanced configuration settings for a vertical"""
+    try:
+        # Get current config
+        config = vertical_manager.get_vertical_config(vertical_type)
+        
+        # Update advanced settings section
+        config["advanced_settings"] = advanced_config
+        
+        # Save updated config
+        vertical_manager.save_vertical_config(vertical_type, config)
+        
+        logger.info(f"Updated advanced config for vertical {vertical_type}")
+        return {
+            "message": f"Advanced configuration updated for {vertical_type}",
+            "success": True
+        }
+        
+    except Exception as e:
+        logger.error(f"Error updating advanced config for {vertical_type}: {e}")
+        raise create_system_error(
+            ErrorCodes.SERVICE_UNAVAILABLE,
+            technical_details=f"Failed to update advanced config: {str(e)}",
+            custom_message="Unable to save advanced configuration. Please try again."
+        )
+
+
+@router.post("/{vertical_type}/test-webhook", dependencies=[Depends(PermissionChecker("edit_vertical"))])
+async def test_webhook(vertical_type: str, webhook_config: Dict[str, Any]):
+    """Test webhook configuration"""
+    try:
+        import requests
+        import time
+        
+        webhook_url = webhook_config.get("webhook_url")
+        if not webhook_url:
+            raise HTTPException(400, "Webhook URL is required")
+        
+        # Prepare test payload
+        test_payload = {
+            "event": "test",
+            "vertical_type": vertical_type,
+            "timestamp": int(time.time()),
+            "data": {
+                "message": "This is a test webhook from POS Simulator",
+                "source": "pos-sim-ui"
+            }
+        }
+        
+        # Prepare headers based on authentication
+        headers = {"Content-Type": "application/json"}
+        auth_config = webhook_config.get("webhook_authentication", {})
+        auth_type = auth_config.get("type", "none")
+        
+        if auth_type == "bearer_token" and auth_config.get("bearer_token"):
+            headers["Authorization"] = f"Bearer {auth_config['bearer_token']}"
+        elif auth_type == "api_key" and auth_config.get("api_key"):
+            headers["X-API-Key"] = auth_config["api_key"]
+        
+        # Make the request
+        timeout = webhook_config.get("timeout_seconds", 30)
+        
+        if auth_type == "basic_auth" and auth_config.get("basic_username"):
+            auth = (auth_config["basic_username"], auth_config.get("basic_password", ""))
+            response = requests.post(webhook_url, json=test_payload, headers=headers, timeout=timeout, auth=auth)
+        else:
+            response = requests.post(webhook_url, json=test_payload, headers=headers, timeout=timeout)
+        
+        # Check response
+        success = 200 <= response.status_code < 300
+        
+        return {
+            "success": success,
+            "status_code": response.status_code,
+            "response_body": response.text[:500],  # Limit response size
+            "message": "Webhook test successful" if success else f"Webhook test failed with status {response.status_code}"
+        }
+        
+    except requests.exceptions.Timeout:
+        return {
+            "success": False,
+            "message": "Webhook test failed: Request timed out"
+        }
+    except requests.exceptions.ConnectionError:
+        return {
+            "success": False,
+            "message": "Webhook test failed: Could not connect to the webhook URL"
+        }
+    except Exception as e:
+        logger.error(f"Error testing webhook for {vertical_type}: {e}")
+        return {
+            "success": False,
+            "message": f"Webhook test failed: {str(e)}"
+        }

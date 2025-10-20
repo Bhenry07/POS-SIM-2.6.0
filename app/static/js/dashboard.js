@@ -213,9 +213,14 @@ function renderVerticals() {
       <div class="text-center" style="grid-column: 1 / -1; padding: 3rem; color: rgba(255, 255, 255, 0.5);">
         <i class="bi bi-inbox" style="font-size: 3rem; opacity: 0.3;"></i>
         <p class="mt-2">No verticals configured</p>
-        <a href="/multi-vertical-management" class="btn btn-outline-primary">
-          <i class="bi bi-plus-circle"></i> Create Vertical
-        </a>
+        <div class="d-flex gap-2 justify-content-center">
+          <a href="/vertical-creation-wizard" class="btn btn-primary">
+            <i class="bi bi-magic"></i> Vertical Creation Wizard
+          </a>
+          <a href="/multi-vertical-management" class="btn btn-outline-primary">
+            <i class="bi bi-plus-circle"></i> Advanced Setup
+          </a>
+        </div>
       </div>
     `;
     return;
@@ -297,18 +302,16 @@ function populateVerticalActions(verticalType) {
 
   let html = "";
 
-  // Edit Config button (only if user has permission)
-  if (hasEditPermission) {
-    html += `
-      <button class="btn btn-outline-primary" onclick="openVerticalEditor('${verticalType}')">
-        <i class="bi bi-pencil"></i> Edit Config
-      </button>
-    `;
-  }
+  // Edit Config button (always available for now)
+  html += `
+    <button class="btn btn-outline-primary" onclick="openVerticalEditor('${verticalType}')" title="Edit Configuration">
+      <i class="bi bi-pencil"></i> Edit Config
+    </button>
+  `;
 
   // View Details button (always available)
   html += `
-    <button class="btn btn-outline-info" onclick="viewVerticalDetails('${verticalType}')">
+    <button class="btn btn-outline-info" onclick="viewVerticalDetails('${verticalType}')" title="View Details">
       <i class="bi bi-eye"></i> View
     </button>
   `;

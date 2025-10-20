@@ -80,7 +80,7 @@ async def init_db():
     """
     async with engine.begin() as conn:
         # Import all models here to ensure they're registered
-        from app.models.auth import User, Profile, Permission, ProfilePermission, UserPermission, UserProfile, AuditLog
+        from app.models.auth import User, Profile, Permission, ProfilePermission, UserPermission, UserProfile, AuditLog, UserPreferences
         
         # Create all tables
         await conn.run_sync(Base.metadata.create_all)
