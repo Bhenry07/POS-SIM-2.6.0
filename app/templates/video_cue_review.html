@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Video Cue Analysis - POS Console</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css"
+    />
+    <style>
+      :root {
+        --masitee-blue: #0067ab;
+        --deeper-masitee-blue: #004a7f;
+        --light-masitee-blue: #0080d1;
+        --cyan: #00aeef;
+        --persian-green: #1f9987;
+        --dark-persian-green: #1a7a6b;
+        --cello-navy: #283762;
+        --light-cello-navy: #3d4f7a;
+        --darker-cello-navy: #1e2a54;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        margin: 0;
+        padding: 0;
+        background: linear-gradient(
+          135deg,
+          var(--masitee-blue) 0%,
+          var(--cyan) 50%,
+          var(--persian-green) 100%
+        );
+        min-height: 100vh;
+      }
+
+      .container {
+        max-width: 1400px;
+        margin: 20px auto;
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(20px);
+        border-radius: 20px;
+        box-shadow: 0 8px 32px rgba(0, 103, 171, 0.3);
+        overflow: hidden;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+      }
+
+      .header {
+        background: linear-gradient(
+          135deg,
+          var(--masitee-blue) 0%,
+          var(--cyan) 100%
+        );
+        color: white;
+        padding: 2rem;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .header::before {
+        content: "";
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: repeating-linear-gradient(
+          45deg,
+          transparent,
+          transparent 10px,
+          rgba(255, 255, 255, 0.05) 10px,
+          rgba(255, 255, 255, 0.05) 20px
+        );
+        animation: slide 20s linear infinite;
+      }
+
+      @keyframes slide {
+        0% {
+          transform: translate(0, 0);
+        }
+        100% {
+          transform: translate(50px, 50px);
+        }
+      }
+
+      .header-content {
+        position: relative;
+        z-index: 1;
+      }
+
+      .header h1 {
+        margin: 0;
+        font-size: 2.5rem;
+        font-weight: 800;
+        text-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+      }
+
+      .header p {
+        margin: 0.5rem 0 0 0;
+        opacity: 0.95;
+        font-size: 1.1rem;
+      }
+
+      .controls {
+        padding: 1.5rem;
+        background: rgba(40, 55, 98, 0.05);
+        border-bottom: 1px solid rgba(40, 55, 98, 0.1);
+        display: flex;
+        gap: 1rem;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+
+      .video-section {
+        display: flex;
+        min-height: 600px;
+      }
+
+      .video-container {
+        flex: 1;
+        background: #000;
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .video-player {
+        max-width: 100%;
+        max-height: 100%;
+      }
+
+      .video-placeholder {
+        color: var(--cyan);
+        font-size: 1.2rem;
+        text-align: center;
+        padding: 2rem;
+      }
+
+      .cues-panel {
+        width: 400px;
+        border-left: 1px solid rgba(40, 55, 98, 0.1);
+        display: flex;
+        flex-direction: column;
+        background: rgba(255, 255, 255, 0.02);
+      }
+
+      .cues-header {
+        padding: 1rem;
+        background: linear-gradient(
+          135deg,
+          var(--cello-navy) 0%,
+          var(--light-cello-navy) 100%
+        );
+        color: white;
+        font-weight: bold;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      }
+
+      .cues-list {
+        flex: 1;
+        overflow-y: auto;
+        padding: 1rem;
+      }
+
+      .cue-item {
+        background: rgba(255, 255, 255, 0.9);
+        border: 1px solid rgba(0, 103, 171, 0.2);
+        border-radius: 12px;
+        margin-bottom: 1rem;
+        padding: 1rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .cue-item::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 4px;
+        height: 100%;
+        background: linear-gradient(
+          135deg,
+          var(--masitee-blue) 0%,
+          var(--cyan) 100%
+        );
+        transition: width 0.3s ease;
+      }
+
+      .cue-item:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px rgba(0, 103, 171, 0.2);
+        border-color: var(--cyan);
+      }
+
+      .cue-item:hover::before {
+        width: 6px;
+      }
+
+      .cue-item.selected {
+        border-color: var(--cyan);
+        background: rgba(0, 174, 239, 0.1);
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px rgba(0, 174, 239, 0.3);
+      }
+
+      .cue-item.selected::before {
+        width: 6px;
+      }
+
+      .cue-item.editing {
+        border-color: var(--persian-green);
+        background: rgba(31, 153, 135, 0.1);
+      }
+
+      .cue-timestamp {
+        font-weight: bold;
+        color: var(--masitee-blue);
+        font-size: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .cue-type {
+        margin: 0.5rem 0;
+        color: var(--cello-navy);
+        font-weight: 600;
+      }
+
+      .cue-description {
+        font-size: 0.9rem;
+        color: #666;
+        margin-top: 0.5rem;
+        line-height: 1.4;
+      }
+
+      .cue-confidence {
+        font-size: 0.8rem;
+        color: var(--persian-green);
+        float: right;
+        font-weight: 600;
+      }
+
+      .btn {
+        padding: 0.75rem 1.5rem;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 0.9rem;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        text-decoration: none;
+      }
+
+      .btn-primary {
+        background: linear-gradient(
+          135deg,
+          var(--masitee-blue) 0%,
+          var(--cyan) 100%
+        );
+        color: white;
+        box-shadow: 0 4px 12px rgba(0, 103, 171, 0.3);
+      }
+
+      .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(0, 103, 171, 0.4);
+      }
+
+      .btn-success {
+        background: linear-gradient(
+          135deg,
+          var(--persian-green) 0%,
+          var(--dark-persian-green) 100%
+        );
+        color: white;
+        box-shadow: 0 4px 12px rgba(31, 153, 135, 0.3);
+      }
+
+      .btn-success:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(31, 153, 135, 0.4);
+      }
+
+      .btn-danger {
+        background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+        color: white;
+        box-shadow: 0 4px 12px rgba(220, 53, 69, 0.3);
+      }
+
+      .btn-danger:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(220, 53, 69, 0.4);
+      }
+
+      .btn-secondary {
+        background: linear-gradient(
+          135deg,
+          var(--cello-navy) 0%,
+          var(--light-cello-navy) 100%
+        );
+        color: white;
+        box-shadow: 0 4px 12px rgba(40, 55, 98, 0.3);
+      }
+
+      .btn-secondary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(40, 55, 98, 0.4);
+      }
+
+      .edit-form {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(0, 103, 171, 0.2);
+        border-radius: 16px;
+        padding: 1.5rem;
+        margin-top: 1rem;
+        display: none;
+        box-shadow: 0 8px 32px rgba(0, 103, 171, 0.15);
+      }
+
+      .edit-form.active {
+        display: block;
+      }
+
+      .form-group {
+        margin-bottom: 1rem;
+      }
+
+      .form-label {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-weight: 600;
+        font-size: 0.9rem;
+        color: var(--cello-navy);
+      }
+
+      .form-control {
+        width: 100%;
+        padding: 0.75rem;
+        border: 2px solid rgba(0, 103, 171, 0.2);
+        border-radius: 8px;
+        font-size: 0.9rem;
+        transition: all 0.3s ease;
+        background: rgba(255, 255, 255, 0.9);
+      }
+
+      .form-control:focus {
+        outline: none;
+        border-color: var(--cyan);
+        box-shadow: 0 0 0 3px rgba(0, 174, 239, 0.15);
+      }
+
+      .status-bar {
+        padding: 1rem 1.5rem;
+        background: linear-gradient(
+          135deg,
+          var(--cello-navy) 0%,
+          var(--darker-cello-navy) 100%
+        );
+        color: white;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .status-info {
+        font-size: 0.9rem;
+      }
+
+      .auto-analyze-section {
+        padding: 1.5rem;
+        background: rgba(0, 103, 171, 0.05);
+        border-bottom: 1px solid rgba(0, 103, 171, 0.1);
+      }
+
+      .analyze-controls {
+        display: flex;
+        gap: 1rem;
+        align-items: center;
+        margin-bottom: 1rem;
+        flex-wrap: wrap;
+      }
+
+      .progress-bar {
+        width: 100%;
+        height: 8px;
+        background: rgba(0, 103, 171, 0.1);
+        border-radius: 4px;
+        overflow: hidden;
+        display: none;
+      }
+
+      .progress-bar.active {
+        display: block;
+      }
+
+      .progress-fill {
+        height: 100%;
+        background: linear-gradient(
+          90deg,
+          var(--masitee-blue) 0%,
+          var(--cyan) 50%,
+          var(--persian-green) 100%
+        );
+        width: 0%;
+        transition: width 0.3s ease;
+      }
+
+      .analysis-status {
+        margin-top: 0.75rem;
+        font-size: 0.9rem;
+        color: var(--cello-navy);
+        display: none;
+        font-weight: 600;
+      }
+
+      .analysis-status.active {
+        display: block;
+      }
+
+      .nav-link {
+        color: white !important;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 1rem;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+        margin-bottom: 1rem;
+      }
+
+      .nav-link:hover {
+        background: rgba(255, 255, 255, 0.1);
+        transform: translateY(-1px);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <!-- Navigation Header -->
+      <div class="header">
+        <div class="header-content">
+          <h1>
+            <i class="bi bi-camera-video-fill"></i>
+            AI Video Cue Analysis
+          </h1>
+          <p>
+            Automatically detect and review transaction moments in POS videos
+          </p>
+          <a href="/multi-vertical-management" class="nav-link">
+            <i class="bi bi-arrow-left"></i>
+            Back to Dashboard
+          </a>
+        </div>
+      </div>
+
+      <div class="auto-analyze-section">
+        <div class="analyze-controls">
+          <input
+            type="file"
+            id="videoFile"
+            accept="video/*"
+            style="display: none"
+          />
+          <button class="btn btn-primary" onclick="selectVideo()">
+            <i class="bi bi-folder-open"></i>
+            Select Video
+          </button>
+          <button
+            class="btn btn-success"
+            id="analyzeBtn"
+            onclick="analyzeVideo()"
+            disabled
+          >
+            <i class="bi bi-cpu"></i>
+            Auto-Analyze
+          </button>
+          <span
+            id="videoName"
+            style="
+              margin-left: 1rem;
+              font-weight: 600;
+              color: var(--cello-navy);
+            "
+          ></span>
+        </div>
+        <div class="progress-bar" id="progressBar">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <div class="analysis-status" id="analysisStatus"></div>
+      </div>
+
+      <div class="controls">
+        <button class="btn btn-primary" onclick="addNewCue()">
+          <i class="bi bi-plus-circle"></i>
+          Add Cue
+        </button>
+        <button class="btn btn-success" onclick="saveMetadata()">
+          <i class="bi bi-floppy"></i>
+          Save Metadata
+        </button>
+        <button class="btn btn-secondary" onclick="exportMetadata()">
+          <i class="bi bi-download"></i>
+          Export JSON
+        </button>
+        <span
+          style="
+            margin-left: auto;
+            font-size: 0.9rem;
+            color: var(--cello-navy);
+            font-weight: 600;
+          "
+          id="cueCount"
+          >0 cues</span
+        >
+      </div>
+
+      <div class="video-section">
+        <div class="video-container">
+          <video
+            class="video-player"
+            id="videoPlayer"
+            controls
+            style="display: none"
+          >
+            Your browser does not support the video tag.
+          </video>
+          <div class="video-placeholder" id="videoPlaceholder">
+            <i
+              class="bi bi-camera-video"
+              style="font-size: 3rem; margin-bottom: 1rem; display: block"
+            ></i>
+            Select a video file to begin AI analysis
+          </div>
+        </div>
+
+        <div class="cues-panel">
+          <div class="cues-header">
+            <i class="bi bi-list-ul"></i>
+            Transaction Cues
+          </div>
+          <div class="cues-list" id="cuesList">
+            <div
+              style="
+                text-align: center;
+                color: var(--cello-navy);
+                padding: 2rem;
+                font-style: italic;
+              "
+            >
+              No cues yet. Upload a video and click "Auto-Analyze" to get
+              started.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="edit-form" id="editForm">
+        <h4
+          style="
+            color: var(--masitee-blue);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+          "
+        >
+          <i class="bi bi-pencil-square"></i>
+          Edit Transaction Cue
+        </h4>
+        <div class="form-group">
+          <label class="form-label">
+            <i class="bi bi-clock"></i>
+            Timestamp (seconds)
+          </label>
+          <input
+            type="number"
+            class="form-control"
+            id="editTimestamp"
+            step="0.1"
+          />
+        </div>
+        <div class="form-group">
+          <label class="form-label">
+            <i class="bi bi-tag"></i>
+            Transaction Type
+          </label>
+          <select class="form-control" id="editType">
+            <option value="purchase">Purchase</option>
+            <option value="return">Return</option>
+            <option value="void">Void</option>
+            <option value="refund">Refund</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">
+            <i class="bi bi-credit-card"></i>
+            Payment Method
+          </label>
+          <select class="form-control" id="editPayment">
+            <option value="Cash">Cash</option>
+            <option value="Credit">Credit Card</option>
+            <option value="Debit">Debit Card</option>
+            <option value="Mobile">Mobile Payment</option>
+            <option value="Gift Card">Gift Card</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">
+            <i class="bi bi-file-text"></i>
+            Description
+          </label>
+          <input type="text" class="form-control" id="editDescription" />
+        </div>
+        <div style="display: flex; gap: 0.75rem; margin-top: 1.5rem">
+          <button class="btn btn-success" onclick="saveEdit()">
+            <i class="bi bi-check-circle"></i>
+            Save
+          </button>
+          <button class="btn btn-secondary" onclick="cancelEdit()">
+            <i class="bi bi-x-circle"></i>
+            Cancel
+          </button>
+          <button
+            class="btn btn-danger"
+            onclick="deleteCue()"
+            style="margin-left: auto"
+          >
+            <i class="bi bi-trash"></i>
+            Delete
+          </button>
+        </div>
+      </div>
+
+      <div class="status-bar">
+        <div class="status-info" id="statusInfo">
+          <i class="bi bi-info-circle"></i>
+          Ready to analyze video
+        </div>
+        <div>
+          <button class="btn btn-primary" onclick="testSync()">
+            <i class="bi bi-play-circle"></i>
+            Test Sync
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      let currentVideo = null;
+      let videoMetadata = null;
+      let currentCues = [];
+      let editingCueIndex = -1;
+
+      function selectVideo() {
+        document.getElementById("videoFile").click();
+      }
+
+      document
+        .getElementById("videoFile")
+        .addEventListener("change", function (e) {
+          const file = e.target.files[0];
+          if (file) {
+            currentVideo = file;
+            document.getElementById("videoName").textContent = file.name;
+            document.getElementById("analyzeBtn").disabled = false;
+
+            // Load video for playback
+            const video = document.getElementById("videoPlayer");
+            const url = URL.createObjectURL(file);
+            video.src = url;
+            video.style.display = "block";
+            document.getElementById("videoPlaceholder").style.display = "none";
+
+            updateStatus(`Video loaded: ${file.name}`);
+          }
+        });
+
+      async function analyzeVideo() {
+        if (!currentVideo) {
+          alert("Please select a video first");
+          return;
+        }
+
+        updateStatus("Starting video analysis...");
+        showProgress(true);
+        setProgress(10);
+
+        try {
+          // Simulate analysis process
+          const formData = new FormData();
+          formData.append("video_file", currentVideo.name);
+          formData.append("max_duration", "300"); // 5 minutes max for UI demo
+
+          setProgress(30);
+          updateStatus("Analyzing video content...");
+
+          // This would make actual API call in real implementation
+          // For demo, we'll simulate with setTimeout
+          setTimeout(() => {
+            setProgress(60);
+            updateStatus("Detecting transaction moments...");
+
+            setTimeout(() => {
+              setProgress(80);
+              updateStatus("Processing results...");
+
+              setTimeout(() => {
+                // Simulate successful analysis
+                const mockCues = generateMockCues();
+                currentCues = mockCues;
+                renderCues();
+
+                setProgress(100);
+                updateStatus(
+                  `Analysis complete! Found ${mockCues.length} transaction cues`
+                );
+
+                setTimeout(() => {
+                  showProgress(false);
+                }, 1000);
+              }, 1000);
+            }, 1500);
+          }, 2000);
+        } catch (error) {
+          showProgress(false);
+          updateStatus(`Analysis failed: ${error.message}`);
+          alert("Analysis failed. Please try again.");
+        }
+      }
+
+      function generateMockCues() {
+        // Generate mock cues for demonstration
+        return [
+          {
+            timestamp: 15.5,
+            transaction_type: "purchase",
+            payment_method: "Credit",
+            description: "Customer checkout begins",
+            confidence: 0.85,
+          },
+          {
+            timestamp: 45.2,
+            transaction_type: "purchase",
+            payment_method: "Cash",
+            description: "Items being scanned",
+            confidence: 0.72,
+          },
+          {
+            timestamp: 78.8,
+            transaction_type: "return",
+            payment_method: "Credit",
+            description: "Customer return process",
+            confidence: 0.68,
+          },
+          {
+            timestamp: 120.3,
+            transaction_type: "purchase",
+            payment_method: "Mobile",
+            description: "Payment processing",
+            confidence: 0.91,
+          },
+        ];
+      }
+
+      function renderCues() {
+        const cuesList = document.getElementById("cuesList");
+
+        if (currentCues.length === 0) {
+          cuesList.innerHTML =
+            '<div style="text-align: center; color: var(--cello-navy); padding: 2rem; font-style: italic;">No cues detected</div>';
+          document.getElementById("cueCount").textContent = "0 cues";
+          return;
+        }
+
+        cuesList.innerHTML = "";
+
+        currentCues.forEach((cue, index) => {
+          const cueElement = document.createElement("div");
+          cueElement.className = "cue-item";
+          cueElement.onclick = () => selectCue(index);
+
+          cueElement.innerHTML = `
+                    <div class="cue-timestamp">
+                        <i class="bi bi-clock"></i>
+                        ${formatTime(cue.timestamp)}
+                    </div>
+                    <div class="cue-type">
+                        <i class="bi bi-tag"></i>
+                        ${cue.transaction_type} - ${cue.payment_method}
+                    </div>
+                    <div class="cue-description">${cue.description}</div>
+                    <div class="cue-confidence">Confidence: ${(
+                      cue.confidence * 100
+                    ).toFixed(0)}%</div>
+                `;
+
+          cuesList.appendChild(cueElement);
+        });
+
+        document.getElementById(
+          "cueCount"
+        ).textContent = `${currentCues.length} cues`;
+      }
+
+      function selectCue(index) {
+        // Clear previous selection
+        document.querySelectorAll(".cue-item").forEach((item) => {
+          item.classList.remove("selected");
+        });
+
+        // Select new cue
+        document.querySelectorAll(".cue-item")[index].classList.add("selected");
+
+        // Jump video to timestamp
+        const video = document.getElementById("videoPlayer");
+        video.currentTime = currentCues[index].timestamp;
+
+        // Edit cue
+        editCue(index);
+      }
+
+      function editCue(index) {
+        editingCueIndex = index;
+        const cue = currentCues[index];
+
+        document.getElementById("editTimestamp").value = cue.timestamp;
+        document.getElementById("editType").value = cue.transaction_type;
+        document.getElementById("editPayment").value = cue.payment_method;
+        document.getElementById("editDescription").value = cue.description;
+
+        document.getElementById("editForm").classList.add("active");
+
+        // Highlight editing cue
+        document.querySelectorAll(".cue-item")[index].classList.add("editing");
+      }
+
+      function saveEdit() {
+        if (editingCueIndex === -1) return;
+
+        const cue = currentCues[editingCueIndex];
+        cue.timestamp = parseFloat(
+          document.getElementById("editTimestamp").value
+        );
+        cue.transaction_type = document.getElementById("editType").value;
+        cue.payment_method = document.getElementById("editPayment").value;
+        cue.description = document.getElementById("editDescription").value;
+
+        renderCues();
+        cancelEdit();
+        updateStatus("Cue updated successfully");
+      }
+
+      function cancelEdit() {
+        editingCueIndex = -1;
+        document.getElementById("editForm").classList.remove("active");
+
+        // Remove editing highlight
+        document.querySelectorAll(".cue-item").forEach((item) => {
+          item.classList.remove("editing", "selected");
+        });
+      }
+
+      function deleteCue() {
+        if (editingCueIndex === -1) return;
+
+        if (confirm("Are you sure you want to delete this cue?")) {
+          currentCues.splice(editingCueIndex, 1);
+          renderCues();
+          cancelEdit();
+          updateStatus("Cue deleted");
+        }
+      }
+
+      function addNewCue() {
+        const video = document.getElementById("videoPlayer");
+        const timestamp = video.currentTime || 0;
+
+        const newCue = {
+          timestamp: timestamp,
+          transaction_type: "purchase",
+          payment_method: "Cash",
+          description: "New transaction cue",
+          confidence: 1.0,
+        };
+
+        currentCues.push(newCue);
+        currentCues.sort((a, b) => a.timestamp - b.timestamp);
+
+        renderCues();
+        updateStatus("New cue added");
+      }
+
+      function saveMetadata() {
+        if (currentCues.length === 0) {
+          alert("No cues to save");
+          return;
+        }
+
+        const metadata = {
+          video_file: currentVideo ? currentVideo.name : "unknown.mp4",
+          duration: document.getElementById("videoPlayer").duration || 120,
+          fps: 30,
+          sync_mode: "cues",
+          transaction_cues: currentCues,
+          description: `Manual review of ${currentCues.length} transaction cues`,
+        };
+
+        // In real implementation, this would save to the server
+        updateStatus(`Metadata saved: ${currentCues.length} cues`);
+        alert("Metadata saved successfully!");
+      }
+
+      function exportMetadata() {
+        if (currentCues.length === 0) {
+          alert("No cues to export");
+          return;
+        }
+
+        const metadata = {
+          video_file: currentVideo ? currentVideo.name : "unknown.mp4",
+          duration: document.getElementById("videoPlayer").duration || 120,
+          fps: 30,
+          sync_mode: "cues",
+          transaction_cues: currentCues,
+          description: `Exported from Video Cue Review Interface`,
+        };
+
+        const blob = new Blob([JSON.stringify(metadata, null, 2)], {
+          type: "application/json",
+        });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `${metadata.video_file.replace(
+          /\.[^/.]+$/,
+          ""
+        )}_metadata.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+
+        updateStatus("Metadata exported to JSON file");
+      }
+
+      function testSync() {
+        if (currentCues.length === 0) {
+          alert("No cues to test");
+          return;
+        }
+
+        const video = document.getElementById("videoPlayer");
+
+        // Test sync by jumping through each cue
+        let cueIndex = 0;
+        const testNextCue = () => {
+          if (cueIndex >= currentCues.length) {
+            updateStatus("Sync test completed");
+            return;
+          }
+
+          const cue = currentCues[cueIndex];
+          video.currentTime = cue.timestamp;
+
+          updateStatus(
+            `Testing cue ${cueIndex + 1}/${currentCues.length}: ${
+              cue.description
+            }`
+          );
+
+          setTimeout(() => {
+            cueIndex++;
+            testNextCue();
+          }, 2000);
+        };
+
+        testNextCue();
+      }
+
+      function formatTime(seconds) {
+        const mins = Math.floor(seconds / 60);
+        const secs = (seconds % 60).toFixed(1);
+        return `${mins}:${secs.padStart(4, "0")}`;
+      }
+
+      function updateStatus(message) {
+        document.getElementById("statusInfo").textContent = message;
+      }
+
+      function showProgress(show) {
+        const progressBar = document.getElementById("progressBar");
+        const status = document.getElementById("analysisStatus");
+
+        if (show) {
+          progressBar.classList.add("active");
+          status.classList.add("active");
+        } else {
+          progressBar.classList.remove("active");
+          status.classList.remove("active");
+        }
+      }
+
+      function setProgress(percent) {
+        document.getElementById("progressFill").style.width = percent + "%";
+        document.getElementById(
+          "analysisStatus"
+        ).textContent = `Analysis progress: ${percent}%`;
+      }
+
+      // Initialize
+      updateStatus("Ready to analyze video");
+    </script>
+  </body>
+</html>

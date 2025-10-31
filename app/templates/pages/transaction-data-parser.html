@@ -1,0 +1,813 @@
+{% extends "layouts/sidebar_layout.html" %}
+
+{% block title %}Transaction Data Parser - POS Console{% endblock %}
+
+{% block page_icon %}<i class="bi bi-file-text-fill"></i>{% endblock %}
+
+{% block page_title %}Transaction Data Parser{% endblock %}
+
+{% block top_actions %}
+<button class="action-btn" onclick="location.reload()">
+  <i class="bi bi-arrow-clockwise"></i>
+  Refresh
+</button>
+{% endblock %}
+
+{% block page_styles %}
+<style>
+    .parser-container {
+        padding: 2rem;
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    .card {
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        margin-bottom: 1.5rem;
+        box-shadow: 0 2px 8px rgba(0, 103, 171, 0.08);
+        transition: all 0.3s ease;
+    }
+
+    body.dark-theme .card {
+        background: rgba(255, 255, 255, 0.05);
+        border-color: rgba(255, 255, 255, 0.1);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    }
+
+    .card-header {
+        background: linear-gradient(135deg, var(--masitee-blue) 0%, var(--cello-navy) 100%);
+        color: #ffffff;
+        padding: 1rem 1.5rem;
+        border-bottom: 1px solid #e5e7eb;
+        border-radius: 12px 12px 0 0;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    body.dark-theme .card-header {
+        border-bottom-color: rgba(255, 255, 255, 0.1);
+    }
+
+    .card-body {
+        padding: 1.5rem;
+        color: #2c3e50;
+    }
+
+    body.dark-theme .card-body {
+        color: rgba(255, 255, 255, 0.87);
+    }
+
+    .upload-zone {
+        border: 2px dashed var(--cyan);
+        border-radius: 12px;
+        padding: 3rem;
+        text-align: center;
+        background: #f9fafb;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    body.dark-theme .upload-zone {
+        background: rgba(255, 255, 255, 0.03);
+        border-color: rgba(0, 174, 239, 0.5);
+    }
+
+    .upload-zone:hover {
+        border-color: var(--masitee-blue);
+        background: #f3f4f6;
+        transform: translateY(-2px);
+    }
+
+    body.dark-theme .upload-zone:hover {
+        background: rgba(255, 255, 255, 0.05);
+        border-color: var(--cyan);
+    }
+
+    .upload-zone.dragover {
+        border-color: var(--persian-green);
+        background: #e0f2f1;
+        transform: scale(1.02);
+    }
+
+    body.dark-theme .upload-zone.dragover {
+        background: rgba(31, 153, 135, 0.1);
+    }
+
+    .file-list {
+        max-height: 300px;
+        overflow-y: auto;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        background: #ffffff;
+    }
+
+    body.dark-theme .file-list {
+        border-color: rgba(255, 255, 255, 0.1);
+        background: rgba(255, 255, 255, 0.03);
+    }
+
+    .file-item {
+        padding: 0.75rem 1rem;
+        border-bottom: 1px solid #e5e7eb;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        color: #2c3e50;
+    }
+
+    body.dark-theme .file-item {
+        border-bottom-color: rgba(255, 255, 255, 0.1);
+        color: rgba(255, 255, 255, 0.87);
+    }
+
+    .file-item:last-child {
+        border-bottom: none;
+    }
+
+    .file-item:hover {
+        background: #f3f4f6;
+    }
+
+    body.dark-theme .file-item:hover {
+        background: rgba(255, 255, 255, 0.05);
+    }
+
+    .preview-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.9rem;
+        background: #ffffff;
+    }
+
+    body.dark-theme .preview-table {
+        background: rgba(255, 255, 255, 0.03);
+    }
+
+    .preview-table th {
+        background: linear-gradient(135deg, var(--masitee-blue), var(--cyan));
+        color: #ffffff;
+        padding: 0.75rem;
+        text-align: left;
+        font-weight: 600;
+        position: sticky;
+        top: 0;
+    }
+
+    .preview-table td {
+        padding: 0.75rem;
+        border-bottom: 1px solid #e5e7eb;
+        color: #2c3e50;
+    }
+
+    body.dark-theme .preview-table td {
+        border-bottom-color: rgba(255, 255, 255, 0.1);
+        color: rgba(255, 255, 255, 0.87);
+    }
+
+    .preview-table tbody tr:hover {
+        background: #f9fafb;
+    }
+
+    body.dark-theme .preview-table tbody tr:hover {
+        background: rgba(255, 255, 255, 0.05);
+    }
+
+    .table-container {
+        max-height: 400px;
+        overflow: auto;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+    }
+
+    body.dark-theme .table-container {
+        border-color: rgba(255, 255, 255, 0.1);
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, var(--masitee-blue), var(--cyan));
+        border: none;
+        padding: 0.75rem 1.5rem;
+        border-radius: 8px;
+        font-weight: 600;
+        color: white;
+        transition: all 0.3s ease;
+    }
+
+    .btn-primary:hover {
+        background: linear-gradient(135deg, var(--cyan), var(--persian-green));
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 174, 239, 0.4);
+    }
+
+    .btn-secondary {
+        background: #f3f4f6;
+        border: 1px solid #d1d5db;
+        color: #374151;
+        padding: 0.75rem 1.5rem;
+        border-radius: 8px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+    body.dark-theme .btn-secondary {
+        background: rgba(255, 255, 255, 0.05);
+        border-color: rgba(255, 255, 255, 0.1);
+        color: rgba(255, 255, 255, 0.7);
+    }
+
+    .btn-secondary:hover {
+        background: #e5e7eb;
+        color: #1f2937;
+    }
+
+    body.dark-theme .btn-secondary:hover {
+        background: rgba(255, 255, 255, 0.1);
+        color: rgba(255, 255, 255, 0.87);
+    }
+
+    .btn-success {
+        background: linear-gradient(135deg, var(--persian-green), #16a085);
+        border: none;
+        padding: 0.75rem 1.5rem;
+        border-radius: 8px;
+        font-weight: 600;
+        color: white;
+    }
+
+    .btn-success:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(31, 153, 135, 0.4);
+    }
+
+    .btn-danger {
+        background: var(--red-orange);
+        border: none;
+        padding: 0.5rem 1rem;
+        border-radius: 6px;
+        font-size: 0.875rem;
+        color: white;
+    }
+
+    .btn-danger:hover {
+        background: #c41715;
+        transform: translateY(-1px);
+    }
+
+    .form-select,
+    .form-control {
+        background: #ffffff;
+        border: 1px solid #d1d5db;
+        color: #2c3e50;
+        border-radius: 8px;
+        padding: 0.75rem;
+        transition: all 0.2s ease;
+    }
+
+    body.dark-theme .form-select,
+    body.dark-theme .form-control {
+        background: rgba(255, 255, 255, 0.05);
+        border-color: rgba(255, 255, 255, 0.1);
+        color: rgba(255, 255, 255, 0.87);
+    }
+
+    .form-select:focus,
+    .form-control:focus {
+        background: #ffffff;
+        border-color: var(--cyan);
+        color: #2c3e50;
+        box-shadow: 0 0 0 3px rgba(0, 174, 239, 0.1);
+    }
+
+    body.dark-theme .form-select:focus,
+    body.dark-theme .form-control:focus {
+        background: rgba(255, 255, 255, 0.08);
+        border-color: var(--cyan);
+        color: rgba(255, 255, 255, 0.87);
+    }
+
+    .badge {
+        padding: 0.4rem 0.8rem;
+        border-radius: 6px;
+        font-size: 0.85rem;
+        font-weight: 600;
+    }
+
+    .badge-info {
+        background: var(--cyan);
+        color: white;
+    }
+
+    .badge-success {
+        background: var(--persian-green);
+        color: white;
+    }
+
+    .badge-warning {
+        background: var(--amber);
+        color: #1a1a1a;
+    }
+
+    .alert {
+        padding: 1rem 1.5rem;
+        border-radius: 8px;
+        margin-bottom: 1rem;
+    }
+
+    .alert-info {
+        background: rgba(0, 174, 239, 0.1);
+        border: 1px solid var(--cyan);
+        color: var(--masitee-blue);
+    }
+
+    body.dark-theme .alert-info {
+        background: rgba(0, 174, 239, 0.15);
+        color: var(--cyan);
+    }
+
+    .alert-success {
+        background: rgba(31, 153, 135, 0.1);
+        border: 1px solid var(--persian-green);
+        color: #16a085;
+    }
+
+    body.dark-theme .alert-success {
+        background: rgba(31, 153, 135, 0.15);
+        color: var(--persian-green);
+    }
+
+    .alert-danger {
+        background: rgba(221, 28, 26, 0.1);
+        border: 1px solid var(--red-orange);
+        color: #b91c1c;
+    }
+
+    body.dark-theme .alert-danger {
+        background: rgba(221, 28, 26, 0.15);
+        color: #fca5a5;
+    }
+
+    .alert-warning {
+        background: rgba(255, 196, 12, 0.1);
+        border: 1px solid var(--amber);
+        color: #d97706;
+    }
+
+    body.dark-theme .alert-warning {
+        background: rgba(255, 196, 12, 0.15);
+        color: var(--amber);
+    }
+
+    .mapping-row {
+        display: flex;
+        gap: 1rem;
+        margin-bottom: 0.75rem;
+        align-items: center;
+    }
+
+    .mapping-row > div {
+        flex: 1;
+    }
+
+    #loadingOverlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.8);
+        display: none;
+        justify-content: center;
+        align-items: center;
+        z-index: 9999;
+    }
+
+    .spinner-border {
+        width: 3rem;
+        height: 3rem;
+        border-width: 0.3em;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="parser-container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="mb-0">
+            <i class="bi bi-file-earmark-spreadsheet"></i>
+            Transaction Data Parser
+        </h1>
+    </div>
+
+    <!-- Step 1: File Upload -->
+    <div class="card">
+        <div class="card-header">
+            <i class="bi bi-cloud-upload"></i>
+            Step 1: Upload Transaction Data Files
+        </div>
+        <div class="card-body">
+            <div class="upload-zone" id="uploadZone">
+                <i class="bi bi-cloud-arrow-up" style="font-size: 3rem; color: #4a9eff;"></i>
+                <h4 class="mt-3">Drag & Drop Files Here</h4>
+                <p class="text-muted">or click to browse</p>
+                <p class="text-muted"><small>Supported formats: CSV, TXT</small></p>
+                <input type="file" id="fileInput" multiple accept=".csv,.txt" style="display: none;">
+            </div>
+
+            <div id="fileListContainer" style="display: none; margin-top: 1.5rem;">
+                <h5>Selected Files:</h5>
+                <div class="file-list" id="fileList"></div>
+                <div class="mt-3">
+                    <button class="btn btn-primary" onclick="analyzeFiles()">
+                        <i class="bi bi-search"></i> Analyze Files
+                    </button>
+                    <button class="btn btn-secondary" onclick="clearFiles()">
+                        <i class="bi bi-x-circle"></i> Clear All
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Step 2: Data Preview & Format Detection -->
+    <div class="card" id="previewSection" style="display: none;">
+        <div class="card-header">
+            <i class="bi bi-eye"></i>
+            Step 2: Data Preview & Format Detection
+        </div>
+        <div class="card-body">
+            <div class="alert alert-info">
+                <i class="bi bi-info-circle"></i>
+                <strong>Auto-detected format:</strong> <span id="detectedFormat"></span>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-4">
+                    <label class="form-label">Data Type:</label>
+                    <select class="form-select" id="dataType">
+                        <option value="atm">ATM Transactions</option>
+                        <option value="teller">Teller Transactions</option>
+                        <option value="retail">Retail/C-Store Transactions</option>
+                        <option value="qsr">QSR Transactions</option>
+                        <option value="custom">Custom Format</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Delimiter:</label>
+                    <select class="form-select" id="delimiter">
+                        <option value=",">Comma (,)</option>
+                        <option value="\t">Tab</option>
+                        <option value="|">Pipe (|)</option>
+                        <option value=";">Semicolon (;)</option>
+                        <option value="auto">Auto-detect</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Transaction Interval (ms):</label>
+                    <input type="number" class="form-control" id="interval" value="1000" min="100" max="60000" step="100">
+                    <small class="text-muted">Time between transactions</small>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table class="preview-table" id="previewTable">
+                    <thead id="previewHead"></thead>
+                    <tbody id="previewBody"></tbody>
+                </table>
+            </div>
+
+            <div class="mt-3">
+                <button class="btn btn-primary" onclick="showMapping()">
+                    <i class="bi bi-arrow-right"></i> Continue to Field Mapping
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Step 3: Field Mapping -->
+    <div class="card" id="mappingSection" style="display: none;">
+        <div class="card-header">
+            <i class="bi bi-diagram-3"></i>
+            Step 3: Field Mapping
+        </div>
+        <div class="card-body">
+            <div class="alert alert-info">
+                <i class="bi bi-info-circle"></i>
+                Map your data fields to the transaction format required by the POS recorder
+            </div>
+
+            <div id="mappingFields"></div>
+
+            <div class="mt-3">
+                <button class="btn btn-success" onclick="processAndSend()">
+                    <i class="bi bi-send"></i> Process & Send to Recorder
+                </button>
+                <button class="btn btn-secondary" onclick="saveMapping()">
+                    <i class="bi bi-save"></i> Save Mapping Template
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Results -->
+    <div class="card" id="resultsSection" style="display: none;">
+        <div class="card-header">
+            <i class="bi bi-check-circle"></i>
+            Processing Results
+        </div>
+        <div class="card-body">
+            <div id="resultsContent"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Loading Overlay -->
+<div id="loadingOverlay">
+    <div class="text-center">
+        <div class="spinner-border text-primary" role="status"></div>
+        <p class="text-white mt-3">Processing transaction data...</p>
+    </div>
+</div>
+
+<script>
+let uploadedFiles = [];
+let parsedData = [];
+let detectedHeaders = [];
+
+// Upload zone functionality
+const uploadZone = document.getElementById('uploadZone');
+const fileInput = document.getElementById('fileInput');
+
+uploadZone.addEventListener('click', () => fileInput.click());
+
+uploadZone.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    uploadZone.classList.add('dragover');
+});
+
+uploadZone.addEventListener('dragleave', () => {
+    uploadZone.classList.remove('dragover');
+});
+
+uploadZone.addEventListener('drop', (e) => {
+    e.preventDefault();
+    uploadZone.classList.remove('dragover');
+    handleFiles(e.dataTransfer.files);
+});
+
+fileInput.addEventListener('change', (e) => {
+    handleFiles(e.target.files);
+});
+
+function handleFiles(files) {
+    uploadedFiles = Array.from(files);
+    displayFileList();
+    document.getElementById('fileListContainer').style.display = 'block';
+}
+
+function displayFileList() {
+    const fileList = document.getElementById('fileList');
+    fileList.innerHTML = uploadedFiles.map((file, index) => `
+        <div class="file-item">
+            <div>
+                <i class="bi bi-file-earmark-text"></i>
+                <strong>${file.name}</strong>
+                <span class="badge badge-info ms-2">${(file.size / 1024).toFixed(2)} KB</span>
+            </div>
+            <button class="btn btn-danger btn-sm" onclick="removeFile(${index})">
+                <i class="bi bi-trash"></i>
+            </button>
+        </div>
+    `).join('');
+}
+
+function removeFile(index) {
+    uploadedFiles.splice(index, 1);
+    if (uploadedFiles.length === 0) {
+        document.getElementById('fileListContainer').style.display = 'none';
+    } else {
+        displayFileList();
+    }
+}
+
+function clearFiles() {
+    uploadedFiles = [];
+    document.getElementById('fileListContainer').style.display = 'none';
+    document.getElementById('previewSection').style.display = 'none';
+    document.getElementById('mappingSection').style.display = 'none';
+    document.getElementById('resultsSection').style.display = 'none';
+}
+
+async function analyzeFiles() {
+    if (uploadedFiles.length === 0) return;
+
+    const formData = new FormData();
+    uploadedFiles.forEach(file => {
+        formData.append('files', file);
+    });
+
+    try {
+        const response = await fetch('/api/transactions-parser/parse-preview', {
+            method: 'POST',
+            body: formData
+        });
+
+        if (!response.ok) {
+            const errorText = await response.text();
+            throw new Error(`Failed to analyze files: ${errorText}`);
+        }
+
+        const result = await response.json();
+        parsedData = result.data;
+        detectedHeaders = result.headers;
+        
+        displayPreview(result);
+        document.getElementById('previewSection').style.display = 'block';
+        document.getElementById('previewSection').scrollIntoView({ behavior: 'smooth' });
+    } catch (error) {
+        console.error('Error analyzing files:', error);
+        alert('Error analyzing files: ' + error.message);
+    }
+}
+
+function displayPreview(result) {
+    document.getElementById('detectedFormat').textContent = result.format || 'Unknown';
+    
+    const previewHead = document.getElementById('previewHead');
+    const previewBody = document.getElementById('previewBody');
+    
+    // Display headers
+    previewHead.innerHTML = `<tr>${result.headers.map(h => `<th>${h}</th>`).join('')}</tr>`;
+    
+    // Display first 10 rows
+    previewBody.innerHTML = result.preview.slice(0, 10).map(row => 
+        `<tr>${row.map(cell => `<td>${cell}</td>`).join('')}</tr>`
+    ).join('');
+}
+
+function showMapping() {
+    const mappingFields = document.getElementById('mappingFields');
+    const dataType = document.getElementById('dataType').value;
+    
+    let requiredFields = [];
+    
+    // Different fields based on data type
+    if (dataType === 'atm' || dataType === 'teller') {
+        requiredFields = [
+            { name: 'account', label: 'Account Number', type: 'text' },
+            { name: 'event_type', label: 'Event/Transaction Type', type: 'text' },
+            { name: 'amount', label: 'Amount', type: 'number' },
+            { name: 'terminal', label: 'Terminal/ATM ID', type: 'text' },
+        ];
+    } else if (dataType === 'retail' || dataType === 'qsr') {
+        // For text-based formats, no mapping needed - structure is auto-detected
+        mappingFields.innerHTML = `
+            <div class="alert alert-info">
+                <i class="bi bi-info-circle"></i>
+                <strong>Auto-detected format:</strong> Text-based transaction log
+                <p class="mb-0 mt-2">No field mapping required. The parser will automatically extract transaction data from the structured text format.</p>
+            </div>
+        `;
+        document.getElementById('mappingSection').style.display = 'block';
+        document.getElementById('mappingSection').scrollIntoView({ behavior: 'smooth' });
+        return;
+    }
+
+    mappingFields.innerHTML = `
+        <div class="alert alert-info mb-3">
+            <i class="bi bi-info-circle"></i>
+            Map the columns from your data to the required transaction fields
+        </div>
+    ` + requiredFields.map(field => `
+        <div class="mapping-row">
+            <div>
+                <label class="form-label">${field.label}:</label>
+            </div>
+            <div>
+                <select class="form-select" id="map_${field.name}">
+                    <option value="">-- Select Source Field --</option>
+                    ${detectedHeaders.map((h, i) => `<option value="${i}">${h}</option>`).join('')}
+                </select>
+            </div>
+        </div>
+    `).join('');
+
+    document.getElementById('mappingSection').style.display = 'block';
+    document.getElementById('mappingSection').scrollIntoView({ behavior: 'smooth' });
+}
+
+async function processAndSend() {
+    const mapping = {};
+    const dataType = document.getElementById('dataType').value;
+    
+    // For ATM/Teller, build mapping from selected fields
+    if (dataType === 'atm' || dataType === 'teller') {
+        const fields = ['account', 'event_type', 'amount', 'terminal'];
+        fields.forEach(field => {
+            const select = document.getElementById(`map_${field}`);
+            if (select && select.value) {
+                mapping[field] = parseInt(select.value);
+            }
+        });
+    }
+    // For retail/QSR, the text parser handles structure automatically
+    // No mapping needed as format is self-describing
+
+    const formData = new FormData();
+    uploadedFiles.forEach(file => {
+        formData.append('files', file);
+    });
+    formData.append('mapping', JSON.stringify(mapping));
+    formData.append('dataType', dataType);
+    formData.append('delimiter', document.getElementById('delimiter').value);
+    formData.append('interval', document.getElementById('interval').value);
+
+    document.getElementById('loadingOverlay').style.display = 'flex';
+
+    try {
+        const response = await fetch('/api/transactions-parser/process-and-send', {
+            method: 'POST',
+            body: formData
+        });
+
+        if (!response.ok) {
+            const errorText = await response.text();
+            throw new Error(`Failed to process transactions: ${errorText}`);
+        }
+
+        const result = await response.json();
+        displayResults(result);
+        
+        document.getElementById('resultsSection').style.display = 'block';
+        document.getElementById('resultsSection').scrollIntoView({ behavior: 'smooth' });
+    } catch (error) {
+        console.error('Error processing transactions:', error);
+        alert('Error processing transactions: ' + error.message);
+    } finally {
+        document.getElementById('loadingOverlay').style.display = 'none';
+    }
+}
+
+function displayResults(result) {
+    const resultsContent = document.getElementById('resultsContent');
+    const interval = parseInt(document.getElementById('interval').value);
+    const estimatedDuration = (result.processed * interval) / 1000; // in seconds
+    
+    resultsContent.innerHTML = `
+        <div class="alert alert-success">
+            <h4><i class="bi bi-check-circle"></i> Processing Started!</h4>
+            <p class="mb-0">
+                <strong>${result.processed}</strong> transactions queued for replay<br>
+                <strong>${result.files}</strong> files processed<br>
+                ${result.message || ''}<br>
+                <strong>Estimated duration:</strong> ${estimatedDuration.toFixed(1)} seconds (${interval}ms between transactions)
+            </p>
+        </div>
+        <div class="alert alert-info">
+            <i class="bi bi-info-circle"></i>
+            <strong>Note:</strong> Transactions are being sent to the recorder in the background using the current timestamp. 
+            You can monitor the server logs to see progress.
+        </div>
+        ${result.errors && result.errors.length > 0 ? `
+            <div class="alert alert-warning">
+                <h5>Warnings:</h5>
+                <ul>
+                    ${result.errors.map(e => `<li>${e}</li>`).join('')}
+                </ul>
+            </div>
+        ` : ''}
+    `;
+}
+
+function saveMapping() {
+    const mapping = {};
+    const fields = ['timestamp', 'transaction_id', 'amount', 'item_description', 'terminal_id'];
+    
+    fields.forEach(field => {
+        const select = document.getElementById(`map_${field}`);
+        if (select.value) {
+            mapping[field] = parseInt(select.value);
+        }
+    });
+
+    const template = {
+        name: prompt('Enter template name:'),
+        dataType: document.getElementById('dataType').value,
+        delimiter: document.getElementById('delimiter').value,
+        mapping: mapping
+    };
+
+    if (!template.name) return;
+
+    // Save to localStorage for now
+    const templates = JSON.parse(localStorage.getItem('transactionMappingTemplates') || '[]');
+    templates.push(template);
+    localStorage.setItem('transactionMappingTemplates', JSON.stringify(templates));
+
+    alert('Mapping template saved!');
+}
+</script>
+{% endblock %}

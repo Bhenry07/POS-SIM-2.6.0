@@ -88,13 +88,13 @@ def to_text_sections(txn: Dict[str, Any]) -> list:
     for it in items:
         name  = it.get("name", "Item")
         qty   = it.get("qty", 1)
-        unit_price = it.get("price", 0.0)
+        price = it.get("price", 0.0)
         voided = it.get("void", False)
-        # Format: * ItemName\t quantity $price (matching working application format)
+        # Format: * ItemName\t quantity (VOID) $price (V1 format - restored for compatibility)
         if voided:
-            item_lines.append(f"* {name}\t {qty} ${unit_price:.2f} (VOID)\n")
+            item_lines.append(f"* {name}\t {qty} (VOID) ${price:.2f}\n")
         else:
-            item_lines.append(f"* {name}\t {qty} ${unit_price:.2f}\n")
+            item_lines.append(f"* {name}\t {qty} ${price:.2f}\n")
     if discount_total is not None and discount_total > 0:
         item_lines.append(f"* Discount\t 1 -${discount_total:.2f}\n")
 
@@ -303,13 +303,13 @@ def to_text(txn: Dict[str, Any], line_ts: str = "", **__) -> str:
     for it in items:
         name  = it.get("name", "Item")
         qty   = it.get("qty", 1)
-        unit_price = it.get("price", 0.0)
+        price = it.get("price", 0.0)
         voided = it.get("void", False)
-        # Format: * ItemName\t quantity $price (matching working application format)
+        # Format: * ItemName\t quantity (VOID) $price (V1 format - restored for compatibility)
         if voided:
-            item_lines.append(f"* {name}\t {qty} ${unit_price:.2f} (VOID)\n")
+            item_lines.append(f"* {name}\t {qty} (VOID) ${price:.2f}\n")
         else:
-            item_lines.append(f"* {name}\t {qty} ${unit_price:.2f}\n")
+            item_lines.append(f"* {name}\t {qty} ${price:.2f}\n")
     # Add a blank line after all items
 
     # Discount line (if discount present and > 0)

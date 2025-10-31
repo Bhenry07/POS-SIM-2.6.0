@@ -750,6 +750,43 @@
                   </div>
 
                   <div id="transactionControlSettings" style="display: none">
+                    <!-- Transaction Generation Mode -->
+                    <div class="mb-4">
+                      <h6 class="text-primary mb-3">
+                        <i class="bi bi-gear-fill"></i> Transaction Generation Mode
+                      </h6>
+                      <p class="text-muted small mb-3">
+                        Choose how transactions are generated. Only one mode can be active at a time.
+                      </p>
+                      
+                      <div class="form-check mb-2">
+                        <input
+                          class="form-check-input"
+                          type="checkbox"
+                          id="randomTransactionMode"
+                          onchange="handleTransactionModeChange('random')"
+                          checked
+                        />
+                        <label class="form-check-label" for="randomTransactionMode">
+                          <strong>Random Generated Transactions</strong>
+                          <small class="d-block text-muted">Generate transactions at regular intervals using frequency settings below</small>
+                        </label>
+                      </div>
+                      
+                      <div class="form-check mb-3">
+                        <input
+                          class="form-check-input"
+                          type="checkbox"
+                          id="aiSyncTransactionMode"
+                          onchange="handleTransactionModeChange('ai_sync')"
+                        />
+                        <label class="form-check-label" for="aiSyncTransactionMode">
+                          <strong>AI Sync Transactions</strong>
+                          <small class="d-block text-muted">Use video metadata cues to fire transactions at specific moments</small>
+                        </label>
+                      </div>
+                    </div>
+
                     <h6 class="text-primary mb-3">
                       <i class="bi bi-router"></i> Destination Settings
                     </h6>
@@ -908,6 +945,49 @@
                           />
                           <small class="text-muted"
                             >Timing variance (0-100%)</small
+                          >
+                        </div>
+                      </div>
+                    </div>
+
+                    <h6 class="text-primary mb-3 mt-4">
+                      <i class="bi bi-exclamation-triangle"></i> Void & Refund Settings
+                    </h6>
+                    <div class="row">
+                      <div class="col-md-6">
+                        <div class="mb-3">
+                          <label for="voidRefundRate" class="form-label"
+                            >Void/Refund Rate (%)</label
+                          >
+                          <input
+                            type="number"
+                            class="form-control"
+                            id="voidRefundRate"
+                            value="10"
+                            min="0"
+                            max="50"
+                            step="1"
+                          />
+                          <small class="text-muted"
+                            >Percentage of transactions that are voids/refunds (0-50%)</small
+                          >
+                        </div>
+                      </div>
+                      <div class="col-md-6">
+                        <div class="form-check mt-4">
+                          <input
+                            class="form-check-input"
+                            type="checkbox"
+                            id="enableVoidTransactions"
+                            checked
+                          />
+                          <label
+                            class="form-check-label"
+                            for="enableVoidTransactions"
+                            >Enable Void/Refund Generation</label
+                          >
+                          <small class="d-block text-muted"
+                            >Automatically generate void and refund transactions</small
                           >
                         </div>
                       </div>
@@ -2916,6 +2996,22 @@
     }
   });
 
+  // Handle transaction mode changes - make checkboxes mutually exclusive
+  function handleTransactionModeChange(mode) {
+    const randomMode = document.getElementById('randomTransactionMode');
+    const aiSyncMode = document.getElementById('aiSyncTransactionMode');
+    
+    if (mode === 'random') {
+      randomMode.checked = true;
+      aiSyncMode.checked = false;
+      console.log('Transaction mode: Random Generated');
+    } else if (mode === 'ai_sync') {
+      randomMode.checked = false;
+      aiSyncMode.checked = true;
+      console.log('Transaction mode: AI Sync');
+    }
+  }
+
   function loadTransactionControlData(data) {
     if (!data) return;
 
@@ -2924,6 +3020,16 @@
       !!data.enabled;
     document.getElementById("transactionControlSettings").style.display =
       data.enabled ? "block" : "none";
+
+    // Load transaction mode
+    const transactionMode = data.transaction_mode || 'random'; // Default to random
+    if (transactionMode === 'ai_sync') {
+      document.getElementById('aiSyncTransactionMode').checked = true;
+      document.getElementById('randomTransactionMode').checked = false;
+    } else {
+      document.getElementById('randomTransactionMode').checked = true;
+      document.getElementById('aiSyncTransactionMode').checked = false;
+    }
 
     if (data.destination) {
       const host = data.destination.host || "192.168.1.53";
@@ -2953,6 +3059,17 @@
       document.getElementById("randomization").value =
         (data.frequency.randomization || 0.2) * 100;
     }
+
+    // Load void/refund settings
+    if (data.void_refund_rate !== undefined) {
+      document.getElementById("voidRefundRate").value =
+        (data.void_refund_rate || 0.1) * 100;
+    } else {
+      document.getElementById("voidRefundRate").value = 10; // default 10%
+    }
+    
+    document.getElementById("enableVoidTransactions").checked =
+      data.void_refund_rate !== undefined && data.void_refund_rate > 0;
 
     if (data.data_payload) {
       document.getElementById("includeCustomerData").checked =
@@ -2989,6 +3106,18 @@
       "transactionControlEnabled"
     ).checked;
 
+    // Save transaction mode
+    const randomModeChecked = document.getElementById("randomTransactionMode").checked;
+    const aiSyncModeChecked = document.getElementById("aiSyncTransactionMode").checked;
+    
+    if (aiSyncModeChecked) {
+      currentConfig.transaction_control.transaction_mode = 'ai_sync';
+    } else {
+      currentConfig.transaction_control.transaction_mode = 'random';
+    }
+    
+    console.log('Transaction mode saved:', currentConfig.transaction_control.transaction_mode);
+
     currentConfig.transaction_control.destination = {
       host: document.getElementById("destinationHost").value,
       port: parseInt(document.getElementById("destinationPort").value),
@@ -3019,6 +3148,11 @@
       randomization:
         parseFloat(document.getElementById("randomization").value) / 100,
     };
+
+    // Save void/refund settings to root level
+    const voidEnabled = document.getElementById("enableVoidTransactions").checked;
+    const voidRate = parseFloat(document.getElementById("voidRefundRate").value) / 100;
+    currentConfig.void_refund_rate = voidEnabled ? voidRate : 0;
 
     currentConfig.transaction_control.data_payload = {
       include_customer_data: document.getElementById("includeCustomerData")

@@ -1,361 +1,438 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{{ error_context.page_title }} - POS Sim UI</title>
-    
+
     <!-- Bootstrap CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
-    
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css"
+      rel="stylesheet"
+    />
+
     <!-- Theme CSS -->
-    <link rel="stylesheet" href="{{ url_for('static', path='css/theme.css') }}">
-    
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', path='css/theme.css') }}"
+    />
+
     <style>
-        .error-page {
-            min-height: 100vh;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            padding: 2rem 0;
-        }
-        
+      .error-page {
+        min-height: 100vh;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 2rem 0;
+      }
+
+      .error-container {
+        max-width: 800px;
+        margin: 0 auto;
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        border-radius: 15px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+      }
+
+      .error-header {
+        background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+        color: white;
+        padding: 2rem;
+        text-align: center;
+      }
+
+      .error-header.warning {
+        background: linear-gradient(135deg, #ffa726, #fb8c00);
+      }
+
+      .error-header.info {
+        background: linear-gradient(135deg, #42a5f5, #1e88e5);
+      }
+
+      .error-header.success {
+        background: linear-gradient(135deg, #66bb6a, #43a047);
+      }
+
+      .error-status-code {
+        font-size: 4rem;
+        font-weight: bold;
+        margin-bottom: 0.5rem;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+      }
+
+      .error-title {
+        font-size: 1.5rem;
+        margin-bottom: 0.5rem;
+      }
+
+      .error-code {
+        font-family: "Courier New", monospace;
+        font-size: 0.9rem;
+        opacity: 0.9;
+      }
+
+      .error-body {
+        padding: 2rem;
+      }
+
+      .suggestions-list {
+        list-style: none;
+        padding: 0;
+      }
+
+      .suggestions-list li {
+        padding: 0.5rem 0;
+        border-bottom: 1px solid #eee;
+      }
+
+      .suggestions-list li:last-child {
+        border-bottom: none;
+      }
+
+      .suggestions-list li::before {
+        content: "💡 ";
+        margin-right: 0.5rem;
+      }
+
+      .recovery-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        margin-top: 1.5rem;
+      }
+
+      .recovery-btn {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 0.5rem !important;
+        padding: 0.5rem 0.75rem !important;
+        border: none !important;
+        border-radius: 6px !important;
+        text-decoration: none !important;
+        font-weight: 500 !important;
+        transition: all 0.3s ease !important;
+        font-size: 0.85rem !important;
+        height: auto !important;
+        line-height: 1.4 !important;
+        flex: 1;
+        min-width: 120px;
+      }
+
+      .recovery-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      }
+
+      .recovery-btn.primary {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+      }
+
+      .recovery-btn.secondary {
+        background: #f8f9fa;
+        color: #495057;
+        border: 1px solid #dee2e6;
+      }
+
+      .recovery-btn.danger {
+        background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+        color: white;
+      }
+
+      .technical-details {
+        background: #f8f9fa;
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+        padding: 1rem;
+        margin-top: 1.5rem;
+        font-family: "Courier New", monospace;
+        font-size: 0.9rem;
+      }
+
+      .breadcrumb-nav {
+        background: rgba(255, 255, 255, 0.1);
+        padding: 1rem;
+        margin-bottom: 1rem;
+      }
+
+      .contact-support {
+        background: linear-gradient(135deg, #ffeaa7, #fdcb6e);
+        border-radius: 8px;
+        padding: 1rem;
+        margin-top: 1.5rem;
+      }
+
+      .contact-support h6 {
+        color: #2d3436;
+        margin-bottom: 0.5rem;
+      }
+
+      .request-id {
+        font-family: "Courier New", monospace;
+        background: #2d3436;
+        color: #00b894;
+        padding: 0.25rem 0.5rem;
+        border-radius: 4px;
+        font-size: 0.8rem;
+      }
+
+      @media (max-width: 768px) {
         .error-container {
-            max-width: 800px;
-            margin: 0 auto;
-            background: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(10px);
-            border-radius: 15px;
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
-            overflow: hidden;
+          margin: 1rem;
+          border-radius: 10px;
         }
-        
-        .error-header {
-            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
-            color: white;
-            padding: 2rem;
-            text-align: center;
-        }
-        
-        .error-header.warning {
-            background: linear-gradient(135deg, #ffa726, #fb8c00);
-        }
-        
-        .error-header.info {
-            background: linear-gradient(135deg, #42a5f5, #1e88e5);
-        }
-        
-        .error-header.success {
-            background: linear-gradient(135deg, #66bb6a, #43a047);
-        }
-        
+
         .error-status-code {
-            font-size: 4rem;
-            font-weight: bold;
-            margin-bottom: 0.5rem;
-            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+          font-size: 3rem;
         }
-        
-        .error-title {
-            font-size: 1.5rem;
-            margin-bottom: 0.5rem;
-        }
-        
-        .error-code {
-            font-family: 'Courier New', monospace;
-            font-size: 0.9rem;
-            opacity: 0.9;
-        }
-        
-        .error-body {
-            padding: 2rem;
-        }
-        
-        .suggestions-list {
-            list-style: none;
-            padding: 0;
-        }
-        
-        .suggestions-list li {
-            padding: 0.5rem 0;
-            border-bottom: 1px solid #eee;
-        }
-        
-        .suggestions-list li:last-child {
-            border-bottom: none;
-        }
-        
-        .suggestions-list li::before {
-            content: "💡 ";
-            margin-right: 0.5rem;
-        }
-        
+
         .recovery-actions {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 1rem;
-            margin-top: 1.5rem;
+          flex-direction: column;
+          gap: 0.5rem;
         }
-        
+
         .recovery-btn {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.5rem;
-            padding: 0.75rem 1.5rem;
-            border: none;
-            border-radius: 8px;
-            text-decoration: none;
-            font-weight: 500;
-            transition: all 0.3s ease;
+          width: 100% !important;
+          flex: 1 !important;
+          min-width: unset !important;
+          padding: 0.5rem 0.75rem !important;
+          font-size: 0.8rem !important;
+          height: 32px !important;
         }
-        
-        .recovery-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-        }
-        
-        .recovery-btn.primary {
-            background: linear-gradient(135deg, #667eea, #764ba2);
-            color: white;
-        }
-        
-        .recovery-btn.secondary {
-            background: #f8f9fa;
-            color: #495057;
-            border: 1px solid #dee2e6;
-        }
-        
-        .recovery-btn.danger {
-            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
-            color: white;
-        }
-        
-        .technical-details {
-            background: #f8f9fa;
-            border: 1px solid #dee2e6;
-            border-radius: 8px;
-            padding: 1rem;
-            margin-top: 1.5rem;
-            font-family: 'Courier New', monospace;
-            font-size: 0.9rem;
-        }
-        
-        .breadcrumb-nav {
-            background: rgba(255, 255, 255, 0.1);
-            padding: 1rem;
-            margin-bottom: 1rem;
-        }
-        
-        .contact-support {
-            background: linear-gradient(135deg, #ffeaa7, #fdcb6e);
-            border-radius: 8px;
-            padding: 1rem;
-            margin-top: 1.5rem;
-        }
-        
-        .contact-support h6 {
-            color: #2d3436;
-            margin-bottom: 0.5rem;
-        }
-        
-        .request-id {
-            font-family: 'Courier New', monospace;
-            background: #2d3436;
-            color: #00b894;
-            padding: 0.25rem 0.5rem;
-            border-radius: 4px;
-            font-size: 0.8rem;
-        }
-        
-        @media (max-width: 768px) {
-            .error-container {
-                margin: 1rem;
-                border-radius: 10px;
-            }
-            
-            .error-status-code {
-                font-size: 3rem;
-            }
-            
-            .recovery-actions {
-                flex-direction: column;
-            }
-            
-            .recovery-btn {
-                justify-content: center;
-            }
-        }
+      }
     </style>
-</head>
-<body>
+  </head>
+  <body>
     <div class="error-page">
-        <div class="container">
-            <!-- Navigation Breadcrumb (if enabled) -->
-            {% if error_context.show_navigation and error_context.breadcrumb_path %}
-            <div class="breadcrumb-nav">
-                <nav aria-label="breadcrumb">
-                    <ol class="breadcrumb mb-0">
-                        <li class="breadcrumb-item">
-                            <a href="/" class="text-white">🏠 Home</a>
-                        </li>
-                        {% for crumb in error_context.breadcrumb_path %}
-                        <li class="breadcrumb-item">
-                            <a href="{{ crumb.url }}" class="text-white">{{ crumb.label }}</a>
-                        </li>
-                        {% endfor %}
-                        <li class="breadcrumb-item active text-white" aria-current="page">
-                            Error {{ error_context.error.http_status }}
-                        </li>
-                    </ol>
-                </nav>
+      <div class="container">
+        <!-- Navigation Breadcrumb (if enabled) -->
+        {% if error_context.show_navigation and error_context.breadcrumb_path %}
+        <div class="breadcrumb-nav">
+          <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+              <li class="breadcrumb-item">
+                <a href="/" class="text-white">🏠 Home</a>
+              </li>
+              {% for crumb in error_context.breadcrumb_path %}
+              <li class="breadcrumb-item">
+                <a href="{{ crumb.url }}" class="text-white"
+                  >{{ crumb.label }}</a
+                >
+              </li>
+              {% endfor %}
+              <li class="breadcrumb-item active text-white" aria-current="page">
+                Error {{ error_context.error.http_status }}
+              </li>
+            </ol>
+          </nav>
+        </div>
+        {% endif %}
+
+        <!-- Main Error Container -->
+        <div class="error-container">
+          <!-- Error Header -->
+          <div
+            class="error-header {% if error_context.error.http_status == 404 %}warning {% elif error_context.error.http_status == 403 %}danger {% elif error_context.error.http_status >= 500 %}danger {% else %}info{% endif %}"
+          >
+            <div class="error-status-code">
+              {{ error_context.error.http_status }}
+            </div>
+            <div class="error-title">{{ error_context.error.title }}</div>
+            <div class="error-code">
+              Error Code: {{ error_context.error.error_code }}
+            </div>
+            {% if error_context.error.request_id %}
+            <div class="mt-2">
+              <span class="request-id"
+                >ID: {{ error_context.error.request_id }}</span
+              >
             </div>
             {% endif %}
-            
-            <!-- Main Error Container -->
-            <div class="error-container">
-                <!-- Error Header -->
-                <div class="error-header 
-                    {% if error_context.error.http_status == 404 %}warning
-                    {% elif error_context.error.http_status == 403 %}danger
-                    {% elif error_context.error.http_status >= 500 %}danger
-                    {% else %}info{% endif %}">
-                    
-                    <div class="error-status-code">{{ error_context.error.http_status }}</div>
-                    <div class="error-title">{{ error_context.error.title }}</div>
-                    <div class="error-code">Error Code: {{ error_context.error.error_code }}</div>
-                    {% if error_context.error.request_id %}
-                    <div class="mt-2">
-                        <span class="request-id">ID: {{ error_context.error.request_id }}</span>
-                    </div>
-                    {% endif %}
-                </div>
-                
-                <!-- Error Body -->
-                <div class="error-body">
-                    <!-- Main Error Message -->
-                    <div class="alert alert-{% if error_context.error.http_status >= 500 %}danger{% elif error_context.error.http_status == 404 %}warning{% else %}info{% endif %} mb-4">
-                        <h5 class="alert-heading mb-2">What happened?</h5>
-                        <p class="mb-0">{{ error_context.error.message }}</p>
-                    </div>
-                    
-                    <!-- Resource Information -->
-                    {% if error_context.error.resource_type or error_context.error.resource_id %}
-                    <div class="alert alert-light mb-4">
-                        <h6 class="mb-2">📋 Resource Information</h6>
-                        {% if error_context.error.resource_type %}
-                        <p class="mb-1"><strong>Type:</strong> {{ error_context.error.resource_type }}</p>
-                        {% endif %}
-                        {% if error_context.error.resource_id %}
-                        <p class="mb-0"><strong>ID:</strong> <code>{{ error_context.error.resource_id }}</code></p>
-                        {% endif %}
-                    </div>
-                    {% endif %}
-                    
-                    <!-- Suggestions -->
-                    {% if error_context.error.suggestions %}
-                    <div class="mb-4">
-                        <h5 class="mb-3">💡 How to fix this:</h5>
-                        <ul class="suggestions-list">
-                            {% for suggestion in error_context.error.suggestions %}
-                            <li>{{ suggestion }}</li>
-                            {% endfor %}
-                        </ul>
-                    </div>
-                    {% endif %}
-                    
-                    <!-- Recovery Actions -->
-                    {% if error_context.error.recovery_actions %}
-                    <div class="mb-4">
-                        <h5 class="mb-3">🚀 Quick Actions:</h5>
-                        <div class="recovery-actions">
-                            {% for action in error_context.error.recovery_actions %}
-                            {% if action.action == "navigate" %}
-                                <a href="{{ action.url }}" class="recovery-btn primary">
-                                    {% if action.icon %}{{ action.icon }}{% endif %}
-                                    {{ action.label }}
-                                </a>
-                            {% elif action.action == "refresh" %}
-                                <button onclick="window.location.reload()" class="recovery-btn secondary">
-                                    {% if action.icon %}{{ action.icon }}{% endif %}
-                                    {{ action.label }}
-                                </button>
-                            {% elif action.action == "retry" %}
-                                <button onclick="history.go(-1)" class="recovery-btn secondary">
-                                    {% if action.icon %}{{ action.icon }}{% endif %}
-                                    {{ action.label }}
-                                </button>
-                            {% elif action.action == "contact" %}
-                                <button onclick="contactSupport('{{ error_context.error.request_id }}')" class="recovery-btn danger">
-                                    {% if action.icon %}{{ action.icon }}{% endif %}
-                                    {{ action.label }}
-                                </button>
-                            {% endif %}
-                            {% endfor %}
-                        </div>
-                    </div>
-                    {% endif %}
-                    
-                    <!-- Documentation Link -->
-                    {% if error_context.error.documentation_url %}
-                    <div class="alert alert-info">
-                        <h6 class="alert-heading">📖 Need more help?</h6>
-                        <p class="mb-2">Check our documentation for detailed information about this issue.</p>
-                        <a href="{{ error_context.error.documentation_url }}" class="btn btn-sm btn-outline-info">
-                            View Documentation
-                        </a>
-                    </div>
-                    {% endif %}
-                    
-                    <!-- Contact Support -->
-                    {% if error_context.error.contact_support %}
-                    <div class="contact-support">
-                        <h6>🆘 Still need help?</h6>
-                        <p class="mb-2">Contact our support team with the error details above.</p>
-                        <button onclick="contactSupport('{{ error_context.error.request_id }}')" class="btn btn-sm btn-dark">
-                            Contact Support
-                        </button>
-                    </div>
-                    {% endif %}
-                    
-                    <!-- Technical Details (for admins/developers) -->
-                    {% if error_context.show_technical_details and error_context.error.technical_message %}
-                    <div class="technical-details">
-                        <h6>🔧 Technical Details (Admin View)</h6>
-                        <p><strong>Message:</strong> {{ error_context.error.technical_message }}</p>
-                        <p><strong>Category:</strong> {{ error_context.error.category }}</p>
-                        <p><strong>Timestamp:</strong> {{ error_context.error.timestamp }}</p>
-                        {% if error_context.error.user_permissions %}
-                        <p><strong>User Permissions:</strong> {{ error_context.error.user_permissions|join(", ") }}</p>
-                        {% endif %}
-                    </div>
-                    {% endif %}
-                    
-                    <!-- Navigation Links -->
-                    {% if error_context.show_navigation %}
-                    <div class="mt-4 pt-4 border-top">
-                        <h6 class="mb-3">🧭 Navigation</h6>
-                        <div class="d-flex flex-wrap gap-2">
-                            <a href="/" class="btn btn-outline-primary btn-sm">🏠 Dashboard</a>
-                            <a href="/multi-vertical-management" class="btn btn-outline-secondary btn-sm">📋 Verticals</a>
-                            <a href="/users" class="btn btn-outline-secondary btn-sm">👤 Users</a>
-                            <a href="/rtsp-streams" class="btn btn-outline-secondary btn-sm">📹 Streams</a>
-                            <button onclick="history.go(-1)" class="btn btn-outline-secondary btn-sm">⬅️ Go Back</button>
-                        </div>
-                    </div>
-                    {% endif %}
-                </div>
+          </div>
+
+          <!-- Error Body -->
+          <div class="error-body">
+            <!-- Main Error Message -->
+            <div
+              class="alert alert-{% if error_context.error.http_status >= 500 %}danger{% elif error_context.error.http_status == 404 %}warning{% else %}info{% endif %} mb-4"
+            >
+              <h5 class="alert-heading mb-2">What happened?</h5>
+              <p class="mb-0">{{ error_context.error.message }}</p>
             </div>
+
+            <!-- Resource Information -->
+            {% if error_context.error.resource_type or
+            error_context.error.resource_id %}
+            <div class="alert alert-light mb-4">
+              <h6 class="mb-2">📋 Resource Information</h6>
+              {% if error_context.error.resource_type %}
+              <p class="mb-1">
+                <strong>Type:</strong> {{ error_context.error.resource_type }}
+              </p>
+              {% endif %} {% if error_context.error.resource_id %}
+              <p class="mb-0">
+                <strong>ID:</strong>
+                <code>{{ error_context.error.resource_id }}</code>
+              </p>
+              {% endif %}
+            </div>
+            {% endif %}
+
+            <!-- Suggestions -->
+            {% if error_context.error.suggestions %}
+            <div class="mb-4">
+              <h5 class="mb-3">💡 How to fix this:</h5>
+              <ul class="suggestions-list">
+                {% for suggestion in error_context.error.suggestions %}
+                <li>{{ suggestion }}</li>
+                {% endfor %}
+              </ul>
+            </div>
+            {% endif %}
+
+            <!-- Recovery Actions -->
+            {% if error_context.error.recovery_actions %}
+            <div class="mb-4">
+              <h5 class="mb-3">🚀 Quick Actions:</h5>
+              <div class="recovery-actions">
+                {% for action in error_context.error.recovery_actions %} {% if
+                action.action == "navigate" %}
+                <a href="{{ action.url }}" class="recovery-btn primary">
+                  {% if action.icon %}{{ action.icon }}{% endif %} {{
+                  action.label }}
+                </a>
+                {% elif action.action == "refresh" %}
+                <button
+                  onclick="window.location.reload()"
+                  class="recovery-btn secondary"
+                >
+                  {% if action.icon %}{{ action.icon }}{% endif %} {{
+                  action.label }}
+                </button>
+                {% elif action.action == "retry" %}
+                <button onclick="history.go(-1)" class="recovery-btn secondary">
+                  {% if action.icon %}{{ action.icon }}{% endif %} {{
+                  action.label }}
+                </button>
+                {% elif action.action == "contact" %}
+                <button
+                  onclick="contactSupport('{{ error_context.error.request_id }}')"
+                  class="recovery-btn danger"
+                >
+                  {% if action.icon %}{{ action.icon }}{% endif %} {{
+                  action.label }}
+                </button>
+                {% endif %} {% endfor %}
+              </div>
+            </div>
+            {% endif %}
+
+            <!-- Documentation Link -->
+            {% if error_context.error.documentation_url %}
+            <div class="alert alert-info">
+              <h6 class="alert-heading">📖 Need more help?</h6>
+              <p class="mb-2">
+                Check our documentation for detailed information about this
+                issue.
+              </p>
+              <a
+                href="{{ error_context.error.documentation_url }}"
+                class="btn btn-sm btn-outline-info"
+              >
+                View Documentation
+              </a>
+            </div>
+            {% endif %}
+
+            <!-- Contact Support -->
+            {% if error_context.error.contact_support %}
+            <div class="contact-support">
+              <h6>🆘 Still need help?</h6>
+              <p class="mb-2">
+                Contact our support team with the error details above.
+              </p>
+              <button
+                onclick="contactSupport('{{ error_context.error.request_id }}')"
+                class="btn btn-sm btn-dark"
+              >
+                Contact Support
+              </button>
+            </div>
+            {% endif %}
+
+            <!-- Technical Details (for admins/developers) -->
+            {% if error_context.show_technical_details and
+            error_context.error.technical_message %}
+            <div class="technical-details">
+              <h6>🔧 Technical Details (Admin View)</h6>
+              <p>
+                <strong>Message:</strong> {{
+                error_context.error.technical_message }}
+              </p>
+              <p>
+                <strong>Category:</strong> {{ error_context.error.category }}
+              </p>
+              <p>
+                <strong>Timestamp:</strong> {{ error_context.error.timestamp }}
+              </p>
+              {% if error_context.error.user_permissions %}
+              <p>
+                <strong>User Permissions:</strong> {{
+                error_context.error.user_permissions|join(", ") }}
+              </p>
+              {% endif %}
+            </div>
+            {% endif %}
+
+            <!-- Navigation Links -->
+            {% if error_context.show_navigation %}
+            <div class="mt-4 pt-4 border-top">
+              <h6 class="mb-3">🧭 Navigation</h6>
+              <div class="d-flex flex-wrap gap-2">
+                <a href="/" class="btn btn-outline-primary btn-sm"
+                  >🏠 Dashboard</a
+                >
+                <a
+                  href="/multi-vertical-management"
+                  class="btn btn-outline-secondary btn-sm"
+                  >📋 Verticals</a
+                >
+                <a href="/users" class="btn btn-outline-secondary btn-sm"
+                  >👤 Users</a
+                >
+                <a href="/rtsp-streams" class="btn btn-outline-secondary btn-sm"
+                  >📹 Streams</a
+                >
+                <button
+                  onclick="history.go(-1)"
+                  class="btn btn-outline-secondary btn-sm"
+                >
+                  ⬅️ Go Back
+                </button>
+              </div>
+            </div>
+            {% endif %}
+          </div>
         </div>
+      </div>
     </div>
-    
+
     <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    
+
     <script>
-        function contactSupport(requestId) {
-            const subject = encodeURIComponent(`Error Report - ${requestId || 'Unknown'}`);
-            const body = encodeURIComponent(`
+      function contactSupport(requestId) {
+        const subject = encodeURIComponent(
+          `Error Report - ${requestId || "Unknown"}`
+        );
+        const body = encodeURIComponent(`
 Error Code: {{ error_context.error.error_code }}
-Request ID: ${requestId || 'Unknown'}
+Request ID: ${requestId || "Unknown"}
 Page: ${window.location.href}
 Time: ${new Date().toISOString()}
 User Agent: ${navigator.userAgent}
@@ -366,37 +443,50 @@ Description of what you were trying to do:
 Additional Notes:
 [Any other information that might be helpful]
             `);
-            
-            // Try to open email client
-            const mailtoLink = `mailto:support@example.com?subject=${subject}&body=${body}`;
-            
-            // Fallback: copy error details to clipboard
-            navigator.clipboard.writeText(`Error Code: {{ error_context.error.error_code }}\nRequest ID: ${requestId || 'Unknown'}\nPage: ${window.location.href}`).then(() => {
-                alert('Error details copied to clipboard. Please include this information when contacting support.');
-            }).catch(() => {
-                // If clipboard fails, show modal with details
-                alert(`Please contact support with this information:\n\nError Code: {{ error_context.error.error_code }}\nRequest ID: ${requestId || 'Unknown'}\nPage: ${window.location.href}`);
-            });
-            
-            // Try to open email
-            window.location.href = mailtoLink;
+
+        // Try to open email client
+        const mailtoLink = `mailto:support@example.com?subject=${subject}&body=${body}`;
+
+        // Fallback: copy error details to clipboard
+        navigator.clipboard
+          .writeText(
+            `Error Code: {{ error_context.error.error_code }}\nRequest ID: ${
+              requestId || "Unknown"
+            }\nPage: ${window.location.href}`
+          )
+          .then(() => {
+            alert(
+              "Error details copied to clipboard. Please include this information when contacting support."
+            );
+          })
+          .catch(() => {
+            // If clipboard fails, show modal with details
+            alert(
+              `Please contact support with this information:\n\nError Code: {{ error_context.error.error_code }}\nRequest ID: ${
+                requestId || "Unknown"
+              }\nPage: ${window.location.href}`
+            );
+          });
+
+        // Try to open email
+        window.location.href = mailtoLink;
+      }
+
+      // Auto-scroll to error on page load
+      document.addEventListener("DOMContentLoaded", function () {
+        // Add animation to error container
+        const container = document.querySelector(".error-container");
+        if (container) {
+          container.style.opacity = "0";
+          container.style.transform = "translateY(20px)";
+
+          setTimeout(() => {
+            container.style.transition = "all 0.5s ease";
+            container.style.opacity = "1";
+            container.style.transform = "translateY(0)";
+          }, 100);
         }
-        
-        // Auto-scroll to error on page load
-        document.addEventListener('DOMContentLoaded', function() {
-            // Add animation to error container
-            const container = document.querySelector('.error-container');
-            if (container) {
-                container.style.opacity = '0';
-                container.style.transform = 'translateY(20px)';
-                
-                setTimeout(() => {
-                    container.style.transition = 'all 0.5s ease';
-                    container.style.opacity = '1';
-                    container.style.transform = 'translateY(0)';
-                }, 100);
-            }
-        });
+      });
     </script>
-</body>
+  </body>
 </html>

@@ -1,0 +1,1217 @@
+{% extends "layouts/sidebar_layout.html" %} {% block title %}Video Library - POS
+Console{% endblock %} {% block page_icon %}<i
+  class="bi bi-collection-play-fill"
+></i
+>{% endblock %} {% block page_title %}Video Library{% endblock %} {% block
+top_actions %}
+<button class="action-btn" onclick="location.reload()">
+  <i class="bi bi-arrow-clockwise"></i>
+  Refresh
+</button>
+{% endblock %} {% block content %} {% block page_styles %}
+<style>
+  .hero {
+    background: linear-gradient(
+      135deg,
+      var(--masitee-blue) 0%,
+      var(--cyan) 50%,
+      var(--persian-green) 100%
+    );
+    padding: 2rem;
+    border-radius: 16px;
+    margin-bottom: 1.5rem;
+    color: white;
+  }
+
+  .filter-section {
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .filter-group {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .filter-item {
+    flex: 1;
+    min-width: 200px;
+  }
+
+  .filter-item label {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+    color: var(--masitee-blue);
+  }
+
+  .filter-item select,
+  .filter-item input {
+    width: 100%;
+    padding: 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 1rem;
+    background: white;
+    color: #1a1a1a;
+  }
+
+  .filter-item select option {
+    background: white;
+    color: #1a1a1a;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .filter-item select,
+    .filter-item input {
+      background: #1f2937;
+      color: rgba(255, 255, 255, 0.87);
+      border-color: rgba(0, 174, 239, 0.5);
+    }
+    .filter-item select option {
+      background: #1f2937;
+      color: rgba(255, 255, 255, 0.87);
+    }
+  }
+
+  .video-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+  }
+
+  .video-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    transition: all 0.3s;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  }
+
+  .video-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+  }
+
+  .video-thumbnail {
+    width: 100%;
+    height: 200px;
+    background: linear-gradient(135deg, var(--masitee-blue), var(--cyan));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 4rem;
+    position: relative;
+  }
+
+  .video-duration {
+    position: absolute;
+    bottom: 0.5rem;
+    right: 0.5rem;
+    background: rgba(0, 0, 0, 0.8);
+    color: white;
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .video-info {
+    padding: 1.25rem;
+  }
+
+  .video-title {
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--masitee-blue);
+    margin-bottom: 0.75rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .video-metadata {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+    padding: 0.75rem;
+    background: var(--bg-secondary);
+    border-radius: 8px;
+  }
+
+  .metadata-item {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .metadata-label {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+  }
+
+  .metadata-value {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--masitee-blue);
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 0.25rem 0.75rem;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+
+  .badge-success {
+    background: rgba(28, 187, 140, 0.1);
+    color: var(--persian-green);
+  }
+
+  .badge-warning {
+    background: rgba(255, 193, 7, 0.1);
+    color: #856404;
+  }
+
+  .badge-info {
+    background: rgba(0, 174, 239, 0.1);
+    color: var(--cyan);
+  }
+
+  .video-actions {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 1rem;
+  }
+
+  .btn {
+    flex: 1;
+    padding: 0.75rem;
+    border: none;
+    border-radius: 8px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+
+  .btn-primary {
+    background: var(--masitee-blue);
+    color: white;
+  }
+
+  .btn-primary:hover {
+    background: var(--cyan);
+    transform: translateY(-2px);
+  }
+
+  .btn-secondary {
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    border: 1px solid var(--border);
+  }
+
+  .btn-secondary:hover {
+    background: var(--border);
+  }
+
+  .btn-danger {
+    background: #dc3545;
+    color: white;
+  }
+
+  .btn-danger:hover {
+    background: #c82333;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 4rem 2rem;
+    background: white;
+    border-radius: 12px;
+    border: 2px dashed var(--border);
+  }
+
+  .empty-state i {
+    font-size: 4rem;
+    color: var(--text-secondary);
+    margin-bottom: 1rem;
+  }
+
+  .empty-state h3 {
+    color: var(--masitee-blue);
+    margin-bottom: 0.5rem;
+  }
+
+  .empty-state p {
+    color: var(--text-secondary);
+    margin-bottom: 1.5rem;
+  }
+
+  .modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .modal.active {
+    display: flex;
+  }
+
+  .modal-content {
+    background: white;
+    border-radius: 16px;
+    padding: 2rem;
+    max-width: 500px;
+    width: 90%;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+  }
+
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+  }
+
+  .modal-header h3 {
+    color: var(--masitee-blue);
+    margin: 0;
+  }
+
+  .modal-close {
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    cursor: pointer;
+    color: var(--text-secondary);
+  }
+
+  .modal-close:hover {
+    color: var(--text-primary);
+  }
+
+  .form-group {
+    margin-bottom: 1.5rem;
+  }
+
+  .form-group label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    color: var(--masitee-blue);
+  }
+
+  .form-group select {
+    width: 100%;
+    padding: 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 1rem;
+    background: white;
+    color: #1a1a1a;
+  }
+
+  .form-group select option {
+    background: white;
+    color: #1a1a1a;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .form-group select {
+      background: #1f2937;
+      color: rgba(255, 255, 255, 0.87);
+      border-color: rgba(0, 174, 239, 0.5);
+    }
+    .form-group select option {
+      background: #1f2937;
+      color: rgba(255, 255, 255, 0.87);
+    }
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .stat-card {
+    background: white;
+    padding: 1.5rem;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    text-align: center;
+  }
+
+  .stat-value {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--masitee-blue);
+  }
+
+  .stat-label {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    margin-top: 0.5rem;
+  }
+
+  .loading {
+    text-align: center;
+    padding: 2rem;
+    color: var(--text-secondary);
+  }
+
+  .loading i {
+    font-size: 2rem;
+    animation: spin 1s linear infinite;
+  }
+
+  @keyframes spin {
+    from {
+      transform: rotate(0deg);
+    }
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  /* Dark Theme Support */
+  body.dark-theme .filter-section {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.1);
+  }
+
+  body.dark-theme .filter-item label {
+    color: var(--cyan);
+  }
+
+  body.dark-theme .filter-item select,
+  body.dark-theme .filter-item input {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.1);
+    color: rgba(255, 255, 255, 0.87);
+  }
+
+  body.dark-theme .video-card {
+    background: #2a2d35;
+    border-color: rgba(255, 255, 255, 0.1);
+  }
+
+  body.dark-theme .video-card:hover {
+    box-shadow: 0 4px 16px rgba(0, 174, 239, 0.2);
+  }
+
+  body.dark-theme .video-title {
+    color: var(--cyan);
+  }
+
+  body.dark-theme .video-metadata {
+    background: rgba(255, 255, 255, 0.05);
+  }
+
+  body.dark-theme .metadata-label {
+    color: rgba(255, 255, 255, 0.5);
+  }
+
+  body.dark-theme .metadata-value {
+    color: var(--cyan);
+  }
+
+  body.dark-theme .badge-success {
+    background: rgba(31, 153, 135, 0.2);
+    color: var(--persian-green);
+  }
+
+  body.dark-theme .badge-warning {
+    background: rgba(255, 193, 7, 0.2);
+    color: var(--amber);
+  }
+
+  body.dark-theme .badge-info {
+    background: rgba(0, 174, 239, 0.2);
+    color: var(--cyan);
+  }
+
+  body.dark-theme .btn-secondary {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.1);
+    color: rgba(255, 255, 255, 0.87);
+  }
+
+  body.dark-theme .btn-secondary:hover {
+    background: rgba(255, 255, 255, 0.1);
+  }
+
+  body.dark-theme .empty-state {
+    background: #2a2d35;
+    border-color: rgba(255, 255, 255, 0.1);
+  }
+
+  body.dark-theme .empty-state h3 {
+    color: var(--cyan);
+  }
+
+  body.dark-theme .empty-state p {
+    color: rgba(255, 255, 255, 0.6);
+  }
+
+  body.dark-theme .empty-state i {
+    color: rgba(255, 255, 255, 0.3);
+  }
+
+  body.dark-theme .modal {
+    background: rgba(0, 0, 0, 0.7);
+  }
+
+  body.dark-theme .modal-content {
+    background: #2a2d35;
+    color: rgba(255, 255, 255, 0.87);
+  }
+
+  body.dark-theme .modal-header h3 {
+    color: var(--cyan);
+  }
+
+  body.dark-theme .modal-close {
+    color: rgba(255, 255, 255, 0.5);
+  }
+
+  body.dark-theme .modal-close:hover {
+    color: rgba(255, 255, 255, 0.87);
+  }
+
+  body.dark-theme .form-group label {
+    color: var(--cyan);
+  }
+
+  body.dark-theme .form-group select,
+  body.dark-theme .form-group input {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.1);
+    color: rgba(255, 255, 255, 0.87);
+  }
+
+  body.dark-theme .stat-card {
+    background: #2a2d35;
+    border-color: rgba(255, 255, 255, 0.1);
+  }
+
+  body.dark-theme .stat-value {
+    color: var(--cyan);
+  }
+
+  body.dark-theme .stat-label {
+    color: rgba(255, 255, 255, 0.5);
+  }
+
+  body.dark-theme .loading {
+    color: rgba(255, 255, 255, 0.6);
+  }
+</style>
+{% endblock %}
+
+<div class="hero">
+  <h1><i class="bi bi-collection-play-fill"></i> Video Library</h1>
+  <p>Review analyzed videos and assign them to verticals</p>
+</div>
+
+<!-- Statistics -->
+<div class="stats-grid" id="stats">
+  <div class="stat-card">
+    <div class="stat-value" id="stat-total">0</div>
+    <div class="stat-label">Total Videos</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value" id="stat-analyzed">0</div>
+    <div class="stat-label">Analyzed</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value" id="stat-assigned">0</div>
+    <div class="stat-label">Assigned</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value" id="stat-pending">0</div>
+    <div class="stat-label">Pending Assignment</div>
+  </div>
+</div>
+
+<!-- Filters -->
+<div class="filter-section">
+  <div class="filter-group">
+    <div class="filter-item">
+      <label>Status</label>
+      <select id="filter-status">
+        <option value="all">All Videos</option>
+        <option value="analyzed" selected>Analyzed (Ready to Assign)</option>
+        <option value="raw">Raw (Pending Analysis)</option>
+      </select>
+    </div>
+    <div class="filter-item">
+      <label>Search</label>
+      <input
+        type="text"
+        id="filter-search"
+        placeholder="Search by filename..."
+      />
+    </div>
+    <div class="filter-item">
+      <label>&nbsp;</label>
+      <button class="btn btn-primary" onclick="loadVideos()">
+        <i class="bi bi-search"></i> Apply Filters
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Video Grid -->
+<div id="video-container">
+  <div class="loading">
+    <i class="bi bi-arrow-clockwise"></i>
+    <p>Loading videos...</p>
+  </div>
+</div>
+
+<!-- Assignment Modal -->
+<div class="modal" id="assignModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3><i class="bi bi-arrow-right-circle"></i> Assign to Vertical</h3>
+      <button class="modal-close" onclick="closeAssignModal()">&times;</button>
+    </div>
+    <div class="form-group">
+      <label>Video</label>
+      <input
+        type="text"
+        id="assign-video-name"
+        readonly
+        style="
+          width: 100%;
+          padding: 0.75rem;
+          border: 1px solid var(--border);
+          border-radius: 8px;
+          background: var(--bg-secondary);
+        "
+      />
+    </div>
+    <div class="form-group">
+      <label>Select Vertical</label>
+      <select
+        id="assign-vertical"
+        style="
+          width: 100%;
+          padding: 0.75rem;
+          border: 1px solid var(--border);
+          border-radius: 8px;
+        "
+      >
+        <option value="">Choose a vertical...</option>
+      </select>
+    </div>
+    <div class="video-actions">
+      <button class="btn btn-secondary" onclick="closeAssignModal()">
+        Cancel
+      </button>
+      <button class="btn btn-primary" onclick="confirmAssignment()">
+        <i class="bi bi-check-circle"></i> Assign Video
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Details Modal -->
+<div class="modal" id="detailsModal">
+  <div class="modal-content" style="max-width: 700px;">
+    <div class="modal-header">
+      <h3><i class="bi bi-info-circle"></i> Video Details</h3>
+      <button class="modal-close" onclick="closeDetailsModal()">&times;</button>
+    </div>
+    <div id="detailsContent" style="padding: 1rem;">
+      <!-- Details will be inserted here -->
+    </div>
+    <div class="video-actions">
+      <button class="btn btn-secondary" onclick="closeDetailsModal()">
+        Close
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+  let currentVideo = null;
+  let verticals = [];
+
+  // Load page
+  document.addEventListener("DOMContentLoaded", async () => {
+    await loadVerticals();
+    await loadVideos();
+  });
+
+  // Load available verticals
+  async function loadVerticals() {
+    try {
+      console.log("📡 Loading verticals from /api/video-library/verticals...");
+      const response = await fetch("/api/video-library/verticals");
+      console.log("📡 Response status:", response.status);
+      
+      if (response.ok) {
+        const data = await response.json();
+        console.log("📡 Verticals API response:", data);
+        
+        // API returns {success: true, count: N, verticals: ["banking", "qsr", "retail"]}
+        if (data.success && data.verticals && Array.isArray(data.verticals)) {
+          // Convert string names to objects with proper structure
+          verticals = data.verticals.map(name => ({
+            vertical_type: name,
+            chain_name: name.toUpperCase()
+          }));
+        } else {
+          console.warn("⚠️ Unexpected response format:", data);
+          verticals = [];
+        }
+        
+        console.log("📡 Found", verticals.length, "verticals:", verticals);
+
+        // Populate vertical dropdown
+        const select = document.getElementById("assign-vertical");
+        if (!select) {
+          console.error("❌ assign-vertical select element not found!");
+          return;
+        }
+        
+        select.innerHTML = '<option value="">Choose a vertical...</option>';
+
+        if (verticals.length === 0) {
+          console.warn("⚠️ No verticals found in response");
+          select.innerHTML += '<option value="" disabled>No verticals available</option>';
+          return;
+        }
+
+        verticals.forEach((vertical) => {
+          const option = document.createElement("option");
+          option.value = vertical.vertical_type;
+          option.textContent = vertical.chain_name;
+          select.appendChild(option);
+          console.log("✅ Added vertical option:", vertical.vertical_type, "-", option.textContent);
+        });
+        
+        console.log("✅ Vertical dropdown populated with", verticals.length, "options");
+      } else {
+        const errorText = await response.text();
+        console.error("❌ Failed to load verticals. Status:", response.status, "Error:", errorText);
+      }
+    } catch (error) {
+      console.error("❌ Failed to load verticals:", error);
+    }
+  }
+
+  // Load videos from staging
+  async function loadVideos() {
+    const status = document.getElementById("filter-status").value;
+    const search = document.getElementById("filter-search").value;
+
+    try {
+      let url = "/api/video-library/staged";
+      const params = new URLSearchParams();
+      if (status !== "all") params.append("status", status);
+      if (search) params.append("search", search);
+
+      if (params.toString()) url += "?" + params.toString();
+
+      const response = await fetch(url);
+      if (!response.ok) throw new Error("Failed to load videos");
+
+      const data = await response.json();
+
+      // Update stats
+      updateStats(data);
+
+      // Render videos
+      renderVideos(data.videos);
+    } catch (error) {
+      console.error("Failed to load videos:", error);
+      document.getElementById("video-container").innerHTML = `
+      <div class="empty-state">
+        <i class="bi bi-exclamation-triangle"></i>
+        <h3>Error Loading Videos</h3>
+        <p>${error.message}</p>
+        <button class="btn btn-primary" onclick="loadVideos()">
+          <i class="bi bi-arrow-clockwise"></i> Retry
+        </button>
+      </div>
+    `;
+    }
+  }
+
+  // Update statistics
+  function updateStats(data) {
+    // Handle both data.count (from staged endpoint) and data.stats (if provided)
+    const stats = data.stats || {
+      total: data.count || 0,
+      analyzed: data.count || 0,
+      assigned: 0,
+      pending: 0
+    };
+    
+    document.getElementById("stat-total").textContent = stats.total || data.count || 0;
+    document.getElementById("stat-analyzed").textContent = stats.analyzed || data.count || 0;
+    document.getElementById("stat-assigned").textContent = stats.assigned || 0;
+    document.getElementById("stat-pending").textContent = stats.pending || 0;
+  }
+
+  // Render video cards
+  function renderVideos(videos) {
+    const container = document.getElementById("video-container");
+
+    if (!videos || videos.length === 0) {
+      container.innerHTML = `
+      <div class="empty-state">
+        <i class="bi bi-inbox"></i>
+        <h3>No Videos Found</h3>
+        <p>Upload videos using the Bulk Video Analysis page.</p>
+        <button class="btn btn-primary" onclick="location.href='/bulk-video-analysis'">
+          <i class="bi bi-upload"></i> Upload Videos
+        </button>
+      </div>
+    `;
+      return;
+    }
+
+    const grid = document.createElement("div");
+    grid.className = "video-grid";
+
+    videos.forEach((video) => {
+      const card = createVideoCard(video);
+      grid.appendChild(card);
+    });
+
+    container.innerHTML = "";
+    container.appendChild(grid);
+  }
+
+  // Create individual video card
+  function createVideoCard(video) {
+    const card = document.createElement("div");
+    card.className = "video-card";
+
+    // Check if video has metadata (has_metadata or cues_detected exists)
+    const hasMetadata = video.has_metadata !== false && (video.cues_detected !== undefined || video.duration !== undefined);
+    const statusBadge = hasMetadata
+      ? '<span class="badge badge-success">✓ Analyzed</span>'
+      : '<span class="badge badge-warning">⏳ Pending Analysis</span>';
+
+    const cueCount = video.cues_detected || 0;
+    const duration = video.duration || "N/A";
+    const quality = video.quality_score
+      ? `${Math.round(video.quality_score * 100)}%`
+      : "N/A";
+
+    card.innerHTML = `
+    <div class="video-thumbnail">
+      <i class="bi bi-play-circle-fill"></i>
+      ${
+        duration !== "N/A"
+          ? `<div class="video-duration">${formatDuration(duration)}</div>`
+          : ""
+      }
+    </div>
+    <div class="video-info">
+      <div class="video-title" title="${video.filename}">${video.filename}</div>
+      ${statusBadge}
+      ${
+        hasMetadata
+          ? `
+        <div class="video-metadata">
+          <div class="metadata-item">
+            <span class="metadata-label">Cue Points</span>
+            <span class="metadata-value">${cueCount}</span>
+          </div>
+          <div class="metadata-item">
+            <span class="metadata-label">Duration</span>
+            <span class="metadata-value">${formatDuration(duration)}</span>
+          </div>
+          <div class="metadata-item">
+            <span class="metadata-label">Quality</span>
+            <span class="metadata-value">${quality}</span>
+          </div>
+          <div class="metadata-item">
+            <span class="metadata-label">Analyzed</span>
+            <span class="metadata-value">${formatDate(video.analyzed_at)}</span>
+          </div>
+        </div>
+        <div class="video-actions">
+          <button class="btn btn-primary" onclick='openAssignModal(${JSON.stringify(
+            video
+          )})'>
+            <i class="bi bi-arrow-right-circle"></i> Assign to Vertical
+          </button>
+          <button class="btn btn-secondary" onclick="viewDetails('${
+            video.filename
+          }')">
+            <i class="bi bi-info-circle"></i> Details
+          </button>
+          <button class="btn btn-danger" onclick="archiveVideo('${
+            video.filename
+          }')">
+            <i class="bi bi-archive"></i> Archive
+          </button>
+        </div>
+      `
+          : `
+        <div style="padding: 1rem; text-align: center; color: var(--text-secondary);">
+          <p style="margin: 0 0 1rem 0;">This video needs to be analyzed before it can be assigned.</p>
+        </div>
+        <div class="video-actions">
+          <button class="btn btn-primary" onclick="analyzeVideo('${video.filename}')">
+            <i class="bi bi-cpu"></i> Analyze Now
+          </button>
+          <button class="btn btn-danger" onclick="deleteVideo('${video.filename}')">
+            <i class="bi bi-trash"></i> Delete
+          </button>
+        </div>
+      `
+      }
+    </div>
+  `;
+
+    return card;
+  }
+
+  // Open assignment modal
+  function openAssignModal(video) {
+    console.log("📹 Opening assignment modal for video:", video);
+    currentVideo = video;
+    document.getElementById("assign-video-name").value = video.filename;
+    
+    // Check if verticals are loaded
+    const select = document.getElementById("assign-vertical");
+    console.log("📋 Vertical dropdown has", select.options.length, "options");
+    if (select.options.length <= 1) {
+      console.warn("⚠️ No verticals available! Reloading...");
+      loadVerticals();
+    }
+    
+    document.getElementById("assignModal").classList.add("active");
+  }
+
+  // Close assignment modal
+  function closeAssignModal() {
+    document.getElementById("assignModal").classList.remove("active");
+    currentVideo = null;
+  }
+
+  // Confirm assignment
+  async function confirmAssignment() {
+    const verticalId = document.getElementById("assign-vertical").value;
+    console.log("📤 Attempting to assign video:", currentVideo?.filename, "to vertical:", verticalId);
+
+    if (!verticalId) {
+      console.warn("⚠️ No vertical selected");
+      alert("Please select a vertical");
+      return;
+    }
+
+    if (!currentVideo) {
+      console.error("❌ No video selected");
+      alert("No video selected");
+      return;
+    }
+
+    try {
+      const payload = {
+        video_file: currentVideo.filename,
+        target_vertical: verticalId,
+      };
+      console.log("📤 Sending assignment request:", payload);
+      
+      const response = await fetch("/api/video-library/assign", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+
+      console.log("📥 Assignment response status:", response.status);
+
+      if (!response.ok) {
+        const error = await response.json();
+        console.error("❌ Assignment failed:", error);
+        throw new Error(error.detail || "Assignment failed");
+      }
+
+      const result = await response.json();
+      console.log("✅ Assignment successful:", result);
+
+      // Success!
+      closeAssignModal();
+      showSuccess("Video assigned successfully!");
+      await loadVideos();
+    } catch (error) {
+      console.error("❌ Assignment failed:", error);
+      alert("Failed to assign video: " + error.message);
+    }
+  }
+
+  // Archive video
+  async function archiveVideo(filename) {
+    if (
+      !confirm(
+        `Archive "${filename}"? This will move it to the archived folder.`
+      )
+    ) {
+      return;
+    }
+
+    try {
+      const response = await fetch("/api/video-library/archive", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          video_file: filename
+        }),
+      });
+
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.detail || "Archive failed");
+      }
+
+      showSuccess("Video archived");
+      await loadVideos();
+    } catch (error) {
+      console.error("Archive failed:", error);
+      alert("Failed to archive video: " + error.message);
+    }
+  }
+
+  // Delete video
+  async function deleteVideo(filename) {
+    if (!confirm(`Permanently delete "${filename}"? This cannot be undone!`)) {
+      return;
+    }
+
+    try {
+      const response = await fetch("/api/video-library/delete", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          video_file: filename,
+          from_dir: "analyzed"
+        }),
+      });
+
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.detail || "Delete failed");
+      }
+
+      showSuccess("Video deleted");
+      await loadVideos();
+    } catch (error) {
+      console.error("Delete failed:", error);
+      alert("Failed to delete video: " + error.message);
+    }
+  }
+
+  // Analyze video
+  async function analyzeVideo(filename) {
+    if (!confirm(`Start analysis for "${filename}"? This may take a while.`)) {
+      return;
+    }
+
+    try {
+      // Start async analysis
+      const response = await fetch("/api/video-analysis/analyze-async", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          video_file: filename,
+          auto_save: true
+        }),
+      });
+
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.detail || "Failed to start analysis");
+      }
+
+      showSuccess("Analysis started! Check back in a few minutes.");
+      
+      // Optionally, open the AI Video Cue page to watch progress
+      if (confirm("Analysis started. Open progress tracker?")) {
+        window.open("/ai-video-cue-v2", "_blank");
+      }
+    } catch (error) {
+      console.error("Analysis failed:", error);
+      alert("Failed to start analysis: " + error.message);
+    }
+  }
+
+  // View details
+  async function viewDetails(filename) {
+    try {
+      // Fetch metadata
+      const response = await fetch(`/api/video-library/metadata/${encodeURIComponent(filename)}`);
+      
+      if (!response.ok) {
+        throw new Error("Failed to load metadata");
+      }
+      
+      const data = await response.json();
+      const metadata = data.metadata;
+      
+      // Build details HTML
+      const detailsHTML = `
+        <div style="display: grid; gap: 1.5rem;">
+          <div>
+            <h4 style="margin: 0 0 0.5rem 0; color: var(--masitee-blue);">📹 Video Information</h4>
+            <div style="background: var(--bg-secondary); padding: 1rem; border-radius: 8px;">
+              <p><strong>Filename:</strong> ${filename}</p>
+              <p><strong>Duration:</strong> ${formatDuration(metadata.duration)}</p>
+              <p><strong>FPS:</strong> ${metadata.fps || 'N/A'}</p>
+              <p><strong>Sync Mode:</strong> ${metadata.sync_mode || 'N/A'}</p>
+              ${metadata.description ? `<p><strong>Description:</strong> ${metadata.description}</p>` : ''}
+            </div>
+          </div>
+          
+          <div>
+            <h4 style="margin: 0 0 0.5rem 0; color: var(--masitee-blue);">🎯 Transaction Cues (${metadata.transaction_cues?.length || 0})</h4>
+            <div style="background: var(--bg-secondary); padding: 1rem; border-radius: 8px; max-height: 300px; overflow-y: auto;">
+              ${metadata.transaction_cues && metadata.transaction_cues.length > 0 ? `
+                <div style="display: grid; gap: 0.75rem;">
+                  ${metadata.transaction_cues.slice(0, 10).map(cue => `
+                    <div style="padding: 0.75rem; background: white; border-radius: 6px; border-left: 3px solid var(--cyan);">
+                      <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <strong style="color: var(--masitee-blue);">${formatTime(cue.timestamp)}</strong>
+                        <span style="font-size: 0.875rem; color: var(--persian-green);">${cue.transaction_type} • ${cue.payment_method}</span>
+                      </div>
+                      ${cue.description ? `<div style="font-size: 0.875rem; color: #666; margin-top: 0.25rem;">${cue.description}</div>` : ''}
+                    </div>
+                  `).join('')}
+                  ${metadata.transaction_cues.length > 10 ? `
+                    <div style="text-align: center; color: var(--text-secondary); font-size: 0.875rem; padding: 0.5rem;">
+                      ... and ${metadata.transaction_cues.length - 10} more cues
+                    </div>
+                  ` : ''}
+                </div>
+              ` : '<p style="color: var(--text-secondary);">No transaction cues detected.</p>'}
+            </div>
+          </div>
+        </div>
+      `;
+      
+      document.getElementById('detailsContent').innerHTML = detailsHTML;
+      document.getElementById('detailsModal').classList.add('active');
+      
+    } catch (error) {
+      console.error("Failed to load details:", error);
+      alert("Failed to load video details: " + error.message);
+    }
+  }
+  
+  function closeDetailsModal() {
+    document.getElementById('detailsModal').classList.remove('active');
+  }
+  
+  function formatTime(seconds) {
+    const m = Math.floor(seconds / 60);
+    const s = Math.floor(seconds % 60);
+    return `${m}:${s.toString().padStart(2, '0')}`;
+  }
+
+  // Helper functions
+  function formatDuration(seconds) {
+    if (typeof seconds !== "number") return "N/A";
+    const mins = Math.floor(seconds / 60);
+    const secs = Math.floor(seconds % 60);
+    return `${mins}:${secs.toString().padStart(2, "0")}`;
+  }
+
+  function formatDate(dateString) {
+    if (!dateString) return "N/A";
+    const date = new Date(dateString);
+    return date.toLocaleDateString();
+  }
+
+  function showSuccess(message) {
+    // Simple success notification
+    const notification = document.createElement("div");
+    notification.style.cssText = `
+    position: fixed;
+    top: 2rem;
+    right: 2rem;
+    background: var(--persian-green);
+    color: white;
+    padding: 1rem 1.5rem;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    z-index: 2000;
+    animation: slideIn 0.3s ease;
+  `;
+    notification.innerHTML = `<i class="bi bi-check-circle"></i> ${message}`;
+    document.body.appendChild(notification);
+
+    setTimeout(() => {
+      notification.style.animation = "slideOut 0.3s ease";
+      setTimeout(() => notification.remove(), 300);
+    }, 3000);
+  }
+
+  // Close modal on background click
+  document.getElementById("assignModal").addEventListener("click", (e) => {
+    if (e.target.id === "assignModal") {
+      closeAssignModal();
+    }
+  });
+</script>
+
+<style>
+  @keyframes slideIn {
+    from {
+      transform: translateX(100%);
+      opacity: 0;
+    }
+    to {
+      transform: translateX(0);
+      opacity: 1;
+    }
+  }
+
+  @keyframes slideOut {
+    from {
+      transform: translateX(0);
+      opacity: 1;
+    }
+    to {
+      transform: translateX(100%);
+      opacity: 0;
+    }
+  }
+</style>
+
+{% endblock %}

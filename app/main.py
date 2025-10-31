@@ -3,7 +3,7 @@
 import os
 import json
 from pathlib import Path
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Request, HTTPException, UploadFile, File
 from fastapi.responses import HTMLResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 from jinja2 import Environment, FileSystemLoader
@@ -27,6 +27,10 @@ from app.routers import profiles as profiles_router
 from app.routers import permissions as permissions_router
 from app.routers import auth as auth_router
 from app.routers import user_settings as user_settings_router
+from app.routers import transaction_parser as transaction_parser_router
+from app.routers import analytics as analytics_router
+from app.routers import analytics_feeds as analytics_feeds_router
+from app.routes import replay_routes
 
 # ---------------- Jinja ----------------
 def get_app_base_path():
@@ -40,7 +44,10 @@ def get_app_base_path():
         return os.getenv('APP_BASE_PATH', os.path.dirname(os.path.dirname(__file__)))
 
 env = Environment(
-    loader=FileSystemLoader(os.path.join(get_app_base_path(), "app/templates")),
+    loader=FileSystemLoader([
+        os.path.join(get_app_base_path(), "app/templates"),
+        os.path.join(get_app_base_path(), "app/templates/layouts")
+    ]),
     auto_reload=True,
     cache_size=0  # Disable template caching for development
 )
@@ -168,6 +175,38 @@ app.include_router(profiles_router.router)
 app.include_router(permissions_router.router)
 app.include_router(auth_router.router)
 app.include_router(user_settings_router.router)
+
+# Video synchronization router
+from app.routers import video_sync as video_sync_router
+app.include_router(video_sync_router.router)
+
+# Video analysis router
+from app.routers import video_analysis as video_analysis_router
+app.include_router(video_analysis_router.router)
+
+# Transaction replay router
+app.include_router(replay_routes.router)
+
+# Video library router (staging and assignment)
+from app.routers import video_library as video_library_router
+app.include_router(video_library_router.router)
+
+# Transaction parser router
+app.include_router(transaction_parser_router.router)
+
+# Video player router (dynamic transaction generation)
+from app.routers import video_player as video_player_router
+app.include_router(video_player_router.router)
+
+# Timeline player router (testing console)
+from app.routers import timeline_player as timeline_player_router
+app.include_router(timeline_player_router.router)
+
+# Analytics router (AI detection and transaction generation)
+app.include_router(analytics_router.router)
+
+# Analytics feeds router (Bridge System - AI-driven feeds)
+app.include_router(analytics_feeds_router.router)
 
 # ✅ Register structured error handlers
 from fastapi import HTTPException
@@ -396,6 +435,85 @@ def automation_page(request: Request):
 @app.get("/multi-vertical-management")
 def multi_vertical_management_page(request: Request):
     return render("pages/multi-vertical-management.html", page="multi-vertical-management", cfg=_effective_cfg())
+
+# AI Video Cue Analysis Interface
+@app.get("/ai-video-cue")
+def ai_video_cue_page(request: Request):
+    """AI Video Cue Analysis Interface - Auto-detect transaction moments in videos"""
+    return render("pages/ai-video-cue.html", page="ai-video-cue", cfg=_effective_cfg())
+
+# AI Video Cue Analysis Interface V2 - Simplified version
+@app.get("/ai-video-cue-v2")
+def ai_video_cue_v2_page(request: Request):
+    """AI Video Cue Analysis Interface V2 - Simplified with better progress tracking"""
+    return render("pages/ai-video-cue-v2.html", page="ai-video-cue-v2", cfg=_effective_cfg())
+
+# Bulk Video Analysis Interface
+@app.get("/bulk-video-analysis")
+def bulk_video_analysis_page(request: Request):
+    """Bulk Video Analysis Interface - Upload and analyze multiple videos"""
+    return render("pages/bulk-video-analysis.html", page="bulk-video-analysis", cfg=_effective_cfg())
+
+# AI Video Analytics Interface - NEW
+@app.get("/analytics")
+def analytics_page(request: Request):
+    """AI Video Analytics - Person/object detection with transaction generation"""
+    return render("pages/analytics.html", page="analytics", cfg=_effective_cfg())
+
+# Analytics Feeds Interface - NEW (Bridge System)
+@app.get("/analytics-feeds")
+def analytics_feeds_page(request: Request):
+    """Analytics Feeds - Manage AI-driven video feeds with auto-generated transactions"""
+    return render("analytics_feeds.html", page="analytics-feeds", cfg=_effective_cfg())
+
+# Video Library Interface - Staging and Assignment
+@app.get("/video-library")
+def video_library_page(request: Request):
+    """Video Library Interface - Review analyzed videos and assign to verticals"""
+    return render("pages/video-library.html", page="video-library", cfg=_effective_cfg())
+
+# Transaction Data Parser Interface
+@app.get("/transaction-data-parser")
+def transaction_data_parser_page(request: Request):
+    """Transaction Data Parser - Parse and import transaction data from various formats"""
+    return render("pages/transaction-data-parser.html", page="transaction-data-parser", cfg=_effective_cfg())
+
+# Transaction Replay Studio Interface
+@app.get("/replay-studio")
+def replay_studio_page(request: Request):
+    """Transaction Replay Studio - Sync pre-recorded transactions with video playback"""
+    return render("pages/transaction-replay-simple.html", page="replay-studio", cfg=_effective_cfg())
+
+# Dynamic Transaction Player - Generates realistic transactions synced with video
+@app.get("/video-player")
+def video_player_page(request: Request):
+    """Dynamic Transaction Player - Generate and send realistic transactions with video playback"""
+    return render("video_player.html", page="video-player", cfg=_effective_cfg())
+
+# Video upload endpoint for AI analysis - Uses staging directory
+@app.post("/ai-video-cue/upload")
+async def upload_video_for_analysis(video_file: UploadFile = File(...)):
+    """Upload a video file for AI analysis - saves to staging area"""
+    try:
+        # Save uploaded file to staging directory (raw folder)
+        staging_dir = Path(__file__).parent.parent / "data" / "video_staging" / "raw"
+        staging_dir.mkdir(parents=True, exist_ok=True)
+        
+        file_path = staging_dir / video_file.filename
+        
+        # Save the uploaded file
+        with open(file_path, "wb") as buffer:
+            content = await video_file.read()
+            buffer.write(content)
+        
+        return {
+            "success": True,
+            "filename": video_file.filename,
+            "message": f"Video uploaded to staging area: {video_file.filename}"
+        }
+        
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Upload failed: {str(e)}")
 
 # Vertical Creation Wizard - DISABLED
 # @app.get("/vertical-creation-wizard")

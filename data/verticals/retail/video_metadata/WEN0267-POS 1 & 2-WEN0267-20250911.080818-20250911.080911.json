@@ -1,0 +1,19 @@
+{
+  "video_file": "WEN0267-POS 1 & 2-WEN0267-20250911.080818-20250911.080911.mp4",
+  "duration": 52.786860000000004,
+  "fps": 6.156835242710023,
+  "sync_mode": "cues",
+  "transaction_cues": [
+    {
+      "timestamp": 3.086001046153846,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "Customer checkout begins (high motion detected)"
+    }
+  ],
+  "random_interval": 30.0,
+  "description": "Auto-generated metadata with 1 detected cues"
+}

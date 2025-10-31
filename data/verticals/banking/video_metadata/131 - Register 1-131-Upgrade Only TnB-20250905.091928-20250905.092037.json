@@ -1,0 +1,19 @@
+{
+  "video_file": "131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037.mp4",
+  "duration": 68.89558000000001,
+  "fps": 10.015156269821663,
+  "sync_mode": "cues",
+  "transaction_cues": [
+    {
+      "timestamp": 0.09984866666666667,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "Customer checkout begins (high motion detected)"
+    }
+  ],
+  "random_interval": 30.0,
+  "description": "Auto-generated metadata with 1 detected cues"
+}

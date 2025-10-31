@@ -1,0 +1,575 @@
+{% extends "layouts/sidebar_layout.html" %}
+{% block title %}Bulk Video Analysis - POS Console{% endblock %}
+{% block page_icon %}<i class="bi bi-file-earmark-arrow-up-fill"></i>{% endblock %}
+{% block page_title %}Bulk Video Analysis{% endblock %}
+
+{% block top_actions %}
+<button class="action-btn" onclick="location.reload()">
+  <i class="bi bi-arrow-clockwise"></i>
+  Refresh
+</button>
+{% endblock %}
+
+{% block content %}
+{% block page_styles %}
+<style>
+  .hero {
+    background: linear-gradient(135deg, var(--masitee-blue) 0%, var(--cyan) 50%, var(--persian-green) 100%);
+    padding: 2rem;
+    border-radius: 16px;
+    margin-bottom: 1.5rem;
+    color: white;
+  }
+
+  .upload-section {
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    padding: 2rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .drop-zone {
+    border: 2px dashed var(--masitee-blue);
+    border-radius: 12px;
+    padding: 3rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s;
+    background: rgba(0, 103, 171, 0.05);
+  }
+
+  .drop-zone:hover, .drop-zone.dragover {
+    border-color: var(--cyan);
+    background: rgba(0, 174, 239, 0.1);
+    transform: scale(1.01);
+  }
+
+  .drop-zone i {
+    font-size: 3rem;
+    color: var(--masitee-blue);
+    margin-bottom: 1rem;
+  }
+
+  .file-list {
+    margin-top: 1.5rem;
+    max-height: 300px;
+    overflow-y: auto;
+  }
+
+  .file-item {
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 8px;
+    padding: 1rem;
+    margin-bottom: 0.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  body.dark-theme .file-item {
+    background: rgba(30, 30, 30, 0.8);
+    color: white;
+  }
+
+  .file-info {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .file-name {
+    font-weight: 600;
+  }
+
+  .file-size {
+    color: var(--persian-green);
+    font-size: 0.9rem;
+  }
+
+  .remove-btn {
+    background: var(--red-orange);
+    color: white;
+    border: none;
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+
+  .remove-btn:hover {
+    background: #c91917;
+    transform: scale(1.05);
+  }
+
+  .progress-section {
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    display: none;
+  }
+
+  .progress-section.active {
+    display: block;
+  }
+
+  .analysis-item {
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 8px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  body.dark-theme .analysis-item {
+    background: rgba(30, 30, 30, 0.8);
+    color: white;
+  }
+
+  .analysis-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.5rem;
+  }
+
+  .status-badge {
+    padding: 0.25rem 0.75rem;
+    border-radius: 12px;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+
+  .status-queued { background: var(--amber); color: #000; }
+  .status-analyzing { background: var(--cyan); color: #fff; }
+  .status-completed { background: var(--persian-green); color: #fff; }
+  .status-failed { background: var(--red-orange); color: #fff; }
+
+  .analysis-progress {
+    height: 8px;
+    background: rgba(0, 103, 171, 0.1);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-top: 0.5rem;
+  }
+
+  .analysis-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--masitee-blue), var(--cyan));
+    transition: width 0.3s;
+  }
+
+  .btn {
+    padding: 0.75rem 1.5rem;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.3s;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--masitee-blue), var(--cyan));
+    color: white;
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(0, 103, 171, 0.4);
+  }
+
+  .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  select {
+    padding: 0.75rem 1rem;
+    border-radius: 8px;
+    border: 1px solid rgba(0, 103, 171, 0.3);
+    font-size: 0.9rem;
+    cursor: pointer;
+    font-weight: 600;
+    background: white;
+    color: #1a1a1a;
+    margin-right: 1rem;
+  }
+
+  body.dark-theme select {
+    background: #1a1a1a;
+    color: white;
+    border-color: rgba(0, 174, 239, 0.5);
+  }
+
+  body.dark-theme .upload-section {
+    background: rgba(255, 255, 255, 0.03);
+  }
+
+  body.dark-theme .drop-zone {
+    background: rgba(0, 103, 171, 0.1);
+    border-color: var(--cyan);
+  }
+
+  body.dark-theme .drop-zone i {
+    color: var(--cyan);
+  }
+
+  body.dark-theme .progress-section {
+    background: rgba(255, 255, 255, 0.03);
+  }
+
+  .completion-summary {
+    display: none;
+    background: linear-gradient(135deg, var(--persian-green) 0%, #16795a 100%);
+    color: white;
+    padding: 2rem;
+    border-radius: 12px;
+    text-align: center;
+    margin-top: 2rem;
+    animation: fadeIn 0.5s;
+  }
+
+  .completion-summary.show {
+    display: block;
+  }
+
+  .completion-summary h3 {
+    margin: 0 0 1rem 0;
+    font-size: 1.8rem;
+  }
+
+  .completion-summary p {
+    margin: 0.5rem 0 1.5rem 0;
+    font-size: 1.1rem;
+    opacity: 0.95;
+  }
+
+  .completion-summary .btn {
+    background: white;
+    color: var(--persian-green);
+    padding: 1rem 2rem;
+    font-size: 1.1rem;
+  }
+
+  .completion-summary .btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(255, 255, 255, 0.3);
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+{% endblock %}
+
+<div class="hero">
+  <h1><i class="bi bi-file-earmark-arrow-up-fill"></i> Bulk Video Upload & Analysis</h1>
+  <p>Upload multiple videos and let AI analyze them automatically</p>
+</div>
+
+<div class="upload-section">
+  <div style="background: rgba(0, 174, 239, 0.1); border-left: 4px solid var(--cyan); padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem;">
+    <h4 style="margin: 0 0 0.5rem 0; color: var(--cyan);"><i class="bi bi-lightbulb"></i> How It Works</h4>
+    <p style="margin: 0 0 0.5rem 0; color: var(--text-primary); font-weight: 600;">
+      1️⃣ Select videos below → 2️⃣ Click "Upload & Analyze" → 3️⃣ Videos are uploaded and analyzed automatically
+    </p>
+    <p style="margin: 0; color: var(--text-primary);">
+      After analysis completes, visit the 
+      <a href="/video-library" style="color: var(--cyan); text-decoration: underline; font-weight: 600;">Video Library</a> 
+      to review results and assign videos to verticals.
+    </p>
+  </div>
+
+  <h3><i class="bi bi-1-circle-fill" style="color: var(--masitee-blue);"></i> Select Videos to Upload</h3>
+  <div class="drop-zone" id="dropZone">
+    <i class="bi bi-cloud-upload"></i>
+    <h4>Drag and drop videos here</h4>
+    <p>or click to browse</p>
+    <input type="file" id="fileInput" multiple accept="video/*" style="display: none;">
+  </div>
+
+  <div class="file-list" id="fileList"></div>
+
+  <div style="margin-top: 1.5rem; display: flex; gap: 1rem; align-items: center;">
+    <button class="btn btn-primary" id="analyzeBtn" onclick="startBulkAnalysis()" disabled style="font-size: 1.1rem; padding: 0.75rem 1.5rem;">
+      <i class="bi bi-cloud-upload-fill"></i> Upload & Analyze All Videos
+    </button>
+    <button class="btn btn-secondary" id="clearBtn" onclick="clearFiles()">
+      <i class="bi bi-trash"></i> Clear All
+    </button>
+    <span style="color: var(--text-secondary); font-size: 0.9rem; margin-left: 0.5rem;">
+      <i class="bi bi-info-circle"></i> Videos will be uploaded and analyzed automatically
+    </span>
+  </div>
+</div>
+
+<div class="progress-section" id="progressSection">
+  <h3><i class="bi bi-2-circle-fill" style="color: var(--masitee-blue);"></i> Upload & Analysis Progress</h3>
+  <div id="analysisProgress"></div>
+  
+  <!-- Completion Summary -->
+  <div class="completion-summary" id="completionSummary">
+    <h3>✅ Analysis Completed!</h3>
+    <p>All videos have been analyzed successfully.</p>
+    <p>Click below to view results in Video Library</p>
+    <button class="btn" onclick="window.open('/video-library', '_blank')">
+      <i class="bi bi-collection-play-fill"></i>
+      Go to Video Library
+    </button>
+  </div>
+</div>
+
+<script>
+  let selectedFiles = [];
+  let analysisPollingIntervals = {};
+
+  const dropZone = document.getElementById('dropZone');
+  const fileInput = document.getElementById('fileInput');
+  const fileList = document.getElementById('fileList');
+  const analyzeBtn = document.getElementById('analyzeBtn');
+
+  // Click to browse
+  dropZone.addEventListener('click', () => fileInput.click());
+
+  // Drag and drop
+  dropZone.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    dropZone.classList.add('dragover');
+  });
+
+  dropZone.addEventListener('dragleave', () => {
+    dropZone.classList.remove('dragover');
+  });
+
+  dropZone.addEventListener('drop', (e) => {
+    e.preventDefault();
+    dropZone.classList.remove('dragover');
+    handleFiles(e.dataTransfer.files);
+  });
+
+  // File input change
+  fileInput.addEventListener('change', (e) => {
+    handleFiles(e.target.files);
+  });
+
+  function handleFiles(files) {
+    for (let file of files) {
+      if (file.type.startsWith('video/')) {
+        selectedFiles.push(file);
+      }
+    }
+    updateFileList();
+    updateAnalyzeButton();
+  }
+
+  function updateFileList() {
+    fileList.innerHTML = selectedFiles.map((file, index) => `
+      <div class="file-item">
+        <div class="file-info">
+          <i class="bi bi-file-earmark-play" style="font-size: 1.5rem; color: var(--masitee-blue);"></i>
+          <div>
+            <div class="file-name">${file.name}</div>
+            <div class="file-size">${formatFileSize(file.size)}</div>
+          </div>
+        </div>
+        <button class="remove-btn" onclick="removeFile(${index})">
+          <i class="bi bi-x"></i> Remove
+        </button>
+      </div>
+    `).join('');
+  }
+
+  function removeFile(index) {
+    selectedFiles.splice(index, 1);
+    updateFileList();
+    updateAnalyzeButton();
+  }
+
+  function clearFiles() {
+    selectedFiles = [];
+    updateFileList();
+    updateAnalyzeButton();
+  }
+
+  function updateAnalyzeButton() {
+    analyzeBtn.disabled = selectedFiles.length === 0;
+  }
+
+  function formatFileSize(bytes) {
+    if (bytes === 0) return '0 Bytes';
+    const k = 1024;
+    const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return Math.round(bytes / Math.pow(k, i) * 100) / 100 + ' ' + sizes[i];
+  }
+
+  async function startBulkAnalysis() {
+    if (selectedFiles.length === 0) {
+      alert('Please select at least one video');
+      return;
+    }
+
+    analyzeBtn.disabled = true;
+    document.getElementById('progressSection').classList.add('active');
+    document.getElementById('completionSummary').classList.remove('show');
+
+    // Upload and analyze each file
+    for (let file of selectedFiles) {
+      await uploadAndAnalyze(file);
+    }
+
+    // Check if all analyses are complete
+    checkAllComplete();
+  }
+
+  async function uploadAndAnalyze(file) {
+    const formData = new FormData();
+    formData.append('video_file', file);
+
+    try {
+      // Create a temporary entry
+      const analysisId = `${file.name}`;
+      addAnalysisItem(analysisId, file.name, 'uploading');
+
+      // Upload to staging area
+      const uploadResponse = await fetch('/ai-video-cue/upload', {
+        method: 'POST',
+        body: formData
+      });
+
+      if (!uploadResponse.ok) {
+        throw new Error('Upload failed');
+      }
+
+      updateAnalysisStatus(analysisId, 'analyzing');
+
+      // Trigger analysis
+      const analyzeResponse = await fetch('/api/video-analysis/analyze-async', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          video_file: file.name,
+          auto_save: true
+        })
+      });
+
+      if (analyzeResponse.ok) {
+        startPolling(analysisId, file.name);
+      } else {
+        updateAnalysisStatus(analysisId, 'failed', 'Analysis failed');
+      }
+    } catch (error) {
+      console.error('Error:', error);
+      updateAnalysisStatus(file.name, 'failed', error.message);
+    }
+  }
+
+  function addAnalysisItem(id, name, status) {
+    const progressDiv = document.getElementById('analysisProgress');
+    const item = document.createElement('div');
+    item.className = 'analysis-item';
+    item.id = `analysis-${id}`;
+    item.innerHTML = `
+      <div class="analysis-header">
+        <strong>${name}</strong>
+        <span class="status-badge status-${status}">${status.toUpperCase()}</span>
+      </div>
+      <div class="analysis-progress">
+        <div class="analysis-progress-fill" style="width: 0%"></div>
+      </div>
+      <div class="analysis-message">Waiting to start...</div>
+    `;
+    progressDiv.appendChild(item);
+  }
+
+  function updateAnalysisStatus(id, status, message = '') {
+    const item = document.getElementById(`analysis-${id}`);
+    if (!item) return;
+
+    const badge = item.querySelector('.status-badge');
+    badge.className = `status-badge status-${status}`;
+    badge.textContent = status.toUpperCase();
+
+    if (message) {
+      item.querySelector('.analysis-message').textContent = message;
+    }
+  }
+
+  function startPolling(id, videoFile) {
+    const interval = setInterval(async () => {
+      try {
+        const response = await fetch(`/api/video-analysis/progress/${encodeURIComponent(videoFile)}`);
+        if (response.ok) {
+          const data = await response.json();
+          
+          const item = document.getElementById(`analysis-${id}`);
+          if (!item) {
+            clearInterval(interval);
+            return;
+          }
+
+          const progressFill = item.querySelector('.analysis-progress-fill');
+          const messageEl = item.querySelector('.analysis-message');
+          
+          progressFill.style.width = `${data.progress * 100}%`;
+          messageEl.textContent = data.message;
+
+          if (data.status === 'completed') {
+            updateAnalysisStatus(id, 'completed', `Found ${data.result?.cues_detected || 0} transaction cues`);
+            clearInterval(interval);
+            delete analysisPollingIntervals[id];
+            checkAllComplete();
+          } else if (data.status === 'failed') {
+            updateAnalysisStatus(id, 'failed', data.message);
+            clearInterval(interval);
+            delete analysisPollingIntervals[id];
+            checkAllComplete();
+          }
+        }
+      } catch (error) {
+        console.error('Polling error:', error);
+      }
+    }, 1000);
+
+    analysisPollingIntervals[id] = interval;
+  }
+
+  // Cleanup on page unload
+  window.addEventListener('beforeunload', () => {
+    Object.values(analysisPollingIntervals).forEach(clearInterval);
+  });
+
+  function checkAllComplete() {
+    // If no active polling intervals, all videos are done
+    if (Object.keys(analysisPollingIntervals).length === 0 && selectedFiles.length > 0) {
+      // Check if at least one video was processed
+      const analysisItems = document.querySelectorAll('.analysis-item');
+      if (analysisItems.length > 0) {
+        // Show completion summary
+        document.getElementById('completionSummary').classList.add('show');
+        
+        // Count completed vs failed
+        const completed = document.querySelectorAll('.status-completed').length;
+        const failed = document.querySelectorAll('.status-failed').length;
+        
+        const summaryEl = document.getElementById('completionSummary');
+        if (completed > 0 && failed === 0) {
+          summaryEl.querySelector('h3').textContent = '✅ All Videos Analyzed Successfully!';
+          summaryEl.querySelector('p').textContent = `${completed} video${completed > 1 ? 's' : ''} analyzed and ready to view.`;
+        } else if (completed > 0 && failed > 0) {
+          summaryEl.querySelector('h3').textContent = '⚠️ Analysis Completed with Some Errors';
+          summaryEl.querySelector('p').textContent = `${completed} video${completed > 1 ? 's' : ''} analyzed successfully, ${failed} failed.`;
+        } else {
+          summaryEl.querySelector('h3').textContent = '❌ Analysis Failed';
+          summaryEl.querySelector('p').textContent = `All videos failed to analyze. Please check the logs.`;
+        }
+      }
+    }
+  }
+</script>
+
+{% endblock %}

@@ -1,0 +1,1313 @@
+{% extends "layouts/sidebar_layout.html" %}
+{% block title %}Video Timeline Player - Testing Console{% endblock %}
+
+{% block additional_styles %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+<style>
+    .timeline-player-wrapper {
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        min-height: 100vh;
+    }
+
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 20px;
+        background: #ffffff;
+        border-radius: 12px;
+        border: 2px solid #e5e7eb;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .page-header h1 {
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: var(--masitee-blue);
+        margin: 0;
+    }
+
+    .video-timeline-container {
+        flex: 1;
+        display: flex;
+        gap: 20px;
+        min-height: 0;
+    }
+
+    .main-player-section {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+        min-width: 0;
+    }
+
+    .video-selector {
+        background: #ffffff;
+        padding: 20px;
+        border-radius: 12px;
+        border: 2px solid #e5e7eb;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .form-group {
+        margin-bottom: 0;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-size: 0.95rem;
+        color: #2c3e50;
+        font-weight: 500;
+    }
+
+    .form-select {
+        width: 100%;
+        padding: 12px;
+        background: #f5f7fa;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        color: #2c3e50;
+        font-size: 0.95rem;
+        transition: all 0.3s;
+    }
+
+    .form-select:focus {
+        outline: none;
+        border-color: var(--cyan);
+        box-shadow: 0 0 0 3px rgba(0, 174, 239, 0.2);
+        background: #ffffff;
+    }
+
+    .video-container {
+        flex: 1;
+        background: rgba(0, 0, 0, 0.95);
+        border-radius: 12px;
+        border: 2px solid rgba(0, 103, 171, 0.3);
+        overflow: hidden;
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 400px;
+        max-height: 70vh;
+    }
+
+    #videoPlayer {
+        max-width: 100%;
+        max-height: 100%;
+        width: auto;
+        height: auto;
+        object-fit: contain;
+        display: block;
+    }
+
+    .video-overlay {
+        position: absolute;
+        top: 15px;
+        right: 15px;
+        background: rgba(10, 14, 39, 0.9);
+        backdrop-filter: blur(10px);
+        padding: 12px 16px;
+        border-radius: 8px;
+        border: 1px solid rgba(0, 103, 171, 0.4);
+        font-family: 'Courier New', monospace;
+        font-size: 0.9rem;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+        z-index: 10;
+    }
+
+    .video-overlay div {
+        margin-bottom: 4px;
+    }
+
+    .video-overlay div:last-child {
+        margin-bottom: 0;
+    }
+
+    .analytics-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 5;
+    }
+
+    .analytics-toggle-panel {
+        position: absolute;
+        top: 15px;
+        left: 15px;
+        background: rgba(10, 14, 39, 0.95);
+        backdrop-filter: blur(10px);
+        padding: 15px;
+        border-radius: 8px;
+        border: 1px solid rgba(0, 103, 171, 0.4);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+        z-index: 10;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .analytics-toggle {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 10px;
+        background: rgba(40, 55, 98, 0.3);
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all 0.3s;
+        border: 1px solid transparent;
+    }
+
+    .analytics-toggle:hover {
+        background: rgba(0, 103, 171, 0.3);
+        border-color: rgba(0, 103, 171, 0.5);
+    }
+
+    .analytics-toggle input[type="checkbox"] {
+        width: 18px;
+        height: 18px;
+        cursor: pointer;
+        accent-color: var(--cyan);
+    }
+
+    .analytics-toggle label {
+        cursor: pointer;
+        font-size: 0.9rem;
+        margin: 0;
+        user-select: none;
+    }
+
+    .analytics-toggle.active {
+        background: rgba(0, 103, 171, 0.4);
+        border-color: var(--cyan);
+    }
+
+    .detection-box {
+        position: absolute;
+        border: 3px solid;
+        border-radius: 4px;
+        pointer-events: none;
+    }
+
+    .detection-box.person {
+        border-color: #1f9987;
+        background: rgba(31, 153, 135, 0.15);
+    }
+
+    .detection-box.motion {
+        border-color: #ffc40c;
+        background: rgba(255, 196, 12, 0.15);
+    }
+
+    .detection-box.object {
+        border-color: #00aeef;
+        background: rgba(0, 174, 239, 0.15);
+    }
+
+    .detection-label {
+        position: absolute;
+        top: -25px;
+        left: 0;
+        background: rgba(0, 0, 0, 0.9);
+        color: white;
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .timeline-section {
+        background: #ffffff;
+        border-radius: 12px;
+        border: 2px solid #e5e7eb;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        padding: 20px;
+        height: 280px;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .timeline-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+    }
+
+    .timeline-header h3 {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: var(--masitee-blue);
+        margin: 0;
+    }
+
+    .timeline-legend {
+        display: flex;
+        gap: 20px;
+        font-size: 0.85rem;
+    }
+
+    .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .legend-color {
+        width: 18px;
+        height: 18px;
+        border-radius: 4px;
+    }
+
+    .legend-color.motion {
+        background: var(--amber);
+    }
+
+    .legend-color.transaction {
+        background: var(--persian-green);
+    }
+
+    .legend-color.alarm {
+        background: var(--red-orange);
+    }
+
+    .legend-color.analytics {
+        background: var(--cyan);
+    }
+
+    .timeline-canvas-container {
+        position: relative;
+        flex: 1;
+        background: rgba(0, 0, 0, 0.5);
+        border-radius: 8px;
+        overflow: hidden;
+        border: 1px solid rgba(0, 103, 171, 0.2);
+    }
+
+    .timeline-canvas-container:hover {
+        border-color: rgba(0, 103, 171, 0.5);
+    }
+
+    #timelineCanvas {
+        width: 100%;
+        height: 100%;
+        cursor: pointer;
+        transition: opacity 0.2s;
+    }
+
+    #timelineCanvas:hover {
+        opacity: 0.95;
+    }
+
+    .controls-section {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 15px;
+        padding: 15px;
+        background: #ffffff;
+        border-radius: 12px;
+        border: 2px solid #e5e7eb;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .control-btn {
+        width: 45px;
+        height: 45px;
+        border: none;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--masitee-blue), var(--cyan));
+        color: white;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+        transition: all 0.3s;
+        box-shadow: 0 4px 12px rgba(0, 103, 171, 0.4);
+    }
+
+    .control-btn:hover {
+        transform: scale(1.1);
+        box-shadow: 0 6px 16px rgba(0, 103, 171, 0.6);
+    }
+
+    .control-btn.play-pause {
+        width: 60px;
+        height: 60px;
+        font-size: 1.6rem;
+    }
+
+    .time-display {
+        font-family: 'Courier New', monospace;
+        font-size: 1.2rem;
+        color: var(--cyan);
+        min-width: 160px;
+        text-align: center;
+        font-weight: 600;
+    }
+
+    .event-sidebar {
+        width: 320px;
+        background: #ffffff;
+        border-radius: 12px;
+        border: 2px solid #e5e7eb;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+
+    .sidebar-tabs {
+        display: flex;
+        background: #f5f7fa;
+        border-bottom: 2px solid #e5e7eb;
+    }
+
+    .tab {
+        flex: 1;
+        padding: 12px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s;
+        border-bottom: 3px solid transparent;
+        font-weight: 500;
+        font-size: 0.9rem;
+        color: #6b7280;
+    }
+
+    .tab.active {
+        background: #ffffff;
+        border-bottom-color: var(--masitee-blue);
+        color: var(--masitee-blue);
+    }
+
+    .tab:hover {
+        background: #e5e7eb;
+        color: #2c3e50;
+    }
+
+    .sidebar-content {
+        flex: 1;
+        overflow-y: auto;
+        padding: 15px;
+    }
+
+    .event-item {
+        background: #f9fafb;
+        padding: 12px;
+        border-radius: 8px;
+        margin-bottom: 10px;
+        border-left: 4px solid;
+        cursor: pointer;
+        transition: all 0.3s;
+        position: relative;
+    }
+
+    .event-item::before {
+        content: '▶';
+        position: absolute;
+        right: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        opacity: 0;
+        transition: opacity 0.3s;
+        color: var(--cyan);
+    }
+
+    .event-item:hover {
+        background: #e5e7eb;
+        transform: translateX(5px);
+        box-shadow: 0 2px 8px rgba(0, 103, 171, 0.2);
+    }
+
+    .event-item:hover::before {
+        opacity: 1;
+    }
+
+    .event-item:active {
+        transform: translateX(8px);
+        background: rgba(0, 103, 171, 0.1);
+    }
+
+    .event-item.transaction {
+        border-left-color: var(--persian-green);
+    }
+
+    .event-item.alarm {
+        border-left-color: var(--red-orange);
+    }
+
+    .event-item.analytics {
+        border-left-color: var(--cyan);
+    }
+
+    .event-item.motion {
+        border-left-color: var(--amber);
+    }
+
+    .event-time {
+        font-size: 0.9rem;
+        color: var(--cyan);
+        font-weight: 600;
+        margin-bottom: 5px;
+    }
+
+    .event-title {
+        font-size: 1rem;
+        margin-bottom: 5px;
+    }
+
+    .event-details {
+        font-size: 0.85rem;
+        color: #6b7280;
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+        margin-top: 20px;
+        padding: 15px;
+        background: #ffffff;
+        border-radius: 12px;
+        border: 2px solid #e5e7eb;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .stat-card {
+        background: #f9fafb;
+        padding: 15px;
+        border-radius: 8px;
+        text-align: center;
+        border: 1px solid #e5e7eb;
+    }
+
+    .stat-value {
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: var(--masitee-blue);
+    }
+
+    .stat-label {
+        font-size: 0.85rem;
+        color: #6b7280;
+        margin-top: 6px;
+    }
+
+    .empty-state {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 40px 20px;
+        text-align: center;
+        color: #9ca3af;
+    }
+
+    .empty-state i {
+        font-size: 3rem;
+        margin-bottom: 15px;
+        opacity: 0.5;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="timeline-player-wrapper">
+    <div class="page-header">
+        <h1><i class="bi bi-play-btn-fill"></i> Video Timeline Player - Testing Console</h1>
+    </div>
+
+    <div class="video-timeline-container">
+        <div class="main-player-section">
+            <div class="video-selector">
+                <div class="form-group">
+                    <label><i class="bi bi-film"></i> Select Video from Library</label>
+                    <select class="form-select" id="videoSelect" onchange="loadVideo()">
+                        <option value="">Loading videos...</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="video-container">
+                <video id="videoPlayer" controls></video>
+                
+                <!-- Analytics Canvas Overlay -->
+                <canvas id="analyticsCanvas" class="analytics-overlay"></canvas>
+                
+                <!-- Analytics Toggle Panel -->
+                <div class="analytics-toggle-panel">
+                    <div class="analytics-toggle" onclick="toggleAnalytics('person')">
+                        <input type="checkbox" id="togglePerson" checked>
+                        <label for="togglePerson">Person Detection</label>
+                    </div>
+                    <div class="analytics-toggle" onclick="toggleAnalytics('motion')">
+                        <input type="checkbox" id="toggleMotion" checked>
+                        <label for="toggleMotion">Motion</label>
+                    </div>
+                    <div class="analytics-toggle" onclick="toggleAnalytics('object')">
+                        <input type="checkbox" id="toggleObject">
+                        <label for="toggleObject">Object Detection</label>
+                    </div>
+                    <div class="analytics-toggle" onclick="toggleAnalytics('line')">
+                        <input type="checkbox" id="toggleLine">
+                        <label for="toggleLine">Line Crossing</label>
+                    </div>
+                </div>
+                
+                <!-- Time/Camera Info Overlay -->
+                <div class="video-overlay" id="videoOverlay">
+                    <div><i class="bi bi-clock"></i> <span id="overlayTime">00:00:00</span></div>
+                    <div><i class="bi bi-camera-video"></i> <span id="overlayCamera">Camera 1</span></div>
+                </div>
+            </div>
+
+            <div class="timeline-section">
+                <div class="timeline-header">
+                    <h3><i class="bi bi-bar-chart-fill"></i> Event Timeline & Motion Histogram</h3>
+                    <div class="timeline-legend">
+                        <div class="legend-item">
+                            <div class="legend-color motion"></div>
+                            <span>Motion</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color transaction"></div>
+                            <span>Transactions</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color analytics"></div>
+                            <span>Analytics</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color alarm"></div>
+                            <span>Alarms</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="timeline-canvas-container">
+                    <canvas id="timelineCanvas"></canvas>
+                </div>
+            </div>
+
+            <div class="controls-section">
+                <button class="control-btn" onclick="skipBackward()">
+                    <i class="bi bi-skip-backward-fill"></i>
+                </button>
+                <button class="control-btn play-pause" id="playPauseBtn" onclick="togglePlayPause()">
+                    <i class="bi bi-play-fill"></i>
+                </button>
+                <button class="control-btn" onclick="skipForward()">
+                    <i class="bi bi-skip-forward-fill"></i>
+                </button>
+                <div class="time-display" id="timeDisplay">00:00:00 / 00:00:00</div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value" id="totalTransactions">0</div>
+                    <div class="stat-label"><i class="bi bi-receipt"></i> Transactions</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="totalAlarms">0</div>
+                    <div class="stat-label"><i class="bi bi-bell-fill"></i> Alarms</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="totalAnalytics">0</div>
+                    <div class="stat-label"><i class="bi bi-graph-up"></i> Analytics</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="totalMotion">0</div>
+                    <div class="stat-label"><i class="bi bi-activity"></i> Motion Events</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="event-sidebar">
+            <div class="sidebar-tabs">
+                <div class="tab active" data-tab="transactions" onclick="switchTab('transactions')">
+                    <i class="bi bi-receipt"></i> Transactions
+                </div>
+                <div class="tab" data-tab="events" onclick="switchTab('events')">
+                    <i class="bi bi-bell-fill"></i> Events
+                </div>
+            </div>
+            <div class="sidebar-content" id="sidebarContent">
+                <div class="empty-state">
+                    <i class="bi bi-film"></i>
+                    <p>Select a video to view events</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let videoPlayer, timelineCanvas, ctx, analyticsCanvas, analyticsCtx;
+    let currentVideoData = null;
+    let currentTab = 'transactions';
+    let allEvents = [];
+    let analyticsEnabled = {
+        person: true,
+        motion: true,
+        object: false,
+        line: false
+    };
+    let currentDetections = [];
+
+    document.addEventListener('DOMContentLoaded', async () => {
+        videoPlayer = document.getElementById('videoPlayer');
+        timelineCanvas = document.getElementById('timelineCanvas');
+        ctx = timelineCanvas.getContext('2d');
+        analyticsCanvas = document.getElementById('analyticsCanvas');
+        analyticsCtx = analyticsCanvas.getContext('2d');
+
+        resizeCanvas();
+        window.addEventListener('resize', () => {
+            resizeCanvas();
+            resizeAnalyticsCanvas();
+        });
+
+        // Load videos from library
+        await loadVideoLibrary();
+
+        // Video event listeners
+        videoPlayer.addEventListener('timeupdate', updateTimeline);
+        videoPlayer.addEventListener('loadedmetadata', () => {
+            resizeAnalyticsCanvas();
+            generateSyntheticEvents();
+            updateStatsDisplay();
+            updateSidebarContent();
+            drawTimeline();
+        });
+
+        // Timeline click handler
+        timelineCanvas.addEventListener('click', seekToPosition);
+        
+        // Timeline hover effect
+        timelineCanvas.addEventListener('mousemove', showTimelineTooltip);
+        timelineCanvas.addEventListener('mouseleave', hideTimelineTooltip);
+        
+        // Initialize analytics toggle states
+        document.querySelectorAll('.analytics-toggle').forEach((toggle, index) => {
+            const type = ['person', 'motion', 'object', 'line'][index];
+            if (analyticsEnabled[type]) {
+                toggle.classList.add('active');
+            }
+        });
+    });
+
+    function showTimelineTooltip(event) {
+        const rect = timelineCanvas.getBoundingClientRect();
+        const x = event.clientX - rect.left;
+        const percent = x / rect.width;
+        const time = percent * videoPlayer.duration;
+        
+        if (isNaN(time)) return;
+        
+        // You could add a tooltip element here if desired
+        timelineCanvas.style.cursor = 'pointer';
+    }
+
+    function hideTimelineTooltip() {
+        timelineCanvas.style.cursor = 'default';
+    }
+
+    function resizeCanvas() {
+        const container = timelineCanvas.parentElement;
+        timelineCanvas.width = container.clientWidth;
+        timelineCanvas.height = container.clientHeight;
+        drawTimeline();
+    }
+
+    function resizeAnalyticsCanvas() {
+        if (!videoPlayer || !analyticsCanvas) return;
+        analyticsCanvas.width = videoPlayer.offsetWidth;
+        analyticsCanvas.height = videoPlayer.offsetHeight;
+    }
+
+    function toggleAnalytics(type) {
+        analyticsEnabled[type] = !analyticsEnabled[type];
+        const checkbox = document.getElementById(`toggle${type.charAt(0).toUpperCase() + type.slice(1)}`);
+        checkbox.checked = analyticsEnabled[type];
+        
+        const toggle = checkbox.closest('.analytics-toggle');
+        if (analyticsEnabled[type]) {
+            toggle.classList.add('active');
+        } else {
+            toggle.classList.remove('active');
+        }
+        
+        drawAnalytics();
+    }
+
+    async function loadVideoLibrary() {
+        try {
+            const response = await fetch('/api/video-library/list');
+            const data = await response.json();
+            
+            console.log('📹 Loaded video library:', data);
+            
+            const videos = data.videos || data || [];
+
+            const select = document.getElementById('videoSelect');
+            select.innerHTML = '<option value="">Select a video...</option>';
+
+            if (videos.length === 0) {
+                console.warn('⚠️ No videos found in library');
+                showToast('warning', 'No videos found. Please upload videos first.');
+                return;
+            }
+
+            videos.forEach(video => {
+                const option = document.createElement('option');
+                option.value = video.id;
+                option.textContent = `${video.filename} - ${video.vertical || 'N/A'}`;
+                option.dataset.videoData = JSON.stringify(video);
+                select.appendChild(option);
+            });
+            
+            console.log(`✅ Loaded ${videos.length} videos`);
+        } catch (error) {
+            console.error('❌ Error loading videos:', error);
+            showToast('error', 'Failed to load videos from library');
+        }
+    }
+
+    async function loadVideo() {
+        const select = document.getElementById('videoSelect');
+        const selectedOption = select.options[select.selectedIndex];
+
+        if (!selectedOption || !selectedOption.value) {
+            console.warn('⚠️ No video selected');
+            return;
+        }
+
+        try {
+            currentVideoData = JSON.parse(selectedOption.dataset.videoData);
+            console.log('📹 Loading video:', currentVideoData);
+
+            // Reset events
+            allEvents = [];
+            currentDetections = [];
+
+            // Load video
+            const videoUrl = `/api/video-library/stream/${currentVideoData.id}`;
+            console.log('🎬 Video URL:', videoUrl);
+            
+            videoPlayer.src = videoUrl;
+            videoPlayer.load(); // Force load
+
+            // Add error handler
+            videoPlayer.onerror = function(e) {
+                console.error('❌ Video load error:', e);
+                console.error('Video error details:', videoPlayer.error);
+                showToast('error', `Failed to load video: ${videoPlayer.error?.message || 'Unknown error'}`);
+            };
+
+            // Add success handler
+            videoPlayer.onloadeddata = function() {
+                console.log('✅ Video loaded successfully');
+                console.log(`📊 Duration: ${formatTime(videoPlayer.duration)}`);
+                console.log(`📐 Dimensions: ${videoPlayer.videoWidth}x${videoPlayer.videoHeight}`);
+            };
+            
+            // Load metadata (will be called after video loads)
+            await loadMetadata(currentVideoData.id);
+            
+            // Update camera overlay
+            document.getElementById('overlayCamera').textContent = currentVideoData.vertical || 'Camera 1';
+            
+        } catch (error) {
+            console.error('❌ Error loading video:', error);
+            showToast('error', 'Failed to load video');
+        }
+    }
+
+    async function loadMetadata(videoId) {
+        try {
+            const response = await fetch(`/api/video-library/${videoId}/metadata`);
+            if (response.ok) {
+                const metadata = await response.json();
+                console.log('📊 Metadata loaded:', metadata);
+                
+                // Process metadata for events
+                if (metadata.events && metadata.events.length > 0) {
+                    allEvents = metadata.events;
+                    console.log('✓ Using real metadata events:', allEvents.length);
+                } else {
+                    console.log('⚠ No metadata events, will generate synthetic events');
+                }
+            } else {
+                console.log('⚠ No metadata found, will generate synthetic events');
+            }
+        } catch (error) {
+            console.error('Error loading metadata:', error);
+        }
+    }
+
+    function generateSyntheticEvents() {
+        if (!videoPlayer.duration) return;
+        
+        // Only generate synthetic events if no real metadata exists
+        if (allEvents.length > 0) {
+            console.log('✓ Using existing metadata events, skipping synthetic generation');
+            return;
+        }
+
+        console.log('🔄 Generating synthetic events for testing...');
+        allEvents = [];
+        const duration = videoPlayer.duration;
+        const vertical = currentVideoData?.vertical || 'retail';
+
+        // Generate motion events (simulate motion histogram)
+        for (let i = 0; i < duration; i += 2) {
+            if (Math.random() > 0.3) {
+                allEvents.push({
+                    type: 'motion',
+                    time: i,
+                    intensity: Math.random() * 100
+                });
+            }
+        }
+
+        // Generate vertical-specific transactions
+        const transactionCount = Math.floor(duration / 30);
+        for (let i = 0; i < transactionCount; i++) {
+            const time = Math.random() * duration;
+            let transactionData = {
+                type: 'transaction',
+                time: time,
+                title: `Transaction #${i + 1}`,
+                amount: (Math.random() * 100 + 5).toFixed(2),
+                items: Math.floor(Math.random() * 5) + 1
+            };
+
+            // Customize by vertical
+            if (vertical.toLowerCase() === 'banking') {
+                transactionData.title = ['ATM Withdrawal', 'Deposit', 'Balance Check', 'Transfer'][Math.floor(Math.random() * 4)];
+                transactionData.amount = (Math.random() * 500 + 20).toFixed(2);
+                delete transactionData.items;
+            } else if (vertical.toLowerCase() === 'qsr') {
+                transactionData.title = ['Drive-Thru Order', 'Counter Sale', 'Mobile Order Pickup'][Math.floor(Math.random() * 3)];
+                transactionData.items = Math.floor(Math.random() * 3) + 1;
+            }
+
+            allEvents.push(transactionData);
+        }
+
+        // Generate analytics events based on vertical
+        const analyticsCount = Math.floor(duration / 45);
+        for (let i = 0; i < analyticsCount; i++) {
+            let types = ['Person Detected', 'Object Left Behind', 'Loitering', 'Line Crossing'];
+            
+            if (vertical.toLowerCase() === 'banking') {
+                types = ['Customer Detected', 'ATM Idle Time', 'Card Skimmer Alert', 'Suspicious Activity'];
+            } else if (vertical.toLowerCase() === 'retail') {
+                types = ['Customer Count', 'Queue Detection', 'Shelf Activity', 'Hot Zone Activity'];
+            } else if (vertical.toLowerCase() === 'qsr') {
+                types = ['Vehicle Detected', 'Order Window Activity', 'Queue Length', 'Service Time'];
+            }
+            
+            allEvents.push({
+                type: 'analytics',
+                time: Math.random() * duration,
+                title: types[Math.floor(Math.random() * types.length)],
+                confidence: (Math.random() * 30 + 70).toFixed(1) + '%'
+            });
+        }
+
+        // Generate alarms
+        const alarmCount = Math.floor(Math.random() * 3);
+        for (let i = 0; i < alarmCount; i++) {
+            const types = ['Motion Alert', 'Tampering', 'Video Loss', 'High Activity'];
+            allEvents.push({
+                type: 'alarm',
+                time: Math.random() * duration,
+                title: types[Math.floor(Math.random() * types.length)],
+                severity: ['High', 'Medium', 'Low'][Math.floor(Math.random() * 3)]
+            });
+        }
+
+        allEvents.sort((a, b) => a.time - b.time);
+        console.log(`✓ Generated ${allEvents.length} synthetic events`);
+    }
+
+    function drawTimeline() {
+        if (!ctx || !videoPlayer.duration) return;
+
+        const width = timelineCanvas.width;
+        const height = timelineCanvas.height;
+        const duration = videoPlayer.duration;
+        const currentTime = videoPlayer.currentTime;
+
+        // Clear canvas
+        ctx.clearRect(0, 0, width, height);
+
+        // Draw background
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
+        ctx.fillRect(0, 0, width, height);
+
+        // Draw motion histogram (bottom third)
+        const motionHeight = height * 0.3;
+        const motionEvents = allEvents.filter(e => e.type === 'motion');
+        ctx.fillStyle = 'rgba(255, 192, 12, 0.6)'; // Amber
+        motionEvents.forEach(event => {
+            const x = (event.time / duration) * width;
+            const barHeight = (event.intensity / 100) * motionHeight;
+            ctx.fillRect(x, height - barHeight, 2, barHeight);
+        });
+
+        // Draw event markers (middle third)
+        const markerY = height * 0.35;
+        const markerHeight = height * 0.3;
+
+        allEvents.forEach(event => {
+            if (event.type === 'motion') return;
+
+            const x = (event.time / duration) * width;
+            let color;
+
+            switch (event.type) {
+                case 'transaction': color = '#1f9987'; break; // Persian green
+                case 'analytics': color = '#00aeef'; break; // Cyan
+                case 'alarm': color = '#dd1c1a'; break; // Red orange
+                default: color = '#ffc40c'; // Amber
+            }
+
+            ctx.fillStyle = color;
+            ctx.fillRect(x - 2, markerY, 4, markerHeight);
+        });
+
+        // Draw playhead
+        const playheadX = (currentTime / duration) * width;
+        ctx.strokeStyle = '#00aeef'; // Cyan
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(playheadX, 0);
+        ctx.lineTo(playheadX, height);
+        ctx.stroke();
+
+        // Draw time markers
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
+        ctx.font = '11px Inter';
+        const markerCount = 10;
+        for (let i = 0; i <= markerCount; i++) {
+            const x = (i / markerCount) * width;
+            const time = (i / markerCount) * duration;
+            const timeStr = formatTime(time);
+            ctx.fillText(timeStr, x - 20, 15);
+        }
+    }
+
+    function updateTimeline() {
+        drawTimeline();
+        updateTimeDisplay();
+        updateVideoOverlay();
+        highlightCurrentEvents();
+        updateAnalytics();
+        drawAnalytics();
+    }
+
+    function updateAnalytics() {
+        if (!videoPlayer || !videoPlayer.duration) return;
+        
+        const currentTime = videoPlayer.currentTime;
+        currentDetections = [];
+        
+        // Get analytics events near current time
+        const analyticsEvents = allEvents.filter(e => 
+            e.type === 'analytics' && 
+            Math.abs(e.time - currentTime) < 1.0
+        );
+        
+        // Generate detection boxes for active analytics
+        analyticsEvents.forEach((event, index) => {
+            const videoWidth = videoPlayer.videoWidth || 1920;
+            const videoHeight = videoPlayer.videoHeight || 1080;
+            
+            // Simulate realistic detection boxes
+            let detection = {
+                type: event.title.toLowerCase().includes('person') ? 'person' : 
+                      event.title.toLowerCase().includes('motion') ? 'motion' : 'object',
+                label: event.title,
+                confidence: event.confidence || '85%',
+                // Random but consistent position for this event
+                x: ((event.time * 123 + index * 456) % 70 + 15) / 100, // 15-85%
+                y: ((event.time * 789 + index * 234) % 60 + 20) / 100, // 20-80%
+                width: 0.15 + (Math.sin(event.time + index) * 0.05), // 15-20%
+                height: 0.25 + (Math.cos(event.time + index) * 0.05)  // 25-30%
+            };
+            
+            currentDetections.push(detection);
+        });
+        
+        // Add motion overlays if motion is active
+        if (analyticsEnabled.motion) {
+            const motionEvents = allEvents.filter(e => 
+                e.type === 'motion' && 
+                Math.abs(e.time - currentTime) < 0.5
+            );
+            
+            motionEvents.forEach((event, index) => {
+                currentDetections.push({
+                    type: 'motion',
+                    label: `Motion ${Math.floor(event.intensity || 50)}%`,
+                    x: ((event.time * 321 + index * 654) % 80 + 10) / 100,
+                    y: ((event.time * 987 + index * 147) % 70 + 15) / 100,
+                    width: 0.2,
+                    height: 0.15
+                });
+            });
+        }
+    }
+
+    function drawAnalytics() {
+        if (!analyticsCtx || !analyticsCanvas) return;
+        
+        // Clear canvas
+        analyticsCtx.clearRect(0, 0, analyticsCanvas.width, analyticsCanvas.height);
+        
+        if (!videoPlayer || !videoPlayer.videoWidth) return;
+        
+        // Calculate scaling to fit video in container
+        const videoAspect = videoPlayer.videoWidth / videoPlayer.videoHeight;
+        const containerAspect = analyticsCanvas.width / analyticsCanvas.height;
+        
+        let scale, offsetX = 0, offsetY = 0;
+        let drawWidth, drawHeight;
+        
+        if (containerAspect > videoAspect) {
+            // Container is wider - video is limited by height
+            drawHeight = analyticsCanvas.height;
+            drawWidth = drawHeight * videoAspect;
+            offsetX = (analyticsCanvas.width - drawWidth) / 2;
+        } else {
+            // Container is taller - video is limited by width
+            drawWidth = analyticsCanvas.width;
+            drawHeight = drawWidth / videoAspect;
+            offsetY = (analyticsCanvas.height - drawHeight) / 2;
+        }
+        
+        // Draw detections
+        currentDetections.forEach(detection => {
+            // Check if this type is enabled
+            if (!analyticsEnabled[detection.type]) return;
+            
+            // Calculate actual positions on canvas
+            const x = offsetX + (detection.x * drawWidth);
+            const y = offsetY + (detection.y * drawHeight);
+            const w = detection.width * drawWidth;
+            const h = detection.height * drawHeight;
+            
+            // Set color based on type
+            let color;
+            switch (detection.type) {
+                case 'person':
+                    color = '#1f9987'; // Persian green
+                    break;
+                case 'motion':
+                    color = '#ffc40c'; // Amber
+                    break;
+                case 'object':
+                    color = '#00aeef'; // Cyan
+                    break;
+                default:
+                    color = '#ffffff';
+            }
+            
+            // Draw bounding box
+            analyticsCtx.strokeStyle = color;
+            analyticsCtx.lineWidth = 3;
+            analyticsCtx.strokeRect(x, y, w, h);
+            
+            // Draw semi-transparent fill
+            analyticsCtx.fillStyle = color + '20'; // Add alpha
+            analyticsCtx.fillRect(x, y, w, h);
+            
+            // Draw label
+            const label = `${detection.label} ${detection.confidence || ''}`.trim();
+            analyticsCtx.fillStyle = 'rgba(0, 0, 0, 0.9)';
+            analyticsCtx.fillRect(x, y - 25, label.length * 7 + 16, 20);
+            analyticsCtx.fillStyle = color;
+            analyticsCtx.font = '12px Inter, sans-serif';
+            analyticsCtx.fillText(label, x + 8, y - 10);
+        });
+    }
+
+    function updateTimeDisplay() {
+        const current = formatTime(videoPlayer.currentTime);
+        const total = formatTime(videoPlayer.duration);
+        document.getElementById('timeDisplay').textContent = `${current} / ${total}`;
+    }
+
+    function updateVideoOverlay() {
+        document.getElementById('overlayTime').textContent = formatTime(videoPlayer.currentTime);
+    }
+
+    function formatTime(seconds) {
+        if (isNaN(seconds)) return '00:00:00';
+        const h = Math.floor(seconds / 3600);
+        const m = Math.floor((seconds % 3600) / 60);
+        const s = Math.floor(seconds % 60);
+        return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function seekToPosition(event) {
+        const rect = timelineCanvas.getBoundingClientRect();
+        const x = event.clientX - rect.left;
+        const percent = x / rect.width;
+        const targetTime = percent * videoPlayer.duration;
+        
+        console.log(`🎯 Seeking to ${formatTime(targetTime)} (${(percent * 100).toFixed(1)}%)`);
+        
+        videoPlayer.currentTime = targetTime;
+        
+        // Auto-play if paused
+        if (videoPlayer.paused) {
+            const btn = document.getElementById('playPauseBtn');
+            videoPlayer.play();
+            btn.innerHTML = '<i class="bi bi-pause-fill"></i>';
+        }
+    }
+
+    function togglePlayPause() {
+        const btn = document.getElementById('playPauseBtn');
+        if (videoPlayer.paused) {
+            videoPlayer.play();
+            btn.innerHTML = '<i class="bi bi-pause-fill"></i>';
+        } else {
+            videoPlayer.pause();
+            btn.innerHTML = '<i class="bi bi-play-fill"></i>';
+        }
+    }
+
+    function skipBackward() {
+        videoPlayer.currentTime = Math.max(0, videoPlayer.currentTime - 10);
+    }
+
+    function skipForward() {
+        videoPlayer.currentTime = Math.min(videoPlayer.duration, videoPlayer.currentTime + 10);
+    }
+
+    function switchTab(tab) {
+        currentTab = tab;
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        document.querySelector(`[data-tab="${tab}"]`).classList.add('active');
+        updateSidebarContent();
+    }
+
+    function updateSidebarContent() {
+        const content = document.getElementById('sidebarContent');
+
+        if (!currentVideoData || allEvents.length === 0) {
+            content.innerHTML = `
+                <div class="empty-state">
+                    <i class="bi bi-inbox"></i>
+                    <p>No events found</p>
+                </div>
+            `;
+            return;
+        }
+
+        let filteredEvents;
+        if (currentTab === 'transactions') {
+            filteredEvents = allEvents.filter(e => e.type === 'transaction');
+        } else {
+            filteredEvents = allEvents.filter(e => e.type !== 'transaction' && e.type !== 'motion');
+        }
+
+        content.innerHTML = filteredEvents.map(event => `
+            <div class="event-item ${event.type}" onclick="seekToEvent(${event.time})">
+                <div class="event-time">${formatTime(event.time)}</div>
+                <div class="event-title">${event.title || event.type}</div>
+                <div class="event-details">
+                    ${event.amount ? `Amount: $${event.amount}` : ''}
+                    ${event.items ? `Items: ${event.items}` : ''}
+                    ${event.confidence ? `Confidence: ${event.confidence}` : ''}
+                    ${event.severity ? `Severity: ${event.severity}` : ''}
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function seekToEvent(time) {
+        console.log(`🎯 Seeking to event at ${formatTime(time)}`);
+        videoPlayer.currentTime = time;
+        
+        // Auto-play if paused
+        if (videoPlayer.paused) {
+            const btn = document.getElementById('playPauseBtn');
+            videoPlayer.play();
+            btn.innerHTML = '<i class="bi bi-pause-fill"></i>';
+        }
+        
+        // Scroll to top of video
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function highlightCurrentEvents() {
+        const currentTime = videoPlayer.currentTime;
+        document.querySelectorAll('.event-item').forEach((item, index) => {
+            const events = currentTab === 'transactions' 
+                ? allEvents.filter(e => e.type === 'transaction')
+                : allEvents.filter(e => e.type !== 'transaction' && e.type !== 'motion');
+            
+            if (events[index] && Math.abs(events[index].time - currentTime) < 2) {
+                item.style.background = 'rgba(0, 103, 171, 0.5)';
+                item.style.transform = 'translateX(5px)';
+            } else {
+                item.style.background = 'rgba(40, 55, 98, 0.5)';
+                item.style.transform = 'translateX(0)';
+            }
+        });
+    }
+
+    function updateStatsDisplay() {
+        document.getElementById('totalTransactions').textContent = 
+            allEvents.filter(e => e.type === 'transaction').length;
+        document.getElementById('totalAlarms').textContent = 
+            allEvents.filter(e => e.type === 'alarm').length;
+        document.getElementById('totalAnalytics').textContent = 
+            allEvents.filter(e => e.type === 'analytics').length;
+        document.getElementById('totalMotion').textContent = 
+            allEvents.filter(e => e.type === 'motion').length;
+    }
+
+    function showToast(type, message) {
+        // Simple toast notification
+        const toast = document.createElement('div');
+        toast.style.cssText = `
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            background: ${type === 'error' ? '#ef4444' : type === 'warning' ? '#f59e0b' : '#10b981'};
+            color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            z-index: 10000;
+            font-size: 0.9rem;
+            max-width: 400px;
+        `;
+        toast.textContent = message;
+        document.body.appendChild(toast);
+        
+        setTimeout(() => {
+            toast.style.transition = 'opacity 0.3s';
+            toast.style.opacity = '0';
+            setTimeout(() => toast.remove(), 300);
+        }, 4000);
+    }
+</script>
+{% endblock %}

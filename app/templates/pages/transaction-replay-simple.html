@@ -1,0 +1,714 @@
+{% extends "layouts/sidebar_layout.html" %}
+
+{% block title %}Transaction Replay Studio - POS Console{% endblock %}
+
+{% block page_icon %}<i class="bi bi-play-circle-fill"></i>{% endblock %}
+
+{% block page_title %}Replay Studio{% endblock %}
+
+{% block top_actions %}
+<button class="action-btn" onclick="location.reload()">
+  <i class="bi bi-arrow-clockwise"></i>
+  Refresh
+</button>
+{% endblock %}
+
+{% block page_styles %}
+<style>
+  .page-content {
+    padding: 2rem;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  .header-section {
+    margin-bottom: 2rem;
+  }
+
+  .header-section h2 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--cello-navy);
+    margin-bottom: 0.5rem;
+  }
+
+  body.dark-theme .header-section h2 {
+    color: rgba(255, 255, 255, 0.87);
+  }
+
+  .header-section p {
+    color: #6b7280;
+    font-size: 0.95rem;
+  }
+
+  body.dark-theme .header-section p {
+    color: rgba(255, 255, 255, 0.6);
+  }
+
+  .upload-zone {
+    border: 2px dashed #d1d5db;
+    border-radius: 12px;
+    padding: 3rem;
+    text-align: center;
+    background: #f9fafb;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    margin-bottom: 2rem;
+  }
+
+  .upload-zone:hover {
+    border-color: var(--cyan);
+    background: #f0f9ff;
+  }
+
+  .upload-zone.dragover {
+    border-color: var(--masitee-blue);
+    background: #e0f2fe;
+    transform: scale(1.02);
+  }
+
+  body.dark-theme .upload-zone {
+    background: rgba(255, 255, 255, 0.03);
+    border-color: rgba(255, 255, 255, 0.2);
+  }
+
+  body.dark-theme .upload-zone:hover {
+    background: rgba(0, 174, 239, 0.1);
+    border-color: var(--cyan);
+  }
+
+  .upload-icon {
+    font-size: 3rem;
+    color: var(--cyan);
+    margin-bottom: 1rem;
+  }
+
+  .upload-zone h3 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--cello-navy);
+    margin-bottom: 0.5rem;
+  }
+
+  body.dark-theme .upload-zone h3 {
+    color: rgba(255, 255, 255, 0.87);
+  }
+
+  .upload-zone p {
+    color: #6b7280;
+    font-size: 0.9rem;
+  }
+
+  body.dark-theme .upload-zone p {
+    color: rgba(255, 255, 255, 0.6);
+  }
+
+  .upload-zone .file-types {
+    display: inline-flex;
+    gap: 0.5rem;
+    margin-top: 1rem;
+  }
+
+  .file-type-badge {
+    padding: 0.375rem 0.75rem;
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--masitee-blue);
+  }
+
+  body.dark-theme .file-type-badge {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.2);
+    color: var(--cyan);
+  }
+
+  .transaction-sets {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  .transaction-set-card {
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 1.5rem;
+    transition: all 0.3s ease;
+  }
+
+  .transaction-set-card:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    transform: translateY(-2px);
+  }
+
+  body.dark-theme .transaction-set-card {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.1);
+  }
+
+  .set-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+    margin-bottom: 1rem;
+  }
+
+  .set-info h4 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--cello-navy);
+    margin-bottom: 0.25rem;
+  }
+
+  body.dark-theme .set-info h4 {
+    color: rgba(255, 255, 255, 0.87);
+  }
+
+  .set-info .filename {
+    font-size: 0.85rem;
+    color: #6b7280;
+    font-family: 'Courier New', monospace;
+  }
+
+  body.dark-theme .set-info .filename {
+    color: rgba(255, 255, 255, 0.5);
+  }
+
+  .set-actions {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .set-btn {
+    padding: 0.5rem 1rem;
+    border-radius: 8px;
+    border: 1px solid #e5e7eb;
+    background: white;
+    color: #4b5563;
+    cursor: pointer;
+    font-size: 0.875rem;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: all 0.2s ease;
+  }
+
+  .set-btn:hover {
+    border-color: var(--masitee-blue);
+    color: var(--masitee-blue);
+  }
+
+  .set-btn.primary {
+    background: var(--masitee-blue);
+    color: white;
+    border-color: var(--masitee-blue);
+  }
+
+  .set-btn.primary:hover {
+    background: var(--cyan);
+    border-color: var(--cyan);
+  }
+
+  .set-btn.danger {
+    color: var(--red-orange);
+  }
+
+  .set-btn.danger:hover {
+    background: #fef2f2;
+    border-color: var(--red-orange);
+  }
+
+  body.dark-theme .set-btn {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.1);
+    color: rgba(255, 255, 255, 0.7);
+  }
+
+  body.dark-theme .set-btn:hover {
+    border-color: var(--cyan);
+    color: var(--cyan);
+  }
+
+  body.dark-theme .set-btn.danger:hover {
+    background: rgba(221, 28, 26, 0.1);
+  }
+
+  .set-stats {
+    display: flex;
+    gap: 1.5rem;
+    padding: 1rem;
+    background: #f9fafb;
+    border-radius: 8px;
+    margin-bottom: 1rem;
+  }
+
+  body.dark-theme .set-stats {
+    background: rgba(255, 255, 255, 0.03);
+  }
+
+  .stat-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .stat-item i {
+    color: var(--cyan);
+    font-size: 1.1rem;
+  }
+
+  .stat-item .label {
+    font-size: 0.75rem;
+    color: #6b7280;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  body.dark-theme .stat-item .label {
+    color: rgba(255, 255, 255, 0.5);
+  }
+
+  .stat-item .value {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--cello-navy);
+  }
+
+  body.dark-theme .stat-item .value {
+    color: rgba(255, 255, 255, 0.87);
+  }
+
+  .active-replay {
+    background: linear-gradient(135deg, rgba(0, 103, 171, 0.1), rgba(0, 174, 239, 0.05));
+    border: 2px solid var(--cyan);
+    padding: 2rem;
+    border-radius: 12px;
+    margin-bottom: 2rem;
+  }
+
+  body.dark-theme .active-replay {
+    background: linear-gradient(135deg, rgba(0, 103, 171, 0.2), rgba(0, 174, 239, 0.1));
+  }
+
+  .replay-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+  }
+
+  .replay-title {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .replay-title .status-badge {
+    padding: 0.375rem 0.75rem;
+    background: var(--persian-green);
+    color: white;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.7; }
+  }
+
+  .replay-controls {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 3rem;
+    color: #6b7280;
+  }
+
+  body.dark-theme .empty-state {
+    color: rgba(255, 255, 255, 0.5);
+  }
+
+  .empty-state i {
+    font-size: 4rem;
+    color: #d1d5db;
+    margin-bottom: 1rem;
+  }
+
+  body.dark-theme .empty-state i {
+    color: rgba(255, 255, 255, 0.2);
+  }
+
+  #fileInput {
+    display: none;
+  }
+
+  .progress-bar {
+    height: 8px;
+    background: rgba(255, 255, 255, 0.3);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 1rem;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--persian-green);
+    border-radius: 4px;
+    transition: width 0.3s ease;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-content">
+  <!-- Header Section -->
+  <div class="header-section">
+    <h2>🎬 Transaction Replay Studio</h2>
+    <p>Replay pre-recorded transaction data synchronized with video feeds</p>
+  </div>
+
+  <!-- Active Replay Section (Hidden by default) -->
+  <div id="activeReplaySection" style="display: none;">
+    <div class="active-replay">
+      <div class="replay-header">
+        <div class="replay-title">
+          <h3 style="margin: 0; font-size: 1.25rem;">Active Replay</h3>
+          <span class="status-badge">
+            <i class="bi bi-circle-fill" style="font-size: 0.5rem;"></i>
+            ACTIVE
+          </span>
+        </div>
+        <div class="replay-controls">
+          <button class="set-btn" onclick="pauseReplay()">
+            <i class="bi bi-pause-fill"></i>
+            Pause
+          </button>
+          <button class="set-btn danger" onclick="stopReplay()">
+            <i class="bi bi-stop-fill"></i>
+            Stop
+          </button>
+        </div>
+      </div>
+
+      <div class="progress-bar">
+        <div class="progress-fill" id="replayProgress" style="width: 0%;"></div>
+      </div>
+
+      <div class="set-stats">
+        <div class="stat-item">
+          <i class="bi bi-check-circle-fill"></i>
+          <div>
+            <div class="label">Sent</div>
+            <div class="value" id="replaySent">0</div>
+          </div>
+        </div>
+        <div class="stat-item">
+          <i class="bi bi-box-seam-fill"></i>
+          <div>
+            <div class="label">Total</div>
+            <div class="value" id="replayTotal">0</div>
+          </div>
+        </div>
+        <div class="stat-item">
+          <i class="bi bi-cash-stack"></i>
+          <div>
+            <div class="label">Amount</div>
+            <div class="value" id="replayAmount">$0.00</div>
+          </div>
+        </div>
+        <div class="stat-item">
+          <i class="bi bi-clock-fill"></i>
+          <div>
+            <div class="label">Runtime</div>
+            <div class="value" id="replayRuntime">0:00</div>
+          </div>
+        </div>
+      </div>
+
+      <p id="replayDetails" style="margin: 0; color: #6b7280; font-size: 0.9rem;"></p>
+    </div>
+  </div>
+
+  <!-- Upload Zone -->
+  <div class="upload-zone" id="uploadZone" onclick="document.getElementById('fileInput').click()">
+    <div class="upload-icon">
+      <i class="bi bi-cloud-upload-fill"></i>
+    </div>
+    <h3>Upload Transaction File</h3>
+    <p>Drag & drop or click to browse</p>
+    <div class="file-types">
+      <span class="file-type-badge">CSV</span>
+      <span class="file-type-badge">TXT</span>
+      <span class="file-type-badge">JSON</span>
+    </div>
+    <input type="file" id="fileInput" accept=".csv,.txt,.json" onchange="handleFileUpload(event)">
+  </div>
+
+  <!-- Transaction Sets List -->
+  <div id="transactionSets" class="transaction-sets">
+    <!-- Sets will be loaded here -->
+  </div>
+
+  <!-- Empty State -->
+  <div id="emptyState" class="empty-state">
+    <i class="bi bi-inbox"></i>
+    <h4>No Transaction Sets</h4>
+    <p>Upload a transaction file to get started</p>
+  </div>
+</div>
+
+<script>
+// Initialize
+let activeSession = null;
+let statusInterval = null;
+
+document.addEventListener('DOMContentLoaded', function() {
+  loadTransactionSets();
+  setupDragAndDrop();
+});
+
+// Setup drag and drop
+function setupDragAndDrop() {
+  const uploadZone = document.getElementById('uploadZone');
+  
+  uploadZone.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    uploadZone.classList.add('dragover');
+  });
+  
+  uploadZone.addEventListener('dragleave', () => {
+    uploadZone.classList.remove('dragover');
+  });
+  
+  uploadZone.addEventListener('drop', (e) => {
+    e.preventDefault();
+    uploadZone.classList.remove('dragover');
+    
+    const files = e.dataTransfer.files;
+    if (files.length > 0) {
+      uploadFile(files[0]);
+    }
+  });
+}
+
+// Handle file upload
+async function handleFileUpload(event) {
+  const file = event.target.files[0];
+  if (file) {
+    await uploadFile(file);
+  }
+}
+
+// Upload file
+async function uploadFile(file) {
+  // Validate file type
+  const validTypes = ['csv', 'txt', 'json'];
+  const extension = file.name.split('.').pop().toLowerCase();
+  
+  if (!validTypes.includes(extension)) {
+    alert('Invalid file type. Please upload CSV, TXT, or JSON files.');
+    return;
+  }
+
+  try {
+    const formData = new FormData();
+    formData.append('file', file);
+
+    const response = await fetch('/api/replay/upload', {
+      method: 'POST',
+      body: formData
+    });
+
+    const result = await response.json();
+
+    if (result.success) {
+      console.log('✅ File uploaded:', result);
+      loadTransactionSets();
+    } else {
+      alert(`Upload failed: ${result.error || 'Unknown error'}`);
+    }
+  } catch (error) {
+    console.error('❌ Upload error:', error);
+    alert(`Upload failed: ${error.message}`);
+  }
+}
+
+// Load transaction sets
+async function loadTransactionSets() {
+  try {
+    const response = await fetch('/api/replay/sets');
+    const result = await response.json();
+    
+    console.log('📦 Loaded sets:', result);
+
+    const container = document.getElementById('transactionSets');
+    const emptyState = document.getElementById('emptyState');
+
+    if (result.success && result.data && result.data.length > 0) {
+      console.log(`📋 Displaying ${result.data.length} sets`);
+      emptyState.style.display = 'none';
+      container.innerHTML = '';
+
+      result.data.forEach((set, index) => {
+        console.log(`Set ${index}:`, set);
+        container.innerHTML += createSetCard(set);
+      });
+    } else {
+      emptyState.style.display = 'block';
+      container.innerHTML = '';
+    }
+  } catch (error) {
+    console.error('❌ Error loading sets:', error);
+  }
+}
+
+// Create set card HTML
+function createSetCard(set) {
+  const setId = set.id || 'unknown';
+  const filename = set.filename || set.name || 'Unknown File';
+  const txCount = set.transaction_count || set.transactionCount || 0;
+  const timeRange = set.time_range || set.timeRange || set.duration || '0:00';
+  const format = (set.format || set.detected_format || 'unknown').toUpperCase();
+  
+  console.log(`Creating card for set: ${filename} (${txCount} txns, format=${format})`);
+  
+  return `
+    <div class="transaction-set-card">
+      <div class="set-header">
+        <div class="set-info">
+          <h4>${filename}</h4>
+          <div class="filename">${setId.substring(0, 8)}...</div>
+        </div>
+        <div class="set-actions">
+          <button class="set-btn primary" onclick="configureSet('${setId}')">
+            <i class="bi bi-gear-fill"></i>
+            Configure
+          </button>
+          <button class="set-btn" onclick="previewSet('${setId}')">
+            <i class="bi bi-eye-fill"></i>
+            Preview
+          </button>
+          <button class="set-btn danger" onclick="deleteSet('${setId}')">
+            <i class="bi bi-trash-fill"></i>
+          </button>
+        </div>
+      </div>
+      
+      <div class="set-stats">
+        <div class="stat-item">
+          <i class="bi bi-list-ol"></i>
+          <div>
+            <div class="label">Transactions</div>
+            <div class="value">${txCount}</div>
+          </div>
+        </div>
+        <div class="stat-item">
+          <i class="bi bi-clock-history"></i>
+          <div>
+            <div class="label">Duration</div>
+            <div class="value">${timeRange}</div>
+          </div>
+        </div>
+        <div class="stat-item">
+          <i class="bi bi-file-earmark-text"></i>
+          <div>
+            <div class="label">Format</div>
+            <div class="value">${format}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// Format duration
+function formatDuration(seconds) {
+  const mins = Math.floor(seconds / 60);
+  const secs = Math.floor(seconds % 60);
+  return `${mins}:${secs.toString().padStart(2, '0')}`;
+}
+
+// Configure set
+function configureSet(setId) {
+  alert(`Configure ${setId} - Configuration UI coming next!`);
+  // TODO: Show configuration modal
+}
+
+// Preview set
+async function previewSet(setId) {
+  try {
+    const response = await fetch(`/api/replay/${setId}/preview`);
+    const result = await response.json();
+    
+    console.log('Preview:', result);
+    alert(`Preview for ${setId}\nFirst 5 transactions loaded - check console for details`);
+  } catch (error) {
+    console.error('❌ Preview error:', error);
+    alert(`Failed to load preview: ${error.message}`);
+  }
+}
+
+// Delete set
+async function deleteSet(setId) {
+  if (!confirm(`Delete transaction set ${setId}?`)) {
+    return;
+  }
+
+  try {
+    const response = await fetch(`/api/replay/${setId}`, {
+      method: 'DELETE'
+    });
+
+    const result = await response.json();
+
+    if (result.success) {
+      loadTransactionSets();
+    } else {
+      alert(`Delete failed: ${result.error}`);
+    }
+  } catch (error) {
+    console.error('❌ Delete error:', error);
+    alert(`Delete failed: ${error.message}`);
+  }
+}
+
+// Stop replay
+async function stopReplay() {
+  if (!activeSession) return;
+
+  try {
+    const response = await fetch(`/api/replay/${activeSession}/stop`, {
+      method: 'POST'
+    });
+
+    const result = await response.json();
+
+    if (result.success) {
+      clearInterval(statusInterval);
+      activeSession = null;
+      document.getElementById('activeReplaySection').style.display = 'none';
+    }
+  } catch (error) {
+    console.error('❌ Stop error:', error);
+  }
+}
+
+// Pause replay
+function pauseReplay() {
+  alert('Pause functionality coming soon!');
+}
+
+console.log('🎬 Transaction Replay Studio loaded');
+</script>
+{% endblock %}

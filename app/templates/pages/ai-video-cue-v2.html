@@ -1,0 +1,700 @@
+{% extends "layouts/sidebar_layout.html" %} {% block title %}AI Video Cue
+Analysis V2 - POS Console{% endblock %} {% block page_icon %}<i
+  class="bi bi-camera-video-fill"
+></i
+>{% endblock %} {% block page_title %}AI Video Cue Analysis V2{% endblock %} {%
+block top_actions %}
+<button class="action-btn" onclick="location.reload()">
+  <i class="bi bi-arrow-clockwise"></i>
+  Refresh
+</button>
+{% endblock %} {% block content %} {% block page_styles %}
+<style>
+  :root {
+    color-scheme: light dark;
+  }
+
+  body,
+  .container,
+  .controls,
+  .content {
+    color: #1a1a1a !important;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    body,
+    .container,
+    .controls,
+    .content,
+    div,
+    span,
+    p {
+      color: #ffffff !important;
+    }
+  }
+
+  .hero {
+    background: linear-gradient(
+      135deg,
+      var(--masitee-blue) 0%,
+      var(--cyan) 50%,
+      var(--persian-green) 100%
+    );
+    padding: 2rem;
+    border-radius: 16px;
+    margin-bottom: 1.5rem;
+    color: white;
+  }
+
+  .hero h1 {
+    font-size: 1.8rem;
+    font-weight: 800;
+    margin: 0 0 0.5rem 0;
+  }
+
+  .hero p {
+    margin: 0;
+    opacity: 0.95;
+  }
+
+  .controls {
+    background: rgba(255, 255, 255, 0.03);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .control-row {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  select {
+    padding: 0.75rem 1rem;
+    border-radius: 8px;
+    border: 1px solid rgba(0, 103, 171, 0.3);
+    font-size: 0.9rem;
+    cursor: pointer;
+    font-weight: 600;
+    background: white;
+    color: #1a1a1a;
+  }
+
+  select option {
+    background: white;
+    color: #1a1a1a;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    select {
+      background: #1f2937;
+      color: rgba(255, 255, 255, 0.87);
+      border-color: rgba(0, 174, 239, 0.5);
+    }
+    select option {
+      background: #1f2937;
+      color: rgba(255, 255, 255, 0.87);
+    }
+  }
+
+  .btn {
+    padding: 0.75rem 1.5rem;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.9rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: all 0.3s;
+  }
+
+  .btn-primary {
+    background: linear-gradient(
+      135deg,
+      var(--masitee-blue) 0%,
+      var(--cyan) 100%
+    );
+    color: white;
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(0, 103, 171, 0.4);
+  }
+
+  .btn-success {
+    background: linear-gradient(135deg, var(--persian-green) 0%, #16795a 100%);
+    color: white;
+  }
+
+  .btn-danger {
+    background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+    color: white;
+  }
+
+  .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .progress-container {
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    display: none;
+  }
+
+  .progress-container.active {
+    display: block;
+  }
+
+  .progress-container.completed {
+    background: rgba(0, 0, 0, 0.3);
+    backdrop-filter: blur(20px);
+    border: 2px solid rgba(31, 153, 135, 0.5);
+  }
+
+  .completion-overlay {
+    display: none;
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.4);
+    backdrop-filter: blur(4px);
+    border-radius: 12px;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 1.5rem;
+    padding: 2rem;
+    text-align: center;
+  }
+
+  .completion-overlay.show {
+    display: flex;
+  }
+
+  .completion-message {
+    color: white;
+    font-size: 1.8rem;
+    font-weight: 700;
+    margin: 0;
+  }
+
+  .completion-subtext {
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 1rem;
+    margin: 0.5rem 0 0 0;
+  }
+
+  .completion-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1rem 2rem;
+    background: linear-gradient(135deg, var(--persian-green) 0%, #16795a 100%);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+
+  .completion-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(31, 153, 135, 0.4);
+  }
+
+  .progress-bar {
+    width: 100%;
+    height: 12px;
+    background: rgba(0, 103, 171, 0.1);
+    border-radius: 6px;
+    overflow: hidden;
+    margin-bottom: 1rem;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(
+      90deg,
+      var(--masitee-blue) 0%,
+      var(--cyan) 50%,
+      var(--persian-green) 100%
+    );
+    width: 0%;
+    transition: width 0.2s ease;
+    box-shadow: 0 0 10px rgba(0, 174, 239, 0.8);
+  }
+
+  .progress-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+
+  .progress-percent {
+    color: var(--masitee-blue);
+  }
+
+  .progress-eta {
+    color: var(--persian-green);
+  }
+
+  .status-message {
+    font-size: 0.95rem;
+    margin-top: 0.75rem;
+    color: var(--cyan);
+  }
+
+  .content {
+    display: grid;
+    grid-template-columns: 1fr 350px;
+    gap: 1.5rem;
+  }
+
+  .video-section {
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    padding: 1.5rem;
+    min-height: 500px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .cues-panel {
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .cues-header {
+    padding: 1rem;
+    background: linear-gradient(
+      135deg,
+      var(--cello-navy) 0%,
+      var(--masitee-blue) 100%
+    );
+    color: white;
+    font-weight: 700;
+    border-radius: 12px 12px 0 0;
+  }
+
+  .cues-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 1rem;
+    max-height: 600px;
+  }
+
+  .cue-item {
+    background: rgba(255, 255, 255, 0.95);
+    border: 2px solid rgba(0, 103, 171, 0.3);
+    border-radius: 8px;
+    padding: 0.75rem;
+    margin-bottom: 0.75rem;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+
+  .cue-item:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 103, 171, 0.2);
+  }
+
+  .cue-time {
+    font-weight: 700;
+    color: var(--masitee-blue);
+    font-size: 0.85rem;
+  }
+
+  .cue-type {
+    color: var(--cello-navy);
+    font-weight: 600;
+    font-size: 0.85rem;
+    margin: 0.25rem 0;
+  }
+
+  .empty-message {
+    text-align: center;
+    color: rgba(0, 0, 0, 0.6);
+    padding: 2rem;
+    font-style: italic;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .cue-item {
+      background: rgba(30, 30, 30, 0.8);
+      border-color: rgba(0, 174, 239, 0.3);
+      color: white;
+    }
+    .empty-message {
+      color: rgba(255, 255, 255, 0.6);
+    }
+  }
+
+  @media (max-width: 1024px) {
+    .content {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+{% endblock %}
+
+<div class="hero">
+  <h1><i class="bi bi-cpu-fill"></i> AI Transaction Detection V2</h1>
+  <p>Simplified analysis with real-time progress tracking</p>
+</div>
+
+<div class="controls">
+  <div class="control-row">
+    <select id="verticalSelect">
+      <option value="">-- Select Vertical --</option>
+      <option value="banking">Banking</option>
+      <option value="retail">Retail</option>
+      <option value="qsr">QSR</option>
+    </select>
+
+    <select id="videoSelect" disabled>
+      <option value="">-- Select Video --</option>
+    </select>
+
+    <button
+      class="btn btn-primary"
+      id="analyzeBtn"
+      onclick="startAnalysis()"
+      disabled
+    >
+      <i class="bi bi-play-circle"></i> Analyze
+    </button>
+
+    <button
+      class="btn btn-danger"
+      id="stopBtn"
+      onclick="stopAnalysis()"
+      disabled
+      style="display: none"
+    >
+      <i class="bi bi-stop-circle"></i> Stop
+    </button>
+  </div>
+</div>
+
+<div class="progress-container" id="progressContainer" style="position: relative;">
+  <div class="progress-bar">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+  <div class="progress-info">
+    <div>
+      <span class="progress-percent" id="progressPercent">0%</span>
+      <span id="progressMessage" style="margin-left: 0.5rem; color: var(--cyan)"
+        >Starting...</span
+      >
+    </div>
+    <span class="progress-eta" id="progressETA">--:--</span>
+  </div>
+  <div class="status-message" id="statusMessage"></div>
+  
+  <!-- Completion Overlay -->
+  <div class="completion-overlay" id="completionOverlay">
+    <p class="completion-message">✅ Analysis Completed</p>
+    <p class="completion-subtext">Click below to view results in Video Library</p>
+    <button 
+      class="completion-button"
+      onclick="window.open('/video-library', '_blank')"
+    >
+      <i class="bi bi-collection-play-fill"></i>
+      Go to Video Library
+    </button>
+  </div>
+</div>
+
+<div class="content">
+  <div class="video-section" id="videoSection">
+    <div style="text-align: center; color: rgba(0, 174, 239, 0.9)">
+      <i
+        class="bi bi-camera-video"
+        style="font-size: 3rem; display: block; margin-bottom: 1rem"
+      ></i>
+      <p>Select a video to begin analysis</p>
+    </div>
+  </div>
+
+  <div class="cues-panel">
+    <div class="cues-header">
+      <i class="bi bi-list-ul"></i> Transaction Cues (<span id="cueCount"
+        >0</span
+      >)
+    </div>
+    <div class="cues-list" id="cuesList">
+      <div class="empty-message">
+        No cues yet. Start analysis to generate results.
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  let currentAnalysis = null;
+  let analysisStartTime = null;
+  let etaInterval = null;
+
+  // Load videos when vertical is selected
+  document
+    .getElementById("verticalSelect")
+    .addEventListener("change", async (e) => {
+      const vertical = e.target.value;
+      const videoSelect = document.getElementById("videoSelect");
+
+      videoSelect.innerHTML = '<option value="">-- Select Video --</option>';
+      videoSelect.disabled = true;
+
+      if (!vertical) return;
+
+      try {
+        const response = await fetch(`/api/video-analysis/videos/${vertical}`);
+        const data = await response.json();
+
+        data.videos.forEach((video) => {
+          const option = document.createElement("option");
+          option.value = video.name;
+          option.textContent = video.name;
+          videoSelect.appendChild(option);
+        });
+
+        videoSelect.disabled = false;
+        console.log(`Loaded ${data.videos.length} videos for ${vertical}`);
+      } catch (error) {
+        console.error("Error loading videos:", error);
+        videoSelect.innerHTML =
+          '<option value="">Error loading videos</option>';
+      }
+    });
+
+  // Enable analyze button when video is selected
+  document.getElementById("videoSelect").addEventListener("change", (e) => {
+    document.getElementById("analyzeBtn").disabled = !e.target.value;
+  });
+
+  async function startAnalysis() {
+    const vertical = document.getElementById("verticalSelect").value;
+    const video = document.getElementById("videoSelect").value;
+
+    if (!vertical || !video) {
+      alert("Please select vertical and video");
+      return;
+    }
+
+    // Show progress
+    document.getElementById("progressContainer").classList.add("active");
+    document.getElementById("analyzeBtn").disabled = true;
+    document.getElementById("stopBtn").style.display = "inline-flex";
+    document.getElementById("stopBtn").disabled = false;
+
+    analysisStartTime = Date.now();
+    currentAnalysis = { vertical, video, isRunning: true };
+
+    // Start ETA timer
+    startETATimer();
+
+    try {
+      // Start analysis
+      const response = await fetch("/api/video-analysis/analyze-async", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          video_file: video,
+          vertical_type: vertical,
+          max_duration: null,
+          auto_save: true,
+        }),
+      });
+
+      if (!response.ok) throw new Error("Failed to start analysis");
+
+      console.log("Analysis started");
+
+      // Poll for progress
+      await pollProgress();
+    } catch (error) {
+      console.error("Error:", error);
+      updateStatus(`❌ ${error.message}`);
+      resetUI();
+    }
+  }
+
+  async function pollProgress() {
+    const pollInterval = setInterval(async () => {
+      if (!currentAnalysis?.isRunning) {
+        clearInterval(pollInterval);
+        return;
+      }
+
+      try {
+        const response = await fetch(
+          `/api/video-analysis/progress/${encodeURIComponent(
+            currentAnalysis.video
+          )}`
+        );
+
+        if (response.ok) {
+          const data = await response.json();
+          console.log("Progress update:", data);
+          updateProgress(data);
+
+          if (data.status === "completed") {
+            currentAnalysis.isRunning = false;
+            clearInterval(pollInterval);
+            displayCues(data.result?.metadata?.transaction_cues || []);
+            updateStatus(
+              `✅ Complete! Found ${
+                data.result?.metadata?.transaction_cues?.length || 0
+              } cues`
+            );
+            
+            // Show completion overlay
+            showCompletionOverlay();
+            resetUI();
+          } else if (data.status === "failed") {
+            clearInterval(pollInterval);
+            throw new Error(data.message);
+          }
+        }
+      } catch (error) {
+        console.error("Poll error:", error);
+        clearInterval(pollInterval);
+        updateStatus(`❌ ${error.message}`);
+        resetUI();
+      }
+    }, 500);
+  }
+
+  function updateProgress(data) {
+    const percent = Math.round(data.progress * 100);
+    document.getElementById("progressFill").style.width = percent + "%";
+    document.getElementById("progressPercent").textContent = percent + "%";
+    document.getElementById("progressMessage").textContent =
+      data.message || "Processing...";
+  }
+
+  function startETATimer() {
+    // Clear any existing timer
+    if (etaInterval) {
+      clearInterval(etaInterval);
+    }
+
+    etaInterval = setInterval(() => {
+      if (!currentAnalysis?.isRunning || !analysisStartTime) {
+        clearInterval(etaInterval);
+        return;
+      }
+
+      const elapsed = (Date.now() - analysisStartTime) / 1000;
+      const progressFill = document.getElementById("progressFill");
+      const percent = parseFloat(progressFill.style.width || "0");
+
+      if (percent > 5) {
+        // Calculate ETA
+        const estimatedTotal = (elapsed / percent) * 100;
+        const remaining = Math.max(0, estimatedTotal - elapsed);
+
+        const mins = Math.floor(remaining / 60);
+        const secs = Math.ceil(remaining % 60);
+        document.getElementById(
+          "progressETA"
+        ).textContent = `ETA: ${mins}:${secs.toString().padStart(2, "0")}`;
+      } else {
+        document.getElementById("progressETA").textContent = "Calculating...";
+      }
+    }, 500);
+  }
+
+  function stopAnalysis() {
+    if (currentAnalysis) {
+      currentAnalysis.isRunning = false;
+    }
+    if (etaInterval) {
+      clearInterval(etaInterval);
+    }
+    updateStatus("⏹️ Stopped");
+    resetUI();
+  }
+
+  function resetUI() {
+    document.getElementById("analyzeBtn").disabled = false;
+    document.getElementById("stopBtn").disabled = true;
+    document.getElementById("stopBtn").style.display = "none";
+    if (etaInterval) {
+      clearInterval(etaInterval);
+    }
+  }
+
+  function updateStatus(msg) {
+    document.getElementById("statusMessage").textContent = msg;
+  }
+
+  function showCompletionOverlay() {
+    const container = document.getElementById("progressContainer");
+    const overlay = document.getElementById("completionOverlay");
+    
+    // Darken the container
+    container.classList.add("completed");
+    
+    // Show the overlay
+    overlay.classList.add("show");
+  }
+
+  function displayCues(cues) {
+    const list = document.getElementById("cuesList");
+    document.getElementById("cueCount").textContent = cues.length;
+
+    if (cues.length === 0) {
+      list.innerHTML = '<div class="empty-message">No cues detected</div>';
+      return;
+    }
+
+    list.innerHTML = cues
+      .map(
+        (cue) => `
+      <div class="cue-item">
+        <div class="cue-time">
+          <i class="bi bi-clock"></i> ${formatTime(cue.timestamp)}
+        </div>
+        <div class="cue-type">
+          ${cue.transaction_type} • ${cue.payment_method}
+        </div>
+      </div>
+    `
+      )
+      .join("");
+  }
+
+  function formatTime(seconds) {
+    const m = Math.floor(seconds / 60);
+    const s = (seconds % 60).toFixed(1);
+    return `${m}:${s.padStart(4, "0")}`;
+  }
+</script>
+
+{% endblock %}

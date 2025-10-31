@@ -16,7 +16,7 @@ CONFIG_PATH = get_base_dir() / "data" / "config.json"
 
 class Settings(BaseSettings):
     target_host: str = Field("192.168.1.53")
-    target_port: int = Field(8654)
+    target_port: int = Field(1003)  # Changed from 8654 to 1003 for recorder
     target_proto: str = Field("TCP")
     message_format: str = Field("TEXT")
     line_timestamp: str = Field("EPOCH")

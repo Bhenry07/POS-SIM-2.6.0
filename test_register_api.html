@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Register API</title>
+</head>
+<body>
+    <h1>Test Video Registration API</h1>
+    <button onclick="testRegister()">Test Register</button>
+    <pre id="output"></pre>
+
+    <script>
+        async function testRegister() {
+            const output = document.getElementById('output');
+            output.textContent = 'Testing...';
+
+            try {
+                const testData = {
+                    file_path: "H:\\test_video.mp4",
+                    vertical_type: "banking"
+                };
+
+                output.textContent = 'Sending request:\n' + JSON.stringify(testData, null, 2);
+
+                const response = await fetch('http://localhost:8000/api/analytics/videos/register', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(testData)
+                });
+
+                const data = await response.json();
+
+                output.textContent = `Status: ${response.status}\n\nResponse:\n${JSON.stringify(data, null, 2)}`;
+            } catch (error) {
+                output.textContent = 'Error: ' + error.message;
+            }
+        }
+    </script>
+</body>
+</html>

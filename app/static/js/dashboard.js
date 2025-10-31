@@ -42,10 +42,6 @@ async function loadDashboardData() {
     allVerticals = data.verticals || [];
     console.log(`Loaded ${allVerticals.length} verticals:`, allVerticals);
 
-    // Load terminals AFTER verticals are loaded
-    console.log("Loading terminals...");
-    await loadTerminalData();
-
     // Update stats
     console.log("Updating dashboard stats...");
     await updateDashboardStats();
@@ -57,6 +53,11 @@ async function loadDashboardData() {
     // Update button states
     console.log("Updating button states...");
     updateControlButtonStates();
+
+    // Load initial warnings and errors stats
+    console.log("Loading warnings and errors stats...");
+    initializeSampleWarningsErrors();
+    updateWarningsErrorsStats();
 
     console.log("Dashboard data loaded successfully!");
   } catch (error) {
@@ -272,7 +273,43 @@ function renderVerticals() {
         </div>
         
         <div class="vertical-actions" id="actions-${verticalType}">
-          <!-- Actions will be populated based on permissions -->
+          <!-- Individual vertical controls -->
+          <div class="vertical-controls-row">
+            <button class="btn btn-sm btn-success" 
+                    id="btn-start-${verticalType}" 
+                    onclick="startVerticalTransactions('${verticalType}')" 
+                    title="Start Transactions">
+              <i class="bi bi-play-fill"></i> Start
+            </button>
+            <button class="btn btn-sm btn-danger" 
+                    id="btn-stop-${verticalType}" 
+                    onclick="stopVerticalTransactions('${verticalType}')" 
+                    title="Stop Transactions">
+              <i class="bi bi-stop-fill"></i> Stop
+            </button>
+          </div>
+          <!-- Start/Stop All controls for this vertical -->
+          <div class="vertical-controls-row">
+            <button class="btn btn-sm btn-outline-success" 
+                    id="btn-start-all-${verticalType}" 
+                    onclick="startAllVerticalServices('${verticalType}')" 
+                    title="Start All Services (RTSP + Transactions)">
+              <i class="bi bi-broadcast"></i> Start All
+            </button>
+            <button class="btn btn-sm btn-outline-danger" 
+                    id="btn-stop-all-${verticalType}" 
+                    onclick="stopAllVerticalServices('${verticalType}')" 
+                    title="Stop All Services (RTSP + Transactions)">
+              <i class="bi bi-stop-circle"></i> Stop All
+            </button>
+          </div>
+          <div class="vertical-config-row">
+            <a href="/verticals/${verticalType}/edit" 
+               class="btn btn-sm btn-outline-primary" 
+               title="Edit Configuration">
+              <i class="bi bi-gear-fill"></i> Edit Config
+            </a>
+          </div>
         </div>
       </div>
     `;
@@ -280,43 +317,340 @@ function renderVerticals() {
 
   container.innerHTML = html;
 
-  // Populate actions for each vertical (with permission check)
-  allVerticals.forEach((vertical) => {
-    populateVerticalActions(vertical.vertical_type);
-  });
-
-  // Update status indicators
+  // Update status indicators and button states for each vertical
   updateVerticalStatuses();
 }
 
 /**
- * Populate vertical action buttons with permission check
+ * Start transactions for a specific vertical
  */
-function populateVerticalActions(verticalType) {
-  const actionsContainer = document.getElementById(`actions-${verticalType}`);
+async function startVerticalTransactions(verticalType) {
+  const startButton = document.getElementById(`btn-start-${verticalType}`);
 
-  // TODO: Get current user permissions from session/API
-  // For now, assume user has edit permissions
-  // In production, this should check: hasPermission('vertical.edit')
-  const hasEditPermission = true; // Placeholder
+  // Check if transaction feed is already running
+  try {
+    const statusResponse = await fetch(
+      `/api/verticals/${verticalType}/feeds/status`
+    );
+    const statusData = await statusResponse.json();
+    if (statusData.is_active) {
+      showToast(
+        `Failed to Start: ${verticalType.toUpperCase()} transaction feed is already running`,
+        "warning",
+        "⚠️ Already Running"
+      );
+      return;
+    }
+  } catch (error) {
+    console.error(`Error checking ${verticalType} feed status:`, error);
+  }
 
-  let html = "";
+  // Show loading state
+  const originalText = startButton.innerHTML;
+  startButton.disabled = true;
+  startButton.innerHTML =
+    '<i class="bi bi-arrow-clockwise spin"></i> Starting...';
 
-  // Edit Config button (always available for now)
-  html += `
-    <button class="btn btn-outline-primary" onclick="openVerticalEditor('${verticalType}')" title="Edit Configuration">
-      <i class="bi bi-pencil"></i> Edit Config
-    </button>
-  `;
+  try {
+    const response = await fetch(`/api/verticals/${verticalType}/feeds/start`, {
+      method: "POST",
+    });
 
-  // View Details button (always available)
-  html += `
-    <button class="btn btn-outline-info" onclick="viewVerticalDetails('${verticalType}')" title="View Details">
-      <i class="bi bi-eye"></i> View
-    </button>
-  `;
+    if (response.ok) {
+      showToast(
+        `Started transactions for ${verticalType.toUpperCase()}`,
+        "success",
+        "✅ Transaction Feed"
+      );
+      // Update status immediately
+      await updateVerticalStatuses();
+    } else {
+      const errorText = await response.text();
+      showToast(
+        `Failed to start ${verticalType} transactions: ${errorText}`,
+        "danger",
+        "❌ Error"
+      );
+    }
+  } catch (error) {
+    console.error(`Error starting transactions for ${verticalType}:`, error);
+    showToast(
+      `Error starting ${verticalType} transactions`,
+      "danger",
+      "❌ Error"
+    );
+  } finally {
+    // Reset button state
+    startButton.disabled = false;
+    startButton.innerHTML = originalText;
+  }
+}
 
-  actionsContainer.innerHTML = html;
+/**
+ * Stop transactions for a specific vertical
+ */
+async function stopVerticalTransactions(verticalType) {
+  const stopButton = document.getElementById(`btn-stop-${verticalType}`);
+
+  // Show loading state
+  const originalText = stopButton.innerHTML;
+  stopButton.disabled = true;
+  stopButton.innerHTML =
+    '<i class="bi bi-arrow-clockwise spin"></i> Stopping...';
+
+  try {
+    const response = await fetch(`/api/verticals/${verticalType}/feeds/stop`, {
+      method: "POST",
+    });
+
+    if (response.ok) {
+      showToast(
+        `Stopped transactions for ${verticalType.toUpperCase()}`,
+        "success",
+        "⏹️ Transaction Feed"
+      );
+      // Update status immediately
+      await updateVerticalStatuses();
+    } else {
+      const errorText = await response.text();
+      showToast(
+        `Failed to stop ${verticalType} transactions: ${errorText}`,
+        "danger",
+        "❌ Error"
+      );
+    }
+  } catch (error) {
+    console.error(`Error stopping transactions for ${verticalType}:`, error);
+    showToast(
+      `Error stopping ${verticalType} transactions`,
+      "danger",
+      "❌ Error"
+    );
+  } finally {
+    // Reset button state
+    stopButton.disabled = false;
+    stopButton.innerHTML = originalText;
+  }
+}
+
+/**
+ * Update individual vertical button states based on current status
+ */
+async function updateVerticalButtonStates() {
+  for (const vertical of allVerticals) {
+    const verticalType = vertical.vertical_type;
+    const startButton = document.getElementById(`btn-start-${verticalType}`);
+    const stopButton = document.getElementById(`btn-stop-${verticalType}`);
+
+    if (!startButton || !stopButton) continue;
+
+    try {
+      const response = await fetch(
+        `/api/verticals/${verticalType}/streams/status`
+      );
+      const data = await response.json();
+      const isActive = data.is_active && data.active_streams > 0;
+
+      // Update button states based on status
+      if (isActive) {
+        startButton.disabled = true;
+        startButton.classList.remove("btn-success");
+        startButton.classList.add("btn-outline-success");
+        stopButton.disabled = false;
+        stopButton.classList.remove("btn-outline-danger");
+        stopButton.classList.add("btn-danger");
+      } else {
+        startButton.disabled = false;
+        startButton.classList.remove("btn-outline-success");
+        startButton.classList.add("btn-success");
+        stopButton.disabled = true;
+        stopButton.classList.remove("btn-danger");
+        stopButton.classList.add("btn-outline-danger");
+      }
+    } catch (error) {
+      console.error(`Error checking status for ${verticalType}:`, error);
+    }
+  }
+}
+
+/**
+ * Start all services (RTSP + Transactions) for a specific vertical
+ */
+async function startAllVerticalServices(verticalType) {
+  const startAllButton = document.getElementById(
+    `btn-start-all-${verticalType}`
+  );
+
+  // Check if services are already running
+  try {
+    const streamResponse = await fetch(
+      `/api/verticals/${verticalType}/streams/status`
+    );
+    const streamData = await streamResponse.json();
+    const feedResponse = await fetch(
+      `/api/verticals/${verticalType}/feeds/status`
+    );
+    const feedData = await feedResponse.json();
+
+    if (
+      streamData.is_active &&
+      streamData.active_streams > 0 &&
+      feedData.is_active
+    ) {
+      showToast(
+        `Failed to Start: ${verticalType.toUpperCase()} streams are already running`,
+        "warning",
+        "⚠️ Already Running"
+      );
+      return;
+    }
+  } catch (error) {
+    console.error(`Error checking ${verticalType} status:`, error);
+  }
+
+  // Show loading state
+  const originalText = startAllButton.innerHTML;
+  startAllButton.disabled = true;
+  startAllButton.innerHTML =
+    '<i class="bi bi-arrow-clockwise spin"></i> Starting All...';
+
+  let rtspSuccess = false;
+  let transactionSuccess = false;
+
+  try {
+    // Start RTSP streams first
+    const rtspResponse = await fetch(
+      `/api/verticals/${verticalType}/streams/start`,
+      {
+        method: "POST",
+      }
+    );
+    rtspSuccess = rtspResponse.ok;
+    const rtspData = await rtspResponse.json().catch(() => ({}));
+    console.log(`RTSP start response for ${verticalType}:`, {
+      status: rtspResponse.status,
+      ok: rtspResponse.ok,
+      data: rtspData,
+    });
+
+    // Start transaction feeds
+    const feedResponse = await fetch(
+      `/api/verticals/${verticalType}/feeds/start`,
+      {
+        method: "POST",
+      }
+    );
+    transactionSuccess = feedResponse.ok;
+    const feedData = await feedResponse.json().catch(() => ({}));
+    console.log(`Feeds start response for ${verticalType}:`, {
+      status: feedResponse.status,
+      ok: feedResponse.ok,
+      data: feedData,
+    });
+
+    if (rtspSuccess && transactionSuccess) {
+      showToast(
+        `Started all services for ${verticalType.toUpperCase()}`,
+        "success",
+        "✅ All Services Started"
+      );
+    } else {
+      const errors = [];
+      if (!rtspSuccess) errors.push(`RTSP streams (${rtspResponse.status})`);
+      if (!transactionSuccess)
+        errors.push(`transaction feeds (${feedResponse.status})`);
+      showToast(
+        `Failed to start ${errors.join(
+          " and "
+        )} for ${verticalType.toUpperCase()}`,
+        "warning",
+        "⚠️ Partial Start"
+      );
+    }
+
+    // Update status immediately
+    await updateVerticalStatuses();
+  } catch (error) {
+    console.error(`Error starting all services for ${verticalType}:`, error);
+    showToast(
+      `Error starting all services for ${verticalType.toUpperCase()}`,
+      "danger",
+      "❌ Error"
+    );
+  } finally {
+    // Reset button state
+    startAllButton.disabled = false;
+    startAllButton.innerHTML = originalText;
+  }
+}
+
+/**
+ * Stop all services (RTSP + Transactions) for a specific vertical
+ */
+async function stopAllVerticalServices(verticalType) {
+  const stopAllButton = document.getElementById(`btn-stop-all-${verticalType}`);
+
+  // Show loading state
+  const originalText = stopAllButton.innerHTML;
+  stopAllButton.disabled = true;
+  stopAllButton.innerHTML =
+    '<i class="bi bi-arrow-clockwise spin"></i> Stopping All...';
+
+  let rtspSuccess = false;
+  let transactionSuccess = false;
+
+  try {
+    // Stop transaction feeds first
+    const feedResponse = await fetch(
+      `/api/verticals/${verticalType}/feeds/stop`,
+      {
+        method: "POST",
+      }
+    );
+    transactionSuccess = feedResponse.ok;
+
+    // Stop RTSP streams
+    const rtspResponse = await fetch(
+      `/api/verticals/${verticalType}/streams/stop`,
+      {
+        method: "POST",
+      }
+    );
+    rtspSuccess = rtspResponse.ok;
+
+    if (rtspSuccess && transactionSuccess) {
+      showToast(
+        `Stopped all services for ${verticalType.toUpperCase()}`,
+        "success",
+        "⏹️ All Services Stopped"
+      );
+    } else {
+      const errors = [];
+      if (!rtspSuccess) errors.push("RTSP streams");
+      if (!transactionSuccess) errors.push("transaction feeds");
+      showToast(
+        `Failed to stop ${errors.join(
+          " and "
+        )} for ${verticalType.toUpperCase()}`,
+        "warning",
+        "⚠️ Partial Stop"
+      );
+    }
+
+    // Update status immediately
+    await updateVerticalStatuses();
+  } catch (error) {
+    console.error(`Error stopping all services for ${verticalType}:`, error);
+    showToast(
+      `Error stopping all services for ${verticalType.toUpperCase()}`,
+      "danger",
+      "❌ Error"
+    );
+  } finally {
+    // Reset button state
+    stopAllButton.disabled = false;
+    stopAllButton.innerHTML = originalText;
+  }
 }
 
 /**
@@ -380,6 +714,9 @@ async function updateVerticalStatuses() {
 
   // Update control button states after status check
   updateControlButtonStates();
+
+  // Update individual vertical button states
+  await updateVerticalButtonStates();
 }
 
 /**
@@ -492,9 +829,42 @@ async function updateControlButtonStates() {
  */
 async function startAllStreams() {
   const totalVerticals = allVerticals.length;
-  
+
   if (totalVerticals === 0) {
-    LoadingManager.showCompletionToast("No verticals configured", "warning", "🎥 RTSP Streams");
+    LoadingManager.showCompletionToast(
+      "No verticals configured",
+      "warning",
+      "🎥 RTSP Streams"
+    );
+    return;
+  }
+
+  // Check if any RTSP streams are already running
+  let alreadyRunningCount = 0;
+  for (const vertical of allVerticals) {
+    try {
+      const response = await fetch(
+        `/api/verticals/${vertical.vertical_type}/streams/status`
+      );
+      const data = await response.json();
+      if (data.is_active && data.active_streams > 0) {
+        alreadyRunningCount++;
+      }
+    } catch (error) {
+      console.error(
+        `Error checking stream status for ${vertical.vertical_type}:`,
+        error
+      );
+    }
+  }
+
+  // Show error if any streams are already running
+  if (alreadyRunningCount > 0) {
+    LoadingManager.showCompletionToast(
+      `Failed to Start: ${alreadyRunningCount} RTSP stream(s) are already running`,
+      "warning",
+      "⚠️ Streams Already Running"
+    );
     return;
   }
 
@@ -503,7 +873,11 @@ async function startAllStreams() {
 
   // Show overlay with progress for multiple verticals
   if (totalVerticals > 1) {
-    LoadingManager.showOverlay("Starting RTSP streams...", 0, `0/${totalVerticals} verticals`);
+    LoadingManager.showOverlay(
+      "Starting RTSP streams...",
+      0,
+      `0/${totalVerticals} verticals`
+    );
   }
 
   let successCount = 0;
@@ -515,11 +889,19 @@ async function startAllStreams() {
     operationCancelled = true;
     LoadingManager.hideOverlay();
     LoadingManager.hideButtonLoading("btnStartAllStreams");
-    LoadingManager.showCompletionToast("Operation cancelled by user", "warning", "🎥 RTSP Streams");
+    LoadingManager.showCompletionToast(
+      "Operation cancelled by user",
+      "warning",
+      "🎥 RTSP Streams"
+    );
   };
 
   if (totalVerticals > 3) {
-    LoadingManager.showCancellableOperation("Starting RTSP streams...", cancelCallback, 0);
+    LoadingManager.showCancellableOperation(
+      "Starting RTSP streams...",
+      cancelCallback,
+      0
+    );
   }
 
   for (let i = 0; i < allVerticals.length; i++) {
@@ -527,13 +909,15 @@ async function startAllStreams() {
 
     const vertical = allVerticals[i];
     const progress = Math.round(((i + 1) / totalVerticals) * 100);
-    
+
     // Update progress
     if (totalVerticals > 1) {
       LoadingManager.updateProgress(
-        "Starting RTSP streams...", 
-        progress, 
-        `${i + 1}/${totalVerticals} verticals • Processing ${vertical.vertical_type}`
+        "Starting RTSP streams...",
+        progress,
+        `${i + 1}/${totalVerticals} verticals • Processing ${
+          vertical.vertical_type
+        }`
       );
     }
 
@@ -549,7 +933,9 @@ async function startAllStreams() {
         successCount++;
       } else {
         errorCount++;
-        console.error(`Failed to start streams for ${vertical.vertical_type}: ${response.status}`);
+        console.error(
+          `Failed to start streams for ${vertical.vertical_type}: ${response.status}`
+        );
       }
     } catch (error) {
       console.error(
@@ -561,7 +947,7 @@ async function startAllStreams() {
 
     // Small delay to show progress on fast operations
     if (totalVerticals > 1) {
-      await new Promise(resolve => setTimeout(resolve, 200));
+      await new Promise((resolve) => setTimeout(resolve, 200));
     }
   }
 
@@ -589,9 +975,13 @@ async function startAllStreams() {
  */
 async function stopAllStreams() {
   const totalVerticals = allVerticals.length;
-  
+
   if (totalVerticals === 0) {
-    LoadingManager.showCompletionToast("No verticals configured", "warning", "🎥 RTSP Streams");
+    LoadingManager.showCompletionToast(
+      "No verticals configured",
+      "warning",
+      "🎥 RTSP Streams"
+    );
     return;
   }
 
@@ -600,7 +990,11 @@ async function stopAllStreams() {
 
   // Show overlay with progress for multiple verticals
   if (totalVerticals > 1) {
-    LoadingManager.showOverlay("Stopping RTSP streams...", 0, `0/${totalVerticals} verticals`);
+    LoadingManager.showOverlay(
+      "Stopping RTSP streams...",
+      0,
+      `0/${totalVerticals} verticals`
+    );
   }
 
   let successCount = 0;
@@ -612,11 +1006,19 @@ async function stopAllStreams() {
     operationCancelled = true;
     LoadingManager.hideOverlay();
     LoadingManager.hideButtonLoading("btnStopAllStreams");
-    LoadingManager.showCompletionToast("Operation cancelled by user", "warning", "🎥 RTSP Streams");
+    LoadingManager.showCompletionToast(
+      "Operation cancelled by user",
+      "warning",
+      "🎥 RTSP Streams"
+    );
   };
 
   if (totalVerticals > 3) {
-    LoadingManager.showCancellableOperation("Stopping RTSP streams...", cancelCallback, 0);
+    LoadingManager.showCancellableOperation(
+      "Stopping RTSP streams...",
+      cancelCallback,
+      0
+    );
   }
 
   for (let i = 0; i < allVerticals.length; i++) {
@@ -624,13 +1026,15 @@ async function stopAllStreams() {
 
     const vertical = allVerticals[i];
     const progress = Math.round(((i + 1) / totalVerticals) * 100);
-    
+
     // Update progress
     if (totalVerticals > 1) {
       LoadingManager.updateProgress(
-        "Stopping RTSP streams...", 
-        progress, 
-        `${i + 1}/${totalVerticals} verticals • Processing ${vertical.vertical_type}`
+        "Stopping RTSP streams...",
+        progress,
+        `${i + 1}/${totalVerticals} verticals • Processing ${
+          vertical.vertical_type
+        }`
       );
     }
 
@@ -646,7 +1050,9 @@ async function stopAllStreams() {
         successCount++;
       } else {
         errorCount++;
-        console.error(`Failed to stop streams for ${vertical.vertical_type}: ${response.status}`);
+        console.error(
+          `Failed to stop streams for ${vertical.vertical_type}: ${response.status}`
+        );
       }
     } catch (error) {
       console.error(
@@ -658,7 +1064,7 @@ async function stopAllStreams() {
 
     // Small delay to show progress on fast operations
     if (totalVerticals > 1) {
-      await new Promise(resolve => setTimeout(resolve, 200));
+      await new Promise((resolve) => setTimeout(resolve, 200));
     }
   }
 
@@ -686,18 +1092,58 @@ async function stopAllStreams() {
  */
 async function startAllTransactions() {
   const totalVerticals = allVerticals.length;
-  
+
   if (totalVerticals === 0) {
-    LoadingManager.showCompletionToast("No verticals configured", "warning", "📊 Transaction Feeds");
+    LoadingManager.showCompletionToast(
+      "No verticals configured",
+      "warning",
+      "📊 Transaction Feeds"
+    );
+    return;
+  }
+
+  // Check if any transaction feeds are already running
+  let alreadyRunningCount = 0;
+  for (const vertical of allVerticals) {
+    try {
+      const response = await fetch(
+        `/api/verticals/${vertical.vertical_type}/feeds/status`
+      );
+      const data = await response.json();
+      if (data.is_active) {
+        alreadyRunningCount++;
+      }
+    } catch (error) {
+      console.error(
+        `Error checking feed status for ${vertical.vertical_type}:`,
+        error
+      );
+    }
+  }
+
+  // Show error if any streams are already running
+  if (alreadyRunningCount > 0) {
+    LoadingManager.showCompletionToast(
+      `Failed to Start: ${alreadyRunningCount} transaction feed(s) are already running`,
+      "warning",
+      "⚠️ Streams Already Running"
+    );
     return;
   }
 
   // Show button loading state
-  LoadingManager.showButtonLoading("btnStartAllTransactions", "Starting transactions...");
+  LoadingManager.showButtonLoading(
+    "btnStartAllTransactions",
+    "Starting transactions..."
+  );
 
   // Show overlay with progress for multiple verticals
   if (totalVerticals > 1) {
-    LoadingManager.showOverlay("Starting transaction feeds...", 0, `0/${totalVerticals} verticals`);
+    LoadingManager.showOverlay(
+      "Starting transaction feeds...",
+      0,
+      `0/${totalVerticals} verticals`
+    );
   }
 
   let successCount = 0;
@@ -709,11 +1155,19 @@ async function startAllTransactions() {
     operationCancelled = true;
     LoadingManager.hideOverlay();
     LoadingManager.hideButtonLoading("btnStartAllTransactions");
-    LoadingManager.showCompletionToast("Operation cancelled by user", "warning", "📊 Transaction Feeds");
+    LoadingManager.showCompletionToast(
+      "Operation cancelled by user",
+      "warning",
+      "📊 Transaction Feeds"
+    );
   };
 
   if (totalVerticals > 3) {
-    LoadingManager.showCancellableOperation("Starting transaction feeds...", cancelCallback, 0);
+    LoadingManager.showCancellableOperation(
+      "Starting transaction feeds...",
+      cancelCallback,
+      0
+    );
   }
 
   for (let i = 0; i < allVerticals.length; i++) {
@@ -721,13 +1175,15 @@ async function startAllTransactions() {
 
     const vertical = allVerticals[i];
     const progress = Math.round(((i + 1) / totalVerticals) * 100);
-    
+
     // Update progress
     if (totalVerticals > 1) {
       LoadingManager.updateProgress(
-        "Starting transaction feeds...", 
-        progress, 
-        `${i + 1}/${totalVerticals} verticals • Processing ${vertical.vertical_type}`
+        "Starting transaction feeds...",
+        progress,
+        `${i + 1}/${totalVerticals} verticals • Processing ${
+          vertical.vertical_type
+        }`
       );
     }
 
@@ -743,7 +1199,9 @@ async function startAllTransactions() {
         successCount++;
       } else {
         errorCount++;
-        console.error(`Failed to start transactions for ${vertical.vertical_type}: ${response.status}`);
+        console.error(
+          `Failed to start transactions for ${vertical.vertical_type}: ${response.status}`
+        );
       }
     } catch (error) {
       console.error(
@@ -755,12 +1213,12 @@ async function startAllTransactions() {
 
     // Small delay to show progress on fast operations
     if (totalVerticals > 1) {
-      await new Promise(resolve => setTimeout(resolve, 200));
+      await new Promise((resolve) => setTimeout(resolve, 200));
     }
   }
 
   // Hide loading states
-  LoadingManager.hideOverlay();  
+  LoadingManager.hideOverlay();
   LoadingManager.hideButtonLoading("btnStartAllTransactions");
 
   // Show completion message
@@ -831,15 +1289,11 @@ async function stopAllTransactions() {
 /**
  * Open vertical config editor
  */
-function openVerticalEditor(verticalType) {
-  window.location.href = `/vertical-config-editor/${verticalType}`;
-}
-
 /**
- * View vertical details (read-only)
+ * View vertical details (read-only) - legacy function kept for compatibility
  */
 function viewVerticalDetails(verticalType) {
-  window.location.href = `/vertical-config-editor/${verticalType}`;
+  window.location.href = `/verticals/${verticalType}/edit`;
 }
 
 /**
@@ -879,7 +1333,6 @@ async function loadTerminalData() {
 
     if (!allVerticals || allVerticals.length === 0) {
       console.warn("No verticals available to load terminals from");
-      renderTerminalTable();
       return;
     }
 
@@ -945,104 +1398,9 @@ async function loadTerminalData() {
     }
 
     console.log(`Loaded ${allTerminals.length} terminals total:`, allTerminals);
-    renderTerminalTable();
   } catch (error) {
     console.error("Error loading terminal data:", error);
-    renderTerminalTable(); // Render empty state
   }
-}
-
-/**
- * Render terminal control table
- */
-function renderTerminalTable() {
-  console.log("renderTerminalTable() called, terminals:", allTerminals);
-  const tbody = document.getElementById("terminalTableBody");
-
-  if (!tbody) {
-    console.error("terminalTableBody element not found!");
-    return;
-  }
-
-  if (!allTerminals || allTerminals.length === 0) {
-    console.log("No terminals to display");
-    tbody.innerHTML = `
-      <tr>
-        <td colspan="6" class="text-center" style="padding: 2rem; color: rgba(255, 255, 255, 0.5);">
-          <i class="bi bi-inbox" style="font-size: 2rem; opacity: 0.3;"></i>
-          <p class="mt-2">No terminals configured</p>
-        </td>
-      </tr>
-    `;
-    return;
-  }
-
-  let html = "";
-
-  allTerminals.forEach((terminal, index) => {
-    console.log(`Rendering terminal ${index + 1}:`, terminal);
-    const terminalKey = `${terminal.vertical_type}_${terminal.terminal_id}`;
-    const isRunning = terminal.status === "running";
-    const statusBadge = isRunning
-      ? `<span class="status-badge running"><i class="bi bi-broadcast"></i> Running</span>`
-      : `<span class="status-badge stopped"><i class="bi bi-circle-fill"></i> Stopped</span>`;
-
-    const lastTxDisplay = terminal.last_transaction
-      ? formatTimeAgo(terminal.last_transaction)
-      : '<span style="color: rgba(255,255,255,0.3);">Never</span>';
-
-    html += `
-      <tr id="terminal-row-${terminalKey}">
-        <td>
-          <input type="checkbox" class="terminal-checkbox" data-terminal-key="${terminalKey}" 
-                 data-vertical="${terminal.vertical_type}" data-terminal-id="${
-      terminal.terminal_id
-    }"
-                 onchange="updateSelectedControls()">
-        </td>
-        <td>
-          <div class="terminal-name">${
-            terminal.terminal_name || terminal.terminal_id
-          }</div>
-          <div class="terminal-id">${terminal.terminal_id}</div>
-          <div class="terminal-branch"><i class="bi bi-building"></i> ${
-            terminal.site_name || terminal.site_id || "Unknown Site"
-          }</div>
-        </td>
-        <td>${statusBadge}</td>
-        <td>
-          <div class="frequency-input-group">
-            <input type="number" class="frequency-input" id="freq-${terminalKey}" 
-                   value="${terminal.frequency}" min="10" max="3600" step="10"
-                   onchange="updateTerminalFrequency('${
-                     terminal.vertical_type
-                   }', '${terminal.terminal_id}', this.value)">
-            <span class="frequency-label">sec</span>
-          </div>
-        </td>
-        <td class="last-transaction-time">${lastTxDisplay}</td>
-        <td>
-          <div class="btn-group btn-group-sm" role="group">
-            <button class="btn btn-outline-success" onclick="startTerminal('${
-              terminal.vertical_type
-            }', '${terminal.terminal_id}')"
-                    ${isRunning ? "disabled" : ""} title="Start">
-              <i class="bi bi-play-fill"></i>
-            </button>
-            <button class="btn btn-outline-danger" onclick="stopTerminal('${
-              terminal.vertical_type
-            }', '${terminal.terminal_id}')"
-                    ${!isRunning ? "disabled" : ""} title="Stop">
-              <i class="bi bi-stop-fill"></i>
-            </button>
-          </div>
-        </td>
-      </tr>
-    `;
-  });
-
-  tbody.innerHTML = html;
-  console.log(`Rendered ${allTerminals.length} terminals to table`);
 }
 
 /**
@@ -1134,18 +1492,29 @@ async function stopTerminal(verticalType, terminalId) {
  */
 async function startAllTerminals() {
   const totalTerminals = allTerminals.length;
-  
+
   if (totalTerminals === 0) {
-    LoadingManager.showCompletionToast("No terminals configured", "warning", "🎯 Terminals");
+    LoadingManager.showCompletionToast(
+      "No terminals configured",
+      "warning",
+      "🎯 Terminals"
+    );
     return;
   }
 
   // Show button loading state
-  LoadingManager.showButtonLoading("btnStartAllTerminals", "Starting terminals...");
+  LoadingManager.showButtonLoading(
+    "btnStartAllTerminals",
+    "Starting terminals..."
+  );
 
   // Show overlay with progress for many terminals
   if (totalTerminals > 2) {
-    LoadingManager.showOverlay("Starting terminals...", 0, `0/${totalTerminals} terminals`);
+    LoadingManager.showOverlay(
+      "Starting terminals...",
+      0,
+      `0/${totalTerminals} terminals`
+    );
   }
 
   let successCount = 0;
@@ -1157,11 +1526,19 @@ async function startAllTerminals() {
     operationCancelled = true;
     LoadingManager.hideOverlay();
     LoadingManager.hideButtonLoading("btnStartAllTerminals");
-    LoadingManager.showCompletionToast("Operation cancelled by user", "warning", "🎯 Terminals");
+    LoadingManager.showCompletionToast(
+      "Operation cancelled by user",
+      "warning",
+      "🎯 Terminals"
+    );
   };
 
   if (totalTerminals > 5) {
-    LoadingManager.showCancellableOperation("Starting terminals...", cancelCallback, 0);
+    LoadingManager.showCancellableOperation(
+      "Starting terminals...",
+      cancelCallback,
+      0
+    );
   }
 
   for (let i = 0; i < allTerminals.length; i++) {
@@ -1169,13 +1546,15 @@ async function startAllTerminals() {
 
     const terminal = allTerminals[i];
     const progress = Math.round(((i + 1) / totalTerminals) * 100);
-    
+
     // Update progress
     if (totalTerminals > 2) {
       LoadingManager.updateProgress(
-        "Starting terminals...", 
-        progress, 
-        `${i + 1}/${totalTerminals} terminals • Processing ${terminal.terminal_id}`
+        "Starting terminals...",
+        progress,
+        `${i + 1}/${totalTerminals} terminals • Processing ${
+          terminal.terminal_id
+        }`
       );
     }
 
@@ -1192,7 +1571,9 @@ async function startAllTerminals() {
         successCount++;
       } else {
         errorCount++;
-        console.error(`Failed to start terminal ${terminal.terminal_id}: ${response.status}`);
+        console.error(
+          `Failed to start terminal ${terminal.terminal_id}: ${response.status}`
+        );
       }
     } catch (error) {
       errorCount++;
@@ -1201,7 +1582,7 @@ async function startAllTerminals() {
 
     // Small delay to show progress
     if (totalTerminals > 2) {
-      await new Promise(resolve => setTimeout(resolve, 100));
+      await new Promise((resolve) => setTimeout(resolve, 100));
     }
   }
 
@@ -1217,7 +1598,7 @@ async function startAllTerminals() {
       errorCount === 0 ? "success" : "warning",
       "🎯 Terminals"
     );
-    
+
     await refreshTerminalStatus();
   }
 }
@@ -1227,9 +1608,13 @@ async function startAllTerminals() {
  */
 async function stopAllTerminals() {
   const totalTerminals = allTerminals.length;
-  
+
   if (totalTerminals === 0) {
-    LoadingManager.showCompletionToast("No terminals configured", "warning", "🎯 Terminals");
+    LoadingManager.showCompletionToast(
+      "No terminals configured",
+      "warning",
+      "🎯 Terminals"
+    );
     return;
   }
 
@@ -1238,7 +1623,11 @@ async function stopAllTerminals() {
 
   // Show overlay with progress for many terminals
   if (totalTerminals > 2) {
-    LoadingManager.showOverlay("Stopping terminals...", 0, `0/${totalTerminals} terminals`);
+    LoadingManager.showOverlay(
+      "Stopping terminals...",
+      0,
+      `0/${totalTerminals} terminals`
+    );
   }
 
   let successCount = 0;
@@ -1250,11 +1639,19 @@ async function stopAllTerminals() {
     operationCancelled = true;
     LoadingManager.hideOverlay();
     LoadingManager.hideButtonLoading("btnStopAll");
-    LoadingManager.showCompletionToast("Operation cancelled by user", "warning", "🎯 Terminals");
+    LoadingManager.showCompletionToast(
+      "Operation cancelled by user",
+      "warning",
+      "🎯 Terminals"
+    );
   };
 
   if (totalTerminals > 5) {
-    LoadingManager.showCancellableOperation("Stopping terminals...", cancelCallback, 0);
+    LoadingManager.showCancellableOperation(
+      "Stopping terminals...",
+      cancelCallback,
+      0
+    );
   }
 
   for (let i = 0; i < allTerminals.length; i++) {
@@ -1262,13 +1659,15 @@ async function stopAllTerminals() {
 
     const terminal = allTerminals[i];
     const progress = Math.round(((i + 1) / totalTerminals) * 100);
-    
+
     // Update progress
     if (totalTerminals > 2) {
       LoadingManager.updateProgress(
-        "Stopping terminals...", 
-        progress, 
-        `${i + 1}/${totalTerminals} terminals • Processing ${terminal.terminal_id}`
+        "Stopping terminals...",
+        progress,
+        `${i + 1}/${totalTerminals} terminals • Processing ${
+          terminal.terminal_id
+        }`
       );
     }
 
@@ -1285,7 +1684,9 @@ async function stopAllTerminals() {
         successCount++;
       } else {
         errorCount++;
-        console.error(`Failed to stop terminal ${terminal.terminal_id}: ${response.status}`);
+        console.error(
+          `Failed to stop terminal ${terminal.terminal_id}: ${response.status}`
+        );
       }
     } catch (error) {
       errorCount++;
@@ -1294,7 +1695,7 @@ async function stopAllTerminals() {
 
     // Small delay to show progress
     if (totalTerminals > 2) {
-      await new Promise(resolve => setTimeout(resolve, 100));
+      await new Promise((resolve) => setTimeout(resolve, 100));
     }
   }
 
@@ -1310,7 +1711,7 @@ async function stopAllTerminals() {
       errorCount === 0 ? "success" : "warning",
       "🎯 Terminals"
     );
-    
+
     await refreshTerminalStatus();
   }
 }
@@ -1421,7 +1822,7 @@ async function updateTerminalFrequency(verticalType, terminalId, frequency) {
  */
 async function refreshTerminalStatus() {
   console.log("Refreshing terminal status...");
-  await loadTerminalData();
+  // Terminal display removed - no need to load terminal data
 }
 
 /**
@@ -1556,10 +1957,11 @@ function confirmStopAllStreams() {
   showConfirmationDialog({
     title: "Stop All RTSP Streams",
     message: "Are you sure you want to stop all running RTSP streams?",
-    details: "This will terminate all active video streams and may affect monitoring operations.",
+    details:
+      "This will terminate all active video streams and may affect monitoring operations.",
     confirmText: "Stop All Streams",
     cancelText: "Cancel",
-    onConfirm: stopAllStreams
+    onConfirm: stopAllStreams,
   });
 }
 
@@ -1570,10 +1972,11 @@ function confirmStopAllTransactions() {
   showConfirmationDialog({
     title: "Stop All Transactions",
     message: "Are you sure you want to stop all running transaction feeds?",
-    details: "This will halt all automated transaction generation across all terminals.",
+    details:
+      "This will halt all automated transaction generation across all terminals.",
     confirmText: "Stop All Transactions",
     cancelText: "Cancel",
-    onConfirm: stopAllTransactions
+    onConfirm: stopAllTransactions,
   });
 }
 
@@ -1584,9 +1987,528 @@ function confirmStopAllTerminals() {
   showConfirmationDialog({
     title: "Stop All Terminals",
     message: "Are you sure you want to stop all terminal operations?",
-    details: "This will halt all automated transactions and operations across all terminals.",
+    details:
+      "This will halt all automated transactions and operations across all terminals.",
     confirmText: "Stop All Terminals",
     cancelText: "Cancel",
-    onConfirm: stopAllTerminals
+    onConfirm: stopAllTerminals,
   });
 }
+
+// Global warnings and errors tracking
+let warningsErrorsData = [];
+let warningsErrorsFilters = {
+  level: "all",
+  source: "all",
+};
+
+/**
+ * Open the warnings and errors modal
+ */
+function openWarningsErrorsModal() {
+  // Load current warnings and errors
+  loadWarningsErrors();
+
+  // Show the modal
+  const modal = new bootstrap.Modal(
+    document.getElementById("warningsErrorsModal")
+  );
+  modal.show();
+}
+
+/**
+ * Load warnings and errors from various sources
+ */
+async function loadWarningsErrors() {
+  try {
+    // Show loading state
+    const listContainer = document.getElementById("warningsErrorsList");
+    listContainer.innerHTML =
+      '<div class="text-center p-4"><div class="spinner-border" role="status"></div><p class="mt-2">Loading warnings and errors...</p></div>';
+
+    // Fetch from multiple sources
+    const [systemLogs, consoleErrors, toastHistory] = await Promise.all([
+      fetchSystemLogs(),
+      fetchConsoleErrors(),
+      fetchToastHistory(),
+    ]);
+
+    // Combine and sort by timestamp (most recent first)
+    warningsErrorsData = [
+      ...systemLogs,
+      ...consoleErrors,
+      ...toastHistory,
+    ].sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+
+    // Update the display
+    updateWarningsErrorsDisplay();
+    updateWarningsErrorsStats();
+  } catch (error) {
+    console.error("Error loading warnings and errors:", error);
+    const listContainer = document.getElementById("warningsErrorsList");
+    listContainer.innerHTML = `
+      <div class="text-center p-4 text-danger">
+        <i class="bi bi-exclamation-triangle" style="font-size: 3rem;"></i>
+        <h5 class="mt-3">Error Loading Data</h5>
+        <p>Failed to load warnings and errors: ${error.message}</p>
+      </div>
+    `;
+  }
+}
+
+/**
+ * Fetch system logs (warnings and errors only)
+ */
+async function fetchSystemLogs() {
+  try {
+    const response = await fetch(
+      "/api/debug/logs/system?level=WARNING&page_size=50"
+    );
+    if (!response.ok) throw new Error("Failed to fetch system logs");
+
+    const data = await response.json();
+    return (
+      data.logs?.map((log) => ({
+        id: `system-${log.id}`,
+        level: log.level.toLowerCase(),
+        source: log.source,
+        message: log.message,
+        timestamp: log.timestamp,
+        type: "system_log",
+      })) || []
+    );
+  } catch (error) {
+    console.error("Error fetching system logs:", error);
+    return [];
+  }
+}
+
+/**
+ * Fetch console errors from browser
+ */
+function fetchConsoleErrors() {
+  // This would typically retrieve stored console errors
+  // For now, return any stored errors from our error handler
+  const storedErrors = [];
+
+  // Check for any stored errors in localStorage or sessionStorage
+  try {
+    const stored = localStorage.getItem("pos-sim-errors");
+    if (stored) {
+      const parsed = JSON.parse(stored);
+      storedErrors.push(
+        ...parsed.map((err) => ({
+          id: `console-${err.timestamp}`,
+          level: err.level || "error",
+          source: err.source || "browser",
+          message: err.message,
+          timestamp: err.timestamp,
+          type: "console_error",
+        }))
+      );
+    }
+  } catch (e) {
+    console.warn("Could not load stored errors:", e);
+  }
+
+  return Promise.resolve(storedErrors);
+}
+
+/**
+ * Fetch toast notification history
+ */
+function fetchToastHistory() {
+  // This would retrieve stored toast notifications
+  // For now, return any warning/error toasts we've tracked
+  const toastHistory = [];
+
+  try {
+    const stored = sessionStorage.getItem("pos-sim-toast-history");
+    if (stored) {
+      const parsed = JSON.parse(stored);
+      toastHistory.push(
+        ...parsed
+          .filter(
+            (toast) =>
+              toast.type === "warning" ||
+              toast.type === "error" ||
+              toast.type === "danger"
+          )
+          .map((toast) => ({
+            id: `toast-${toast.timestamp}`,
+            level: toast.type === "danger" ? "error" : toast.type,
+            source: toast.source || "ui",
+            message: toast.message,
+            timestamp: toast.timestamp,
+            type: "toast_notification",
+          }))
+      );
+    }
+  } catch (e) {
+    console.warn("Could not load toast history:", e);
+  }
+
+  return Promise.resolve(toastHistory);
+}
+
+/**
+ * Update the warnings and errors display
+ */
+function updateWarningsErrorsDisplay() {
+  const listContainer = document.getElementById("warningsErrorsList");
+  const noDataContainer = document.getElementById("noWarningsErrors");
+
+  // Apply filters
+  const filteredData = warningsErrorsData.filter((item) => {
+    const levelMatch =
+      warningsErrorsFilters.level === "all" ||
+      item.level === warningsErrorsFilters.level;
+    const sourceMatch =
+      warningsErrorsFilters.source === "all" ||
+      item.source === warningsErrorsFilters.source;
+    return levelMatch && sourceMatch;
+  });
+
+  if (filteredData.length === 0) {
+    listContainer.style.display = "none";
+    noDataContainer.style.display = "block";
+    return;
+  }
+
+  listContainer.style.display = "block";
+  noDataContainer.style.display = "none";
+
+  // Generate HTML for warnings and errors
+  const html = filteredData
+    .map((item) => {
+      const iconClass =
+        item.level === "error"
+          ? "bi-x-circle-fill text-danger"
+          : "bi-exclamation-triangle-fill text-warning";
+      const typeLabel = getTypeLabel(item.type);
+      const formattedTime = formatTimestamp(item.timestamp);
+
+      return `
+      <div class="warning-error-item ${item.level}">
+        <div class="warning-error-header">
+          <div class="d-flex align-items-center">
+            <i class="bi ${iconClass} me-2"></i>
+            <span class="warning-error-title">${capitalizeFirst(
+              item.level
+            )}</span>
+            <span class="badge bg-secondary ms-2">${typeLabel}</span>
+          </div>
+          <span class="warning-error-timestamp">${formattedTime}</span>
+        </div>
+        <div class="warning-error-message">${item.message}</div>
+        <div class="warning-error-source">Source: ${item.source}</div>
+      </div>
+    `;
+    })
+    .join("");
+
+  listContainer.innerHTML = html;
+}
+
+/**
+ * Update warnings and errors statistics
+ */
+function updateWarningsErrorsStats() {
+  const warnings = warningsErrorsData.filter(
+    (item) => item.level === "warning"
+  ).length;
+  const errors = warningsErrorsData.filter(
+    (item) => item.level === "error"
+  ).length;
+
+  // Update dashboard stats
+  const warningsElement = document.getElementById("statWarnings");
+  const errorsElement = document.getElementById("statErrors");
+
+  if (warningsElement) warningsElement.textContent = warnings;
+  if (errorsElement) errorsElement.textContent = errors;
+
+  // Update icon color based on severity
+  const iconWrapper = document.getElementById("warningsErrorsIcon");
+  if (iconWrapper) {
+    if (errors > 5) {
+      iconWrapper.style.background =
+        "linear-gradient(135deg, var(--red-orange), #e74c3c)";
+    } else if (errors > 0 || warnings > 10) {
+      iconWrapper.style.background =
+        "linear-gradient(135deg, var(--amber), #f39c12)";
+    } else if (warnings > 0) {
+      iconWrapper.style.background =
+        "linear-gradient(135deg, var(--amber), #f39c12)";
+    } else {
+      iconWrapper.style.background =
+        "linear-gradient(135deg, var(--persian-green), #16a085)";
+    }
+  }
+}
+
+/**
+ * Initialize with some sample data for demonstration
+ */
+function initializeSampleWarningsErrors() {
+  // Add some sample warnings and errors for demonstration
+  const sampleData = [
+    {
+      id: "sample-1",
+      level: "warning",
+      source: "transactions",
+      message: "Transaction frequency is lower than expected for QSR vertical",
+      timestamp: new Date(Date.now() - 300000).toISOString(), // 5 minutes ago
+      type: "system_log",
+    },
+    {
+      id: "sample-2",
+      level: "error",
+      source: "rtsp",
+      message: "Failed to connect to RTSP stream for terminal T001",
+      timestamp: new Date(Date.now() - 600000).toISOString(), // 10 minutes ago
+      type: "system_log",
+    },
+    {
+      id: "sample-3",
+      level: "warning",
+      source: "auth",
+      message: "Multiple failed login attempts detected",
+      timestamp: new Date(Date.now() - 900000).toISOString(), // 15 minutes ago
+      type: "system_log",
+    },
+  ];
+
+  // Only add sample data if no real data exists
+  if (warningsErrorsData.length === 0) {
+    warningsErrorsData = sampleData;
+  }
+}
+
+/**
+ * Refresh warnings and errors
+ */
+function refreshWarningsErrors() {
+  loadWarningsErrors();
+}
+
+/**
+ * Export warnings and errors
+ */
+function exportWarningsErrors() {
+  const timestamp = new Date().toISOString().slice(0, 19).replace(/:/g, "-");
+  const exportData = {
+    export_info: {
+      timestamp: new Date().toISOString(),
+      total_warnings: warningsErrorsData.filter(
+        (item) => item.level === "warning"
+      ).length,
+      total_errors: warningsErrorsData.filter((item) => item.level === "error")
+        .length,
+      filters_applied: warningsErrorsFilters,
+    },
+    data: warningsErrorsData,
+  };
+
+  const blob = new Blob([JSON.stringify(exportData, null, 2)], {
+    type: "application/json",
+  });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `pos-sim-warnings-errors-${timestamp}.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+
+  showToast(
+    "Warnings and errors exported successfully",
+    "success",
+    "📄 Export Complete"
+  );
+}
+
+/**
+ * Clear all warnings and errors
+ */
+function clearAllWarningsErrors() {
+  if (
+    confirm(
+      "Are you sure you want to clear all warnings and errors? This action cannot be undone."
+    )
+  ) {
+    // Clear from storage
+    localStorage.removeItem("pos-sim-errors");
+    sessionStorage.removeItem("pos-sim-toast-history");
+
+    // Clear from memory
+    warningsErrorsData = [];
+
+    // Update display
+    updateWarningsErrorsDisplay();
+    updateWarningsErrorsStats();
+
+    showToast(
+      "All warnings and errors have been cleared",
+      "success",
+      "🗑️ Cleared"
+    );
+  }
+}
+
+/**
+ * Set up filter change handlers
+ */
+document.addEventListener("DOMContentLoaded", function () {
+  // Level filter
+  const levelFilter = document.getElementById("filterLevel");
+  if (levelFilter) {
+    levelFilter.addEventListener("change", function () {
+      warningsErrorsFilters.level = this.value;
+      updateWarningsErrorsDisplay();
+    });
+  }
+
+  // Source filter
+  const sourceFilter = document.getElementById("filterSource");
+  if (sourceFilter) {
+    sourceFilter.addEventListener("change", function () {
+      warningsErrorsFilters.source = this.value;
+      updateWarningsErrorsDisplay();
+    });
+  }
+});
+
+/**
+ * Helper functions
+ */
+function getTypeLabel(type) {
+  const labels = {
+    system_log: "System",
+    console_error: "Browser",
+    toast_notification: "UI",
+  };
+  return labels[type] || "Unknown";
+}
+
+function formatTimestamp(timestamp) {
+  try {
+    return new Date(timestamp).toLocaleString();
+  } catch (e) {
+    return timestamp;
+  }
+}
+
+function capitalizeFirst(str) {
+  return str.charAt(0).toUpperCase() + str.slice(1);
+}
+
+// Enhanced error tracking - integrate with existing error handlers
+if (typeof window !== "undefined") {
+  // Store original console methods
+  const originalError = console.error;
+  const originalWarn = console.warn;
+
+  // Override console.error to track errors
+  console.error = function (...args) {
+    originalError.apply(console, args);
+
+    // Store error for later retrieval
+    const errorData = {
+      level: "error",
+      source: "browser",
+      message: args.join(" "),
+      timestamp: new Date().toISOString(),
+    };
+
+    try {
+      const stored = localStorage.getItem("pos-sim-errors") || "[]";
+      const errors = JSON.parse(stored);
+      errors.push(errorData);
+
+      // Keep only last 100 errors
+      if (errors.length > 100) {
+        errors.splice(0, errors.length - 100);
+      }
+
+      localStorage.setItem("pos-sim-errors", JSON.stringify(errors));
+    } catch (e) {
+      // Ignore storage errors
+    }
+  };
+
+  // Override console.warn to track warnings
+  console.warn = function (...args) {
+    originalWarn.apply(console, args);
+
+    // Store warning for later retrieval
+    const warningData = {
+      level: "warning",
+      source: "browser",
+      message: args.join(" "),
+      timestamp: new Date().toISOString(),
+    };
+
+    try {
+      const stored = localStorage.getItem("pos-sim-errors") || "[]";
+      const errors = JSON.parse(stored);
+      errors.push(warningData);
+
+      // Keep only last 100 entries
+      if (errors.length > 100) {
+        errors.splice(0, errors.length - 100);
+      }
+
+      localStorage.setItem("pos-sim-errors", JSON.stringify(errors));
+    } catch (e) {
+      // Ignore storage errors
+    }
+  };
+
+  // Enhanced showToast function to track notifications
+  const originalShowToast = window.showToast;
+  if (originalShowToast) {
+    window.showToast = function (message, type, title) {
+      // Call original function
+      originalShowToast(message, type, title);
+
+      // Track warning/error toasts
+      if (type === "warning" || type === "error" || type === "danger") {
+        const toastData = {
+          message,
+          type,
+          title,
+          source: "ui",
+          timestamp: new Date().toISOString(),
+        };
+
+        try {
+          const stored =
+            sessionStorage.getItem("pos-sim-toast-history") || "[]";
+          const toasts = JSON.parse(stored);
+          toasts.push(toastData);
+
+          // Keep only last 50 toasts
+          if (toasts.length > 50) {
+            toasts.splice(0, toasts.length - 50);
+          }
+
+          sessionStorage.setItem(
+            "pos-sim-toast-history",
+            JSON.stringify(toasts)
+          );
+        } catch (e) {
+          // Ignore storage errors
+        }
+      }
+    };
+  }
+}
+
+// Auto-update warnings and errors stats periodically
+setInterval(() => {
+  if (warningsErrorsData.length > 0) {
+    updateWarningsErrorsStats();
+  }
+}, 30000); // Update every 30 seconds

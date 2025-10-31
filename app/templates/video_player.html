@@ -1,0 +1,526 @@
+{% extends "base.html" %}
+
+{% block title %}Dynamic Transaction Player - POS Simulator{% endblock %}
+
+{% block extra_head %}
+<style>
+  .player-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 2rem;
+  }
+
+  .player-card {
+    background: var(--card-bg);
+    border-radius: 12px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  }
+
+  .player-card h2 {
+    color: var(--text-primary);
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .form-group {
+    margin-bottom: 1.5rem;
+  }
+
+  .form-group label {
+    display: block;
+    color: var(--text-secondary);
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+  }
+
+  .form-group input,
+  .form-group select {
+    width: 100%;
+    padding: 0.75rem;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background: var(--input-bg);
+    color: var(--text-primary);
+    font-size: 0.95rem;
+  }
+
+  .form-group input:focus,
+  .form-group select:focus {
+    outline: none;
+    border-color: var(--accent-primary);
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+  }
+
+  .btn {
+    padding: 0.75rem 1.5rem;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 0.95rem;
+  }
+
+  .btn-primary {
+    background: var(--accent-primary);
+    color: white;
+  }
+
+  .btn-primary:hover {
+    background: var(--accent-primary-hover);
+    transform: translateY(-1px);
+  }
+
+  .btn-danger {
+    background: var(--accent-error);
+    color: white;
+  }
+
+  .btn-danger:hover {
+    background: #dc2626;
+  }
+
+  .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .status-card {
+    background: var(--bg-elevated);
+    padding: 1.5rem;
+    border-radius: 8px;
+    border-left: 4px solid var(--accent-success);
+  }
+
+  .status-card.error {
+    border-left-color: var(--accent-error);
+  }
+
+  .status-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+
+  .stat-item {
+    text-align: center;
+  }
+
+  .stat-value {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--accent-primary);
+  }
+
+  .stat-label {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    margin-top: 0.25rem;
+  }
+
+  .video-list {
+    max-height: 300px;
+    overflow-y: auto;
+    margin-top: 1rem;
+  }
+
+  .video-item {
+    padding: 0.75rem;
+    background: var(--bg-secondary);
+    margin-bottom: 0.5rem;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .video-item:hover {
+    background: var(--bg-elevated);
+    transform: translateX(4px);
+  }
+
+  .video-item.selected {
+    background: var(--accent-primary);
+    color: white;
+  }
+
+  .rtsp-url {
+    background: var(--bg-secondary);
+    padding: 1rem;
+    border-radius: 6px;
+    font-family: monospace;
+    color: var(--accent-success);
+    margin-top: 1rem;
+    word-break: break-all;
+  }
+
+  .progress-bar {
+    width: 100%;
+    height: 8px;
+    background: var(--bg-secondary);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-top: 1rem;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent-primary), var(--accent-success));
+    transition: width 0.3s ease;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 0.25rem 0.75rem;
+    border-radius: 12px;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+
+  .badge-success {
+    background: rgba(34, 197, 94, 0.2);
+    color: var(--accent-success);
+  }
+
+  .badge-error {
+    background: rgba(239, 68, 68, 0.2);
+    color: var(--accent-error);
+  }
+
+  .badge-warning {
+    background: rgba(251, 191, 36, 0.2);
+    color: var(--accent-warning);
+  }
+
+  .hidden {
+    display: none;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="player-container">
+  <h1 style="color: var(--text-primary); margin-bottom: 2rem;">
+    🎬 Dynamic Transaction Player
+  </h1>
+
+  <!-- Configuration Card -->
+  <div class="player-card">
+    <h2>⚙️ Configuration</h2>
+
+    <div class="form-group">
+      <label>Video File</label>
+      <select id="videoSelect" onchange="selectVideo()">
+        <option value="">Select a video...</option>
+      </select>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Vertical Type</label>
+        <select id="verticalType">
+          <option value="retail">🛒 Retail</option>
+          <option value="qsr">🍔 QSR (Fast Food)</option>
+          <option value="banking">🏦 Banking</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Terminal ID</label>
+        <input type="text" id="terminalId" value="TERMINAL01" placeholder="TERMINAL01">
+      </div>
+
+      <div class="form-group">
+        <label>Transaction Rate (per min)</label>
+        <input type="number" id="txnRate" value="2" min="0.5" max="20" step="0.5">
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Destination IP</label>
+        <input type="text" id="destIp" value="127.0.0.1" placeholder="192.168.1.100">
+      </div>
+
+      <div class="form-group">
+        <label>Destination Port</label>
+        <input type="number" id="destPort" value="5000" placeholder="5000">
+      </div>
+
+      <div class="form-group">
+        <label>Protocol</label>
+        <select id="protocol">
+          <option value="TCP">TCP</option>
+          <option value="UDP">UDP</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Format</label>
+        <select id="messageFormat">
+          <option value="JSON">JSON</option>
+          <option value="TEXT">TEXT</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>
+          <input type="checkbox" id="loopMode" checked>
+          Loop Playback
+        </label>
+      </div>
+    </div>
+
+    <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+      <button class="btn btn-primary" onclick="startPlayback()" id="startBtn">
+        ▶️ Start Playback
+      </button>
+      <button class="btn btn-danger" onclick="stopPlayback()" id="stopBtn" disabled>
+        ⏹️ Stop Playback
+      </button>
+    </div>
+  </div>
+
+  <!-- Status Card -->
+  <div class="player-card hidden" id="statusCard">
+    <h2>📊 Playback Status</h2>
+
+    <div class="status-card" id="statusContainer">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <div>
+          <strong id="statusText">Status: STOPPED</strong>
+          <div id="rtspUrl" class="rtsp-url hidden"></div>
+        </div>
+        <span class="badge badge-warning" id="statusBadge">STOPPED</span>
+      </div>
+
+      <div class="status-grid">
+        <div class="stat-item">
+          <div class="stat-value" id="txnSent">0</div>
+          <div class="stat-label">Transactions Sent</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value" id="totalAmount">$0.00</div>
+          <div class="stat-label">Total Amount</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value" id="loopCount">0</div>
+          <div class="stat-label">Loops</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value" id="elapsedTime">0s</div>
+          <div class="stat-label">Elapsed</div>
+        </div>
+      </div>
+
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let currentPlayerId = null;
+let statusInterval = null;
+let selectedVideo = null;
+
+// Load videos on page load
+document.addEventListener('DOMContentLoaded', async () => {
+  await loadVideos();
+});
+
+async function loadVideos() {
+  try {
+    const response = await fetch('/api/video-player/videos');
+    const data = await response.json();
+    
+    const select = document.getElementById('videoSelect');
+    select.innerHTML = '<option value="">Select a video...</option>';
+    
+    data.videos.forEach(video => {
+      const option = document.createElement('option');
+      option.value = video.path;
+      option.textContent = `${video.name} (${formatSize(video.size)})`;
+      select.appendChild(option);
+    });
+  } catch (error) {
+    console.error('Error loading videos:', error);
+    showToast('error', 'Failed to load videos');
+  }
+}
+
+function selectVideo() {
+  const select = document.getElementById('videoSelect');
+  selectedVideo = select.value;
+}
+
+async function startPlayback() {
+  if (!selectedVideo) {
+    showToast('error', 'Please select a video');
+    return;
+  }
+
+  const playerId = 'player_' + Date.now();
+  
+  const config = {
+    player_id: playerId,
+    video_path: selectedVideo,
+    vertical_type: document.getElementById('verticalType').value,
+    terminal_id: document.getElementById('terminalId').value,
+    destination_ip: document.getElementById('destIp').value,
+    destination_port: parseInt(document.getElementById('destPort').value),
+    protocol: document.getElementById('protocol').value,
+    message_format: document.getElementById('messageFormat').value,
+    transactions_per_minute: parseFloat(document.getElementById('txnRate').value),
+    loop: document.getElementById('loopMode').checked
+  };
+
+  try {
+    document.getElementById('startBtn').disabled = true;
+    showToast('info', 'Starting playback...');
+
+    const response = await fetch('/api/video-player/start', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(config)
+    });
+
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.detail || 'Failed to start playback');
+    }
+
+    const result = await response.json();
+    currentPlayerId = result.player_id;
+
+    showToast('success', `Playback started! ${result.transaction_count} transactions ready`);
+    
+    // Show status card
+    document.getElementById('statusCard').classList.remove('hidden');
+    document.getElementById('rtspUrl').textContent = result.rtsp_url;
+    document.getElementById('rtspUrl').classList.remove('hidden');
+    
+    document.getElementById('stopBtn').disabled = false;
+    
+    // Start status polling
+    startStatusPolling();
+
+  } catch (error) {
+    console.error('Error starting playback:', error);
+    showToast('error', error.message);
+    document.getElementById('startBtn').disabled = false;
+  }
+}
+
+async function stopPlayback() {
+  if (!currentPlayerId) return;
+
+  try {
+    const response = await fetch('/api/video-player/stop', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ player_id: currentPlayerId })
+    });
+
+    if (!response.ok) {
+      throw new Error('Failed to stop playback');
+    }
+
+    const result = await response.json();
+    showToast('success', `Playback stopped. ${result.transactions_sent} transactions sent`);
+
+    stopStatusPolling();
+    document.getElementById('startBtn').disabled = false;
+    document.getElementById('stopBtn').disabled = true;
+    updateStatusUI({ status: 'STOPPED' });
+
+  } catch (error) {
+    console.error('Error stopping playback:', error);
+    showToast('error', error.message);
+  }
+}
+
+function startStatusPolling() {
+  if (statusInterval) clearInterval(statusInterval);
+  
+  statusInterval = setInterval(async () => {
+    if (!currentPlayerId) return;
+
+    try {
+      const response = await fetch(`/api/video-player/status/${currentPlayerId}`);
+      if (!response.ok) return;
+
+      const status = await response.json();
+      updateStatusUI(status);
+
+    } catch (error) {
+      console.error('Error polling status:', error);
+    }
+  }, 1000);
+}
+
+function stopStatusPolling() {
+  if (statusInterval) {
+    clearInterval(statusInterval);
+    statusInterval = null;
+  }
+}
+
+function updateStatusUI(status) {
+  document.getElementById('txnSent').textContent = status.transactions_sent || 0;
+  document.getElementById('totalAmount').textContent = `$${(status.total_amount || 0).toFixed(2)}`;
+  document.getElementById('loopCount').textContent = status.current_loop || 0;
+  document.getElementById('elapsedTime').textContent = `${status.elapsed_time || 0}s`;
+
+  const progress = ((status.transactions_sent || 0) / (status.total_transactions || 1)) * 100;
+  document.getElementById('progressFill').style.width = `${progress}%`;
+
+  const statusBadge = document.getElementById('statusBadge');
+  const statusText = document.getElementById('statusText');
+  statusText.textContent = `Status: ${status.status || 'UNKNOWN'}`;
+
+  statusBadge.textContent = status.status || 'UNKNOWN';
+  statusBadge.className = 'badge';
+  
+  if (status.status === 'PLAYING') {
+    statusBadge.classList.add('badge-success');
+  } else if (status.status === 'ERROR') {
+    statusBadge.classList.add('badge-error');
+  } else {
+    statusBadge.classList.add('badge-warning');
+  }
+}
+
+function formatSize(bytes) {
+  if (bytes < 1024) return bytes + ' B';
+  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+  return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+}
+
+function showToast(type, message) {
+  // Use global toast if available
+  if (window.showToast) {
+    window.showToast(type, message);
+  } else {
+    alert(`${type.toUpperCase()}: ${message}`);
+  }
+}
+
+// Cleanup on page unload
+window.addEventListener('beforeunload', () => {
+  stopStatusPolling();
+});
+</script>
+{% endblock %}

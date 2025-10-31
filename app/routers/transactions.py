@@ -58,17 +58,16 @@ def _normalize_items(raw_items: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
         if price is None:
             price = _price_of(sku)
         
-        # Add each item individually (qty times) instead of one item with qty > 1
-        # This ensures proper line-by-line display in transaction output
-        for _ in range(qty):
-            item = {
-                "name": name,
-                "qty": 1,  # Each line item has qty=1
-                "price": float(price or 0.0),
-            }
-            if voided:
-                item["void"] = True
-            out.append(item)
+        # Keep original quantity (V1 behavior - restored for compatibility)
+        # This ensures the receiver gets consolidated items with qty > 1
+        item = {
+            "name": name,
+            "qty": qty,  # Keep original quantity
+            "price": float(price or 0.0),
+        }
+        if voided:
+            item["void"] = True
+        out.append(item)
     return out
 
 async def _next_txn_number() -> int:

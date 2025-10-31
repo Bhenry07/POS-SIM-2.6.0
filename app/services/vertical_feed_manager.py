@@ -11,6 +11,7 @@ from datetime import datetime
 import logging
 from app.services.rtsp_streamer import rtsp_manager
 from app.services.automation.random_transaction import send_random_transaction
+from app.services.video_sync_manager import video_sync_manager
 from urllib.parse import urlparse, urlunparse
 import socket
 
@@ -21,14 +22,138 @@ class VerticalFeedManager:
         self.active_feeds: Dict[str, Dict] = {}  # vertical_type -> feed_info
         self.running_tasks: Dict[str, asyncio.Task] = {}
         self.lock = threading.Lock()
-    
-    async def start_vertical_feed(self, vertical_type: str, config: dict) -> dict:
-        """Start continuous video and transaction feeds for a vertical"""
+        
+    async def start_vertical_feed(self, vertical_type: str, config: dict, sync_mode: str = "auto") -> dict:
+        """Start continuous video and transaction feeds for a vertical
+        
+        Args:
+            vertical_type: The vertical type (banking, qsr, retail)
+            config: Vertical configuration dictionary
+            sync_mode: "auto", "synchronized", "random" - controls video-transaction synchronization
+        """
         try:
             with self.lock:
                 if vertical_type in self.active_feeds:
                     return {"success": False, "error": f"Feed for {vertical_type} already running"}
             
+            # Extract configuration
+            automation_settings = config.get("automation_settings", {})
+            transaction_control = config.get("transaction_control", {})
+            sites = config.get("sites", [])
+            
+            if not sites:
+                return {"success": False, "error": "No sites configured for vertical"}
+            
+            # Collect terminals
+            terminals = []
+            for site in sites:
+                for terminal in site.get("terminals", []):
+                    terminals.append(terminal["terminal_id"])
+            
+            # Check transaction mode from transaction_control settings
+            transaction_mode = transaction_control.get("transaction_mode", "random")
+            
+            logger.info(f"Starting vertical feed for {vertical_type} with transaction_mode: {transaction_mode}")
+            
+            # If AI Sync mode is selected, try synchronized feed
+            if transaction_mode == "ai_sync":
+                logger.info(f"AI Sync mode selected - attempting synchronized feed")
+                sync_result = await self._try_synchronized_feed(vertical_type, config, terminals)
+                if sync_result["success"]:
+                    logger.info(f"✓ AI Sync mode active for {vertical_type}")
+                    return sync_result
+                else:
+                    logger.warning(f"AI Sync mode failed: {sync_result.get('error')}")
+                    return sync_result
+            
+            # Random mode - use traditional random transaction mode
+            logger.info(f"Random transaction mode active for {vertical_type}")
+            return await self._start_random_feed(vertical_type, config, terminals)
+            
+        except Exception as e:
+            logger.error(f"Error starting vertical feed for {vertical_type}: {e}")
+            return {"success": False, "error": str(e)}
+    
+    async def _try_synchronized_feed(self, vertical_type: str, config: dict, terminals: List[str]) -> dict:
+        """Try to start a synchronized video-transaction feed"""
+        try:
+            automation_settings = config.get("automation_settings", {})
+            sites = config.get("sites", [])
+            
+            # Determine the primary video file for sync
+            video_file = automation_settings.get("video_file")
+            if not video_file:
+                return {"success": False, "error": "No video file configured for synchronization"}
+            
+            # Check if video metadata exists
+            video_metadata = video_sync_manager.load_video_metadata(video_file, vertical_type)
+            if not video_metadata or video_metadata.sync_mode == "random":
+                return {"success": False, "error": "Video does not support synchronization (no cues)"}
+            
+            # Start synchronized streams for each terminal
+            sync_results = []
+            successful_syncs = 0
+            
+            for site in sites:
+                for terminal in site.get("terminals", []):
+                    rtsp_url = terminal.get("rtsp_url")
+                    if not rtsp_url:
+                        continue
+                    
+                    # Determine video for this terminal
+                    term_video = terminal.get("video_file", video_file)
+                    
+                    # Start synchronized feed for this terminal
+                    sync_result = await video_sync_manager.start_synchronized_feed(
+                        rtsp_url=rtsp_url,
+                        video_path=term_video,
+                        terminals=[terminal["terminal_id"]],  # Each stream handles its own terminal
+                        vertical_type=vertical_type
+                    )
+                    
+                    sync_results.append(sync_result)
+                    if sync_result.get("success"):
+                        successful_syncs += 1
+                        logger.info(f"Started synchronized feed: {rtsp_url} -> {term_video}")
+            
+            if successful_syncs == 0:
+                return {"success": False, "error": "Failed to start any synchronized streams"}
+            
+            # Store feed info for status tracking
+            feed_info = {
+                "vertical_type": vertical_type,
+                "terminals": terminals,
+                "sync_mode": "synchronized",
+                "started_at": datetime.now(),
+                "sync_results": sync_results,
+                "successful_syncs": successful_syncs
+            }
+            
+            with self.lock:
+                self.active_feeds[vertical_type] = feed_info
+            
+            logger.info(f"Started synchronized feed for {vertical_type}: {successful_syncs} streams")
+            
+            return {
+                "success": True,
+                "message": f"Started synchronized feed for {vertical_type}",
+                "sync_mode": "synchronized",
+                "streams_started": successful_syncs,
+                "total_terminals": len(terminals),
+                "video_metadata": {
+                    "sync_mode": video_metadata.sync_mode,
+                    "cue_count": len(video_metadata.transaction_cues),
+                    "duration": video_metadata.duration
+                }
+            }
+            
+        except Exception as e:
+            logger.error(f"Error starting synchronized feed: {e}")
+            return {"success": False, "error": f"Synchronized feed failed: {str(e)}"}
+    
+    async def _start_random_feed(self, vertical_type: str, config: dict, terminals: List[str]) -> dict:
+        """Start traditional random transaction feed (original behavior)"""
+        try:
             # Extract configuration
             automation_settings = config.get("automation_settings", {})
             sites = config.get("sites", [])
@@ -54,7 +179,6 @@ class VerticalFeedManager:
                 chosen_video_global = available_videos_global[0]
 
             # Collect all terminals and RTSP URLs
-            terminals = []
             rtsp_streams = []
             
             def _is_port_open(host: str, port: int, timeout: float = 0.5) -> bool:
@@ -77,7 +201,6 @@ class VerticalFeedManager:
 
             for site in sites:
                 for terminal in site.get("terminals", []):
-                    terminals.append(terminal["terminal_id"])
                     raw_url = terminal.get("rtsp_url")
                     # Choose per-terminal video if set and exists under vertical videos dir
                     chosen_video = None
@@ -176,6 +299,60 @@ class VerticalFeedManager:
                 
                 feed_info = self.active_feeds[vertical_type]
             
+            # Check if this is a synchronized feed
+            if feed_info.get("sync_mode") == "synchronized":
+                return await self._stop_synchronized_feed(vertical_type, feed_info)
+            else:
+                return await self._stop_random_feed(vertical_type, feed_info)
+                
+        except Exception as e:
+            logger.error(f"Error stopping vertical feed for {vertical_type}: {e}")
+            return {"success": False, "error": str(e)}
+    
+    async def _stop_synchronized_feed(self, vertical_type: str, feed_info: dict) -> dict:
+        """Stop synchronized feeds"""
+        try:
+            stopped_streams = 0
+            total_transactions = 0
+            
+            # Stop all synchronized streams using the video sync manager
+            if "sync_results" in feed_info:
+                for sync_result in feed_info["sync_results"]:
+                    if sync_result.get("success"):
+                        # Extract RTSP URL - this needs to be stored in sync_results
+                        # For now, get from active syncs
+                        active_syncs = video_sync_manager.list_active_syncs()
+                        for sync_status in active_syncs:
+                            if sync_status and vertical_type in str(sync_status):
+                                stop_result = await video_sync_manager.stop_synchronized_feed(sync_status["rtsp_url"])
+                                if stop_result.get("success"):
+                                    stopped_streams += 1
+                                    total_transactions += stop_result.get("transactions_sent", 0)
+            
+            # Remove from active feeds
+            with self.lock:
+                del self.active_feeds[vertical_type]
+            
+            runtime = datetime.now() - feed_info["started_at"]
+            
+            logger.info(f"Stopped synchronized feed for {vertical_type}: {total_transactions} transactions, runtime: {runtime}")
+            
+            return {
+                "success": True,
+                "message": f"Stopped synchronized feed for {vertical_type}",
+                "sync_mode": "synchronized",
+                "streams_stopped": stopped_streams,
+                "transactions_sent": total_transactions,
+                "runtime_seconds": int(runtime.total_seconds())
+            }
+            
+        except Exception as e:
+            logger.error(f"Error stopping synchronized feed: {e}")
+            return {"success": False, "error": str(e)}
+    
+    async def _stop_random_feed(self, vertical_type: str, feed_info: dict) -> dict:
+        """Stop traditional random feed"""
+        try:
             # Stop transaction task
             if vertical_type in self.running_tasks:
                 task = self.running_tasks[vertical_type]
@@ -188,31 +365,33 @@ class VerticalFeedManager:
             
             # Stop RTSP streams
             stopped_streams = 0
-            for stream in feed_info["rtsp_streams"]:
-                result = rtsp_manager.stop_stream(stream["url"])
-                if result.get("status") == "stopped":
-                    stopped_streams += 1
-                logger.info(f"Stopped stream {stream['url']}: {result}")
+            if "rtsp_streams" in feed_info:
+                for stream in feed_info["rtsp_streams"]:
+                    result = rtsp_manager.stop_stream(stream["url"])
+                    if result.get("status") == "stopped":
+                        stopped_streams += 1
+                    logger.info(f"Stopped stream {stream['url']}: {result}")
             
             # Remove from active feeds
             with self.lock:
                 del self.active_feeds[vertical_type]
             
-            transaction_count = feed_info["transaction_count"]
+            transaction_count = feed_info.get("transaction_count", 0)
             runtime = datetime.now() - feed_info["started_at"]
             
-            logger.info(f"Stopped feed for {vertical_type}: {transaction_count} transactions sent, runtime: {runtime}")
+            logger.info(f"Stopped random feed for {vertical_type}: {transaction_count} transactions sent, runtime: {runtime}")
             
             return {
                 "success": True,
                 "message": f"Stopped feed for {vertical_type}",
+                "sync_mode": "random",
                 "streams_stopped": stopped_streams,
                 "transactions_sent": transaction_count,
                 "runtime_seconds": int(runtime.total_seconds())
             }
             
         except Exception as e:
-            logger.error(f"Error stopping vertical feed for {vertical_type}: {e}")
+            logger.error(f"Error stopping random feed: {e}")
             return {"success": False, "error": str(e)}
     
     async def _continuous_transaction_loop(self, vertical_type: str):

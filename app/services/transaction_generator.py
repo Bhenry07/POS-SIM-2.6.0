@@ -1,0 +1,340 @@
+# app/services/transaction_generator.py
+"""
+Dynamic Transaction Generator
+Generates realistic transaction data for Banking, Retail, and QSR verticals
+synchronized with video playback.
+"""
+import random
+import time
+from datetime import datetime, timedelta
+from typing import Dict, Any, List, Optional
+from decimal import Decimal
+
+from ..utils.logger import get_logger
+
+log = get_logger("transaction_generator")
+
+
+class TransactionGenerator:
+    """Generates realistic transactions for different verticals."""
+    
+    # Banking products and services
+    BANKING_PRODUCTS = {
+        "atm": {
+            "withdrawal": {"code": 36, "min": 20, "max": 500, "multiples": 20},
+            "deposit": {"code": 50, "min": 50, "max": 2000, "multiples": 10},
+            "balance_inquiry": {"code": 31, "min": 0, "max": 0, "multiples": 0},
+            "transfer": {"code": 40, "min": 100, "max": 5000, "multiples": 50},
+        },
+        "teller": {
+            "cash_deposit": {"code": 110, "min": 100, "max": 10000, "multiples": 100},
+            "cash_withdrawal": {"code": 101, "min": 50, "max": 5000, "multiples": 50},
+            "check_deposit": {"code": 115, "min": 200, "max": 15000, "multiples": 100},
+            "account_inquiry": {"code": 120, "min": 0, "max": 0, "multiples": 0},
+        }
+    }
+    
+    # Retail products
+    RETAIL_PRODUCTS = [
+        {"name": "MILK GALLON", "upc": "041512103063", "price": 3.99, "category": "dairy"},
+        {"name": "BREAD WHEAT", "upc": "004122012345", "price": 2.49, "category": "bakery"},
+        {"name": "EGGS DOZEN", "upc": "007188401234", "price": 4.29, "category": "dairy"},
+        {"name": "BANANAS LB", "upc": "000000040111", "price": 0.59, "category": "produce"},
+        {"name": "APPLES LB", "upc": "000000030671", "price": 1.99, "category": "produce"},
+        {"name": "ORANGE JUICE", "upc": "005250020062", "price": 5.99, "category": "beverages"},
+        {"name": "CEREAL BOX", "upc": "001600010234", "price": 4.79, "category": "grocery"},
+        {"name": "PASTA 16OZ", "upc": "007646801256", "price": 1.99, "category": "grocery"},
+        {"name": "TOMATO SAUCE", "upc": "004128010123", "price": 2.29, "category": "canned"},
+        {"name": "GROUND BEEF", "upc": "002100050432", "price": 6.99, "category": "meat"},
+        {"name": "CHICKEN BREAST", "upc": "002100090876", "price": 8.99, "category": "meat"},
+        {"name": "LETTUCE HEAD", "upc": "000000046128", "price": 2.49, "category": "produce"},
+        {"name": "TOMATOES LB", "upc": "000000045672", "price": 2.99, "category": "produce"},
+        {"name": "POTATO CHIPS", "upc": "002840003456", "price": 3.99, "category": "snacks"},
+        {"name": "SODA 2L", "upc": "001200090123", "price": 1.99, "category": "beverages"},
+        {"name": "BOTTLED WATER", "upc": "005250001267", "price": 4.99, "category": "beverages"},
+        {"name": "ICE CREAM", "upc": "007045000123", "price": 5.49, "category": "frozen"},
+        {"name": "PIZZA FROZEN", "upc": "007188200987", "price": 6.99, "category": "frozen"},
+    ]
+    
+    # QSR (Quick Service Restaurant) menu items
+    QSR_MENU = [
+        {"name": "HAMBURGER", "sku": "100", "price": 5.99, "category": "burger"},
+        {"name": "CHEESEBURGER", "sku": "101", "price": 6.49, "category": "burger"},
+        {"name": "DBL CHEESEBURGER", "sku": "102", "price": 7.99, "category": "burger"},
+        {"name": "BACON BURGER", "sku": "103", "price": 8.49, "category": "burger"},
+        {"name": "CHICKEN SANDWICH", "sku": "200", "price": 6.99, "category": "chicken"},
+        {"name": "SPICY CHICKEN", "sku": "201", "price": 7.49, "category": "chicken"},
+        {"name": "CHICKEN NUGGETS", "sku": "210", "price": 4.99, "category": "chicken"},
+        {"name": "FRIES SMALL", "sku": "300", "price": 1.99, "category": "sides"},
+        {"name": "FRIES MEDIUM", "sku": "301", "price": 2.49, "category": "sides"},
+        {"name": "FRIES LARGE", "sku": "302", "price": 2.99, "category": "sides"},
+        {"name": "ONION RINGS", "sku": "310", "price": 3.49, "category": "sides"},
+        {"name": "SODA SMALL", "sku": "400", "price": 1.49, "category": "beverage"},
+        {"name": "SODA MEDIUM", "sku": "401", "price": 1.79, "category": "beverage"},
+        {"name": "SODA LARGE", "sku": "402", "price": 1.99, "category": "beverage"},
+        {"name": "SHAKE VANILLA", "sku": "410", "price": 3.99, "category": "beverage"},
+        {"name": "SHAKE CHOCOLATE", "sku": "411", "price": 3.99, "category": "beverage"},
+        {"name": "SHAKE STRAWBERRY", "sku": "412", "price": 3.99, "category": "beverage"},
+        {"name": "SALAD", "sku": "500", "price": 5.99, "category": "healthy"},
+        {"name": "APPLE SLICES", "sku": "510", "price": 1.49, "category": "healthy"},
+    ]
+    
+    # Payment methods
+    PAYMENT_METHODS = ["CASH", "CREDIT", "DEBIT", "MOBILE_PAY", "CHECK"]
+    
+    def __init__(self, vertical_type: str, terminal_id: str = "TERMINAL01"):
+        """
+        Initialize transaction generator.
+        
+        Args:
+            vertical_type: Type of business (banking, retail, qsr)
+            terminal_id: Terminal identifier
+        """
+        self.vertical_type = vertical_type.lower()
+        self.terminal_id = terminal_id
+        self.transaction_counter = 1000
+        
+    def generate_banking_transaction(
+        self,
+        transaction_type: Optional[str] = None,
+        sub_type: str = "atm"
+    ) -> Dict[str, Any]:
+        """Generate a banking transaction (ATM or Teller)."""
+        
+        products = self.BANKING_PRODUCTS.get(sub_type, self.BANKING_PRODUCTS["atm"])
+        
+        if transaction_type is None:
+            transaction_type = random.choice(list(products.keys()))
+        
+        config = products[transaction_type]
+        
+        # Generate amount
+        if config["max"] == 0:
+            amount = 0.0
+        else:
+            multiples = config["multiples"] or 1
+            num_multiples = random.randint(
+                config["min"] // multiples,
+                config["max"] // multiples
+            )
+            amount = float(num_multiples * multiples)
+        
+        self.transaction_counter += 1
+        
+        # Generate account number
+        account = f"{random.randint(1000000, 9999999)}"
+        
+        transaction = {
+            "$type": "BankingTransaction" if sub_type == "teller" else "ATMTransaction",
+            "transactionId": str(self.transaction_counter),
+            "terminalId": self.terminal_id,
+            "transactionType": transaction_type.upper().replace("_", " "),
+            "typeCode": config["code"],
+            "amount": amount,
+            "accountNumber": account,
+            "timestamp": datetime.now().isoformat(),
+            "internalStartUTC": int(time.time() * 1000),
+            "protocolId": "POSSimulator.Banking"
+        }
+        
+        return transaction
+    
+    def generate_retail_transaction(
+        self,
+        min_items: int = 1,
+        max_items: int = 10
+    ) -> Dict[str, Any]:
+        """Generate a retail transaction with multiple items."""
+        
+        num_items = random.randint(min_items, max_items)
+        items = []
+        total_amount = 0.0
+        
+        selected_products = random.sample(self.RETAIL_PRODUCTS, min(num_items, len(self.RETAIL_PRODUCTS)))
+        
+        for product in selected_products:
+            quantity = random.randint(1, 3)
+            item_total = product["price"] * quantity
+            total_amount += item_total
+            
+            items.append({
+                "description": product["name"],
+                "upc": product["upc"],
+                "quantity": quantity,
+                "unitPrice": product["price"],
+                "totalPrice": round(item_total, 2),
+                "category": product["category"]
+            })
+        
+        self.transaction_counter += 1
+        
+        # Apply random tax
+        tax = round(total_amount * 0.08, 2)  # 8% tax
+        grand_total = round(total_amount + tax, 2)
+        
+        # Select payment method
+        payment_method = random.choice(self.PAYMENT_METHODS)
+        
+        transaction = {
+            "$type": "PosTransaction",
+            "transactionId": str(self.transaction_counter),
+            "terminalId": self.terminal_id,
+            "operator": f"OP{random.randint(1000, 9999)}",
+            "items": items,
+            "subtotal": round(total_amount, 2),
+            "tax": tax,
+            "amount": grand_total,
+            "paymentMethod": payment_method,
+            "timestamp": datetime.now().isoformat(),
+            "internalStartUTC": int(time.time() * 1000),
+            "protocolId": "POSSimulator.Retail"
+        }
+        
+        return transaction
+    
+    def generate_qsr_transaction(
+        self,
+        min_items: int = 1,
+        max_items: int = 6
+    ) -> Dict[str, Any]:
+        """Generate a QSR (fast food) transaction."""
+        
+        num_items = random.randint(min_items, max_items)
+        items = []
+        total_amount = 0.0
+        
+        # Build meal-like combinations
+        has_entree = False
+        has_side = False
+        has_drink = False
+        
+        selected_items = []
+        
+        # Ensure at least one entree
+        entrees = [i for i in self.QSR_MENU if i["category"] in ["burger", "chicken"]]
+        selected_items.append(random.choice(entrees))
+        has_entree = True
+        
+        # Add sides and drinks
+        for _ in range(num_items - 1):
+            if not has_side and random.random() < 0.7:
+                sides = [i for i in self.QSR_MENU if i["category"] == "sides"]
+                selected_items.append(random.choice(sides))
+                has_side = True
+            elif not has_drink and random.random() < 0.8:
+                drinks = [i for i in self.QSR_MENU if i["category"] == "beverage"]
+                selected_items.append(random.choice(drinks))
+                has_drink = True
+            else:
+                selected_items.append(random.choice(self.QSR_MENU))
+        
+        for menu_item in selected_items:
+            quantity = 1  # QSR typically single quantity
+            item_total = menu_item["price"] * quantity
+            total_amount += item_total
+            
+            items.append({
+                "description": menu_item["name"],
+                "sku": menu_item["sku"],
+                "quantity": quantity,
+                "unitPrice": menu_item["price"],
+                "totalPrice": round(item_total, 2),
+                "category": menu_item["category"]
+            })
+        
+        self.transaction_counter += 1
+        
+        # Apply tax
+        tax = round(total_amount * 0.07, 2)  # 7% tax
+        grand_total = round(total_amount + tax, 2)
+        
+        # Select payment method (QSR often more card payments)
+        payment_method = random.choices(
+            self.PAYMENT_METHODS,
+            weights=[0.2, 0.4, 0.3, 0.1, 0.0],  # Less cash, more cards
+            k=1
+        )[0]
+        
+        transaction = {
+            "$type": "QSRTransaction",
+            "transactionId": str(self.transaction_counter),
+            "terminalId": self.terminal_id,
+            "operator": f"CSR{random.randint(100, 999)}",
+            "orderNumber": random.randint(1, 999),
+            "items": items,
+            "subtotal": round(total_amount, 2),
+            "tax": tax,
+            "amount": grand_total,
+            "paymentMethod": payment_method,
+            "timestamp": datetime.now().isoformat(),
+            "internalStartUTC": int(time.time() * 1000),
+            "protocolId": "POSSimulator.QSR"
+        }
+        
+        return transaction
+    
+    def generate_transaction(self, **kwargs) -> Dict[str, Any]:
+        """
+        Generate a transaction based on vertical type.
+        
+        Args:
+            **kwargs: Additional parameters for specific vertical types
+        
+        Returns:
+            Transaction dictionary
+        """
+        if self.vertical_type == "banking":
+            return self.generate_banking_transaction(**kwargs)
+        elif self.vertical_type == "retail":
+            return self.generate_retail_transaction(**kwargs)
+        elif self.vertical_type == "qsr":
+            return self.generate_qsr_transaction(**kwargs)
+        else:
+            log.warning(f"Unknown vertical type: {self.vertical_type}, defaulting to retail")
+            return self.generate_retail_transaction(**kwargs)
+    
+    def generate_transaction_stream(
+        self,
+        duration_seconds: int,
+        transactions_per_minute: float = 2.0,
+        **kwargs
+    ) -> List[Dict[str, Any]]:
+        """
+        Generate a stream of transactions distributed over time.
+        
+        Args:
+            duration_seconds: Total duration in seconds
+            transactions_per_minute: Average transaction rate
+            **kwargs: Additional parameters for transaction generation
+        
+        Returns:
+            List of transactions with relative timestamps
+        """
+        total_transactions = int((duration_seconds / 60) * transactions_per_minute)
+        transactions = []
+        
+        log.info(f"Generating {total_transactions} transactions over {duration_seconds}s")
+        
+        # Generate transactions with realistic timing
+        for i in range(total_transactions):
+            # Create more realistic clustering (busy periods)
+            if random.random() < 0.3:  # 30% chance of burst
+                # Cluster transactions
+                offset = random.uniform(0, duration_seconds * 0.8)
+            else:
+                # Evenly distributed
+                offset = (i / total_transactions) * duration_seconds
+            
+            # Add some randomness
+            offset += random.uniform(-10, 10)
+            offset = max(0, min(offset, duration_seconds))
+            
+            txn = self.generate_transaction(**kwargs)
+            txn["relativeTimestamp"] = round(offset, 2)
+            
+            transactions.append(txn)
+        
+        # Sort by timestamp
+        transactions.sort(key=lambda x: x["relativeTimestamp"])
+        
+        return transactions

@@ -1579,13 +1579,19 @@ async function startVerticalFeeds(verticalType) {
     updateFeedStatus(verticalType, "datafeed", "starting");
     updateFeedStatus(verticalType, "rtsp", "starting");
 
-    console.log(`Starting continuous feeds for ${verticalType}...`);
+    console.log(`🚀 Starting AI Sync + RTSP feeds for ${verticalType}...`);
 
-    // Use streams endpoint instead of broken feeds endpoint
+    // Start both video streams AND AI sync transactions with one call
     const response = await fetch(
-      `/api/verticals/${verticalType}/streams/start`,
+      `/api/verticals/${verticalType}/feeds/start`,
       {
         method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          sync_mode: "auto" // Let backend decide based on transaction_mode config
+        })
       }
     );
 

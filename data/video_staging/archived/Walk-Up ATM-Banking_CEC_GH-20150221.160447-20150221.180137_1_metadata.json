@@ -1,0 +1,19 @@
+{
+  "video_file": "Walk-Up ATM-Banking_CEC_GH-20150221.160447-20150221.180137_1.mp4",
+  "duration": 124.4243,
+  "fps": 29.97002997002997,
+  "sync_mode": "cues",
+  "description": "Auto-generated metadata with 1 detected cues",
+  "random_interval": 30.0,
+  "cue_count": 1,
+  "quality_score": 0.85,
+  "analyzed_at": "2025-10-29T22:17:18.998448",
+  "transaction_cues": [
+    {
+      "timestamp": 0.06673333333333334,
+      "transaction_type": "purchase",
+      "payment_method": "Cash",
+      "description": "Customer checkout begins (high motion detected)"
+    }
+  ]
+}

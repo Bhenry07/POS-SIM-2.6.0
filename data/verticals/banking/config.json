@@ -17,7 +17,7 @@
           "operator_id": "T001",
           "operator_name": "Maria Gonzalez",
           "terminal_type": "Teller",
-          "video_file": "UE5 TEST CAM-mn-at2438a220-20250824.142748-20250824.143407.mp4"
+          "video_file": "Drive Through-Banking_CEC_GH-20150222.132000-20150222.143000.mp4"
         },
         {
           "terminal_id": "FNB001_Teller2",
@@ -39,7 +39,7 @@
           "operator_id": "ATM001",
           "operator_name": "Automated System",
           "terminal_type": "ATM",
-          "video_file": "Break Room-Banking_CEC_GH-20150222.083703-20150222.085213.mp4"
+          "video_file": "Walk-Up ATM-Banking_CEC_GH-20150221.160447-20150221.180137-1.mp4"
         }
       ],
       "timezone": "America/New_York",
@@ -94,7 +94,12 @@
     "transfers": 0.2,
     "balance_inquiries": 0.15
   },
-  "payment_methods": ["cash", "check", "debit_card", "credit_card"],
+  "payment_methods": [
+    "cash",
+    "check",
+    "debit_card",
+    "credit_card"
+  ],
   "item_categories": [
     "account_fees",
     "transfer_fees",
@@ -107,9 +112,18 @@
   ],
   "average_transaction_value": 850,
   "peak_hours": [
-    [9, 11],
-    [12, 14],
-    [16, 17]
+    [
+      9,
+      11
+    ],
+    [
+      12,
+      14
+    ],
+    [
+      16,
+      17
+    ]
   ],
   "customer_flow_multiplier": 0.8,
   "supports_returns": false,
@@ -123,7 +137,16 @@
     "fallback_video": "UE5 TEST CAM-mn-at2438a220-20250824.142748-20250824.143407.mp4",
     "min_items_per_transaction": 1,
     "max_items_per_transaction": 2,
-    "peak_hours": [9, 10, 11, 12, 13, 14, 16, 17],
+    "peak_hours": [
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      16,
+      17
+    ],
     "peak_frequency_multiplier": 1
   },
   "transaction_control": {
@@ -136,7 +159,7 @@
       "endpoint": "/api/transactions"
     },
     "frequency": {
-      "base_seconds": 180,
+      "base_seconds": 300,
       "peak_multiplier": 1.8,
       "randomization": 0.2
     },
@@ -203,7 +226,8 @@
           "end_time": "17:00"
         }
       }
-    }
+    },
+    "transaction_mode": "ai_sync"
   },
   "bad_actors": {
     "enabled": false,
@@ -211,6 +235,7 @@
     "global_settings": {
       "detection_alerts": true,
       "audit_logging": true,
+      "auto_escalation": false,
       "escalation_thresholds": {
         "single_transaction": 500,
         "daily_total": 2000,
@@ -222,5 +247,6 @@
   "target_port": 1003,
   "target_proto": "TCP",
   "message_format": "TEXT",
-  "line_timestamp": "EPOCH"
+  "line_timestamp": "EPOCH",
+  "void_refund_rate": 0
 }

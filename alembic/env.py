@@ -28,7 +28,8 @@ if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
 # Import all models so they're registered with Base.metadata
-from app.models.auth import User, Role, Permission, RolePermission, UserPermission, AuditLog
+from app.models.auth import User, Profile, Permission, UserPermission, AuditLog, ProfilePermission, UserPreferences, UserProfile
+from app.models.analytics import VideoFile, DetectionZone, Detection, TransactionEvent, ProductDetection, AnalyticsJob
 
 # add your model's MetaData object here
 # for 'autogenerate' support

@@ -1,0 +1,85 @@
+{
+  "video_file": "bank_teller_transactions.mp4",
+  "duration": 180.0,
+  "fps": 30.0,
+  "sync_mode": "cues",
+  "random_interval": 45.0,
+  "description": "Bank teller window with customer transactions",
+  "transaction_cues": [
+    {
+      "timestamp": 12.0,
+      "transaction_type": "deposit",
+      "terminal_id": "TELLER_001",
+      "items": [
+        { "sku": "DEP_CASH", "name": "Cash Deposit", "price": 500.0, "qty": 1 }
+      ],
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "Customer making cash deposit"
+    },
+    {
+      "timestamp": 45.0,
+      "transaction_type": "withdrawal",
+      "terminal_id": "TELLER_001",
+      "items": [
+        {
+          "sku": "WD_CASH",
+          "name": "Cash Withdrawal",
+          "price": -200.0,
+          "qty": 1
+        }
+      ],
+      "payment_method": "Account",
+      "amount_range": null,
+      "description": "Customer withdrawing cash"
+    },
+    {
+      "timestamp": 80.0,
+      "transaction_type": "transfer",
+      "terminal_id": "TELLER_001",
+      "items": [
+        {
+          "sku": "TRANSFER",
+          "name": "Account Transfer",
+          "price": 1000.0,
+          "qty": 1
+        }
+      ],
+      "payment_method": "Account",
+      "amount_range": null,
+      "description": "Customer transferring funds between accounts"
+    },
+    {
+      "timestamp": 120.0,
+      "transaction_type": "check_deposit",
+      "terminal_id": "TELLER_001",
+      "items": [
+        {
+          "sku": "CHECK_DEP",
+          "name": "Check Deposit",
+          "price": 750.0,
+          "qty": 1
+        }
+      ],
+      "payment_method": "Check",
+      "amount_range": null,
+      "description": "Customer depositing check"
+    },
+    {
+      "timestamp": 160.0,
+      "transaction_type": "inquiry",
+      "terminal_id": "TELLER_001",
+      "items": [
+        {
+          "sku": "BALANCE_INQ",
+          "name": "Balance Inquiry",
+          "price": 0.0,
+          "qty": 1
+        }
+      ],
+      "payment_method": "Account",
+      "amount_range": null,
+      "description": "Customer checking account balance"
+    }
+  ]
+}

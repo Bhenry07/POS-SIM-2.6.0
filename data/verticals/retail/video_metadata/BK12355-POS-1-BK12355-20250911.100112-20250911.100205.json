@@ -1,0 +1,28 @@
+{
+  "video_file": "BK12355-POS-1-BK12355-20250911.100112-20250911.100205.mp4",
+  "duration": 52.88744,
+  "fps": 6.012769761591788,
+  "sync_mode": "cues",
+  "transaction_cues": [
+    {
+      "timestamp": 6.3198827672955975,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "Customer checkout begins (high motion detected)"
+    },
+    {
+      "timestamp": 11.6418893081761,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "Items being scanned (high motion detected)"
+    }
+  ],
+  "random_interval": 30.0,
+  "description": "Auto-generated metadata with 2 detected cues"
+}

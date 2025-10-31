@@ -108,14 +108,34 @@ async def send_random_transaction(terminals: List[str], min_items=1, max_items=5
         print(f"No terminal config found for {selected_terminal_id}, using basic setup")
     # Generate random items
     items = []
+    
+    # Check if this should be a void transaction based on vertical config
+    should_void = False
+    if vertical_type:
+        try:
+            from app.services.vertical_manager import vertical_manager
+            vertical_config = vertical_manager.load_vertical_config(vertical_type)
+            void_rate = getattr(vertical_config, 'void_refund_rate', 0.0)
+            if void_rate > 0 and random.random() < void_rate:
+                should_void = True
+                print(f"Generating VOID transaction for {vertical_type} (rate: {void_rate:.1%})")
+        except Exception as e:
+            print(f"Error checking void rate for {vertical_type}: {e}")
+    
     for _ in range(random.randint(min_items, max_items)):
         prod = random.choice(data)
-        items.append({
+        item = {
             "sku": prod["sku"],
             "name": prod["name"],
             "price": prod["price"],
             "qty": random.randint(1, 3)
-        })
+        }
+        
+        # Apply void to items if this is a void transaction
+        if should_void:
+            item["void"] = True
+            
+        items.append(item)
     
     # Build transaction with terminal-specific information
     if terminal_config:
