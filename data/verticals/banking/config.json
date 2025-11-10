@@ -18,8 +18,9 @@
           "operator_name": "Maria Gonzalez",
           "terminal_type": "Teller",
           "video_file": "131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037.mp4",
-          "transaction_mode": "ai_sync",
-          "ai_metadata_file": "131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037.json"
+          "transaction_mode": "random",
+          "ai_metadata_file": "131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037.json",
+          "metadata_path": "131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037.json"
         },
         {
           "terminal_id": "FNB001_Teller2",

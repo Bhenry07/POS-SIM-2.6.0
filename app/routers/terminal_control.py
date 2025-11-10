@@ -79,37 +79,32 @@ async def start_terminal(vertical_type: str, terminal_id: str):
         # Record the exact start time
         start_timestamp = time.time()
         
-        # Step 2: Start transaction feed (only if AI sync mode)
+        # Step 2: Start transaction feed
         transaction_result = None
-        if transaction_mode == "ai_sync":
-            # Start synchronized transaction feed
-            sync_result = await video_sync_manager.start_synchronized_feed(
-                rtsp_url=rtsp_url,
-                video_path=video_file,
-                terminals=[terminal_id],
-                vertical_type=vertical_type,
-                sync_offset_seconds=0.0  # Both starting at same time
-            )
-            
-            if sync_result.get("success"):
-                transaction_result = {
-                    "success": True,
-                    "mode": "ai_sync",
-                    "cue_count": sync_result.get("cue_count", 0)
-                }
-            else:
-                # RTSP started but transactions failed - that's OK, video will still play
-                transaction_result = {
-                    "success": False,
-                    "mode": "ai_sync",
-                    "error": sync_result.get("error")
-                }
-        else:
-            # Random mode - transactions not tied to video
+        
+        # Start synchronized feed for BOTH ai_sync and random modes
+        # For random mode, it will use default metadata with 30s interval
+        sync_result = await video_sync_manager.start_synchronized_feed(
+            rtsp_url=rtsp_url,
+            video_path=video_file,
+            terminals=[terminal_id],
+            vertical_type=vertical_type,
+            sync_offset_seconds=0.0
+        )
+        
+        if sync_result.get("success"):
             transaction_result = {
                 "success": True,
-                "mode": "random",
-                "note": "Transactions will be generated randomly, not synced to video"
+                "mode": transaction_mode,
+                "cue_count": sync_result.get("cue_count", 0) if transaction_mode == "ai_sync" else 0,
+                "sync_mode": sync_result.get("sync_mode", transaction_mode)
+            }
+        else:
+            # RTSP started but transactions failed
+            transaction_result = {
+                "success": False,
+                "mode": transaction_mode,
+                "error": sync_result.get("error")
             }
         
         return JSONResponse({
