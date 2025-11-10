@@ -1,0 +1,271 @@
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                          AI SYNC WORKFLOW DIAGRAM                            ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ PHASE 1: VIDEO PROCESSING (One-Time Setup)                                 │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+    📹 Video File                          🤖 AI Processing
+    ┌──────────────┐                      ┌──────────────┐
+    │ 131-Reg...mp4│──────────────────────▶│ YOLO v8      │
+    │ (banking/)   │  User clicks Process  │ Detection    │
+    └──────────────┘                      └──────┬───────┘
+                                                  │
+                                                  ▼
+                                          ┌──────────────┐
+                                          │ Track People │
+                                          │ Detect Zones │
+                                          │ Gen. Events  │
+                                          └──────┬───────┘
+                                                  │
+                                                  ▼
+    📄 Metadata File                       ┌──────────────┐
+    ┌────────────────────┐                │ Export JSON  │
+    │ banking_20251...   │◀────────────────│ Metadata     │
+    │ metadata.json      │                └──────────────┘
+    │                    │
+    │ Contains:          │
+    │ • Video filename   │
+    │ • 4 transactions   │
+    │ • 2 zones (ATM,    │
+    │   Teller)          │
+    │ • Timestamps       │
+    └────────────────────┘
+
+                    SAVED TO:
+                    data/analytics_output/metadata/
+
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ PHASE 2: METADATA DETECTION (How the Fix Works)                            │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+    User Opens Terminal Settings (AI Sync Mode)
+                    │
+                    ▼
+    ┌────────────────────────────────────────┐
+    │ JavaScript: autoDetectMetadataForVideo()│
+    │ Gets: terminal's assigned video name    │
+    │ "131 - Register 1-131...mp4"           │
+    └────────────┬───────────────────────────┘
+                 │
+                 │ AJAX Request
+                 ▼
+    ┌────────────────────────────────────────┐
+    │ API: /api/verticals/banking/           │
+    │      videos-with-metadata              │
+    └────────────┬───────────────────────────┘
+                 │
+                 │ THE FIX:
+                 │ Instead of matching filename pattern,
+                 │ read ALL JSON files...
+                 │
+                 ▼
+    ┌─────────────────────────────────────────────────────┐
+    │ For each *.json in data/analytics_output/metadata/: │
+    │                                                      │
+    │ 1. Open JSON file                                   │
+    │ 2. Read: json["video_file"]["filename"]            │
+    │ 3. Compare to video name                            │
+    │                                                      │
+    │ ✅ If match:                                        │
+    │    Return metadata info                             │
+    │                                                      │
+    │ ❌ If no match:                                     │
+    │    Continue to next file                            │
+    └─────────────────────────────────────────────────────┘
+                 │
+                 │ Response
+                 ▼
+    ┌────────────────────────────────────────┐
+    │ {                                       │
+    │   "has_metadata": true,                │
+    │   "metadata_files": [{                 │
+    │     "filename": "banking_2025...json", │
+    │     "total_transactions": 4            │
+    │   }]                                   │
+    │ }                                       │
+    └────────────┬───────────────────────────┘
+                 │
+                 ▼
+    ┌────────────────────────────────────────┐
+    │ UI: Display Metadata Info Card         │
+    │                                         │
+    │ ✅ Video: 131 - Register 1-131...      │
+    │ ✅ Transactions: 4                     │
+    │ ✅ Zones: ATM_01, TELLER_01            │
+    │ ✅ Duration: 68.9s                     │
+    └─────────────────────────────────────────┘
+
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ PHASE 3: TRANSACTION GENERATION (During Stream)                            │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+    User Starts Terminal Stream
+                │
+                ▼
+    ┌───────────────────────────┐      ┌──────────────────────┐
+    │ Start RTSP Video Stream   │      │ Load Metadata File   │
+    │ rtsp://...banking/cam1    │      │ banking_2025...json  │
+    └───────────┬───────────────┘      └──────────┬───────────┘
+                │                                  │
+                │                                  │
+                │      Video Timestamp: 0.0s      │
+                │◀─────────────────────────────────┤
+                │                                  │
+                │      Video Timestamp: 6.19s     │
+                │◀─────────────────────────────────┤
+                │                                  │
+                │      🎯 TRANSACTION EVENT        │
+                │      timestamp: 6.19s            │
+                │◀─────────────────────────────────┤
+                │                                  │
+                ▼                                  ▼
+    ┌───────────────────────┐      ┌──────────────────────────┐
+    │ Video shows person    │      │ Generate Transaction:    │
+    │ at ATM at 6.19s       │      │ Site 100, Term 01,       │
+    │                       │      │ Wed 11/01/23 12:34:56,   │
+    │                       │      │ $214.84                  │
+    └───────────────────────┘      └──────────┬───────────────┘
+                                               │
+                                               ▼
+                                    ┌──────────────────────────┐
+                                    │ Send to Searchlight      │
+                                    │ (or save to .txt)        │
+                                    └──────────────────────────┘
+
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ DARK MODE FIX                                                               │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+    BEFORE:                           AFTER:
+    
+    ┌──────────────────┐              ┌──────────────────┐
+    │ 🌙 Dark Mode     │              │ 🌙 Dark Mode     │
+    │                  │              │                  │
+    │ Select Video:    │              │ Select Video:    │
+    │ ┌──────────────┐ │              │ ┌──────────────┐ │
+    │ │Video 1      ▼│ │              │ │Video 1      ▼│ │
+    │ └──────────────┘ │              │ └──────────────┘ │
+    │   ⬇ Click        │              │   ⬇ Click        │
+    │ ┌──────────────┐ │              │ ┌──────────────┐ │
+    │ │Video 1       │ │ White!       │ │Video 1       │ │ Dark!
+    │ │Video 2       │ │ Can't read!  │ │Video 2       │ │ Readable!
+    │ │Video 3       │ │ ❌           │ │Video 3       │ │ ✅
+    │ └──────────────┘ │              │ └──────────────┘ │
+    └──────────────────┘              └──────────────────┘
+
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ FILE STRUCTURE                                                              │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+    project/
+    │
+    ├── data/
+    │   ├── verticals/
+    │   │   └── banking/
+    │   │       └── videos/
+    │   │           ├── 131 - Register 1-131...mp4  ◀───┐
+    │   │           ├── Walk-Up ATM...mp4               │ Video Files
+    │   │           └── Break Room...mp4                │
+    │   │                                                │
+    │   ├── analytics_output/                           │
+    │   │   └── metadata/                               │
+    │   │       ├── banking_20251031_230346_metadata.json ─┬─ References
+    │   │       │   {                                       │  "131-Reg..."
+    │   │       │     "video_file": {                      │
+    │   │       │       "filename": "131 - Register..."──────┘
+    │   │       │     },
+    │   │       │     "transactions": [...]
+    │   │       │   }
+    │   │       │
+    │   │       └── banking_20251031_230139_metadata.json
+    │   │
+    │   └── outputs/
+    │       └── transaction_logs/
+    │           └── banking_TERMINAL01_20251101.txt
+    │               Site 100, Terminal 01, Retail,
+    │               Wed 11/01/23 12:34:56, $214.84
+    │
+    └── app/
+        ├── routers/
+        │   └── verticals.py  ◀── FIXED: Metadata detection
+        │
+        ├── templates/
+        │   └── pages/
+        │       └── multi-vertical-management.html  ◀── FIXED: Dark mode CSS
+        │
+        └── services/
+            └── analytics/
+                ├── batch_processor.py  ◀── Generates metadata
+                ├── detection_engine.py  ◀── YOLO detection
+                └── transaction_detector.py  ◀── Transaction logic
+
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ ERROR RESOLUTION                                                            │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+    YOUR ERROR:
+    ┌──────────────────────────────────────────────────────┐
+    │ ⚠️  No AI metadata found for this video.            │
+    │                                                      │
+    │ You need to process this video with AI analytics    │
+    │ first. Go to the Video Analytics page to process    │
+    │ the video: 131 - Register 1-131...mp4               │
+    │                                                      │
+    │ [Go to Video Analytics]                              │
+    └──────────────────────────────────────────────────────┘
+                        │
+                        │ WHY IT HAPPENED:
+                        ▼
+    ┌──────────────────────────────────────────────────────┐
+    │ OLD CODE:                                            │
+    │ metadata_file = f"{video_stem}_metadata.json"       │
+    │ Looking for: "131 - Register 1-131..._metadata.json"│
+    │                                                      │
+    │ ACTUAL FILE:                                         │
+    │ "banking_20251031_230346_metadata.json"             │
+    │                                                      │
+    │ ❌ Names don't match → File not found               │
+    └──────────────────────────────────────────────────────┘
+                        │
+                        │ THE FIX:
+                        ▼
+    ┌──────────────────────────────────────────────────────┐
+    │ NEW CODE:                                            │
+    │ Read all JSON files                                  │
+    │ for each file:                                       │
+    │   open and read json["video_file"]["filename"]      │
+    │   if matches our video: FOUND!                      │
+    │                                                      │
+    │ ✅ Matches by content not filename                  │
+    └──────────────────────────────────────────────────────┘
+                        │
+                        │ RESULT:
+                        ▼
+    ┌──────────────────────────────────────────────────────┐
+    │ ✅ AI Metadata Found!                               │
+    │                                                      │
+    │ Video: 131 - Register 1-131...mp4                   │
+    │ Transactions: 4                                      │
+    │ Zones: ATM_01, TELLER_01                            │
+    │ Duration: 68.9s                                      │
+    │                                                      │
+    │ [Save Settings]                                      │
+    └──────────────────────────────────────────────────────┘
+
+
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                          ALL ISSUES FIXED ✅                                ║
+║                                                                              ║
+║  1. ✅ Metadata detection works (reads JSON content)                        ║
+║  2. ✅ Dropdowns respect dark mode                                          ║
+║  3. ✅ Alerts respect dark mode                                             ║
+║  4. ✅ API returns correct format                                           ║
+║  5. ✅ Tested and verified                                                  ║
+╚══════════════════════════════════════════════════════════════════════════════╝

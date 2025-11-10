@@ -1,0 +1,1039 @@
+{% extends "layouts/sidebar_layout.html" %} {% block title %}Video Metadata
+Viewer - POS Console{% endblock %} {% block page_icon %}<i
+  class="bi bi-eye-fill"
+></i
+>{% endblock %} {% block page_title %}Video Metadata Viewer{% endblock %} {%
+block top_actions %}
+<button class="action-btn" onclick="VMV.refresh()">
+  <i class="bi bi-arrow-clockwise"></i>
+  Refresh
+</button>
+{% endblock %} {% block page_styles %}
+<style>
+  .vmv-container {
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  /* Selection Area */
+  .vmv-selection {
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+  }
+
+  .vmv-selection-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 200px;
+    gap: 1rem;
+    align-items: start; /* align dropdowns and labels at the top */
+  }
+
+  /* Keep the action button aligned to the bottom of the row */
+  .vmv-actions {
+    align-self: end;
+  }
+
+  /* Metadata Display */
+  .vmv-metadata-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+  }
+
+  .vmv-section-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .vmv-info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+
+  .vmv-info-item {
+    padding: 0.75rem;
+    background: var(--hover-bg);
+    border-radius: 8px;
+  }
+
+  .vmv-info-label {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    margin-bottom: 0.25rem;
+  }
+
+  .vmv-info-value {
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  /* Timeline */
+  .vmv-timeline {
+    position: relative;
+    padding: 2rem 0;
+    margin: 2rem 0;
+  }
+
+  .vmv-timeline-track {
+    height: 8px;
+    background: var(--hover-bg);
+    border-radius: 4px;
+    position: relative;
+    margin-bottom: 2rem;
+  }
+
+  .vmv-cue-marker {
+    position: absolute;
+    width: 4px;
+    height: 24px;
+    background: var(--bs-primary);
+    top: -8px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .vmv-cue-marker:hover {
+    height: 32px;
+    top: -12px;
+    background: var(--bs-info);
+  }
+
+  /* Cues List */
+  .vmv-cues-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .vmv-cue-card {
+    background: var(--hover-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 1rem;
+    display: grid;
+    grid-template-columns: 100px 120px 1fr auto;
+    gap: 1rem;
+    align-items: center;
+    transition: all 0.2s;
+  }
+
+  .vmv-cue-card:hover {
+    background: var(--card-bg);
+    border-color: var(--bs-primary);
+    transform: translateX(4px);
+  }
+
+  .vmv-cue-time {
+    font-family: monospace;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--bs-primary);
+  }
+
+  .vmv-cue-type {
+    padding: 0.25rem 0.75rem;
+    border-radius: 6px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-align: center;
+  }
+
+  .vmv-cue-type.purchase {
+    background: rgba(25, 135, 84, 0.15);
+    color: var(--bs-success);
+  }
+
+  .vmv-cue-type.return {
+    background: rgba(220, 53, 69, 0.15);
+    color: var(--bs-danger);
+  }
+
+  .vmv-cue-type.void {
+    background: rgba(255, 193, 7, 0.15);
+    color: var(--bs-warning);
+  }
+
+  .vmv-cue-desc {
+    color: var(--text-secondary);
+  }
+
+  .vmv-cue-payment {
+    padding: 0.25rem 0.5rem;
+    background: var(--card-bg);
+    border-radius: 6px;
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+  }
+
+  /* Empty State */
+  .vmv-empty {
+    text-align: center;
+    padding: 4rem 2rem;
+    color: var(--text-secondary);
+  }
+
+  .vmv-empty i {
+    font-size: 4rem;
+    margin-bottom: 1rem;
+    opacity: 0.5;
+  }
+
+  /* JSON Viewer */
+  .vmv-json-container {
+    background: var(--hover-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 1rem;
+    overflow-x: auto;
+  }
+
+  .vmv-json-container pre {
+    margin: 0;
+    color: var(--text-primary);
+    font-size: 0.875rem;
+  }
+
+  /* Video select option styling */
+  #vmv-video-select option.no-meta {
+    color: var(--bs-warning);
+    font-style: italic;
+  }
+  #vmv-video-select option.has-meta {
+    color: var(--text-primary);
+  }
+
+  /* Video Player */
+  .vmv-player {
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 1rem;
+  }
+
+  .vmv-video-wrapper {
+    position: relative;
+    background: #000;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  #vmv-video {
+    width: 100%;
+    height: auto;
+    max-height: 60vh;
+    background: #000;
+    display: block;
+  }
+
+  .vmv-controls {
+    display: grid;
+    grid-template-columns: auto 1fr auto auto;
+    gap: 0.75rem;
+    align-items: center;
+    margin-top: 0.75rem;
+  }
+
+  .vmv-transport {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .vmv-transport .btn {
+    padding: 0.375rem 0.5rem;
+  }
+
+  .vmv-progress {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  #vmv-progress-range {
+    width: 100%;
+  }
+
+  .vmv-time {
+    font-variant-numeric: tabular-nums;
+    min-width: 110px;
+    text-align: right;
+    color: var(--text-secondary);
+  }
+
+  .vmv-volume {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 180px;
+    justify-content: flex-end;
+  }
+
+  #vmv-volume-range {
+    width: 120px;
+  }
+
+  /* Playhead on timeline */
+  .vmv-playhead {
+    position: absolute;
+    width: 2px;
+    height: 24px;
+    background: var(--bs-danger);
+    top: -8px;
+    transform: translateX(-1px);
+    pointer-events: none;
+  }
+</style>
+{% endblock %} {% block content %}
+<div class="vmv-container">
+  <!-- Selection Controls -->
+  <div class="vmv-selection">
+    <h5 class="mb-3"><i class="bi bi-funnel me-2"></i>Select Video</h5>
+    <div class="vmv-selection-row">
+      <div>
+        <label class="form-label">Vertical</label>
+        <select
+          class="form-select"
+          id="vmv-vertical-select"
+          onchange="VMV.loadVideos()"
+        >
+          <option value="">-- Select Vertical --</option>
+        </select>
+      </div>
+      <div>
+        <label class="form-label">Video</label>
+        <select
+          class="form-select"
+          id="vmv-video-select"
+          onchange="VMV.loadMetadata()"
+        >
+          <option value="">-- Select Video --</option>
+        </select>
+        <div class="form-text" id="vmv-meta-legend">
+          <span class="text-warning">Items in yellow</span> don't have metadata
+          yet.
+        </div>
+      </div>
+      <div class="vmv-actions">
+        <button
+          class="btn btn-primary w-100"
+          onclick="VMV.loadMetadata()"
+          id="vmv-load-btn"
+          disabled
+        >
+          <i class="bi bi-search me-1"></i>Load Metadata
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Metadata Display -->
+  <div id="vmv-metadata-container" style="display: none">
+    <!-- Video Player -->
+    <div class="vmv-metadata-card">
+      <div class="vmv-section-title">
+        <i class="bi bi-play-btn"></i>
+        Video Player
+      </div>
+      <div class="vmv-player">
+        <div class="vmv-video-wrapper">
+          <video id="vmv-video" preload="metadata"></video>
+        </div>
+        <div class="vmv-controls">
+          <div class="vmv-transport">
+            <button
+              class="btn btn-outline-primary"
+              id="vmv-btn-rewind"
+              title="Rewind 10s"
+            >
+              <i class="bi bi-skip-backward-fill"></i>
+            </button>
+            <button
+              class="btn btn-primary"
+              id="vmv-btn-play"
+              title="Play/Pause"
+            >
+              <i class="bi bi-play-fill" id="vmv-play-icon"></i>
+            </button>
+            <button
+              class="btn btn-outline-primary"
+              id="vmv-btn-forward"
+              title="Forward 10s"
+            >
+              <i class="bi bi-skip-forward-fill"></i>
+            </button>
+            <button
+              class="btn btn-outline-secondary"
+              id="vmv-btn-stop"
+              title="Stop"
+            >
+              <i class="bi bi-stop-fill"></i>
+            </button>
+          </div>
+
+          <div class="vmv-progress">
+            <input
+              type="range"
+              id="vmv-progress-range"
+              min="0"
+              max="100"
+              step="0.1"
+              value="0"
+            />
+          </div>
+
+          <div class="vmv-time">
+            <span id="vmv-current-time">0:00.00</span>
+            /
+            <span id="vmv-duration">0:00.00</span>
+          </div>
+
+          <div class="vmv-volume">
+            <button
+              class="btn btn-outline-secondary"
+              id="vmv-btn-mute"
+              title="Mute/Unmute"
+            >
+              <i class="bi bi-volume-up" id="vmv-volume-icon"></i>
+            </button>
+            <input
+              type="range"
+              id="vmv-volume-range"
+              min="0"
+              max="1"
+              step="0.01"
+              value="1"
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Basic Info -->
+    <div class="vmv-metadata-card">
+      <div class="vmv-section-title">
+        <i class="bi bi-info-circle"></i>
+        Video Information
+      </div>
+      <div class="vmv-info-grid" id="vmv-info-grid"></div>
+    </div>
+
+    <!-- Transaction Cues -->
+    <div class="vmv-metadata-card">
+      <div class="vmv-section-title">
+        <i class="bi bi-clock-history"></i>
+        Transaction Cues (<span id="vmv-cue-count">0</span>)
+      </div>
+
+      <!-- Timeline Visualization -->
+      <div class="vmv-timeline" id="vmv-timeline"></div>
+
+      <!-- Cues List -->
+      <div class="vmv-cues-list" id="vmv-cues-list"></div>
+    </div>
+
+    <!-- Raw JSON -->
+    <div class="vmv-metadata-card">
+      <div class="vmv-section-title">
+        <i class="bi bi-code-square"></i>
+        Raw Metadata (JSON)
+      </div>
+      <div class="vmv-json-container">
+        <pre id="vmv-raw-json"></pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- Empty State -->
+  <div class="vmv-empty" id="vmv-empty-state">
+    <i class="bi bi-folder-open"></i>
+    <h5>No Video Selected</h5>
+    <p>Select a vertical and video to view detected metadata</p>
+  </div>
+
+  <!-- No Metadata Modal -->
+  <div
+    class="modal fade"
+    id="vmv-no-meta-modal"
+    tabindex="-1"
+    aria-hidden="true"
+  >
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">
+            <i class="bi bi-exclamation-triangle-fill text-warning me-2"></i>No
+            Metadata Found
+          </h5>
+          <button
+            type="button"
+            class="btn-close"
+            data-bs-dismiss="modal"
+            aria-label="Close"
+          ></button>
+        </div>
+        <div class="modal-body">
+          <p>
+            The selected video doesn't have metadata yet. You can generate it on
+            the
+            <a href="/enhanced-analysis-v3" id="vmv-analyze-link"
+              >Analyze Videos</a
+            >
+            page.
+          </p>
+          <p class="mb-0 text-secondary" id="vmv-no-meta-details"></p>
+        </div>
+        <div class="modal-footer">
+          <button
+            type="button"
+            class="btn btn-secondary"
+            data-bs-dismiss="modal"
+          >
+            Close
+          </button>
+          <a
+            class="btn btn-primary"
+            id="vmv-analyze-button"
+            href="/enhanced-analysis-v3"
+          >
+            <i class="bi bi-robot me-1"></i>Go to Analyze Videos
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %} {% block page_scripts %}
+<script>
+  const VMV = (() => {
+    let state = {
+      verticals: [],
+      videos: [],
+      metaExistsMap: {},
+      metadata: null,
+      selectedVertical: null,
+      selectedVideo: null,
+    };
+    let controlsSetup = false;
+    let metaPollInterval = null;
+
+    async function init() {
+      await loadVerticals();
+    }
+
+    async function updateMetadataExistence(isPoll = false) {
+      const vertical = state.selectedVertical;
+      const checks = (state.videos || []).map(async (v) => {
+        const metaFile = v.filename.replace(".mp4", ".json");
+        const metaPath = `data/verticals/${vertical}/video_metadata/${metaFile}`;
+        try {
+          const res = await fetch(
+            `/api/video-metadata/check?path=${encodeURIComponent(metaPath)}`,
+            { cache: "no-store" }
+          );
+          const data = await res.json();
+          state.metaExistsMap[v.filename] =
+            !!data.exists && data.valid !== false;
+        } catch (_) {
+          state.metaExistsMap[v.filename] = false;
+        }
+      });
+      await Promise.all(checks);
+    }
+
+    function renderVideoOptions() {
+      const videoSelect = document.getElementById("vmv-video-select");
+      const options = ['<option value="">-- Select Video --</option>'];
+      for (const v of state.videos) {
+        const hasMeta = !!state.metaExistsMap[v.filename];
+        const cls = hasMeta ? "has-meta" : "no-meta";
+        const label = v.filename;
+        options.push(
+          `<option value="${v.filename}" class="${cls}" data-hasmeta="${hasMeta}">${label}</option>`
+        );
+      }
+      videoSelect.innerHTML = options.join("");
+    }
+
+    function renderVideoOptionClassesOnly() {
+      const videoSelect = document.getElementById("vmv-video-select");
+      const opts = videoSelect.querySelectorAll("option");
+      opts.forEach((opt) => {
+        const filename = opt.value;
+        if (!filename) return;
+        const hasMeta = !!state.metaExistsMap[filename];
+        opt.classList.toggle("no-meta", !hasMeta);
+        opt.classList.toggle("has-meta", hasMeta);
+        opt.setAttribute("data-hasmeta", String(hasMeta));
+      });
+    }
+
+    async function loadVerticals() {
+      try {
+        const res = await fetch("/api/verticals");
+        const data = await res.json();
+        state.verticals = data.verticals || [];
+
+        const select = document.getElementById("vmv-vertical-select");
+        select.innerHTML =
+          '<option value="">-- Select Vertical --</option>' +
+          state.verticals
+            .map((v) => `<option value="${v.vertical_type}">${v.name}</option>`)
+            .join("");
+      } catch (err) {
+        console.error("Failed to load verticals:", err);
+      }
+    }
+
+    async function loadVideos() {
+      const vertical = document.getElementById("vmv-vertical-select").value;
+      state.selectedVertical = vertical;
+      state.selectedVideo = null;
+
+      const videoSelect = document.getElementById("vmv-video-select");
+      const loadBtn = document.getElementById("vmv-load-btn");
+
+      if (!vertical) {
+        videoSelect.innerHTML = '<option value="">-- Select Video --</option>';
+        loadBtn.disabled = true;
+        // Stop polling
+        if (metaPollInterval) {
+          clearInterval(metaPollInterval);
+          metaPollInterval = null;
+        }
+        return;
+      }
+
+      videoSelect.innerHTML = '<option value="">Loading...</option>';
+      loadBtn.disabled = true;
+
+      try {
+        const res = await fetch(
+          `/api/enhanced-analysis/video-files/${vertical}`
+        );
+        const data = await res.json();
+
+        if (data.video_files && data.video_files.length > 0) {
+          state.videos = data.video_files;
+          // Build metadata existence map, then render options
+          await updateMetadataExistence();
+          renderVideoOptions();
+          // Start polling to refresh existence every 10s
+          if (metaPollInterval) clearInterval(metaPollInterval);
+          metaPollInterval = setInterval(async () => {
+            await updateMetadataExistence(true);
+            renderVideoOptionClassesOnly();
+          }, 10000);
+          loadBtn.disabled = false;
+        } else {
+          videoSelect.innerHTML = '<option value="">No videos found</option>';
+          // Stop polling if no videos
+          if (metaPollInterval) {
+            clearInterval(metaPollInterval);
+            metaPollInterval = null;
+          }
+        }
+      } catch (err) {
+        console.error("Failed to load videos:", err);
+        videoSelect.innerHTML =
+          '<option value="">Error loading videos</option>';
+      }
+    }
+
+    async function loadMetadata() {
+      const vertical = document.getElementById("vmv-vertical-select").value;
+      const video = document.getElementById("vmv-video-select").value;
+
+      if (!vertical || !video) {
+        alert("Please select both vertical and video");
+        return;
+      }
+
+      state.selectedVideo = video;
+
+      // Get metadata filename (remove .mp4, add .json)
+      const metadataFile = video.replace(".mp4", ".json");
+      const metadataPath = `data/verticals/${vertical}/video_metadata/${metadataFile}`;
+
+      try {
+        const res = await fetch(
+          `/api/video-metadata/read?path=${encodeURIComponent(metadataPath)}`,
+          { cache: "no-store" }
+        );
+
+        if (!res.ok) {
+          // Mark as missing and show modal with link
+          state.metaExistsMap[state.selectedVideo] = false;
+          renderVideoOptionClassesOnly();
+          showNoMetadataModal(state.selectedVideo, state.selectedVertical);
+          return;
+        }
+
+        const data = await res.json();
+        state.metadata = data;
+
+        // Mark as exists and refresh option class
+        state.metaExistsMap[state.selectedVideo] = true;
+        renderVideoOptionClassesOnly();
+
+        displayMetadata(data);
+      } catch (err) {
+        console.error("Failed to load metadata:", err);
+        showNoMetadataModal(
+          state.selectedVideo,
+          state.selectedVertical,
+          err?.message
+        );
+      }
+    }
+
+    function displayMetadata(metadata) {
+      // Show metadata container, hide empty state
+      document.getElementById("vmv-metadata-container").style.display = "block";
+      document.getElementById("vmv-empty-state").style.display = "none";
+
+      // Ensure video source and controls are ready
+      setVideoSource();
+      if (!controlsSetup) {
+        setupVideoControls();
+        controlsSetup = true;
+      }
+
+      // Display basic info
+      const infoGrid = document.getElementById("vmv-info-grid");
+      infoGrid.innerHTML = `
+        <div class="vmv-info-item">
+          <div class="vmv-info-label">Video File</div>
+          <div class="vmv-info-value">${metadata.video_file || "N/A"}</div>
+        </div>
+        <div class="vmv-info-item">
+          <div class="vmv-info-label">Duration</div>
+          <div class="vmv-info-value">${(metadata.duration || 0).toFixed(
+            2
+          )}s</div>
+        </div>
+        <div class="vmv-info-item">
+          <div class="vmv-info-label">FPS</div>
+          <div class="vmv-info-value">${(metadata.fps || 0).toFixed(2)}</div>
+        </div>
+        <div class="vmv-info-item">
+          <div class="vmv-info-label">Sync Mode</div>
+          <div class="vmv-info-value">${metadata.sync_mode || "N/A"}</div>
+        </div>
+        <div class="vmv-info-item">
+          <div class="vmv-info-label">Transaction Cues</div>
+          <div class="vmv-info-value">${
+            (metadata.transaction_cues || []).length
+          }</div>
+        </div>
+        <div class="vmv-info-item">
+          <div class="vmv-info-label">Random Interval</div>
+          <div class="vmv-info-value">${metadata.random_interval || 0}s</div>
+        </div>
+      `;
+
+      // Display transaction cues
+      const cues = metadata.transaction_cues || [];
+      document.getElementById("vmv-cue-count").textContent = cues.length;
+
+      if (cues.length > 0) {
+        renderTimeline(cues, metadata.duration);
+        renderCuesList(cues);
+      } else {
+        document.getElementById("vmv-timeline").innerHTML =
+          '<div class="text-muted text-center">No transaction cues detected</div>';
+        document.getElementById("vmv-cues-list").innerHTML =
+          '<div class="text-muted text-center">No transaction cues detected</div>';
+      }
+
+      // Display raw JSON
+      document.getElementById("vmv-raw-json").textContent = JSON.stringify(
+        metadata,
+        null,
+        2
+      );
+    }
+
+    function renderTimeline(cues, duration) {
+      const timeline = document.getElementById("vmv-timeline");
+
+      const trackHTML =
+        '<div class="vmv-timeline-track" id="vmv-timeline-track">' +
+        cues
+          .map((cue) => {
+            const position = (cue.timestamp / duration) * 100;
+            return `<div class="vmv-cue-marker" style="left: ${position}%" 
+                    title="${formatTimestamp(cue.timestamp)} - ${
+              cue.description
+            }"
+                    onclick="VMV.seekTo(${cue.timestamp})"></div>`;
+          })
+          .join("") +
+        '<div class="vmv-playhead" id="vmv-playhead" style="left: 0%"></div>' +
+        "</div>";
+
+      timeline.innerHTML = trackHTML;
+
+      // Allow clicking the track to seek
+      const trackEl = document.getElementById("vmv-timeline-track");
+      const video = document.getElementById("vmv-video");
+      if (trackEl) {
+        trackEl.addEventListener("click", (e) => {
+          const rect = trackEl.getBoundingClientRect();
+          const pct = Math.min(
+            1,
+            Math.max(0, (e.clientX - rect.left) / rect.width)
+          );
+          const dur = isFinite(video.duration)
+            ? video.duration
+            : state.metadata?.duration || 0;
+          if (dur > 0) {
+            seekTo(pct * dur);
+          }
+        });
+      }
+    }
+
+    function renderCuesList(cues) {
+      const list = document.getElementById("vmv-cues-list");
+
+      list.innerHTML = cues
+        .map(
+          (cue, idx) => `
+        <div class="vmv-cue-card" id="cue-${idx}" onclick="VMV.seekTo(${
+            cue.timestamp
+          })">
+          <div class="vmv-cue-time">${formatTimestamp(cue.timestamp)}</div>
+          <div class="vmv-cue-type ${cue.transaction_type}">${
+            cue.transaction_type || "unknown"
+          }</div>
+          <div class="vmv-cue-desc">${cue.description || "No description"}</div>
+          <div class="vmv-cue-payment">
+            <i class="bi bi-credit-card me-1"></i>${cue.payment_method || "N/A"}
+          </div>
+        </div>
+      `
+        )
+        .join("");
+    }
+
+    function formatTimestamp(seconds) {
+      const mins = Math.floor(seconds / 60);
+      const secs = (seconds % 60).toFixed(2);
+      return `${mins}:${secs.padStart(5, "0")}`;
+    }
+
+    function highlightCue(timestamp) {
+      // Scroll to the cue in the list
+      const cues = state.metadata.transaction_cues || [];
+      const idx = cues.findIndex(
+        (c) => Math.abs(c.timestamp - timestamp) < 0.1
+      );
+      if (idx >= 0) {
+        const card = document.getElementById(`cue-${idx}`);
+        if (card) {
+          card.scrollIntoView({ behavior: "smooth", block: "center" });
+          card.style.background = "var(--bs-primary-bg-subtle)";
+          setTimeout(() => {
+            card.style.background = "";
+          }, 2000);
+        }
+      }
+    }
+
+    function setupVideoControls() {
+      const video = document.getElementById("vmv-video");
+      const playBtn = document.getElementById("vmv-btn-play");
+      const playIcon = document.getElementById("vmv-play-icon");
+      const stopBtn = document.getElementById("vmv-btn-stop");
+      const rewindBtn = document.getElementById("vmv-btn-rewind");
+      const forwardBtn = document.getElementById("vmv-btn-forward");
+      const muteBtn = document.getElementById("vmv-btn-mute");
+      const volumeIcon = document.getElementById("vmv-volume-icon");
+      const volumeRange = document.getElementById("vmv-volume-range");
+      const progressRange = document.getElementById("vmv-progress-range");
+      const curTimeEl = document.getElementById("vmv-current-time");
+      const durEl = document.getElementById("vmv-duration");
+      const playhead = document.getElementById("vmv-playhead");
+
+      // Play/Pause
+      playBtn.addEventListener("click", () => {
+        if (video.paused) {
+          video.play();
+        } else {
+          video.pause();
+        }
+      });
+
+      video.addEventListener("play", () => {
+        playIcon.classList.remove("bi-play-fill");
+        playIcon.classList.add("bi-pause-fill");
+      });
+      video.addEventListener("pause", () => {
+        playIcon.classList.remove("bi-pause-fill");
+        playIcon.classList.add("bi-play-fill");
+      });
+
+      // Stop
+      stopBtn.addEventListener("click", () => {
+        video.pause();
+        video.currentTime = 0;
+      });
+
+      // Skip
+      rewindBtn.addEventListener("click", () => {
+        video.currentTime = Math.max(0, video.currentTime - 10);
+      });
+      forwardBtn.addEventListener("click", () => {
+        const dur = isFinite(video.duration)
+          ? video.duration
+          : state.metadata?.duration || 0;
+        let target = video.currentTime + 10;
+        if (dur && isFinite(dur) && dur > 0) {
+          target = Math.min(dur - 0.05, target);
+        }
+        video.currentTime = Math.max(0, target);
+      });
+
+      // Volume
+      volumeRange.addEventListener("input", () => {
+        video.volume = parseFloat(volumeRange.value);
+        if (video.volume === 0) {
+          volumeIcon.className = "bi bi-volume-mute";
+        } else if (video.volume < 0.5) {
+          volumeIcon.className = "bi bi-volume-down";
+        } else {
+          volumeIcon.className = "bi bi-volume-up";
+        }
+      });
+
+      muteBtn.addEventListener("click", () => {
+        video.muted = !video.muted;
+        if (video.muted || video.volume === 0) {
+          volumeIcon.className = "bi bi-volume-mute";
+        } else if (video.volume < 0.5) {
+          volumeIcon.className = "bi bi-volume-down";
+        } else {
+          volumeIcon.className = "bi bi-volume-up";
+        }
+      });
+
+      // Progress
+      progressRange.addEventListener("input", () => {
+        const dur = isFinite(video.duration)
+          ? video.duration
+          : state.metadata?.duration || 0;
+        if (dur > 0) {
+          video.currentTime = (parseFloat(progressRange.value) / 100) * dur;
+        }
+      });
+
+      function updateTimeUI() {
+        const dur = isFinite(video.duration)
+          ? video.duration
+          : state.metadata?.duration || 0;
+        if (dur > 0) {
+          const pct = (video.currentTime / dur) * 100;
+          progressRange.value = pct;
+          if (playhead) {
+            playhead.style.left = pct + "%";
+          }
+        }
+        curTimeEl.textContent = formatTimestamp(video.currentTime || 0);
+        durEl.textContent = formatTimestamp(dur || 0);
+      }
+
+      video.addEventListener("timeupdate", updateTimeUI);
+      video.addEventListener("loadedmetadata", updateTimeUI);
+      video.addEventListener("durationchange", updateTimeUI);
+    }
+
+    function setVideoSource() {
+      const videoEl = document.getElementById("vmv-video");
+      if (!state.selectedVideo) return;
+      const src = `/api/video-library/stream/${encodeURIComponent(
+        state.selectedVideo
+      )}`;
+      if (videoEl.getAttribute("src") !== src) {
+        videoEl.setAttribute("src", src);
+        // Reset progress
+        const progressRange = document.getElementById("vmv-progress-range");
+        progressRange.value = 0;
+      }
+    }
+
+    function seekTo(timestamp, autoplay = true) {
+      const video = document.getElementById("vmv-video");
+      if (!isNaN(timestamp)) {
+        try {
+          video.currentTime = Math.max(0, timestamp);
+          if (autoplay) video.play();
+        } catch (_) {}
+      }
+      highlightCue(timestamp);
+    }
+
+    function refresh() {
+      if (state.selectedVertical && state.selectedVideo) {
+        loadMetadata();
+      } else {
+        loadVerticals();
+      }
+    }
+
+    function showNoMetadataModal(video, vertical, detailMsg) {
+      try {
+        const modalEl = document.getElementById("vmv-no-meta-modal");
+        const detailsEl = document.getElementById("vmv-no-meta-details");
+        const analyzeLink = document.getElementById("vmv-analyze-link");
+        const analyzeBtn = document.getElementById("vmv-analyze-button");
+        const qs = `?vertical=${encodeURIComponent(
+          vertical || ""
+        )}&video=${encodeURIComponent(video || "")}`;
+        if (analyzeLink) analyzeLink.href = `/enhanced-analysis-v3${qs}`;
+        if (analyzeBtn) analyzeBtn.href = `/enhanced-analysis-v3${qs}`;
+        if (detailsEl)
+          detailsEl.textContent = video
+            ? `Selected: ${video}`
+            : detailMsg || "";
+        if (window.bootstrap && modalEl) {
+          const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+          modal.show();
+        } else if (modalEl) {
+          modalEl.style.display = "block";
+        }
+      } catch (e) {
+        console.warn("Modal display failed, falling back to alert");
+        alert(
+          "This video doesn't have metadata yet. Go to Analyze Videos to generate it."
+        );
+      }
+    }
+
+    return {
+      init,
+      loadVerticals,
+      loadVideos,
+      loadMetadata,
+      highlightCue,
+      seekTo,
+      refresh,
+    };
+  })();
+
+  // Init on load
+  VMV.init();
+</script>
+{% endblock %}

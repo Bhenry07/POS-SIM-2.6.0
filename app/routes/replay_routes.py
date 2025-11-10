@@ -137,11 +137,26 @@ async def get_verticals():
     try:
         vertical_dir = Path('data/verticals')
         if vertical_dir.exists():
-            verticals = {d.name: {} for d in vertical_dir.iterdir() if d.is_dir()}
-            return verticals
-        return {'retail': {}, 'banking': {}, 'qsr': {}}
+            verticals_list = [
+                {
+                    "vertical_type": d.name,
+                    "name": d.name.replace('_', ' ').title()
+                }
+                for d in vertical_dir.iterdir()
+                if d.is_dir()
+            ]
+            return {"verticals": verticals_list}
+        return {"verticals": [
+            {"vertical_type": "retail", "name": "Retail"},
+            {"vertical_type": "banking", "name": "Banking"},
+            {"vertical_type": "qsr", "name": "QSR"}
+        ]}
     except:
-        return {'retail': {}, 'banking': {}, 'qsr': {}}
+        return {"verticals": [
+            {"vertical_type": "retail", "name": "Retail"},
+            {"vertical_type": "banking", "name": "Banking"},
+            {"vertical_type": "qsr", "name": "QSR"}
+        ]}
 
 
 @router.get('/api/verticals/{vertical}/videos')
@@ -157,4 +172,55 @@ async def get_vertical_videos(vertical: str):
         return []
 
 
+@router.get('/api/video-metadata/read')
+async def read_video_metadata(path: str):
+    """Read video metadata JSON file"""
+    import json
+    try:
+        file_path = Path(path)
+        if not file_path.exists():
+            raise HTTPException(status_code=404, detail='Metadata file not found')
+        
+        with open(file_path, 'r') as f:
+            metadata = json.load(f)
+        
+        return metadata
+    except FileNotFoundError:
+        raise HTTPException(status_code=404, detail='Metadata file not found')
+    except json.JSONDecodeError:
+        raise HTTPException(status_code=400, detail='Invalid JSON in metadata file')
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
 # This route is now handled in main.py
+
+@router.get('/api/video-metadata/check')
+async def check_video_metadata(path: str):
+    """Lightweight existence/health check for a video metadata JSON file.
+    Always returns 200 OK and never raises, to avoid noisy error logs when files are missing.
+    Response shape:
+      { exists: bool, valid?: bool, duration?: number|null, error?: string }
+    """
+    import json
+    try:
+        file_path = Path(path)
+        if not file_path.exists():
+            return {"exists": False}
+
+        # Try reading a small portion: duration is useful for UI. If JSON invalid, still report exists.
+        try:
+            with open(file_path, 'r') as f:
+                data = json.load(f)
+            dur = data.get('duration') if isinstance(data, dict) else None
+            return {
+                "exists": True,
+                "valid": True,
+                "duration": dur if isinstance(dur, (int, float)) else None,
+            }
+        except Exception:
+            # File exists but could not parse JSON
+            return {"exists": True, "valid": False, "duration": None}
+    except Exception as e:
+        # Defensive: never raise
+        return {"exists": False, "error": str(e)}

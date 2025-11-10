@@ -1,0 +1,2521 @@
+{% extends "layouts/sidebar_layout.html" %} {% block title %}Enhanced
+Transaction Analysis - POS Console{% endblock %} {% block page_icon %}<i
+  class="bi bi-robot"
+></i
+>{% endblock %} {% block page_title %}Enhanced Transaction Analysis{% endblock
+%} {% block top_actions %}
+<button class="action-btn" onclick="checkSystemStatus()">
+  <i class="bi bi-arrow-clockwise"></i>
+  Refresh Status
+</button>
+{% endblock %} {% block page_styles %}
+<style>
+  .analysis-card {
+    background: var(--bs-body-bg);
+    border: 1px solid var(--bs-border-color);
+    border-radius: 8px;
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+    color: var(--bs-body-color);
+  }
+
+  .analysis-card h5,
+  .analysis-card h6,
+  .analysis-card label,
+  .analysis-card .form-label,
+  .analysis-card .form-control-plaintext,
+  .analysis-card p,
+  .analysis-card div:not(.alert):not(.badge):not(.btn) {
+    color: var(--bs-body-color);
+  }
+
+  .status-indicator {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-right: 8px;
+  }
+
+  .status-ready {
+    background-color: #28a745;
+  }
+  .status-limited {
+    background-color: #ffc107;
+  }
+  .status-error {
+    background-color: #dc3545;
+  }
+
+  .zone-preview {
+    border: 1px solid var(--bs-border-color);
+    border-radius: 4px;
+    padding: 0.5rem;
+    margin: 0.25rem 0;
+    font-size: 0.875rem;
+  }
+
+  .progress-container {
+    display: none;
+    margin-top: 1rem;
+  }
+
+  .log-output {
+    background: var(--bs-dark);
+    color: var(--bs-success);
+    font-family: "Courier New", monospace;
+    font-size: 0.875rem;
+    padding: 1rem;
+    border-radius: 4px;
+    max-height: 300px;
+    overflow-y: auto;
+    display: none;
+    border: 1px solid var(--bs-border-color);
+  }
+
+  /* Video Selection Styles */
+  .video-selector {
+    border: 1px solid var(--bs-border-color);
+    border-radius: 8px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+    color: var(--bs-body-color);
+  }
+
+  .video-selector h6,
+  .video-selector label {
+    color: var(--bs-body-color);
+  }
+
+  .video-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 1rem;
+    max-height: 300px;
+    overflow-y: auto;
+  }
+
+  .video-item {
+    border: 2px solid transparent;
+    border-radius: 8px;
+    padding: 0.75rem;
+    cursor: pointer;
+    background: var(--bs-body-bg);
+    transition: all 0.3s ease;
+    color: var(--bs-body-color);
+  }
+
+  .video-item:hover {
+    border-color: var(--bs-primary);
+    background: var(--bs-primary-bg-subtle);
+  }
+
+  .video-item.selected {
+    border-color: var(--bs-success);
+    background: var(--bs-success-bg-subtle);
+  }
+
+  .video-item .video-name {
+    color: var(--bs-body-color);
+    font-weight: 600;
+  }
+
+  .video-item .video-info {
+    color: var(--bs-secondary-color);
+    font-size: 0.875rem;
+  }
+
+  .video-item small {
+    color: var(--bs-secondary-color);
+  }
+
+  /* Zone Drawing Interface */
+  .zone-video-container {
+    border: 2px solid var(--bs-border-color);
+    border-radius: 8px;
+    overflow: hidden;
+    background: #000;
+    max-width: 100%;
+  }
+
+  .zone-video-container video {
+    display: block;
+    width: 100% !important;
+    height: auto !important;
+    max-height: 480px;
+  }
+
+  .zone-overlay,
+  .zone-drawing-canvas {
+    width: 100% !important;
+    height: auto !important;
+    max-height: 480px;
+  }
+
+  .zone-drawing-canvas.drawing {
+    cursor: crosshair !important;
+  }
+
+  .zone-drawing-canvas.polygon-mode {
+    cursor: crosshair !important;
+  }
+
+  .video-timeline-controls {
+    padding: 0.5rem;
+    background: var(--bs-body-bg);
+    border-radius: 6px;
+    border: 1px solid var(--bs-border-color);
+  }
+
+  .form-range {
+    height: 6px;
+  }
+
+  .form-range::-webkit-slider-thumb {
+    height: 16px;
+    width: 16px;
+    background: var(--bs-primary);
+  }
+
+  .form-range::-moz-range-thumb {
+    height: 16px;
+    width: 16px;
+    background: var(--bs-primary);
+    border: none;
+    border-radius: 50%;
+  }
+
+  .detection-box {
+    position: absolute;
+    border: 2px solid #00ff00;
+    background: rgba(0, 255, 0, 0.1);
+    border-radius: 4px;
+    pointer-events: none;
+  }
+
+  .detection-label {
+    position: absolute;
+    background: #00ff00;
+    color: #000;
+    padding: 2px 6px;
+    font-size: 10px;
+    border-radius: 2px;
+    top: -20px;
+    left: 0;
+  }
+
+  .zone-box {
+    position: absolute;
+    border: 2px solid #ff6b35;
+    background: rgba(255, 107, 53, 0.2);
+    border-radius: 4px;
+    pointer-events: none;
+  }
+
+  .zone-controls {
+    margin-top: 1rem;
+  }
+
+  .zone-list {
+    max-height: 200px;
+    overflow-y: auto;
+  }
+
+  .zone-item {
+    border: 1px solid var(--bs-border-color);
+    border-radius: 4px;
+    padding: 0.5rem;
+    margin-bottom: 0.5rem;
+    background: var(--bs-body-bg);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    color: var(--bs-body-color);
+  }
+
+  .zone-item:hover {
+    background: var(--bs-primary-bg-subtle);
+  }
+
+  .zone-item.selected {
+    background: var(--bs-warning-bg-subtle);
+    border-color: var(--bs-warning);
+    border-left: 4px solid var(--bs-warning);
+  }
+
+  /* Enhanced Video Grid */
+  .video-icon {
+    font-size: 2rem;
+    color: var(--bs-secondary);
+    margin-bottom: 0.5rem;
+  }
+
+  .video-item.selected .video-icon {
+    color: var(--bs-success);
+  }
+
+  .video-name {
+    font-weight: 600;
+    color: var(--bs-body-color);
+    margin-bottom: 0.25rem;
+    word-break: break-word;
+    line-height: 1.3;
+  }
+
+  .video-info {
+    font-size: 0.85rem;
+  }
+
+  /* Results Display */
+  .results-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+
+  .result-card {
+    background: var(--bs-body-bg);
+    border: 1px solid var(--bs-border-color);
+    border-radius: 8px;
+    padding: 1rem;
+    transition: transform 0.2s ease;
+  }
+
+  .result-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  }
+
+  .result-card h6 {
+    color: var(--bs-body-color);
+    font-size: 0.875rem;
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+  }
+
+  .result-card .result-value {
+    font-size: 2rem;
+    font-weight: bold;
+    color: var(--bs-primary);
+    margin: 0;
+  }
+
+  .result-card.success .result-value {
+    color: var(--bs-success);
+  }
+
+  .result-card.warning .result-value {
+    color: var(--bs-warning);
+  }
+
+  .result-card.info .result-value {
+    color: var(--bs-info);
+  }
+
+  .result-card.danger .result-value {
+    color: var(--bs-danger);
+    color: var(--bs-secondary);
+  }
+
+  /* Dark theme overrides: ensure readable text and appropriate surfaces */
+  [data-bs-theme="dark"] .analysis-card,
+  [data-bs-theme="dark"] .analysis-card h5,
+  [data-bs-theme="dark"] .analysis-card h6,
+  [data-bs-theme="dark"] .analysis-card label,
+  [data-bs-theme="dark"] .analysis-card .form-label,
+  [data-bs-theme="dark"] .analysis-card .form-control-plaintext,
+  [data-bs-theme="dark"] .analysis-card p,
+  [data-bs-theme="dark"] .analysis-card div:not(.alert):not(.badge):not(.btn),
+  [data-bs-theme="dark"] .video-name,
+  [data-bs-theme="dark"] .video-info,
+  [data-bs-theme="dark"] .result-value {
+    color: var(--bs-body-color) !important;
+  }
+
+  /* Use page background for tiles in dark mode to avoid light-on-light contrast */
+  [data-bs-theme="dark"] .video-item,
+  [data-bs-theme="dark"] .zone-item,
+  [data-bs-theme="dark"] #zone-properties,
+  [data-bs-theme="dark"] .result-card,
+  [data-bs-theme="dark"] .video-selector {
+    background: rgba(255, 255, 255, 0.05) !important;
+    border-color: rgba(255, 255, 255, 0.1) !important;
+  }
+
+  /* Tabs: readable labels and subtle borders in dark mode */
+  [data-bs-theme="dark"] .nav-tabs .nav-link {
+    color: var(--bs-body-color);
+    border-color: transparent;
+  }
+  [data-bs-theme="dark"] .nav-tabs .nav-link.active {
+    color: var(--bs-primary);
+    background-color: transparent;
+    border-color: var(--bs-border-color) var(--bs-border-color)
+      var(--bs-body-bg);
+  }
+
+  /* Broader compatibility: also support body.dark or .theme-dark markers */
+  /* Project-wide: multi-vertical uses body.dark-theme; mirror that here */
+  body.dark-theme .analysis-card,
+  body.dark-theme .analysis-card h5,
+  body.dark-theme .analysis-card h6,
+  body.dark-theme .analysis-card label,
+  body.dark-theme .analysis-card .form-label,
+  body.dark-theme .analysis-card .form-control-plaintext,
+  body.dark-theme .analysis-card p,
+  body.dark-theme .analysis-card div:not(.alert):not(.badge):not(.btn),
+  body.dark-theme .video-name,
+  body.dark-theme .video-info,
+  body.dark-theme .result-value {
+    color: rgba(255, 255, 255, 0.87) !important;
+  }
+
+  body.dark .analysis-card,
+  body.theme-dark .analysis-card,
+  body.dark .video-name,
+  body.theme-dark .video-name,
+  body.dark .video-info,
+  body.theme-dark .video-info,
+  body.dark .result-value,
+  body.theme-dark .result-value {
+    color: var(--bs-body-color) !important;
+  }
+
+  body.dark .video-item,
+  body.theme-dark .video-item,
+  body.dark-theme .video-item,
+  body.dark .zone-item,
+  body.theme-dark .zone-item,
+  body.dark-theme .zone-item,
+  body.dark #zone-properties,
+  body.theme-dark #zone-properties,
+  body.dark-theme #zone-properties,
+  body.dark .result-card,
+  body.theme-dark .result-card,
+  body.dark-theme .result-card,
+  body.dark .video-selector,
+  body.theme-dark .video-selector,
+  body.dark-theme .video-selector {
+    background: rgba(255, 255, 255, 0.05) !important;
+    border-color: rgba(255, 255, 255, 0.1) !important;
+  }
+
+  /* Grid container should remain transparent in dark mode */
+  body.dark-theme .video-grid {
+    background: transparent !important;
+  }
+
+  /* Form controls and placeholders in dark mode */
+  [data-bs-theme="dark"] .form-select,
+  [data-bs-theme="dark"] .form-control {
+    color: var(--bs-body-color);
+    background-color: var(--bs-body-bg);
+    border-color: var(--bs-border-color);
+  }
+  [data-bs-theme="dark"] .form-control::placeholder {
+    color: var(--bs-secondary-color);
+  }
+
+  /* Match multi-vertical dark theme for muted text and bg-light overrides */
+  body.dark-theme .text-muted {
+    color: rgba(255, 255, 255, 0.6) !important;
+  }
+  body.dark-theme .bg-light {
+    background-color: #2a2d35 !important;
+    color: rgba(255, 255, 255, 0.87) !important;
+    border-color: rgba(255, 255, 255, 0.1) !important;
+  }
+
+  /* Dark-theme form controls to avoid white inputs */
+  body.dark-theme .form-select,
+  body.dark-theme .form-control {
+    background-color: var(--bs-body-bg) !important;
+    color: rgba(255, 255, 255, 0.87) !important;
+    border-color: var(--bs-border-color) !important;
+  }
+  body.dark-theme .form-control::placeholder {
+    color: rgba(255, 255, 255, 0.5) !important;
+  }
+  body.dark-theme .form-select option {
+    background-color: #2a2d35;
+    color: rgba(255, 255, 255, 0.87);
+  }
+
+  /* Tabs look & borders in dark theme */
+  body.dark-theme .nav-tabs {
+    border-bottom-color: var(--bs-border-color) !important;
+  }
+  body.dark-theme .nav-tabs .nav-link {
+    color: rgba(255, 255, 255, 0.87) !important;
+    background: transparent !important;
+    border-color: transparent !important;
+  }
+  body.dark-theme .nav-tabs .nav-link.active {
+    color: var(--bs-primary) !important;
+    background: transparent !important;
+    border-color: var(--bs-border-color) var(--bs-border-color)
+      var(--bs-body-bg) !important;
+  }
+
+  /* Analysis Results */
+  .results-data {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+
+  .result-card {
+    background: var(--bs-body-bg);
+    border-radius: 8px;
+    padding: 1rem;
+    border-left: 4px solid;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  }
+
+  .result-card.success {
+    border-left-color: var(--bs-success);
+  }
+
+  .result-card.info {
+    border-left-color: var(--bs-info);
+  }
+
+  .result-card.primary {
+    border-left-color: var(--bs-primary);
+  }
+
+  .result-card.warning {
+    border-left-color: var(--bs-warning);
+  }
+
+  .result-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--bs-body-color);
+    margin-top: 0.25rem;
+  }
+
+  .analysis-status {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+  }
+
+  .status-badge {
+    display: flex;
+    align-items: center;
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    font-weight: 600;
+    font-size: 0.875rem;
+  }
+
+  .status-running {
+    background: var(--bs-primary-bg-subtle);
+    color: var(--bs-primary);
+  }
+
+  .status-completed {
+    background: var(--bs-success-bg-subtle);
+    color: var(--bs-success);
+  }
+
+  .status-failed {
+    background: var(--bs-danger-bg-subtle);
+    color: var(--bs-danger);
+  }
+
+  /* Animations */
+  @keyframes spin {
+    0% {
+      transform: rotate(0deg);
+    }
+    100% {
+      transform: rotate(360deg);
+    }
+  }
+
+  .spin {
+    animation: spin 1s linear infinite;
+  }
+
+  /* Canvas Drawing */
+  #zone-canvas {
+    display: block;
+    cursor: default;
+    background: #000;
+  }
+
+  #zone-canvas.drawing {
+    cursor: crosshair;
+  }
+
+  /* Zone Properties Form */
+  #zone-properties {
+    background: var(--bs-light);
+    border: 1px solid var(--bs-border-color);
+    border-radius: 8px;
+    padding: 1rem;
+  }
+
+  /* Responsive Design */
+  @media (max-width: 768px) {
+    .video-grid {
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 0.75rem;
+    }
+
+    .video-item {
+      padding: 0.75rem;
+      min-height: 100px;
+    }
+
+    .video-icon {
+      font-size: 1.5rem;
+    }
+
+    .zone-canvas-container {
+      max-width: 100%;
+    }
+
+    .results-data {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+{% endblock %} {% block content %}
+
+<!-- System Status -->
+<div class="row mb-4">
+  <div class="col-12">
+    <div class="analysis-card">
+      <h5>System Status</h5>
+      <div id="system-status">
+        <div class="d-flex align-items-center mb-2">
+          <span
+            class="status-indicator status-limited"
+            id="status-indicator"
+          ></span>
+          <span id="status-text">Checking system status...</span>
+        </div>
+        <div id="capabilities" class="mt-2"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Analysis Tabs -->
+<div class="row">
+  <div class="col-12">
+    <ul class="nav nav-tabs" id="analysisTab" role="tablist">
+      <li class="nav-item" role="presentation">
+        <button
+          class="nav-link active"
+          id="single-tab"
+          data-bs-toggle="tab"
+          data-bs-target="#single"
+          type="button"
+          role="tab"
+        >
+          <i class="fas fa-file-video me-1"></i>Single Video
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button
+          class="nav-link"
+          id="batch-tab"
+          data-bs-toggle="tab"
+          data-bs-target="#batch"
+          type="button"
+          role="tab"
+        >
+          <i class="fas fa-folder me-1"></i>Batch Directory
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button
+          class="nav-link"
+          id="custom-tab"
+          data-bs-toggle="tab"
+          data-bs-target="#custom"
+          type="button"
+          role="tab"
+        >
+          <i class="fas fa-cog me-1"></i>Custom Zones
+        </button>
+      </li>
+    </ul>
+
+    <div class="tab-content" id="analysisTabContent">
+      <!-- Single Video Analysis -->
+      <div class="tab-pane fade show active" id="single" role="tabpanel">
+        <div class="analysis-card">
+          <h5>Analyze Single Video</h5>
+
+          <!-- Vertical Selection -->
+          <div class="video-selector">
+            <h6>1. Select Business Vertical</h6>
+            <div class="row">
+              <div class="col-md-4">
+                <select
+                  class="form-select"
+                  id="single-vertical-type"
+                  onchange="loadVerticalVideos('single')"
+                >
+                  <option value="">Choose Vertical...</option>
+                  <option value="banking">🏦 Banking</option>
+                  <option value="qsr">🍔 QSR (Quick Service Restaurant)</option>
+                  <option value="retail">🛒 Retail</option>
+                </select>
+              </div>
+              <div class="col-md-8">
+                <div id="single-vertical-info" class="text-muted">
+                  Select a vertical to view available videos
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Video Selection -->
+          <div
+            class="video-selector"
+            id="single-video-selector"
+            style="display: none"
+          >
+            <h6>
+              2. Select Video from <span id="single-vertical-name"></span>
+            </h6>
+            <div id="single-video-grid" class="video-grid">
+              <!-- Videos will be populated here -->
+            </div>
+            <div class="mt-2 text-muted">
+              <small>Click on a video to select it for analysis</small>
+            </div>
+          </div>
+
+          <!-- Analysis Options -->
+          <div
+            class="video-selector"
+            id="single-analysis-options"
+            style="display: none"
+          >
+            <h6>3. Analysis Settings</h6>
+            <form
+              id="single-analysis-form"
+              onsubmit="handleSingleAnalysis(event)"
+            >
+              <input type="hidden" id="single-video-path" value="" />
+              <div class="row">
+                <div class="col-md-6">
+                  <div class="mb-3">
+                    <label for="single-max-duration" class="form-label"
+                      >Max Duration (seconds)</label
+                    >
+                    <input
+                      type="number"
+                      class="form-control"
+                      id="single-max-duration"
+                      placeholder="Leave empty for full video"
+                      min="10"
+                      max="3600"
+                    />
+                    <div class="form-text">Optional: Limit analysis time</div>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="mb-3">
+                    <label class="form-label">Selected Video</label>
+                    <div
+                      class="form-control-plaintext"
+                      id="single-selected-video"
+                    >
+                      None selected
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                class="btn btn-primary"
+                id="single-analyze-btn"
+                disabled
+              >
+                <i class="bi bi-play-fill me-1"></i>Start Analysis
+              </button>
+            </form>
+
+            <div class="progress-container" id="single-progress">
+              <div class="progress">
+                <div
+                  class="progress-bar progress-bar-striped progress-bar-animated"
+                  role="progressbar"
+                  style="width: 0%"
+                ></div>
+              </div>
+              <div class="mt-2">
+                <small class="text-muted" id="single-progress-text"
+                  >Starting analysis...</small
+                >
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Batch Analysis -->
+      <div class="tab-pane fade" id="batch" role="tabpanel">
+        <div class="analysis-card">
+          <h5>Batch Directory Analysis</h5>
+          <div class="alert alert-info">
+            <i class="bi bi-info-circle me-1"></i>
+            Batch analysis processes all videos in a vertical's directory.
+            Monitor progress in the system logs.
+          </div>
+
+          <!-- Vertical Selection -->
+          <div class="video-selector">
+            <h6>1. Select Business Vertical</h6>
+            <div class="row">
+              <div class="col-md-4">
+                <select
+                  class="form-select"
+                  id="batch-vertical-type"
+                  onchange="loadVerticalVideos('batch')"
+                >
+                  <option value="">Choose Vertical...</option>
+                  <option value="banking">🏦 Banking</option>
+                  <option value="qsr">🍔 QSR</option>
+                  <option value="retail">🛒 Retail</option>
+                </select>
+              </div>
+              <div class="col-md-8">
+                <div id="batch-vertical-info" class="text-muted">
+                  Select a vertical to view video count and directory
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Batch Options -->
+          <div
+            class="video-selector"
+            id="batch-analysis-options"
+            style="display: none"
+          >
+            <h6>2. Batch Processing Settings</h6>
+            <form
+              id="batch-analysis-form"
+              onsubmit="handleBatchAnalysis(event)"
+            >
+              <input type="hidden" id="batch-video-path" value="" />
+              <div class="row">
+                <div class="col-md-6">
+                  <div class="mb-3">
+                    <label class="form-label">Videos to Process</label>
+                    <div class="form-control-plaintext" id="batch-video-count">
+                      0 videos found
+                    </div>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="mb-3">
+                    <label for="batch-max-duration" class="form-label"
+                      >Max Duration per Video</label
+                    >
+                    <input
+                      type="number"
+                      class="form-control"
+                      id="batch-max-duration"
+                      placeholder="Optional"
+                      min="10"
+                      max="3600"
+                    />
+                    <div class="form-text">Seconds per video</div>
+                  </div>
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                class="btn btn-warning"
+                id="batch-analyze-btn"
+                disabled
+              >
+                <i class="bi bi-collection-play me-1"></i>Start Batch Analysis
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- Custom Zones -->
+      <div class="tab-pane fade" id="custom" role="tabpanel">
+        <div class="analysis-card">
+          <h5>Visual Zone Editor</h5>
+          <div class="alert alert-success">
+            <i class="bi bi-magic me-1"></i>
+            Interactive zone editor: Draw zones directly on your video frame and
+            see real-time person detection!
+          </div>
+
+          <!-- Video Selection for Custom Zones -->
+          <div class="video-selector">
+            <h6>1. Select Video for Zone Setup</h6>
+            <div class="row">
+              <div class="col-md-4">
+                <select
+                  class="form-select"
+                  id="custom-vertical-type"
+                  onchange="loadVerticalVideos('custom')"
+                >
+                  <option value="">Choose Vertical...</option>
+                  <option value="banking">🏦 Banking</option>
+                  <option value="qsr">🍔 QSR</option>
+                  <option value="retail">🛒 Retail</option>
+                </select>
+              </div>
+              <div class="col-md-8">
+                <div id="custom-vertical-info" class="text-muted">
+                  Select a vertical to choose video for zone configuration
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Video Grid for Custom -->
+          <div
+            class="video-selector"
+            id="custom-video-selector"
+            style="display: none"
+          >
+            <h6>2. Select Video</h6>
+            <div id="custom-video-grid" class="video-grid">
+              <!-- Videos will be populated here -->
+            </div>
+          </div>
+
+          <!-- Zone Drawing Interface -->
+          <div
+            class="video-selector"
+            id="zone-drawing-interface"
+            style="display: none"
+          >
+            <h6>3. Draw Detection Zones</h6>
+
+            <div class="row">
+              <div class="col-md-8">
+                <!-- Video Player with Zone Overlay -->
+                <div class="zone-video-container position-relative">
+                  <video
+                    id="zone-video"
+                    width="640"
+                    height="480"
+                    controls
+                    class="w-100"
+                    style="background: #000"
+                  >
+                    Your browser does not support video.
+                  </video>
+                  <canvas
+                    id="zone-overlay"
+                    class="zone-overlay position-absolute top-0 start-0"
+                    width="640"
+                    height="480"
+                    style="pointer-events: none; z-index: 10"
+                  ></canvas>
+                  <canvas
+                    id="zone-drawing-canvas"
+                    class="zone-drawing-canvas position-absolute top-0 start-0"
+                    width="640"
+                    height="480"
+                    style="z-index: 20; cursor: default"
+                  ></canvas>
+                </div>
+
+                <!-- Video Timeline Controls -->
+                <div class="video-timeline-controls mt-2 mb-3">
+                  <div class="row align-items-center">
+                    <div class="col-auto">
+                      <button
+                        type="button"
+                        class="btn btn-outline-secondary btn-sm"
+                        onclick="seekVideo(-10)"
+                      >
+                        <i class="bi bi-skip-backward"></i> -10s
+                      </button>
+                    </div>
+                    <div class="col">
+                      <input
+                        type="range"
+                        class="form-range"
+                        id="video-timeline"
+                        min="0"
+                        max="100"
+                        value="0"
+                        oninput="seekToPosition(this.value)"
+                        style="cursor: pointer"
+                      />
+                    </div>
+                    <div class="col-auto">
+                      <button
+                        type="button"
+                        class="btn btn-outline-secondary btn-sm"
+                        onclick="seekVideo(10)"
+                      >
+                        <i class="bi bi-skip-forward"></i> +10s
+                      </button>
+                    </div>
+                    <div class="col-auto">
+                      <small class="text-muted" id="video-time-display"
+                        >0:00 / 0:00</small
+                      >
+                    </div>
+                  </div>
+                </div>
+
+                <div class="zone-controls">
+                  <div class="row">
+                    <div class="col-md-8">
+                      <div class="btn-group me-2" role="group">
+                        <button
+                          type="button"
+                          class="btn btn-success btn-sm"
+                          onclick="startDrawingPolygon()"
+                          id="draw-polygon-btn"
+                        >
+                          <i class="bi bi-vector-pen me-1"></i>Draw Polygon Zone
+                        </button>
+                        <button
+                          type="button"
+                          class="btn btn-outline-success btn-sm"
+                          onclick="startDrawingRectangle()"
+                          id="draw-rectangle-btn"
+                        >
+                          <i class="bi bi-square me-1"></i>Draw Rectangle
+                        </button>
+                      </div>
+                      <div class="btn-group me-2" role="group">
+                        <button
+                          type="button"
+                          class="btn btn-info btn-sm"
+                          onclick="togglePersonDetection()"
+                        >
+                          <i class="bi bi-person-check me-1"></i>Show Detection
+                        </button>
+                        <button
+                          type="button"
+                          class="btn btn-warning btn-sm"
+                          onclick="finishCurrentZone()"
+                          id="finish-zone-btn"
+                          style="display: none"
+                        >
+                          <i class="bi bi-check-lg me-1"></i>Finish Zone
+                        </button>
+                      </div>
+                      <button
+                        type="button"
+                        class="btn btn-outline-danger btn-sm"
+                        onclick="clearAllZones()"
+                      >
+                        <i class="bi bi-trash me-1"></i>Clear All
+                      </button>
+                    </div>
+                    <div class="col-md-4">
+                      <small class="text-muted">
+                        🎯
+                        <span id="drawing-instructions"
+                          >Select a drawing mode above</span
+                        >
+                      </small>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-md-4">
+                <!-- Zone List and Properties -->
+                <h6>Zones Defined</h6>
+                <div id="zones-list" class="zone-list">
+                  <div class="text-muted text-center p-3">
+                    No zones defined yet.<br />
+                    <small>Draw zones on the video to get started.</small>
+                  </div>
+                </div>
+
+                <!-- Zone Properties Form -->
+                <div id="zone-properties" style="display: none">
+                  <h6 class="mt-3">Zone Properties</h6>
+                  <form id="zone-form">
+                    <div class="mb-2">
+                      <label class="form-label">Zone Name</label>
+                      <input
+                        type="text"
+                        class="form-control form-control-sm"
+                        id="zone-name"
+                        placeholder="e.g., Main Counter"
+                      />
+                    </div>
+                    <div class="mb-2">
+                      <label class="form-label">Zone Type</label>
+                      <select class="form-select form-select-sm" id="zone-type">
+                        <option value="atm">ATM Terminal</option>
+                        <option value="teller">Teller Window</option>
+                        <option value="counter" selected>
+                          Service Counter
+                        </option>
+                        <option value="drive_thru">Drive Through</option>
+                        <option value="checkout">Checkout Lane</option>
+                        <option value="queue">Queue Area</option>
+                      </select>
+                    </div>
+                    <div class="mb-2">
+                      <label class="form-label">Min Time (seconds)</label>
+                      <input
+                        type="number"
+                        class="form-control form-control-sm"
+                        id="zone-min-time"
+                        value="10"
+                        min="1"
+                        max="600"
+                      />
+                    </div>
+                    <div class="mb-2">
+                      <label class="form-label">Max Time (seconds)</label>
+                      <input
+                        type="number"
+                        class="form-control form-control-sm"
+                        id="zone-max-time"
+                        value="120"
+                        min="5"
+                        max="1800"
+                      />
+                    </div>
+                    <button
+                      type="button"
+                      class="btn btn-primary btn-sm"
+                      onclick="saveCurrentZone()"
+                    >
+                      <i class="bi bi-check2 me-1"></i>Save Zone
+                    </button>
+                  </form>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Analysis Options for Custom Zones -->
+          <div
+            class="video-selector"
+            id="custom-analysis-options"
+            style="display: none"
+          >
+            <h6>4. Run Custom Analysis</h6>
+            <form id="custom-analysis-form">
+              <!-- Hidden input to store selected video path -->
+              <input type="hidden" id="custom-video-path" value="" />
+
+              <div class="row">
+                <div class="col-md-6">
+                  <div class="mb-3">
+                    <label class="form-label">Zones Configured</label>
+                    <div
+                      class="form-control-plaintext"
+                      id="custom-zones-summary"
+                    >
+                      0 zones defined
+                    </div>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="mb-3">
+                    <label for="custom-max-duration" class="form-label"
+                      >Max Duration</label
+                    >
+                    <input
+                      type="number"
+                      class="form-control"
+                      id="custom-max-duration"
+                      min="10"
+                      max="3600"
+                      placeholder="Full video"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                class="btn btn-success"
+                id="custom-analyze-btn"
+                disabled
+              >
+                <i class="bi bi-gear-fill me-1"></i>Start Custom Analysis
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Results -->
+<div class="row mt-4">
+  <div class="col-12">
+    <div class="analysis-card">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="mb-0">Analysis Results</h5>
+        <div
+          id="analysis-status-badge"
+          class="badge bg-secondary"
+          style="display: none"
+        >
+          <i class="bi bi-hourglass-split me-1"></i>
+          <span id="status-text">Ready</span>
+        </div>
+      </div>
+
+      <!-- Progress Indicator -->
+      <div id="progress-container" style="display: none" class="mb-3">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="text-muted" id="progress-message">Processing...</span>
+          <span class="badge bg-primary" id="progress-percent">0%</span>
+        </div>
+        <div class="progress">
+          <div
+            id="progress-bar"
+            class="progress-bar progress-bar-striped progress-bar-animated"
+            role="progressbar"
+            style="width: 0%"
+            aria-valuenow="0"
+            aria-valuemin="0"
+            aria-valuemax="100"
+          ></div>
+        </div>
+      </div>
+
+      <!-- Results Content -->
+      <div id="results-container">
+        <div class="text-center text-muted py-4">
+          <i class="bi bi-clipboard-data fs-1 d-block mb-2"></i>
+          <p>No analysis results yet. Start an analysis above.</p>
+        </div>
+      </div>
+
+      <div class="log-output" id="log-output"></div>
+      <button
+        type="button"
+        class="btn btn-outline-secondary btn-sm mt-2"
+        onclick="toggleLogs()"
+        id="toggle-logs-btn"
+      >
+        <i class="fas fa-terminal me-1"></i>Show Logs
+      </button>
+    </div>
+  </div>
+</div>
+
+{% endblock %} {% block page_scripts %}
+<script>
+  // Global state for enhanced analysis
+  let currentAnalysisId = null;
+  let pollingInterval = null;
+
+  // Zone drawing state
+  let isDrawingZone = false;
+  let drawingMode = null; // 'rectangle' or 'polygon'
+  let currentVideoPath = null;
+  let zones = [];
+  let selectedZoneIndex = -1;
+  let personDetectionEnabled = false;
+  let video, zoneOverlay, zoneDrawingCanvas;
+  let currentPolygonPoints = [];
+  let isDrawingPolygon = false;
+
+  // Video timeline state
+  let videoDuration = 0;
+  let timelineUpdateInterval = null;
+
+  // Legacy state for backward compatibility
+  let systemStatus = {};
+  let customZoneCount = 0;
+
+  // Initialize page
+  $(document).ready(function () {
+    checkSystemStatus();
+    loadDefaultZones();
+    initializeVideoElements();
+
+    // Form handlers
+    $("#single-analysis-form").on("submit", handleSingleAnalysis);
+    $("#batch-analysis-form").on("submit", handleBatchAnalysis);
+    $("#custom-analysis-form").on("submit", handleCustomAnalysis);
+  });
+
+  // Initialize video and canvas elements
+  function initializeVideoElements() {
+    video = document.getElementById("zone-video");
+    zoneOverlay = document.getElementById("zone-overlay");
+    zoneDrawingCanvas = document.getElementById("zone-drawing-canvas");
+
+    if (video) {
+      // Video event listeners
+      video.addEventListener("loadedmetadata", function () {
+        videoDuration = video.duration;
+        document.getElementById("video-timeline").max = 100;
+        updateTimeDisplay();
+        resizeCanvases();
+      });
+
+      video.addEventListener("timeupdate", function () {
+        if (!video.seeking) {
+          updateTimelinePosition();
+        }
+      });
+
+      video.addEventListener("resize", resizeCanvases);
+      window.addEventListener("resize", resizeCanvases);
+    }
+
+    if (zoneDrawingCanvas) {
+      // Canvas event listeners for zone drawing
+      zoneDrawingCanvas.addEventListener("click", handleCanvasClick);
+      zoneDrawingCanvas.addEventListener("mousemove", handleCanvasMouseMove);
+      zoneDrawingCanvas.addEventListener("contextmenu", function (e) {
+        e.preventDefault();
+        if (isDrawingPolygon) {
+          finishCurrentZone();
+        }
+      });
+    }
+  }
+
+  // Video timeline functions
+  function updateTimelinePosition() {
+    if (!video || videoDuration === 0) return;
+    const percentage = (video.currentTime / videoDuration) * 100;
+    document.getElementById("video-timeline").value = percentage;
+    updateTimeDisplay();
+  }
+
+  function updateTimeDisplay() {
+    if (!video) return;
+    const current = formatTime(video.currentTime);
+    const total = formatTime(videoDuration);
+    document.getElementById(
+      "video-time-display"
+    ).textContent = `${current} / ${total}`;
+  }
+
+  function formatTime(seconds) {
+    const mins = Math.floor(seconds / 60);
+    const secs = Math.floor(seconds % 60);
+    return `${mins}:${secs.toString().padStart(2, "0")}`;
+  }
+
+  function seekToPosition(percentage) {
+    if (!video || videoDuration === 0) return;
+    const time = (percentage / 100) * videoDuration;
+    video.currentTime = time;
+  }
+
+  function seekVideo(seconds) {
+    if (!video) return;
+    video.currentTime = Math.max(
+      0,
+      Math.min(video.currentTime + seconds, videoDuration)
+    );
+  }
+
+  // Canvas sizing functions
+  function resizeCanvases() {
+    if (!video || !zoneOverlay || !zoneDrawingCanvas) return;
+
+    const rect = video.getBoundingClientRect();
+
+    // Update overlay canvas
+    zoneOverlay.width = rect.width;
+    zoneOverlay.height = rect.height;
+    zoneOverlay.style.width = rect.width + "px";
+    zoneOverlay.style.height = rect.height + "px";
+
+    // Update drawing canvas
+    zoneDrawingCanvas.width = rect.width;
+    zoneDrawingCanvas.height = rect.height;
+    zoneDrawingCanvas.style.width = rect.width + "px";
+    zoneDrawingCanvas.style.height = rect.height + "px";
+
+    // Redraw zones
+    drawAllZones();
+  }
+
+  // Zone drawing functions
+  function startDrawingPolygon() {
+    resetDrawingState();
+    drawingMode = "polygon";
+    isDrawingPolygon = true;
+    currentPolygonPoints = [];
+
+    zoneDrawingCanvas.classList.add("polygon-mode");
+    zoneDrawingCanvas.style.pointerEvents = "auto";
+
+    document.getElementById("draw-polygon-btn").classList.add("active");
+    document.getElementById("finish-zone-btn").style.display = "inline-block";
+    document.getElementById("drawing-instructions").textContent =
+      'Click points to create polygon. Right-click or "Finish Zone" to complete.';
+
+    showToast(
+      "Click points to create a polygon zone",
+      "info",
+      "Polygon Drawing"
+    );
+  }
+
+  function startDrawingRectangle() {
+    resetDrawingState();
+    drawingMode = "rectangle";
+    isDrawingZone = true;
+
+    zoneDrawingCanvas.classList.add("drawing");
+    zoneDrawingCanvas.style.pointerEvents = "auto";
+
+    document.getElementById("draw-rectangle-btn").classList.add("active");
+    document.getElementById("drawing-instructions").textContent =
+      "Click and drag to draw a rectangle zone.";
+
+    showToast(
+      "Click and drag to draw a rectangle zone",
+      "info",
+      "Rectangle Drawing"
+    );
+  }
+
+  function resetDrawingState() {
+    isDrawingZone = false;
+    isDrawingPolygon = false;
+    drawingMode = null;
+    currentPolygonPoints = [];
+
+    zoneDrawingCanvas.classList.remove("drawing", "polygon-mode");
+    zoneDrawingCanvas.style.pointerEvents = "none";
+
+    document.getElementById("draw-polygon-btn").classList.remove("active");
+    document.getElementById("draw-rectangle-btn").classList.remove("active");
+    document.getElementById("finish-zone-btn").style.display = "none";
+    document.getElementById("drawing-instructions").textContent =
+      "Select a drawing mode above";
+
+    drawAllZones();
+  }
+
+  function finishCurrentZone() {
+    if (isDrawingPolygon && currentPolygonPoints.length >= 3) {
+      // Create polygon zone
+      const newZone = {
+        name: `Zone ${zones.length + 1}`,
+        type: "counter",
+        shape: "polygon",
+        points: [...currentPolygonPoints],
+        min_time: 10,
+        max_time: 120,
+      };
+
+      zones.push(newZone);
+      updateZonesList();
+      selectZone(zones.length - 1);
+      showToast(
+        `Created polygon zone with ${currentPolygonPoints.length} points`,
+        "success",
+        "Zone Created"
+      );
+    }
+
+    resetDrawingState();
+  }
+  // Canvas event handlers
+  function handleCanvasClick(e) {
+    if (!drawingMode) return;
+
+    const rect = zoneDrawingCanvas.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width;
+    const y = (e.clientY - rect.top) / rect.height;
+
+    if (drawingMode === "polygon" && isDrawingPolygon) {
+      // Add point to polygon
+      currentPolygonPoints.push({ x, y });
+      drawPolygonPreview();
+
+      // Update instructions
+      const pointCount = currentPolygonPoints.length;
+      document.getElementById(
+        "drawing-instructions"
+      ).textContent = `${pointCount} points added. ${
+        pointCount >= 3
+          ? 'Right-click or "Finish Zone" to complete.'
+          : "Add more points."
+      }`;
+    } else if (drawingMode === "rectangle" && !isDrawingZone) {
+      // Start rectangle drawing
+      isDrawingZone = true;
+      startX = x;
+      startY = y;
+    }
+  }
+
+  function handleCanvasMouseMove(e) {
+    if (!drawingMode) return;
+
+    const rect = zoneDrawingCanvas.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width;
+    const y = (e.clientY - rect.top) / rect.height;
+
+    if (drawingMode === "rectangle" && isDrawingZone && startX !== undefined) {
+      // Draw rectangle preview
+      drawAllZones();
+      drawRectanglePreview(startX, startY, x, y);
+    } else if (drawingMode === "polygon" && isDrawingPolygon) {
+      // Draw polygon preview with current mouse position
+      drawPolygonPreview(x, y);
+    }
+  }
+
+  // Handle mouseup for rectangle completion
+  zoneDrawingCanvas.addEventListener("mouseup", function (e) {
+    if (drawingMode === "rectangle" && isDrawingZone && startX !== undefined) {
+      const rect = zoneDrawingCanvas.getBoundingClientRect();
+      const endX = (e.clientX - rect.left) / rect.width;
+      const endY = (e.clientY - rect.top) / rect.height;
+
+      // Create rectangle zone
+      const newZone = {
+        name: `Zone ${zones.length + 1}`,
+        type: "counter",
+        shape: "rectangle",
+        x1: Math.min(startX, endX),
+        y1: Math.min(startY, endY),
+        x2: Math.max(startX, endX),
+        y2: Math.max(startY, endY),
+        min_time: 10,
+        max_time: 120,
+      };
+
+      zones.push(newZone);
+      updateZonesList();
+      selectZone(zones.length - 1);
+      showToast("Rectangle zone created", "success", "Zone Created");
+
+      resetDrawingState();
+      startX = startY = undefined;
+    }
+  });
+
+  // Drawing functions
+  function drawAllZones() {
+    if (!zoneOverlay) return;
+
+    const ctx = zoneOverlay.getContext("2d");
+    ctx.clearRect(0, 0, zoneOverlay.width, zoneOverlay.height);
+
+    zones.forEach((zone, index) => {
+      const isSelected = index === selectedZoneIndex;
+      drawZone(ctx, zone, isSelected);
+    });
+  }
+
+  function drawZone(ctx, zone, isSelected = false) {
+    const color = isSelected ? "#ffc107" : "#28a745";
+    const fillAlpha = isSelected ? 0.3 : 0.2;
+
+    ctx.strokeStyle = color;
+    ctx.lineWidth = isSelected ? 3 : 2;
+    ctx.fillStyle =
+      color +
+      Math.floor(fillAlpha * 255)
+        .toString(16)
+        .padStart(2, "0");
+
+    if (zone.shape === "polygon" && zone.points && zone.points.length >= 3) {
+      // Draw polygon
+      ctx.beginPath();
+      const firstPoint = zone.points[0];
+      ctx.moveTo(
+        firstPoint.x * zoneOverlay.width,
+        firstPoint.y * zoneOverlay.height
+      );
+
+      for (let i = 1; i < zone.points.length; i++) {
+        const point = zone.points[i];
+        ctx.lineTo(point.x * zoneOverlay.width, point.y * zoneOverlay.height);
+      }
+
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Draw zone label
+      ctx.fillStyle = color;
+      ctx.font = "14px Arial";
+      ctx.fillText(
+        zone.name,
+        firstPoint.x * zoneOverlay.width + 5,
+        firstPoint.y * zoneOverlay.height + 20
+      );
+    } else if (
+      zone.shape === "rectangle" ||
+      (!zone.shape && zone.x1 !== undefined)
+    ) {
+      // Draw rectangle (legacy support)
+      const x = zone.x1 * zoneOverlay.width;
+      const y = zone.y1 * zoneOverlay.height;
+      const width = (zone.x2 - zone.x1) * zoneOverlay.width;
+      const height = (zone.y2 - zone.y1) * zoneOverlay.height;
+
+      ctx.fillRect(x, y, width, height);
+      ctx.strokeRect(x, y, width, height);
+
+      // Zone label
+      ctx.fillStyle = color;
+      ctx.font = "14px Arial";
+      ctx.fillText(zone.name, x + 5, y + 20);
+    }
+  }
+
+  function drawPolygonPreview(mouseX, mouseY) {
+    if (!zoneDrawingCanvas || currentPolygonPoints.length === 0) return;
+
+    const ctx = zoneDrawingCanvas.getContext("2d");
+    ctx.clearRect(0, 0, zoneDrawingCanvas.width, zoneDrawingCanvas.height);
+
+    // Redraw existing zones on drawing canvas
+    drawAllZones();
+
+    // Draw polygon preview
+    ctx.strokeStyle = "#dc3545";
+    ctx.lineWidth = 2;
+    ctx.setLineDash([5, 5]);
+
+    if (currentPolygonPoints.length >= 1) {
+      ctx.beginPath();
+      const firstPoint = currentPolygonPoints[0];
+      ctx.moveTo(
+        firstPoint.x * zoneDrawingCanvas.width,
+        firstPoint.y * zoneDrawingCanvas.height
+      );
+
+      for (let i = 1; i < currentPolygonPoints.length; i++) {
+        const point = currentPolygonPoints[i];
+        ctx.lineTo(
+          point.x * zoneDrawingCanvas.width,
+          point.y * zoneDrawingCanvas.height
+        );
+      }
+
+      // Draw line to mouse position if provided
+      if (mouseX !== undefined && mouseY !== undefined) {
+        ctx.lineTo(
+          mouseX * zoneDrawingCanvas.width,
+          mouseY * zoneDrawingCanvas.height
+        );
+      }
+
+      // Close polygon preview if we have enough points
+      if (currentPolygonPoints.length >= 3) {
+        ctx.lineTo(
+          firstPoint.x * zoneDrawingCanvas.width,
+          firstPoint.y * zoneDrawingCanvas.height
+        );
+      }
+
+      ctx.stroke();
+    }
+
+    // Draw points
+    ctx.fillStyle = "#dc3545";
+    ctx.setLineDash([]);
+    for (const point of currentPolygonPoints) {
+      ctx.beginPath();
+      ctx.arc(
+        point.x * zoneDrawingCanvas.width,
+        point.y * zoneDrawingCanvas.height,
+        4,
+        0,
+        2 * Math.PI
+      );
+      ctx.fill();
+    }
+  }
+
+  function drawRectanglePreview(x1, y1, x2, y2) {
+    if (!zoneDrawingCanvas) return;
+
+    const ctx = zoneDrawingCanvas.getContext("2d");
+    const x = Math.min(x1, x2) * zoneDrawingCanvas.width;
+    const y = Math.min(y1, y2) * zoneDrawingCanvas.height;
+    const width = Math.abs(x2 - x1) * zoneDrawingCanvas.width;
+    const height = Math.abs(y2 - y1) * zoneDrawingCanvas.height;
+
+    ctx.strokeStyle = "#dc3545";
+    ctx.lineWidth = 2;
+    ctx.setLineDash([5, 5]);
+    ctx.strokeRect(x, y, width, height);
+    ctx.setLineDash([]);
+
+    ctx.fillStyle = "rgba(220, 53, 69, 0.2)";
+    ctx.fillRect(x, y, width, height);
+  }
+
+  // Zone management functions
+  function updateZonesList() {
+    const zonesList = document.getElementById("zones-list");
+    if (zones.length === 0) {
+      zonesList.innerHTML = `
+          <div class="text-muted text-center p-3">
+            No zones defined yet.<br>
+            <small>Draw zones on the video to get started.</small>
+          </div>
+        `;
+      document.getElementById("custom-zones-summary").textContent =
+        "0 zones defined";
+      return;
+    }
+
+    let html = "";
+    zones.forEach((zone, index) => {
+      const isSelected = index === selectedZoneIndex;
+      html += `
+          <div class="zone-item ${
+            isSelected ? "selected" : ""
+          }" onclick="selectZone(${index})">
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <strong>${zone.name}</strong><br>
+                <small class="text-muted">${zone.type} | ${zone.min_time}-${
+        zone.max_time
+      }s</small>
+              </div>
+              <button type="button" class="btn btn-outline-danger btn-sm" onclick="deleteZone(${index})">
+                <i class="bi bi-trash"></i>
+              </button>
+            </div>
+          </div>
+        `;
+    });
+
+    zonesList.innerHTML = html;
+    document.getElementById("custom-zones-summary").textContent = `${
+      zones.length
+    } zone${zones.length !== 1 ? "s" : ""} defined`;
+
+    // Enable/disable analysis button
+    document.getElementById("custom-analyze-btn").disabled = zones.length === 0;
+  }
+
+  function selectZone(index) {
+    selectedZoneIndex = index;
+    const zone = zones[index];
+
+    // Update form
+    document.getElementById("zone-name").value = zone.name;
+    document.getElementById("zone-type").value = zone.type;
+    document.getElementById("zone-min-time").value = zone.min_time;
+    document.getElementById("zone-max-time").value = zone.max_time;
+
+    // Show properties form
+    document.getElementById("zone-properties").style.display = "block";
+
+    // Update visual
+    updateZonesList();
+    drawAllZones();
+  }
+
+  function saveCurrentZone() {
+    if (selectedZoneIndex === -1) return;
+
+    const zone = zones[selectedZoneIndex];
+    zone.name = document.getElementById("zone-name").value;
+    zone.type = document.getElementById("zone-type").value;
+    zone.min_time = parseInt(document.getElementById("zone-min-time").value);
+    zone.max_time = parseInt(document.getElementById("zone-max-time").value);
+
+    updateZonesList();
+    drawAllZones();
+    showToast(
+      `Zone "${zone.name}" saved successfully`,
+      "success",
+      "Zone Saved"
+    );
+  }
+
+  function deleteZone(index) {
+    if (confirm(`Delete zone "${zones[index].name}"?`)) {
+      zones.splice(index, 1);
+      if (selectedZoneIndex === index) {
+        selectedZoneIndex = -1;
+        document.getElementById("zone-properties").style.display = "none";
+      } else if (selectedZoneIndex > index) {
+        selectedZoneIndex--;
+      }
+      updateZonesList();
+      drawAllZones();
+    }
+  }
+
+  function clearAllZones() {
+    if (zones.length === 0) return;
+
+    if (confirm(`Clear all ${zones.length} zones?`)) {
+      zones = [];
+      selectedZoneIndex = -1;
+      document.getElementById("zone-properties").style.display = "none";
+      updateZonesList();
+      drawAllZones();
+    }
+  }
+
+  function togglePersonDetection() {
+    personDetectionEnabled = !personDetectionEnabled;
+    const btn = event.target.closest("button");
+
+    if (personDetectionEnabled) {
+      btn.innerHTML =
+        '<i class="bi bi-person-check-fill me-1"></i>Hide Person Detection';
+      btn.className = "btn btn-warning btn-sm";
+      // TODO: Start person detection preview
+    } else {
+      btn.innerHTML =
+        '<i class="bi bi-person-check me-1"></i>Show Person Detection';
+      btn.className = "btn btn-info btn-sm";
+      // TODO: Stop person detection preview
+    }
+  }
+
+  // Video loading for custom zones
+  function loadCustomVideo(videoFilename) {
+    currentVideoPath = videoFilename;
+
+    if (!video) {
+      video = document.getElementById("zone-video");
+    }
+
+    // Backend expects just the filename
+    video.src = `/api/video-library/stream/${encodeURIComponent(
+      videoFilename
+    )}`;
+    video.style.display = "block";
+    video.load();
+
+    video.addEventListener("loadeddata", () => {
+      videoDuration = video.duration;
+      resizeCanvases();
+      updateTimeDisplay();
+
+      // Show the zone drawing interface and analysis options
+      document.getElementById("zone-drawing-interface").style.display = "block";
+      document.getElementById("custom-analysis-options").style.display =
+        "block";
+      showToast(`Video loaded: ${videoFilename}`, "success", "Video Ready");
+    });
+
+    video.addEventListener("error", (e) => {
+      console.error("Video loading error:", e);
+      console.error("Video src:", video.src);
+      console.error(
+        "Video error code:",
+        video.error ? video.error.code : "unknown"
+      );
+      console.error(
+        "Video error message:",
+        video.error ? video.error.message : "unknown"
+      );
+      showToast(
+        `Failed to load video: ${videoFilename}. Check console for details.`,
+        "danger",
+        "Video Error"
+      );
+    });
+  }
+
+  // Video loading functions for vertical-based selection
+  async function loadVerticalVideos(tabPrefix) {
+    const verticalSelect = document.getElementById(
+      `${tabPrefix}-vertical-type`
+    );
+    const vertical = verticalSelect.value;
+
+    console.log(
+      `[loadVerticalVideos] Tab: ${tabPrefix}, Vertical: ${vertical}`
+    );
+
+    if (!vertical) {
+      document.getElementById(`${tabPrefix}-video-selector`).style.display =
+        "none";
+      return;
+    }
+
+    try {
+      const url = `/api/enhanced-analysis/video-files/${vertical}`;
+      console.log(`[loadVerticalVideos] Fetching: ${url}`);
+
+      const response = await fetch(url);
+      console.log(`[loadVerticalVideos] Response status: ${response.status}`);
+
+      const data = await response.json();
+      console.log(`[loadVerticalVideos] Data:`, data);
+
+      if (response.ok && data.video_files) {
+        populateVideoGrid(tabPrefix, data.video_files, vertical);
+        document.getElementById(`${tabPrefix}-video-selector`).style.display =
+          "block";
+
+        // Update selected vertical name (if present)
+        const nameEl = document.getElementById(`${tabPrefix}-vertical-name`);
+        if (nameEl) {
+          nameEl.textContent = vertical.toUpperCase();
+        }
+
+        // Update info text
+        const infoEl = document.getElementById(`${tabPrefix}-vertical-info`);
+        if (infoEl) {
+          infoEl.innerHTML = `
+              <i class="bi bi-folder2-open me-1"></i>
+              Found ${
+                data.video_files.length
+              } videos in ${vertical.toUpperCase()} vertical
+              <small class="text-muted d-block">Total files: ${
+                data.total_files
+              }</small>
+            `;
+        }
+
+        // For batch mode, show analysis options and update video count
+        if (tabPrefix === "batch") {
+          document.getElementById("batch-analysis-options").style.display =
+            "block";
+          document.getElementById("batch-analyze-btn").disabled =
+            data.video_files.length === 0;
+          document.getElementById("batch-video-count").textContent = `${
+            data.video_files.length
+          } video${data.video_files.length !== 1 ? "s" : ""} found`;
+        }
+
+        showToast(
+          `Loaded ${
+            data.video_files.length
+          } videos from ${vertical.toUpperCase()} vertical`,
+          "success",
+          "Videos Loaded"
+        );
+      } else {
+        throw new Error(data.detail || "Failed to load videos");
+      }
+    } catch (error) {
+      console.error("Error loading videos:", error);
+      showToast(
+        `Failed to load videos for ${vertical.toUpperCase()}: ${error.message}`,
+        "danger",
+        "Error"
+      );
+    }
+  }
+
+  function populateVideoGrid(tabPrefix, videos, vertical) {
+    const grid = document.getElementById(`${tabPrefix}-video-grid`);
+
+    if (videos.length === 0) {
+      grid.innerHTML = `
+          <div class="text-center text-muted p-4">
+            <i class="bi bi-film" style="font-size: 2rem;"></i>
+            <p class="mt-2">No videos found in ${vertical.toUpperCase()} vertical</p>
+            <small>Upload videos to the ${vertical} directory to get started</small>
+          </div>
+        `;
+      return;
+    }
+
+    let html = "";
+    videos.forEach((video) => {
+      const sizeText = video.size_mb
+        ? `${video.size_mb.toFixed(1)} MB`
+        : "Unknown size";
+      const location = video.location ? ` (${video.location})` : "";
+      // Use data attributes to avoid backslash escaping issues in onclick
+      // Store both filename (for display) and path (for backend)
+      html += `
+          <div class="video-item" data-tab="${tabPrefix}" data-filename="${video.filename}" data-path="${video.path}">
+            <i class="bi bi-play-circle video-icon"></i>
+            <div class="video-name">${video.filename}</div>
+            <div class="video-info">${sizeText}${location}</div>
+          </div>
+        `;
+    });
+
+    grid.innerHTML = html;
+
+    // Add click handlers after inserting HTML
+    grid.querySelectorAll(".video-item").forEach((item) => {
+      item.addEventListener("click", function () {
+        const tab = this.getAttribute("data-tab");
+        const filename = this.getAttribute("data-filename");
+        const path = this.getAttribute("data-path");
+        selectVideo(tab, filename, path);
+      });
+    });
+  }
+
+  function selectVideo(tabPrefix, videoFilename, videoPath) {
+    console.log(
+      `[selectVideo] Tab: ${tabPrefix}, Filename: ${videoFilename}, Path: ${videoPath}`
+    );
+
+    // Remove previous selection
+    document
+      .querySelectorAll(`#${tabPrefix}-video-grid .video-item`)
+      .forEach((item) => {
+        item.classList.remove("selected");
+      });
+
+    // Add selection to clicked item (find by filename)
+    document
+      .querySelectorAll(`#${tabPrefix}-video-grid .video-item`)
+      .forEach((item) => {
+        if (item.getAttribute("data-filename") === videoFilename) {
+          item.classList.add("selected");
+        }
+      });
+
+    // Store selected video FULL PATH (backend needs this)
+    const videoInput = document.getElementById(`${tabPrefix}-video-path`);
+    if (videoInput) {
+      videoInput.value = videoPath;
+      console.log(`[selectVideo] Stored path in hidden input: ${videoPath}`);
+    } else {
+      console.error(
+        `[selectVideo] Hidden input #${tabPrefix}-video-path not found!`
+      );
+    }
+
+    // Show analysis options panel and enable the Start button for single/batch tabs
+    if (tabPrefix === "single") {
+      document.getElementById("single-analysis-options").style.display =
+        "block";
+      document.getElementById("single-analyze-btn").disabled = false;
+      document.getElementById("single-selected-video").textContent =
+        videoFilename;
+    } else if (tabPrefix === "batch") {
+      document.getElementById("batch-analysis-options").style.display = "block";
+      document.getElementById("batch-analyze-btn").disabled = false;
+    }
+
+    // Special handling for custom zones tab - use filename for streaming
+    if (tabPrefix === "custom") {
+      loadCustomVideo(videoFilename);
+    }
+
+    showToast(`Selected: ${videoFilename}`, "success", "Video Selected");
+  }
+
+  // Analysis form handlers (updated for new API)
+  async function handleSingleAnalysis(e) {
+    e.preventDefault();
+
+    const videoPath = document.getElementById("single-video-path").value;
+    const verticalType = document.getElementById("single-vertical-type").value;
+    const maxDuration = document.getElementById("single-max-duration").value;
+
+    if (!videoPath || !verticalType) {
+      showToast(
+        "Please select both video and vertical type",
+        "warning",
+        "Missing Selection"
+      );
+      return;
+    }
+
+    await startAnalysis("single", {
+      video_path: videoPath,
+      vertical_type: verticalType,
+      max_duration: maxDuration ? parseInt(maxDuration) : null,
+    });
+  }
+
+  async function handleBatchAnalysis(e) {
+    e.preventDefault();
+
+    const verticalType = document.getElementById("batch-vertical-type").value;
+    const maxDuration = document.getElementById("batch-max-duration").value;
+
+    if (!verticalType) {
+      showToast(
+        "Please select a vertical type",
+        "warning",
+        "Missing Selection"
+      );
+      return;
+    }
+
+    await startAnalysis("batch", {
+      vertical_type: verticalType,
+      max_duration: maxDuration ? parseInt(maxDuration) : null,
+    });
+  }
+
+  async function handleCustomAnalysis(e) {
+    e.preventDefault();
+
+    if (zones.length === 0) {
+      showToast(
+        "Please define at least one zone",
+        "warning",
+        "No Zones Defined"
+      );
+      return;
+    }
+
+    const maxDuration = document.getElementById("custom-max-duration").value;
+
+    await startAnalysis("custom", {
+      video_path: currentVideoPath,
+      vertical_type: "custom",
+      max_duration: maxDuration ? parseInt(maxDuration) : null,
+      custom_zones: zones.map((zone) => {
+        const zoneData = {
+          name: zone.name,
+          type: zone.type,
+          min_time: zone.min_time,
+          max_time: zone.max_time,
+          shape: zone.shape || "rectangle",
+        };
+
+        if (zone.shape === "polygon" && zone.points) {
+          // Polygon zone with points
+          zoneData.coordinates = zone.points.map((p) => [p.x, p.y]).flat();
+        } else {
+          // Rectangle zone with x1,y1,x2,y2
+          zoneData.coordinates = [zone.x1, zone.y1, zone.x2, zone.y2];
+        }
+
+        return zoneData;
+      }),
+    });
+  }
+
+  async function startAnalysis(analysisType, requestData) {
+    const analyzeBtn = document.querySelector(
+      `#${
+        analysisType === "single"
+          ? "single"
+          : analysisType === "batch"
+          ? "batch"
+          : "custom"
+      }-analyze-btn`
+    );
+    const originalText = analyzeBtn.innerHTML;
+
+    try {
+      analyzeBtn.disabled = true;
+      analyzeBtn.innerHTML =
+        '<i class="bi bi-gear-fill spin me-1"></i>Starting Analysis...';
+
+      console.log("Starting analysis with data:", requestData);
+
+      const response = await fetch("/api/enhanced-analysis/analyze", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(requestData),
+      });
+
+      console.log("Response status:", response.status, response.statusText);
+
+      // Check if response is OK before parsing JSON
+      if (!response.ok) {
+        let errorMessage = `Server error: ${response.status} ${response.statusText}`;
+        try {
+          // Try to get error details from JSON response
+          const contentType = response.headers.get("content-type");
+          if (contentType && contentType.includes("application/json")) {
+            const errorData = await response.json();
+            errorMessage =
+              errorData.detail || errorData.message || errorMessage;
+          } else {
+            // HTML or other response
+            const text = await response.text();
+            console.error(
+              "Server returned non-JSON response:",
+              text.substring(0, 500)
+            );
+          }
+        } catch (e) {
+          console.error("Error parsing error response:", e);
+        }
+        throw new Error(errorMessage);
+      }
+
+      const data = await response.json();
+
+      if (data.success) {
+        currentAnalysisId = data.analysis_id;
+        showToast(
+          `Analysis started! ID: ${data.analysis_id}`,
+          "success",
+          "Analysis Started"
+        );
+        startPolling();
+      } else {
+        throw new Error(data.message || "Analysis failed to start");
+      }
+    } catch (error) {
+      console.error("Analysis error:", error);
+      showToast(
+        error.message || "Failed to start analysis",
+        "danger",
+        "Analysis Error"
+      );
+    } finally {
+      analyzeBtn.disabled = false;
+      analyzeBtn.innerHTML = originalText;
+    }
+  }
+
+  async function startPolling() {
+    if (pollingInterval) clearInterval(pollingInterval);
+
+    // Show progress container
+    document.getElementById("progress-container").style.display = "block";
+    document.getElementById("analysis-status-badge").style.display =
+      "inline-block";
+    updateStatusBadge("running", "Processing...");
+
+    pollingInterval = setInterval(async () => {
+      if (!currentAnalysisId) return;
+
+      try {
+        const response = await fetch(
+          `/api/enhanced-analysis/status/${currentAnalysisId}`
+        );
+        const data = await response.json();
+
+        // Update progress indicator
+        if (typeof data.progress !== "undefined") {
+          updateProgress(data.progress, data.message || "Processing...");
+        }
+
+        updateResults(data);
+
+        if (data.status === "completed" || data.status === "failed") {
+          clearInterval(pollingInterval);
+          pollingInterval = null;
+          // Hide progress, update status
+          document.getElementById("progress-container").style.display = "none";
+          updateStatusBadge(
+            data.status,
+            data.status === "completed" ? "Complete" : "Failed"
+          );
+        }
+      } catch (error) {
+        console.error("Polling error:", error);
+      }
+    }, 2000);
+  }
+
+  function updateProgress(percent, message) {
+    const progressBar = document.getElementById("progress-bar");
+    const progressPercent = document.getElementById("progress-percent");
+    const progressMessage = document.getElementById("progress-message");
+
+    if (progressBar) {
+      progressBar.style.width = percent + "%";
+      progressBar.setAttribute("aria-valuenow", percent);
+    }
+    if (progressPercent)
+      progressPercent.textContent = Math.round(percent) + "%";
+    if (progressMessage) progressMessage.textContent = message;
+  }
+
+  function updateStatusBadge(status, text) {
+    const badge = document.getElementById("analysis-status-badge");
+    const statusText = document.getElementById("status-text");
+
+    if (badge && statusText) {
+      badge.className = "badge";
+      statusText.textContent = text;
+
+      switch (status) {
+        case "running":
+        case "processing":
+          badge.classList.add("bg-primary");
+          break;
+        case "completed":
+          badge.classList.add("bg-success");
+          break;
+        case "failed":
+          badge.classList.add("bg-danger");
+          break;
+        default:
+          badge.classList.add("bg-secondary");
+      }
+    }
+  }
+
+  function updateResults(data) {
+    const resultsContainer = document.getElementById("results-container");
+
+    if (!data || data.status === "queued") {
+      resultsContainer.innerHTML = `
+          <div class="text-center text-muted py-4">
+            <i class="bi bi-hourglass-split fs-1 d-block mb-2"></i>
+            <p>Analysis queued and waiting to start...</p>
+          </div>
+        `;
+      return;
+    }
+
+    if (data.status === "failed") {
+      resultsContainer.innerHTML = `
+          <div class="alert alert-danger">
+            <i class="bi bi-exclamation-triangle me-2"></i>
+            <strong>Analysis Failed</strong>
+            <p class="mb-0 mt-2">${data.error || "Unknown error occurred"}</p>
+          </div>
+        `;
+      return;
+    }
+
+    if (data.results) {
+      resultsContainer.innerHTML = formatResults(data.results, data.status);
+    } else if (data.status === "running" || data.status === "processing") {
+      resultsContainer.innerHTML = `
+          <div class="text-center text-muted py-4">
+            <div class="spinner-border text-primary mb-3" role="status">
+              <span class="visually-hidden">Processing...</span>
+            </div>
+            <p>Analysis in progress...</p>
+          </div>
+        `;
+    }
+  }
+
+  function formatResults(results, status) {
+    let html = '<div class="results-summary">';
+
+    if (typeof results.transactions_generated !== "undefined") {
+      html += `
+          <div class="result-card success">
+            <h6><i class="bi bi-check-circle me-1"></i>Transactions Generated</h6>
+            <div class="result-value">${results.transactions_generated}</div>
+          </div>
+        `;
+    }
+
+    if (typeof results.videos_processed !== "undefined") {
+      html += `
+          <div class="result-card info">
+            <h6><i class="bi bi-film me-1"></i>Videos Processed</h6>
+            <div class="result-value">${results.videos_processed}</div>
+          </div>
+        `;
+    }
+
+    if (typeof results.total_detections !== "undefined") {
+      html += `
+          <div class="result-card warning">
+            <h6><i class="bi bi-person me-1"></i>Person Detections</h6>
+            <div class="result-value">${results.total_detections}</div>
+          </div>
+        `;
+    }
+
+    if (typeof results.processing_time !== "undefined") {
+      const pt =
+        typeof results.processing_time === "number"
+          ? results.processing_time.toFixed(2)
+          : results.processing_time;
+      html += `
+          <div class="result-card">
+            <h6><i class="bi bi-clock me-1"></i>Processing Time</h6>
+            <div class="result-value">${pt}s</div>
+          </div>
+        `;
+    }
+
+    if (typeof results.frames_analyzed !== "undefined") {
+      html += `
+          <div class="result-card">
+            <h6><i class="bi bi-collection me-1"></i>Frames Analyzed</h6>
+            <div class="result-value">${results.frames_analyzed}</div>
+          </div>
+        `;
+    }
+
+    if (
+      typeof results.errors_count !== "undefined" &&
+      results.errors_count > 0
+    ) {
+      html += `
+          <div class="result-card danger">
+            <h6><i class="bi bi-exclamation-triangle me-1"></i>Errors</h6>
+            <div class="result-value">${results.errors_count}</div>
+          </div>
+        `;
+    }
+
+    html += "</div>";
+
+    if (status === "completed") {
+      html += `
+          <div class="alert alert-success mt-3 mb-0">
+            <i class="bi bi-check-circle me-2"></i>
+            <strong>Analysis Complete!</strong> All videos have been processed successfully.
+          </div>
+        `;
+    }
+
+    return html;
+  }
+
+  function getStatusIcon(status) {
+    switch (status) {
+      case "running":
+        return '<i class="bi bi-gear-fill spin"></i>';
+      case "completed":
+        return '<i class="bi bi-check-circle"></i>';
+      case "failed":
+        return '<i class="bi bi-x-circle"></i>';
+      default:
+        return '<i class="bi bi-clock"></i>';
+    }
+  }
+
+  // Legacy functions for backward compatibility
+  async function checkSystemStatus() {
+    try {
+      const response = await fetch("/api/enhanced-analysis/status");
+      systemStatus = await response.json();
+      updateStatusDisplay();
+    } catch (error) {
+      console.error("Failed to check system status:", error);
+      const statusText = document.getElementById("status-text");
+      const statusIndicator = document.getElementById("status-indicator");
+      if (statusText) statusText.textContent = "Failed to check system status";
+      if (statusIndicator) {
+        statusIndicator.className = "status-indicator status-error";
+      }
+    }
+  }
+
+  function updateStatusDisplay() {
+    const statusText = document.getElementById("status-text");
+    const statusIndicator = document.getElementById("status-indicator");
+    const capabilities = document.getElementById("capabilities");
+
+    if (!statusText || !statusIndicator) return;
+
+    statusIndicator.className = "status-indicator";
+
+    if (systemStatus.system_status === "ready") {
+      statusIndicator.classList.add("status-ready");
+      statusText.textContent = "Enhanced analysis system ready";
+    } else if (systemStatus.system_status === "limited") {
+      statusIndicator.classList.add("status-limited");
+      statusText.textContent =
+        "Limited functionality (YOLO model not available)";
+    } else {
+      statusIndicator.classList.add("status-error");
+      statusText.textContent =
+        "System error: " + (systemStatus.error || "Unknown error");
+    }
+
+    // Show capabilities
+    if (systemStatus.capabilities && capabilities) {
+      let capText = [];
+      for (const [cap, available] of Object.entries(
+        systemStatus.capabilities
+      )) {
+        const icon = available ? "✓" : "✗";
+        const name = cap
+          .replace(/_/g, " ")
+          .replace(/\b\w/g, (l) => l.toUpperCase());
+        capText.push(`${icon} ${name}`);
+      }
+      capabilities.innerHTML =
+        '<small class="text-muted">' + capText.join(" | ") + "</small>";
+    }
+  }
+
+  async function loadDefaultZones() {
+    try {
+      const response = await fetch(
+        "/api/enhanced-analysis/supported-verticals"
+      );
+      const verticals = await response.json();
+
+      // Store for later use
+      window.defaultZones = verticals;
+    } catch (error) {
+      console.error("Failed to load default zones:", error);
+    }
+  }
+
+  // Legacy custom zone functions (for backward compatibility)
+  function addCustomZone() {
+    console.log(
+      "Legacy addCustomZone called - use visual zone drawing instead"
+    );
+  }
+
+  function removeZone(zoneId) {
+    console.log(
+      "Legacy removeZone called - use visual zone management instead"
+    );
+  }
+
+  function collectCustomZones() {
+    // Convert new zones format to legacy format
+    return zones.map((zone) => ({
+      zone_id: zone.name.toLowerCase().replace(/\s+/g, "_"),
+      name: zone.name,
+      zone_type: zone.type,
+      vertical_type: "custom",
+      bbox: [zone.x1, zone.y1, zone.x2, zone.y2],
+      min_interaction_time: zone.min_time,
+      max_interaction_time: zone.max_time,
+      confidence_threshold: 0.7,
+    }));
+  }
+
+  function showResult(type, title, message) {
+    showToast(
+      `${title}: ${message}`,
+      type === "error" ? "danger" : type,
+      title
+    );
+  }
+
+  function toggleLogs() {
+    const logOutput = document.getElementById("log-output");
+    const btn = document.getElementById("toggle-logs-btn");
+
+    if (!logOutput || !btn) return;
+
+    if (logOutput.style.display !== "none") {
+      logOutput.style.display = "none";
+      btn.innerHTML = '<i class="fas fa-terminal me-1"></i>Show Logs';
+    } else {
+      logOutput.style.display = "block";
+      btn.innerHTML = '<i class="fas fa-eye-slash me-1"></i>Hide Logs';
+      // Simulate some log output
+      logOutput.innerHTML = `
+  [INFO] Enhanced analysis system initialized
+  [INFO] YOLO model loaded: ${systemStatus.yolo_model_loaded ? "YES" : "NO"}
+  [INFO] Person detection: ${
+    systemStatus.capabilities?.person_detection ? "ENABLED" : "DISABLED"
+  }
+  [INFO] Zone interaction analysis: ENABLED
+  [INFO] System status: ${systemStatus.system_status?.toUpperCase()}
+          `;
+    }
+  }
+</script>
+{% endblock %}

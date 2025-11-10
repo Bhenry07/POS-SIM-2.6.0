@@ -1,0 +1,55 @@
+[2025-11-07 23:04:51,787] ERROR error_handler: Structured error GENERIC401: Not authenticated
+[2025-11-07 23:23:53,327] ERROR error_handler: Structured error GENERIC401: Not authenticated
+[2025-11-07 23:23:53,349] ERROR error_handler: Structured error GENERIC401: Not authenticated
+[2025-11-07 23:23:53,353] ERROR error_handler: Structured error GENERIC401: Not authenticated
+[2025-11-07 23:33:26,090] ERROR error_handler: Structured error GENERIC401: Not authenticated
+[2025-11-07 23:39:22,951] ERROR error_handler: Structured error GENERIC400: Synchronized feed failed: expected str, bytes or os.PathLike object, not NoneType
+[2025-11-07 23:39:43,901] ERROR error_handler: Structured error GENERIC400: Synchronized feed failed: expected str, bytes or os.PathLike object, not NoneType
+[2025-11-07 23:46:04,836] ERROR error_handler: Structured error GENERIC400: Synchronized feed failed: expected str, bytes or os.PathLike object, not NoneType
+[2025-11-07 23:46:11,570] ERROR error_handler: Structured error GENERIC400: Synchronized feed failed: expected str, bytes or os.PathLike object, not NoneType
+[2025-11-07 23:49:13,069] ERROR error_handler: Structured error GENERIC400: Synchronized feed failed: expected str, bytes or os.PathLike object, not NoneType
+[2025-11-07 23:54:31,635] ERROR error_handler: Structured error GENERIC400: Synchronized feed failed: expected str, bytes or os.PathLike object, not NoneType
+[2025-11-07 23:56:36,696] ERROR error_handler: Structured error GENERIC400: Synchronized feed failed: expected str, bytes or os.PathLike object, not NoneType
+[2025-11-07 23:59:43,277] ERROR error_handler: Structured error GENERIC400: Synchronized feed failed: expected str, bytes or os.PathLike object, not NoneType
+[2025-11-08 00:05:55,349] ERROR error_handler: Structured error GENERIC400: Synchronized feed failed: expected str, bytes or os.PathLike object, not NoneType
+[2025-11-08 00:19:41,260] ERROR error_handler: Structured error GENERIC400: Synchronized feed failed: expected str, bytes or os.PathLike object, not NoneType
+[2025-11-08 00:20:26,209] ERROR error_handler: Structured error GENERIC400: Synchronized feed failed: expected str, bytes or os.PathLike object, not NoneType
+[2025-11-08 00:24:56,503] ERROR error_handler: Structured error GENERIC400: No active feed for banking
+[2025-11-08 00:25:00,883] ERROR error_handler: Structured error GENERIC400: Synchronized feed failed: expected str, bytes or os.PathLike object, not NoneType
+[2025-11-08 00:28:08,322] ERROR error_handler: Structured error GENERIC400: No active feed for banking
+[2025-11-09 22:34:19,658] ERROR error_handler: Structured error GENERIC401: Not authenticated
+[2025-11-09 22:34:19,761] ERROR error_handler: Structured error GENERIC401: Not authenticated
+[2025-11-09 22:34:25,643] ERROR error_handler: Structured error GENERIC401: Not authenticated
+[2025-11-09 22:34:25,644] ERROR error_handler: Structured error GENERIC401: Not authenticated
+[2025-11-09 22:34:25,646] ERROR error_handler: Structured error GENERIC401: Not authenticated
+[2025-11-09 22:44:49,069] ERROR error_handler: Structured error GENERIC400: No RTSP streams running. Please start RTSP video streams first for terminals: FNB001_Teller2, FNB001_ATM1, FNB002_Teller1, FNB002_Teller2, FNB002_ATM1
+[2025-11-09 22:45:43,203] ERROR error_handler: Structured error GENERIC400: No RTSP streams running. Please start RTSP video streams first for terminals: FNB001_Teller2, FNB001_ATM1, FNB002_Teller1, FNB002_Teller2, FNB002_ATM1
+[2025-11-09 22:47:19,296] ERROR error_handler: Structured error GENERIC400: No RTSP streams running. Please start RTSP video streams first for terminals: FNB001_Teller1, FNB001_Teller2, FNB001_ATM1, FNB002_Teller1, FNB002_Teller2, FNB002_ATM1
+[2025-11-09 22:49:20,440] ERROR error_handler: Structured error GENERIC400: Feed for banking already running
+[2025-11-09 22:50:12,798] ERROR error_handler: Structured error GENERIC400: No active feed for banking
+[2025-11-09 23:15:11,602] ERROR error_handler: Structured error GENERIC400: Failed to start RTSP stream: {'status': 'video_not_found', 'video': 'data\\verticals\\banking\\videos\\131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037.mp4'}
+[2025-11-09 23:15:54,659] ERROR error_handler: Structured error GENERIC400: No RTSP streams running. Please start RTSP video streams first for terminals: FNB001_Teller1, FNB001_Teller2, FNB001_ATM1, FNB002_Teller1, FNB002_Teller2, FNB002_ATM1
+[2025-11-09 23:16:07,500] ERROR error_handler: Structured error GENERIC400: Failed to start RTSP stream: {'status': 'video_not_found', 'video': 'data\\verticals\\banking\\videos\\131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037.mp4'}
+[2025-11-10 09:15:40,808] ERROR error_handler: Structured error GENERIC401: Not authenticated
+[2025-11-10 09:36:36,796] ERROR error_handler: Structured error GENERIC401: Not authenticated
+[2025-11-10 09:36:36,827] ERROR error_handler: Structured error GENERIC401: Not authenticated
+[2025-11-10 09:36:39,099] ERROR error_handler: Structured error GENERIC401: Not authenticated
+[2025-11-10 09:36:39,101] ERROR error_handler: Structured error GENERIC401: Not authenticated
+[2025-11-10 09:36:39,104] ERROR error_handler: Structured error GENERIC401: Not authenticated
+[2025-11-10 09:36:41,032] ERROR error_handler: Structured error GENERIC401: Not authenticated
+[2025-11-10 09:39:49,324] ERROR error_handler: Structured error GENERIC401: Not authenticated
+[2025-11-10 09:39:49,352] ERROR error_handler: Structured error GENERIC401: Not authenticated
+[2025-11-10 09:48:41,420] ERROR error_handler: Structured error GENERIC401: Not authenticated
+[2025-11-10 09:48:41,475] ERROR error_handler: Structured error GENERIC401: Not authenticated
+[2025-11-10 09:49:43,001] ERROR error_handler: Structured error GENERIC401: Not authenticated
+[2025-11-10 09:49:43,005] ERROR error_handler: Structured error GENERIC401: Not authenticated
+[2025-11-10 09:49:43,040] ERROR error_handler: Structured error GENERIC401: Not authenticated
+[2025-11-10 09:49:43,043] ERROR error_handler: Structured error GENERIC401: Not authenticated
+[2025-11-10 09:49:43,061] ERROR error_handler: Structured error GENERIC401: Not authenticated
+[2025-11-10 09:49:43,066] ERROR error_handler: Structured error GENERIC401: Not authenticated
+[2025-11-10 09:49:43,089] ERROR error_handler: Structured error GENERIC401: Not authenticated
+[2025-11-10 09:49:43,099] ERROR error_handler: Structured error GENERIC401: Not authenticated
+[2025-11-10 09:49:43,256] ERROR error_handler: Structured error GENERIC401: Not authenticated
+[2025-11-10 09:49:43,257] ERROR error_handler: Structured error GENERIC401: Not authenticated
+[2025-11-10 09:49:43,261] ERROR error_handler: Structured error GENERIC401: Not authenticated
+[2025-11-10 09:49:45,971] ERROR error_handler: Structured error GENERIC401: Not authenticated

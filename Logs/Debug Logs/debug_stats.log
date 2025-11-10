@@ -1,0 +1,60 @@
+[2025-11-07 23:04:51,822] INFO debug_stats: Server started fresh - Total historical: 14959 transactions
+[2025-11-07 23:04:51,823] INFO debug_stats: Debug stats initialized: 0 transactions this session
+[2025-11-07 23:04:51,823] INFO debug_stats: Debug stats collector initialized
+[2025-11-07 23:23:53,344] INFO debug_stats: Server started fresh - Total historical: 14959 transactions
+[2025-11-07 23:23:53,344] INFO debug_stats: Debug stats initialized: 0 transactions this session
+[2025-11-07 23:23:53,344] INFO debug_stats: Debug stats collector initialized
+[2025-11-07 23:33:26,144] INFO debug_stats: Server started fresh - Total historical: 14959 transactions
+[2025-11-07 23:33:26,144] INFO debug_stats: Debug stats initialized: 0 transactions this session
+[2025-11-07 23:33:26,146] INFO debug_stats: Debug stats collector initialized
+[2025-11-07 23:39:22,984] INFO debug_stats: Server started fresh - Total historical: 14959 transactions
+[2025-11-07 23:39:22,985] INFO debug_stats: Debug stats initialized: 0 transactions this session
+[2025-11-07 23:39:22,985] INFO debug_stats: Debug stats collector initialized
+[2025-11-07 23:46:04,857] INFO debug_stats: Server started fresh - Total historical: 14959 transactions
+[2025-11-07 23:46:04,859] INFO debug_stats: Debug stats initialized: 0 transactions this session
+[2025-11-07 23:46:04,859] INFO debug_stats: Debug stats collector initialized
+[2025-11-08 00:19:41,291] INFO debug_stats: Server started fresh - Total historical: 14959 transactions
+[2025-11-08 00:19:41,292] INFO debug_stats: Debug stats initialized: 0 transactions this session
+[2025-11-08 00:19:41,292] INFO debug_stats: Debug stats collector initialized
+[2025-11-08 00:28:08,360] INFO debug_stats: Server started fresh - Total historical: 14959 transactions
+[2025-11-08 00:28:08,361] INFO debug_stats: Debug stats initialized: 0 transactions this session
+[2025-11-08 00:28:08,363] INFO debug_stats: Debug stats collector initialized
+[2025-11-09 22:34:19,728] INFO debug_stats: Server started fresh - Total historical: 15779 transactions
+[2025-11-09 22:34:19,729] INFO debug_stats: Debug stats initialized: 0 transactions this session
+[2025-11-09 22:34:19,729] INFO debug_stats: Debug stats collector initialized
+[2025-11-09 22:44:49,128] INFO debug_stats: Server started fresh - Total historical: 15779 transactions
+[2025-11-09 22:44:49,130] INFO debug_stats: Debug stats initialized: 0 transactions this session
+[2025-11-09 22:44:49,132] INFO debug_stats: Debug stats collector initialized
+[2025-11-09 22:47:19,323] INFO debug_stats: Server started fresh - Total historical: 15779 transactions
+[2025-11-09 22:47:19,323] INFO debug_stats: Debug stats initialized: 0 transactions this session
+[2025-11-09 22:47:19,324] INFO debug_stats: Debug stats collector initialized
+[2025-11-09 22:49:20,460] INFO debug_stats: Server started fresh - Total historical: 15779 transactions
+[2025-11-09 22:49:20,460] INFO debug_stats: Debug stats initialized: 0 transactions this session
+[2025-11-09 22:49:20,460] INFO debug_stats: Debug stats collector initialized
+[2025-11-09 22:50:12,826] INFO debug_stats: Server started fresh - Total historical: 15779 transactions
+[2025-11-09 22:50:12,828] INFO debug_stats: Debug stats initialized: 0 transactions this session
+[2025-11-09 22:50:12,828] INFO debug_stats: Debug stats collector initialized
+[2025-11-09 23:15:11,642] INFO debug_stats: Server started fresh - Total historical: 15779 transactions
+[2025-11-09 23:15:11,643] INFO debug_stats: Debug stats initialized: 0 transactions this session
+[2025-11-09 23:15:11,644] INFO debug_stats: Debug stats collector initialized
+[2025-11-09 23:15:54,679] INFO debug_stats: Server started fresh - Total historical: 15779 transactions
+[2025-11-09 23:15:54,679] INFO debug_stats: Debug stats initialized: 0 transactions this session
+[2025-11-09 23:15:54,679] INFO debug_stats: Debug stats collector initialized
+[2025-11-09 23:36:38,701] INFO debug_stats: Server started fresh - Total historical: 15779 transactions
+[2025-11-09 23:36:38,702] INFO debug_stats: Debug stats initialized: 0 transactions this session
+[2025-11-09 23:36:38,703] INFO debug_stats: Debug stats collector initialized
+[2025-11-10 09:36:36,811] INFO debug_stats: Server started fresh - Total historical: 15779 transactions
+[2025-11-10 09:36:36,814] INFO debug_stats: Debug stats initialized: 0 transactions this session
+[2025-11-10 09:36:36,816] INFO debug_stats: Debug stats collector initialized
+[2025-11-10 09:39:49,339] INFO debug_stats: Server started fresh - Total historical: 15779 transactions
+[2025-11-10 09:39:49,339] INFO debug_stats: Debug stats initialized: 0 transactions this session
+[2025-11-10 09:39:49,339] INFO debug_stats: Debug stats collector initialized
+[2025-11-10 09:48:41,466] INFO debug_stats: Server started fresh - Total historical: 15779 transactions
+[2025-11-10 09:48:41,468] INFO debug_stats: Debug stats initialized: 0 transactions this session
+[2025-11-10 09:48:41,468] INFO debug_stats: Debug stats collector initialized
+[2025-11-10 10:01:18,207] INFO debug_stats: Server started fresh - Total historical: 15779 transactions
+[2025-11-10 10:01:18,207] INFO debug_stats: Debug stats initialized: 0 transactions this session
+[2025-11-10 10:01:18,207] INFO debug_stats: Debug stats collector initialized
+[2025-11-10 10:13:17,359] INFO debug_stats: Server started fresh - Total historical: 15779 transactions
+[2025-11-10 10:13:17,360] INFO debug_stats: Debug stats initialized: 0 transactions this session
+[2025-11-10 10:13:17,361] INFO debug_stats: Debug stats collector initialized

@@ -5,15 +5,15 @@
   "sync_mode": "cues",
   "transaction_cues": [
     {
-      "timestamp": 0.09984866666666667,
+      "timestamp": 68.89558000000001,
       "transaction_type": "purchase",
       "terminal_id": null,
       "items": null,
-      "payment_method": "Cash",
+      "payment_method": "Credit",
       "amount_range": null,
-      "description": "Customer checkout begins (high motion detected)"
+      "description": "ATM Terminal: complex_transaction (68.9s, 80% confidence)"
     }
   ],
   "random_interval": 30.0,
-  "description": "Auto-generated metadata with 1 detected cues"
+  "description": "Enhanced AI analysis: 1 transactions detected"
 }

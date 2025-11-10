@@ -525,19 +525,32 @@ class BatchProcessor:
             if not zone:
                 continue
             
+            # Determine event type based on zone type
+            from app.models.analytics import EventType, DetectionType
+            zone_type_str = zone.zone_type.value if hasattr(zone.zone_type, 'value') else str(zone.zone_type)
+            
+            if zone_type_str == DetectionType.ATM.value:
+                event_type = EventType.ATM_TRANSACTION.value
+            elif zone_type_str == DetectionType.TELLER_STATION.value:
+                event_type = EventType.TELLER_TRANSACTION.value
+            elif zone_type_str == DetectionType.POS_TERMINAL.value:
+                event_type = EventType.POS_TRANSACTION.value
+            else:
+                event_type = EventType.POS_TRANSACTION.value  # Default
+            
             # Create transaction event
             event = TransactionEvent(
                 video_file_id=video_file_id,
                 zone_id=zone.id,
                 event_timestamp=track_info["entry_time"],
-                event_type="transaction",
+                event_type=event_type,
                 person_track_id=track_info["track_id"],
                 dwell_time=zone.min_dwell_time,
                 transaction_id=f"TXN_{video_file_id}_{zone.id}_{track_info['track_id']}",
                 confidence=0.85,
-                metadata={
+                transaction_data={
                     "zone_name": zone.zone_name,
-                    "zone_type": zone.zone_type,
+                    "zone_type": zone_type_str,
                     "amount": round(random.uniform(10, 500), 2)
                 }
             )
@@ -615,7 +628,7 @@ class BatchProcessor:
                 {
                     "id": zone.id,
                     "zone_name": zone.zone_name,
-                    "zone_type": zone.zone_type,
+                    "zone_type": zone.zone_type.value if hasattr(zone.zone_type, 'value') else str(zone.zone_type),
                     "bbox": [zone.x1, zone.y1, zone.x2, zone.y2],
                     "min_dwell_time": zone.min_dwell_time,
                     "transaction_config": zone.transaction_config

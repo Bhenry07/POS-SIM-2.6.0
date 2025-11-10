@@ -108,3 +108,22 @@ def _calculate_frame_skip(self, duration: float, fps: float) -> int:
 **Version**: 2.0.1  
 **Date**: October 28, 2025  
 **Author**: GitHub Copilot
+
+---
+
+## Latest Changes (January 2025)
+
+### Terminal Settings - Video & Metadata Selection ✅
+- Added dual dropdowns in terminal settings modal
+- Video selection with metadata indicators (✓)
+- Auto-population of metadata based on video
+- Fixed database import error (500 error)
+
+### Log Organization System ✅
+- Logs now organized into 9 categories under Logs/
+- Auto-rotation at 10MB with 5 backups
+- Migrated enhanced_analysis.log to Analytics Logs
+- Run .\migrate_logs.ps1 to set up structure
+
+**Status:** All features working, logs organized (27 files across 8 categories)
+

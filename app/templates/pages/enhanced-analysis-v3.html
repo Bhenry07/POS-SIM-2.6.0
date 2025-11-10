@@ -1,0 +1,775 @@
+{% extends "layouts/sidebar_layout.html" %} {% block title %}Enhanced Analysis
+v3 - POS Console{% endblock %} {% block page_icon %}<i class="bi bi-robot"></i
+>{% endblock %} {% block page_title %}Enhanced Analysis v3{% endblock %} {%
+block top_actions %}
+<button class="action-btn" onclick="EA3.checkSystemStatus()">
+  <i class="bi bi-arrow-clockwise"></i>
+  Refresh Status
+</button>
+<a href="/multi-vertical-management" class="action-btn">
+  <i class="bi bi-diagram-3"></i>
+  Open Multi-Vertical
+</a>
+{% endblock %} {% block page_styles %}
+<style>
+  /* Layout */
+  .ea3 {
+    color: var(--bs-body-color);
+  }
+
+  /* Panes - light theme first, then dark override */
+  .ea3 .pane {
+    background: var(--bs-body-bg);
+    border: 1px solid var(--bs-border-color);
+    border-radius: 12px;
+    padding: 1rem;
+    color: var(--bs-body-color);
+  }
+  body.dark-theme .ea3 .pane {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  /* Stepper */
+  .ea3-steps {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+  .ea3-step {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 999px;
+    border: 1px solid var(--bs-border-color);
+    cursor: pointer;
+    background: var(--bs-body-bg);
+    color: var(--bs-body-color);
+    transition: all 0.2s;
+  }
+  .ea3-step:hover {
+    border-color: var(--bs-primary);
+    background: var(--bs-primary-bg-subtle);
+  }
+  .ea3-step.active {
+    background: var(--bs-primary-bg-subtle);
+    border-color: var(--bs-primary);
+    color: var(--bs-primary);
+  }
+  .ea3-step .idx {
+    width: 1.5rem;
+    height: 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: rgba(var(--bs-primary-rgb), 0.15);
+    font-weight: 700;
+  }
+  body.dark-theme .ea3-step .idx {
+    background: rgba(255, 255, 255, 0.1);
+  }
+
+  /* Grids */
+  .ea3-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 0.75rem;
+  }
+  .ea3-tile {
+    background: var(--bs-body-bg);
+    border: 1px solid var(--bs-border-color);
+    border-radius: 10px;
+    padding: 0.75rem;
+    cursor: pointer;
+    color: var(--bs-body-color);
+    transition: all 0.2s;
+  }
+  .ea3-tile:hover {
+    border-color: var(--bs-primary);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  }
+  body.dark-theme .ea3-tile {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  body.dark-theme .ea3-tile:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  }
+  .ea3-tile.selected {
+    outline: 2px solid var(--bs-success);
+    outline-offset: 2px;
+  }
+  .ea3-tile h6 {
+    color: var(--bs-body-color);
+    margin-bottom: 0.25rem;
+  }
+  .ea3-meta-legend {
+    color: var(--bs-secondary-color);
+  }
+  .ea3-meta-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0.25rem 0;
+  }
+
+  /* Right status panel */
+  .ea3-status {
+    background: var(--bs-body-bg);
+    border: 1px solid var(--bs-border-color);
+    border-radius: 12px;
+    padding: 1rem;
+    color: var(--bs-body-color);
+  }
+  body.dark-theme .ea3-status {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  .ea3-status h6 {
+    color: var(--bs-body-color);
+  }
+
+  /* Progress & results */
+  .ea3-results-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 0.75rem;
+  }
+  .ea3-result {
+    background: var(--bs-body-bg);
+    border: 1px solid var(--bs-border-color);
+    border-radius: 10px;
+    padding: 0.75rem;
+    color: var(--bs-body-color);
+  }
+  body.dark-theme .ea3-result {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  /* Text colors */
+  .muted {
+    color: var(--bs-secondary-color);
+  }
+  .ea3 h6 {
+    color: var(--bs-body-color);
+  }
+  .ea3 small {
+    color: var(--bs-secondary-color);
+  }
+
+  /* Form controls in dark theme */
+  body.dark-theme .ea3 .form-select,
+  body.dark-theme .ea3 .form-control {
+    background-color: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.1);
+    color: var(--bs-body-color);
+  }
+  body.dark-theme .ea3 .form-select:focus,
+  body.dark-theme .ea3 .form-control:focus {
+    background-color: rgba(255, 255, 255, 0.08);
+    border-color: var(--bs-primary);
+    color: var(--bs-body-color);
+  }
+</style>
+{% endblock %} {% block content %}
+<div class="ea3">
+  <div class="row g-3">
+    <div class="col-lg-9">
+      <!-- Stepper -->
+      <div class="ea3-steps mb-2">
+        <div class="ea3-step active" data-step="1" onclick="EA3.goto(1)">
+          <span class="idx">1</span> Mode
+        </div>
+        <div class="ea3-step" data-step="2" onclick="EA3.goto(2)">
+          <span class="idx">2</span> Vertical & Video
+        </div>
+        <div class="ea3-step" data-step="3" onclick="EA3.goto(3)">
+          <span class="idx">3</span> Settings
+        </div>
+        <div class="ea3-step" data-step="4" onclick="EA3.goto(4)">
+          <span class="idx">4</span> Run & Results
+        </div>
+      </div>
+
+      <!-- Step 1: Mode -->
+      <div id="ea3-step-1" class="pane">
+        <h6 class="mb-2">Choose what you want to do</h6>
+        <div class="ea3-grid">
+          <div class="ea3-tile" onclick="EA3.setMode('single')">
+            <h6><i class="bi bi-file-earmark-play me-1"></i> Single Video</h6>
+            <div class="muted">Analyze one video and generate AI metadata.</div>
+          </div>
+          <div class="ea3-tile" onclick="EA3.setMode('batch')">
+            <h6><i class="bi bi-collection-play me-1"></i> Batch</h6>
+            <div class="muted">
+              Select multiple videos or run the whole folder.
+            </div>
+          </div>
+          <div class="ea3-tile" onclick="EA3.setMode('custom')">
+            <h6><i class="bi bi-vector-pen me-1"></i> Custom Zones</h6>
+            <div class="muted">
+              Open the zone editor, then analyze with zones.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 2: Vertical & Video -->
+      <div id="ea3-step-2" class="pane" style="display: none">
+        <div class="row g-2 align-items-end">
+          <div class="col-md-4">
+            <label class="form-label">Business Vertical</label>
+            <select
+              id="ea3-vertical"
+              class="form-select"
+              onchange="EA3.loadVideos()"
+            >
+              <option value="">Choose vertical...</option>
+              <option value="banking">Banking</option>
+              <option value="qsr">QSR</option>
+              <option value="retail">Retail</option>
+            </select>
+          </div>
+          <div class="col-md-8">
+            <div id="ea3-video-hint" class="muted">
+              Pick a vertical to list videos.
+            </div>
+            <div
+              id="ea3-meta-legend"
+              class="ea3-meta-legend"
+              style="display: none"
+            >
+              <span class="badge bg-success me-1">Metadata</span>
+              <span class="badge bg-warning text-dark">No metadata</span>
+            </div>
+          </div>
+        </div>
+        <div class="mt-2 ea3-grid" id="ea3-video-grid"></div>
+        <div class="mt-3 d-flex justify-content-between align-items-center">
+          <div class="muted" id="ea3-selection-summary">No video selected.</div>
+          <button
+            class="btn btn-primary"
+            id="ea3-step2-next"
+            onclick="EA3.goto(3)"
+            disabled
+          >
+            Next: Settings <i class="bi bi-arrow-right ms-1"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 3: Settings -->
+      <div id="ea3-step-3" class="pane" style="display: none">
+        <h6 class="mb-2">Analysis Settings</h6>
+        <div id="ea3-settings-single">
+          <label class="form-label">Max Duration (seconds)</label>
+          <input
+            type="number"
+            class="form-control"
+            id="ea3-max-duration"
+            min="10"
+            max="3600"
+            placeholder="Full video"
+          />
+        </div>
+        <div id="ea3-settings-batch" style="display: none" class="muted">
+          Batch will process selected videos. If none are selected, it will
+          process all videos in the vertical directory.
+        </div>
+        <div id="ea3-settings-custom" style="display: none" class="muted">
+          Custom zones editor opens in step 2 when a video is picked (future
+          embed).
+        </div>
+        <div class="mt-3 d-flex justify-content-between">
+          <button class="btn btn-outline-secondary" onclick="EA3.goto(2)">
+            <i class="bi bi-arrow-left me-1"></i> Back
+          </button>
+          <button class="btn btn-primary" onclick="EA3.goto(4)">
+            Next: Run Analysis <i class="bi bi-arrow-right ms-1"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 4: Run & Results -->
+      <div id="ea3-step-4" class="pane" style="display: none">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <div>
+            <button
+              class="btn btn-primary"
+              id="ea3-start"
+              onclick="EA3.start()"
+              disabled
+            >
+              <i class="bi bi-play-fill me-1"></i> Start Analysis
+            </button>
+            <span class="ms-2 muted" id="ea3-run-hint"
+              >Select a vertical and video first.</span
+            >
+          </div>
+          <a
+            href="/multi-vertical-management"
+            class="btn btn-outline-secondary btn-sm"
+          >
+            Use in AI Sync
+          </a>
+        </div>
+        <div id="ea3-progress" style="display: none">
+          <div class="d-flex justify-content-between mb-1">
+            <div>
+              <span
+                class="badge bg-secondary me-1"
+                id="ea3-progress-count"
+                style="display: none"
+              ></span>
+              <span id="ea3-progress-name" class="fw-semibold"></span>
+              <div id="ea3-progress-message" class="muted small">
+                Starting...
+              </div>
+            </div>
+            <span class="badge bg-primary" id="ea3-progress-percent">0%</span>
+          </div>
+          <div class="progress mb-2">
+            <div
+              class="progress-bar progress-bar-striped progress-bar-animated"
+              id="ea3-progress-bar"
+              style="width: 0%"
+            ></div>
+          </div>
+        </div>
+        <div id="ea3-results" class="ea3-results-grid"></div>
+        <div id="ea3-empty" class="text-center muted py-4">
+          <i class="bi bi-clipboard-data fs-1 d-block mb-2"></i>
+          No analysis yet.
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-3">
+      <!-- System status -->
+      <div class="ea3-status">
+        <h6 class="mb-2">System Status</h6>
+        <div class="d-flex align-items-center gap-2 mb-1">
+          <span
+            id="ea3-dot"
+            style="
+              width: 8px;
+              height: 8px;
+              border-radius: 50%;
+              background: #ffc107;
+              display: inline-block;
+            "
+          ></span>
+          <span id="ea3-status">Checking system...</span>
+        </div>
+        <div class="muted" id="ea3-capabilities"></div>
+      </div>
+
+      <!-- Recent analyses (placeholder) -->
+      <div class="ea3-status mt-3">
+        <h6 class="mb-2">Recent Analyses</h6>
+        <div class="muted">When runs complete, summaries appear here.</div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %} {% block page_scripts %}
+<script>
+  const EA3 = (() => {
+    let state = {
+      mode: null, // 'single' | 'batch' | 'custom'
+      vertical: null,
+      selected: null, // for single/custom: { filename, path } ; for batch: Array<{filename,path}>
+      analysisId: null,
+      poll: null,
+      metaExistsMap: {},
+    };
+
+    function setStep(n) {
+      document
+        .querySelectorAll(".ea3-step")
+        .forEach((el) => el.classList.toggle("active", el.dataset.step == n));
+      [1, 2, 3, 4].forEach(
+        (i) =>
+          (document.getElementById(`ea3-step-${i}`).style.display =
+            i === n ? "block" : "none")
+      );
+    }
+    function goto(n) {
+      setStep(n);
+      // When entering Run step, enable Start for batch mode even if no specific selections
+      if (n === 4) {
+        const canStartBatch = state.mode === "batch" && !!state.vertical;
+        if (canStartBatch) {
+          const btn = document.getElementById("ea3-start");
+          if (btn) btn.disabled = false;
+          const hint = document.getElementById("ea3-run-hint");
+          if (hint) hint.textContent = "";
+        }
+      }
+    }
+
+    function setMode(m) {
+      state.mode = m;
+      // toggle settings visibility by mode
+      document.getElementById("ea3-settings-single").style.display =
+        m === "single" ? "block" : "none";
+      document.getElementById("ea3-settings-batch").style.display =
+        m === "batch" ? "block" : "none";
+      document.getElementById("ea3-settings-custom").style.display =
+        m === "custom" ? "block" : "none";
+      setStep(2);
+    }
+
+    async function loadVideos() {
+      const sel = document.getElementById("ea3-vertical");
+      const vertical = sel.value;
+      state.vertical = vertical || null;
+      state.selected = null;
+      state.metaExistsMap = {};
+      document.getElementById("ea3-selection-summary").textContent =
+        "No video selected.";
+      document.getElementById("ea3-start").disabled = true;
+      document.getElementById("ea3-run-hint").textContent = "Select a video.";
+      document.getElementById("ea3-step2-next").disabled = true;
+      const grid = document.getElementById("ea3-video-grid");
+      grid.innerHTML = "";
+      const legend = document.getElementById("ea3-meta-legend");
+      if (legend) legend.style.display = "none";
+      if (!vertical) return;
+      try {
+        const res = await fetch(
+          `/api/enhanced-analysis/video-files/${vertical}`
+        );
+        const data = await res.json();
+        if (res.ok && data.video_files) {
+          // Check metadata existence for each file
+          await updateMetaExistence(vertical, data.video_files);
+          grid.innerHTML = data.video_files
+            .map((v) => {
+              const metaInfo = state.metaExistsMap[v.filename] || {
+                exists: false,
+                duration: null,
+              };
+              const hasMeta = !!metaInfo.exists;
+              const badge = hasMeta
+                ? '<span class="badge bg-success">Metadata</span>'
+                : '<span class="badge bg-warning text-dark">No metadata</span>';
+              const durText = metaInfo.duration
+                ? formatDuration(metaInfo.duration)
+                : "";
+              return `
+          <div class="ea3-tile" data-filename="${v.filename}" data-path="${
+                v.path
+              }">
+            <div class="d-flex align-items-center gap-2">
+              <i class="bi bi-play-circle"></i><strong>${v.filename}</strong>
+            </div>
+            <div class="ea3-meta-row">
+              ${badge}
+              ${
+                durText
+                  ? `<span class="muted"><i class=\"bi bi-clock\"></i> ${durText}</span>`
+                  : ""
+              }
+            </div>
+            <div class="muted">${
+              v.size_mb ? v.size_mb.toFixed(1) + " MB" : ""
+            } ${v.location ? "(" + v.location + ")" : ""}</div>
+          </div>`;
+            })
+            .join("");
+          if (legend) legend.style.display = "block";
+          // Default batch behavior: no selection means process all
+          if (state.mode === "batch") {
+            state.selected = [];
+            document.getElementById("ea3-selection-summary").textContent =
+              "No selection — batch will process all videos in the folder.";
+            document.getElementById("ea3-step2-next").disabled = false;
+            // We still keep Start disabled until Step 4, but Next is enabled
+          }
+
+          grid.querySelectorAll(".ea3-tile").forEach((tile) => {
+            tile.addEventListener("click", (e) => {
+              if (state.mode === "batch") {
+                // toggle selection for batch
+                tile.classList.toggle("selected");
+                const filename = tile.dataset.filename;
+                const path = tile.dataset.path;
+                if (!Array.isArray(state.selected)) state.selected = [];
+                const idx = state.selected.findIndex(
+                  (x) => x.filename === filename
+                );
+                if (tile.classList.contains("selected")) {
+                  if (idx === -1) state.selected.push({ filename, path });
+                } else if (idx >= 0) {
+                  state.selected.splice(idx, 1);
+                }
+                const count = state.selected.length;
+                const label =
+                  count === 0
+                    ? "No video selected."
+                    : count === 1
+                    ? `1 video selected: ${state.selected[0].filename}`
+                    : `${count} videos selected`;
+                document.getElementById("ea3-selection-summary").textContent =
+                  label;
+                const enable = count > 0;
+                // In batch mode, allow proceeding even with zero selection (means whole folder)
+                document.getElementById("ea3-step2-next").disabled = false;
+                if (enable) {
+                  document.getElementById("ea3-run-hint").textContent = "";
+                }
+              } else {
+                // single/custom: one selection
+                grid
+                  .querySelectorAll(".ea3-tile")
+                  .forEach((t) => t.classList.remove("selected"));
+                tile.classList.add("selected");
+                state.selected = {
+                  filename: tile.dataset.filename,
+                  path: tile.dataset.path,
+                };
+                document.getElementById(
+                  "ea3-selection-summary"
+                ).textContent = `Selected: ${state.selected.filename}`;
+                document.getElementById("ea3-start").disabled = false;
+                document.getElementById("ea3-run-hint").textContent = "";
+                document.getElementById("ea3-step2-next").disabled = false;
+              }
+            });
+          });
+        } else {
+          grid.innerHTML = `<div class='muted'>No videos found.</div>`;
+        }
+      } catch (err) {
+        console.error(err);
+        grid.innerHTML = `<div class='text-danger'>Failed to load videos</div>`;
+      }
+    }
+
+    async function updateMetaExistence(vertical, videoFiles) {
+      const checks = videoFiles.map(async (v) => {
+        const metaFile = v.filename.replace(/\.[^.]+$/, ".json");
+        const metaPath = `data/verticals/${vertical}/video_metadata/${metaFile}`;
+        try {
+          const res = await fetch(
+            `/api/video-metadata/check?path=${encodeURIComponent(metaPath)}`,
+            { cache: "no-store" }
+          );
+          const data = await res.json();
+          state.metaExistsMap[v.filename] = {
+            exists: !!data.exists && data.valid !== false,
+            duration: typeof data.duration === "number" ? data.duration : null,
+          };
+        } catch (_) {
+          state.metaExistsMap[v.filename] = { exists: false, duration: null };
+        }
+      });
+      await Promise.all(checks);
+    }
+
+    function formatDuration(seconds) {
+      const s = Math.max(0, Math.floor(seconds || 0));
+      const hrs = Math.floor(s / 3600);
+      const mins = Math.floor((s % 3600) / 60);
+      const secs = s % 60;
+      const two = (n) => String(n).padStart(2, "0");
+      return hrs > 0
+        ? `${hrs}:${two(mins)}:${two(secs)}`
+        : `${mins}:${two(secs)}`;
+    }
+
+    async function start() {
+      if (!state.mode) {
+        setMode("single");
+      }
+      if (!state.vertical) {
+        setStep(2);
+        return;
+      }
+
+      const request = {
+        vertical_type: state.mode === "custom" ? "custom" : state.vertical,
+      };
+      if (state.mode === "single" || state.mode === "custom") {
+        if (!state.selected) {
+          setStep(2);
+          return;
+        }
+        request.video_path = state.selected.path;
+        const md = document.getElementById("ea3-max-duration").value;
+        if (md) request.max_duration = parseInt(md);
+      } else if (state.mode === "batch") {
+        const md = document.getElementById("ea3-max-duration").value;
+        if (md) request.max_duration = parseInt(md);
+        if (Array.isArray(state.selected) && state.selected.length > 0) {
+          // Selected subset of files
+          request.video_paths = state.selected.map((s) => s.path);
+        }
+      }
+
+      // UI prep
+      setStep(4);
+      document.getElementById("ea3-progress").style.display = "block";
+      updateProgress(0, "Starting analysis...");
+      document.getElementById("ea3-results").innerHTML = "";
+      document.getElementById("ea3-empty").style.display = "block";
+
+      try {
+        const res = await fetch("/api/enhanced-analysis/analyze", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(request),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          throw new Error(data.detail || data.message || "Failed to start");
+        }
+        state.analysisId = data.analysis_id;
+        poll();
+      } catch (e) {
+        updateProgress(0, `Error: ${e.message}`);
+      }
+    }
+
+    async function poll() {
+      if (state.poll) clearInterval(state.poll);
+      state.poll = setInterval(async () => {
+        if (!state.analysisId) return;
+        try {
+          const res = await fetch(
+            `/api/enhanced-analysis/status/${state.analysisId}`
+          );
+          const data = await res.json();
+          if (typeof data.progress !== "undefined") {
+            updateProgress(data.progress, data.message || "Processing...");
+            // Update detailed fields
+            const countEl = document.getElementById("ea3-progress-count");
+            const nameEl = document.getElementById("ea3-progress-name");
+            if (
+              data &&
+              typeof data.total_videos === "number" &&
+              data.total_videos > 1
+            ) {
+              countEl.textContent = `${data.current_index || 0}/${
+                data.total_videos
+              }`;
+              countEl.style.display = "";
+            } else {
+              countEl.style.display = "none";
+              countEl.textContent = "";
+            }
+            nameEl.textContent = data.current_video || "";
+          }
+          renderResults(data);
+          if (data.status === "completed" || data.status === "failed") {
+            clearInterval(state.poll);
+            state.poll = null;
+            document.getElementById("ea3-progress").style.display = "none";
+          }
+        } catch (e) {
+          console.warn("poll error", e);
+        }
+      }, 2000);
+    }
+
+    function updateProgress(pct, msg) {
+      document.getElementById("ea3-progress-bar").style.width = `${Math.round(
+        pct
+      )}%`;
+      document.getElementById(
+        "ea3-progress-percent"
+      ).textContent = `${Math.round(pct)}%`;
+      document.getElementById("ea3-progress-message").textContent = msg;
+    }
+
+    function renderResults(data) {
+      const resultsEl = document.getElementById("ea3-results");
+      if (data.status === "running" || data.status === "processing") {
+        document.getElementById("ea3-empty").style.display = "block";
+        return;
+      }
+      document.getElementById("ea3-empty").style.display = "none";
+      if (data.status === "failed") {
+        resultsEl.innerHTML = `<div class='alert alert-danger'><i class='bi bi-exclamation-triangle me-1'></i>${
+          data.error || "Analysis failed"
+        }</div>`;
+        return;
+      }
+      if (!data.results) return;
+      const r = data.results;
+      resultsEl.innerHTML = `
+      <div class='ea3-result'><div class='muted'>Transactions Generated</div><div class='h3 m-0'>${
+        r.transactions_generated ?? "-"
+      }</div></div>
+      <div class='ea3-result'><div class='muted'>Videos Processed</div><div class='h3 m-0'>${
+        r.videos_processed ?? "-"
+      }</div></div>
+      <div class='ea3-result'><div class='muted'>Detections</div><div class='h3 m-0'>${
+        r.total_detections ?? "-"
+      }</div></div>
+      <div class='ea3-result'><div class='muted'>Processing Time</div><div class='h3 m-0'>${
+        typeof r.processing_time === "number"
+          ? r.processing_time.toFixed(2) + "s"
+          : r.processing_time || "-"
+      }</div></div>
+    `;
+    }
+
+    async function checkSystemStatus() {
+      try {
+        const res = await fetch("/api/enhanced-analysis/status");
+        const data = await res.json();
+        const dot = document.getElementById("ea3-dot");
+        const txt = document.getElementById("ea3-status");
+        dot.style.background =
+          data.system_status === "ready"
+            ? "#28a745"
+            : data.system_status === "limited"
+            ? "#ffc107"
+            : "#dc3545";
+        txt.textContent =
+          data.system_status === "ready"
+            ? "Ready"
+            : data.system_status === "limited"
+            ? "Limited (YOLO not available)"
+            : "Error";
+        if (data.capabilities) {
+          document.getElementById("ea3-capabilities").textContent =
+            Object.entries(data.capabilities)
+              .map(([k, v]) => `${v ? "✓" : "✗"} ${k.replace(/_/g, " ")}`)
+              .join(" | ");
+        }
+      } catch (e) {
+        console.warn("status error", e);
+      }
+    }
+
+    // public API
+    return { goto, setMode, loadVideos, start, checkSystemStatus };
+  })();
+
+  // init
+  EA3.checkSystemStatus();
+  (async () => {
+    try {
+      const res = await fetch("/api/enhanced-analysis/supported-verticals");
+      const data = await res.json();
+      const sel = document.getElementById("ea3-vertical");
+      if (sel && data) {
+        sel.innerHTML =
+          '<option value="">Choose vertical...</option>' +
+          Object.keys(data)
+            .map((v) => `<option value="${v}">${data[v].name || v}</option>`)
+            .join("");
+      }
+    } catch (e) {
+      /* ignore */
+    }
+  })();
+</script>
+{% endblock %}

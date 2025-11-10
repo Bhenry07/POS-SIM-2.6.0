@@ -76,6 +76,139 @@ async def get_vertical_details(vertical_type: str):
             custom_message=f"Unable to load details for vertical '{vertical_type}'. Please try again."
         )
 
+@router.get("/{vertical_type}/videos-with-metadata", dependencies=[Depends(PermissionChecker("view_vertical"))])
+async def get_videos_with_metadata(vertical_type: str):
+    """
+    Get all videos for a vertical with their processing status and metadata info.
+    This unified endpoint simplifies the UX by providing everything in one call.
+    """
+    try:
+        from app.utils.database import AsyncSessionLocal
+        from app.models.analytics import VideoFile, ProcessingStatus
+        from sqlalchemy import select
+        
+        videos_dir = Path(f"data/verticals/{vertical_type}/videos")
+        # Use AI Video Cue metadata location (from Analyze Videos feature)
+        metadata_dir = Path(f"data/verticals/{vertical_type}/video_metadata")
+        
+        videos_data = []
+        
+        # Get all video files from filesystem
+        if videos_dir.exists():
+            for video_file in videos_dir.glob("*.mp4"):
+                video_info = {
+                    "filename": video_file.name,
+                    "display_name": video_file.stem.replace("_", " ").replace("-", " "),
+                    "file_path": str(video_file),
+                    "size_mb": round(video_file.stat().st_size / (1024 * 1024), 2),
+                    "processing_status": "unprocessed",
+                    "processing_progress": 0,
+                    "metadata_file": None,
+                    "metadata_exists": False,
+                    "has_metadata": False,  # For JS compatibility
+                    "metadata_files": [],  # For JS compatibility
+                    "transaction_count": 0,
+                    "zones": [],
+                    "duration": 0,
+                    "ready_for_use": False,
+                    "generated_at": None,
+                    "resolution": None,
+                    "fps": None
+                }
+                
+                # Check database for processing status
+                async with AsyncSessionLocal() as db:
+                    result = await db.execute(
+                        select(VideoFile).where(VideoFile.file_path == str(video_file))
+                    )
+                    db_video = result.scalar_one_or_none()
+                    
+                    if db_video:
+                        # Get status from database
+                        status_map = {
+                            ProcessingStatus.PENDING: "pending",
+                            ProcessingStatus.PROCESSING: "processing",
+                            ProcessingStatus.COMPLETED: "completed",
+                            ProcessingStatus.FAILED: "failed"
+                        }
+                        video_info["processing_status"] = status_map.get(db_video.status, "unprocessed")
+                        video_info["processing_progress"] = db_video.progress or 0
+                        video_info["duration"] = db_video.duration or 0
+                    
+                    # Search for metadata file by reading all JSON files and matching video filename
+                    # AI Video Cue metadata format: {"video_file": "filename.mp4", "transaction_cues": [...]}
+                    # Check for metadata regardless of database status
+                    if metadata_dir.exists():
+                        for metadata_file in metadata_dir.glob("*.json"):
+                            try:
+                                with open(metadata_file, 'r', encoding='utf-8') as f:
+                                    metadata = json.load(f)
+                                    
+                                    # AI Video Cue format: "video_file" is a string
+                                    metadata_video_filename = metadata.get("video_file", "")
+                                    if isinstance(metadata_video_filename, dict):
+                                        # Legacy format: {"video_file": {"filename": "..."}}
+                                        metadata_video_filename = metadata_video_filename.get("filename", "")
+                                    
+                                    # Check if this metadata file matches our video
+                                    if metadata_video_filename == video_file.name:
+                                        video_info["metadata_file"] = metadata_file.name
+                                        video_info["metadata_exists"] = True
+                                        video_info["has_metadata"] = True
+                                        
+                                        # AI Video Cue format: transaction_cues (not transactions)
+                                        transaction_cues = metadata.get("transaction_cues", [])
+                                        video_info["transaction_count"] = len(transaction_cues)
+                                        
+                                        # Extract transaction types for display
+                                        video_info["zones"] = list(set([cue.get("transaction_type", "Unknown") for cue in transaction_cues]))
+                                        
+                                        # Duration and fps from AI Video Cue metadata
+                                        video_info["duration"] = metadata.get("duration", 0)
+                                        video_info["fps"] = metadata.get("fps", 30.0)
+                                        video_info["resolution"] = None  # Not stored in AI Video Cue format
+                                        video_info["generated_at"] = None  # Not stored in AI Video Cue format
+                                        
+                                        # Create metadata_files array for JS
+                                        video_info["metadata_files"] = [{
+                                            "filename": metadata_file.name,
+                                            "total_transactions": len(transaction_cues),
+                                            "zones": video_info["zones"],
+                                            "sync_mode": metadata.get("sync_mode", "cues"),
+                                            "description": metadata.get("description", "")
+                                        }]
+                                        break  # Found matching metadata, stop searching
+                            except Exception as e:
+                                logger.warning(f"Could not read metadata file {metadata_file.name}: {e}")
+                                continue
+                    
+                    # Video is ready if processing is complete and metadata exists
+                    video_info["ready_for_use"] = (
+                        video_info["processing_status"] == "completed" and
+                        video_info["metadata_exists"]
+                    )
+                
+                videos_data.append(video_info)
+        
+        # Sort: ready videos first, then by name
+        videos_data.sort(key=lambda x: (not x["ready_for_use"], x["filename"]))
+        
+        return {
+            "vertical_type": vertical_type,
+            "videos": videos_data,
+            "total_count": len(videos_data),
+            "ready_count": sum(1 for v in videos_data if v["ready_for_use"]),
+            "processing_count": sum(1 for v in videos_data if v["processing_status"] == "processing")
+        }
+        
+    except Exception as e:
+        logger.error(f"Error getting videos with metadata for {vertical_type}: {e}")
+        raise create_system_error(
+            ErrorCodes.SERVICE_UNAVAILABLE,
+            technical_details=f"Failed to retrieve videos: {str(e)}",
+            custom_message="Unable to load video list. Please try again."
+        )
+
 @router.post("/", dependencies=[Depends(PermissionChecker("create_vertical"))])
 async def create_vertical(payload: Dict[str, Any]):
     """Create a new vertical configuration"""
@@ -528,6 +661,61 @@ async def get_vm_protection_status():
         logger.error(f"Error getting VM protection status: {e}")
         raise HTTPException(500, f"Failed to get VM protection status: {e}")
 
+@router.get("/{vertical_type}/metadata-files", dependencies=[Depends(PermissionChecker("view_vertical"))])
+async def list_metadata_files(vertical_type: str):
+    """List available AI metadata files for a vertical"""
+    try:
+        # Use AI Video Cue metadata location (from Analyze Videos feature)
+        metadata_dir = os.path.join("data", "verticals", vertical_type, "video_metadata")
+        
+        if not os.path.exists(metadata_dir):
+            return {
+                "vertical_type": vertical_type,
+                "metadata_files": []
+            }
+        
+        # Find all JSON files in metadata directory that match this vertical
+        metadata_files = []
+        for filename in os.listdir(metadata_dir):
+            if filename.endswith('.json'):
+                filepath = os.path.join(metadata_dir, filename)
+                try:
+                    # Try to read basic info from metadata file
+                    with open(filepath, 'r', encoding='utf-8') as f:
+                        metadata = json.load(f)
+                    
+                    # AI Video Cue format: "video_file" is a string, not an object
+                    video_filename = metadata.get("video_file", "unknown")
+                    if isinstance(video_filename, dict):
+                        # Legacy format
+                        video_filename = video_filename.get("filename", "unknown")
+                    
+                    # AI Video Cue uses transaction_cues, not transactions
+                    transaction_cues = metadata.get("transaction_cues", [])
+                    
+                    # Since these are in vertical-specific folders, they all belong to this vertical
+                    metadata_files.append({
+                        "filename": filename,
+                        "video_file": video_filename,
+                        "duration": metadata.get("duration", 0),
+                        "total_transactions": len(transaction_cues),
+                        "vertical_type": vertical_type,
+                        "sync_mode": metadata.get("sync_mode", "cues"),
+                        "description": metadata.get("description", "")
+                    })
+                except Exception as e:
+                    logger.warning(f"Could not read metadata file {filename}: {e}")
+                    continue
+        
+        return {
+            "vertical_type": vertical_type,
+            "metadata_files": metadata_files
+        }
+        
+    except Exception as e:
+        logger.error(f"Error listing metadata files: {e}")
+        raise HTTPException(500, f"Failed to list metadata files for {vertical_type}")
+
 @router.get("/{vertical_type}/terminal-status", dependencies=[Depends(PermissionChecker("view_vertical"))])
 async def get_terminal_status(vertical_type: str):
     """Get the current automation status for all terminals in a vertical"""
@@ -541,7 +729,9 @@ async def get_terminal_status(vertical_type: str):
         for terminal_id, terminal_info in terminal_automation_status.get(vertical_type, {}).items():
             terminals_status[terminal_id] = {
                 "status": terminal_info.get("status", "stopped"),
+                "mode": terminal_info.get("mode", "random"),
                 "frequency": terminal_info.get("frequency"),
+                "metadata_file": terminal_info.get("metadata_file"),
                 "last_transaction": terminal_info.get("last_transaction")
             }
         
@@ -555,7 +745,7 @@ async def get_terminal_status(vertical_type: str):
 
 @router.post("/{vertical_type}/terminals/{terminal_id}/start-transactions", dependencies=[Depends(PermissionChecker("send_transaction"))])
 async def start_terminal_transactions(vertical_type: str, terminal_id: str):
-    """Start transaction automation for a specific terminal"""
+    """Start transaction automation for a specific terminal (supports both Random and AI Sync modes)"""
     try:
         # Validate vertical type
         if vertical_type not in ["banking", "qsr", "retail"]:
@@ -571,10 +761,12 @@ async def start_terminal_transactions(vertical_type: str, terminal_id: str):
         
         # Find the terminal
         terminal_found = False
+        terminal_config = None
         for site in config.get("sites", []):
             for terminal in site.get("terminals", []):
                 if terminal["terminal_id"] == terminal_id:
                     terminal_found = True
+                    terminal_config = terminal
                     break
             if terminal_found:
                 break
@@ -582,48 +774,106 @@ async def start_terminal_transactions(vertical_type: str, terminal_id: str):
         if not terminal_found:
             raise HTTPException(404, f"Terminal {terminal_id} not found in {vertical_type}")
         
-        # Get transaction control settings
-        transaction_control = config.get("transaction_control", {})
-        terminal_control = transaction_control.get("terminal_control", {}).get(terminal_id, {})
+        # Check transaction mode
+        transaction_mode = terminal_config.get("transaction_mode", "random")
         
-        # Use terminal-specific frequency or default
-        frequency_seconds = terminal_control.get("frequency_override") or transaction_control.get("frequency", {}).get("base_seconds", 300)
+        if transaction_mode == "ai_sync":
+            # AI Sync Mode - use AI-generated transactions
+            from app.services.ai_sync_manager import ai_sync_manager
+            
+            metadata_file = terminal_config.get("ai_metadata_file")
+            if not metadata_file:
+                raise HTTPException(400, f"Terminal {terminal_id} is set to AI sync mode but no metadata file is configured")
+            
+            # Build full path to metadata file
+            metadata_path = os.path.join("data", "verticals", vertical_type, "metadata", metadata_file)
+            if not os.path.exists(metadata_path):
+                raise HTTPException(404, f"AI metadata file not found: {metadata_file}")
+            
+            # Get transaction control settings for target host/port
+            transaction_control = config.get("transaction_control", {})
+            target_host = transaction_control.get("target_host", "127.0.0.1")
+            target_port = transaction_control.get("target_port", 9001)
+            protocol = transaction_control.get("protocol", "tcp")
+            
+            # Start AI sync playback
+            result = await ai_sync_manager.start_terminal(
+                terminal_id=terminal_id,
+                metadata_path=metadata_path,
+                target_host=target_host,
+                target_port=target_port,
+                protocol=protocol,
+                loop_video=True
+            )
+            
+            if not result.get("success"):
+                raise HTTPException(500, f"Failed to start AI sync: {result.get('error')}")
+            
+            # Track in automation status
+            if vertical_type not in terminal_automation_status:
+                terminal_automation_status[vertical_type] = {}
+            terminal_automation_status[vertical_type][terminal_id] = {
+                "status": "running",
+                "mode": "ai_sync",
+                "task": None,  # Managed by ai_sync_manager
+                "metadata_file": metadata_file,
+                "last_transaction": None
+            }
+            
+            logger.info(f"Started AI sync for terminal {terminal_id} in {vertical_type}")
+            return {
+                "message": f"AI sync transaction playback started for terminal {terminal_id}",
+                "terminal_id": terminal_id,
+                "vertical_type": vertical_type,
+                "mode": "ai_sync",
+                "metadata_file": metadata_file,
+                "total_transactions": result.get("metadata_summary", {}).get("total_transactions", 0)
+            }
         
-        # Start transaction automation for this terminal
-        from app.services.automation.random_transaction import send_random_transaction
-        import asyncio
-        
-        # Create a simple background task to send transactions
-        # This is a basic implementation - you might want to use a proper task queue
-        async def send_periodic_transactions():
-            while True:
-                try:
-                    await send_random_transaction([terminal_id], 1, 5, None, vertical_type)
-                    await asyncio.sleep(frequency_seconds)
-                except Exception as e:
-                    logger.error(f"Error sending transaction for {terminal_id}: {e}")
-                    break
-        
-        # Start the background task (note: this is simplified, in production use proper task management)
-        task = asyncio.create_task(send_periodic_transactions())
-        
-        # Track the terminal status
-        if vertical_type not in terminal_automation_status:
-            terminal_automation_status[vertical_type] = {}
-        terminal_automation_status[vertical_type][terminal_id] = {
-            "status": "running",
-            "task": task,
-            "frequency": frequency_seconds,
-            "last_transaction": None
-        }
-        
-        logger.info(f"Started transaction automation for terminal {terminal_id} in {vertical_type}")
-        return {
-            "message": f"Transaction automation started for terminal {terminal_id}",
-            "terminal_id": terminal_id,
-            "vertical_type": vertical_type,
-            "frequency_seconds": frequency_seconds
-        }
+        else:
+            # Random Mode - generate random transactions
+            from app.services.automation.random_transaction import send_random_transaction
+            import asyncio
+            
+            # Get transaction control settings
+            transaction_control = config.get("transaction_control", {})
+            terminal_control = transaction_control.get("terminal_control", {}).get(terminal_id, {})
+            
+            # Use terminal-specific frequency or default
+            frequency_seconds = terminal_control.get("frequency_override") or transaction_control.get("frequency", {}).get("base_seconds", 300)
+            
+            # Create a simple background task to send transactions
+            async def send_periodic_transactions():
+                while True:
+                    try:
+                        await send_random_transaction([terminal_id], 1, 5, None, vertical_type)
+                        await asyncio.sleep(frequency_seconds)
+                    except Exception as e:
+                        logger.error(f"Error sending transaction for {terminal_id}: {e}")
+                        break
+            
+            # Start the background task
+            task = asyncio.create_task(send_periodic_transactions())
+            
+            # Track the terminal status
+            if vertical_type not in terminal_automation_status:
+                terminal_automation_status[vertical_type] = {}
+            terminal_automation_status[vertical_type][terminal_id] = {
+                "status": "running",
+                "mode": "random",
+                "task": task,
+                "frequency": frequency_seconds,
+                "last_transaction": None
+            }
+            
+            logger.info(f"Started random transaction automation for terminal {terminal_id} in {vertical_type}")
+            return {
+                "message": f"Random transaction automation started for terminal {terminal_id}",
+                "terminal_id": terminal_id,
+                "vertical_type": vertical_type,
+                "mode": "random",
+                "frequency_seconds": frequency_seconds
+            }
         
     except HTTPException:
         raise
@@ -633,14 +883,25 @@ async def start_terminal_transactions(vertical_type: str, terminal_id: str):
 
 @router.post("/{vertical_type}/terminals/{terminal_id}/stop-transactions", dependencies=[Depends(PermissionChecker("send_transaction"))])
 async def stop_terminal_transactions(vertical_type: str, terminal_id: str):
-    """Stop transaction automation for a specific terminal"""
+    """Stop transaction automation for a specific terminal (supports both Random and AI Sync modes)"""
     try:
-        # Cancel the running task if it exists
+        # Check if terminal is tracked
         if (vertical_type in terminal_automation_status and 
             terminal_id in terminal_automation_status[vertical_type]):
             terminal_info = terminal_automation_status[vertical_type][terminal_id]
-            if "task" in terminal_info and terminal_info["task"]:
-                terminal_info["task"].cancel()
+            mode = terminal_info.get("mode", "random")
+            
+            if mode == "ai_sync":
+                # Stop AI sync playback
+                from app.services.ai_sync_manager import ai_sync_manager
+                result = await ai_sync_manager.stop_terminal(terminal_id)
+                
+                if not result.get("success"):
+                    logger.warning(f"AI sync stop returned error: {result.get('error')}")
+            else:
+                # Stop random transaction task
+                if "task" in terminal_info and terminal_info["task"]:
+                    terminal_info["task"].cancel()
             
             # Update status to stopped
             terminal_automation_status[vertical_type][terminal_id]["status"] = "stopped"
@@ -655,6 +916,317 @@ async def stop_terminal_transactions(vertical_type: str, terminal_id: str):
     except Exception as e:
         logger.error(f"Error stopping terminal transactions: {e}")
         raise HTTPException(500, f"Failed to stop transactions for terminal {terminal_id}")
+
+@router.post("/{vertical_type}/terminals/{terminal_id}/start-all", dependencies=[Depends(PermissionChecker("send_transaction"))])
+async def start_terminal_complete(vertical_type: str, terminal_id: str):
+    """
+    🚀 SIMPLIFIED: One-button start for both video stream AND transactions.
+    Auto-detects mode (AI Sync or Random) and starts everything.
+    """
+    try:
+        # Load vertical config
+        config_path = os.path.join("data", "verticals", vertical_type, "config.json")
+        if not os.path.exists(config_path):
+            raise HTTPException(404, f"Config file not found for {vertical_type}")
+        
+        with open(config_path, 'r') as f:
+            config = json.load(f)
+        
+        # Find the terminal
+        terminal_config = None
+        for site in config.get("sites", []):
+            for terminal in site.get("terminals", []):
+                if terminal["terminal_id"] == terminal_id:
+                    terminal_config = terminal
+                    break
+            if terminal_config:
+                break
+        
+        if not terminal_config:
+            raise HTTPException(404, f"Terminal {terminal_id} not found")
+        
+        results = {
+            "terminal_id": terminal_id,
+            "vertical_type": vertical_type,
+            "stream_started": False,
+            "transactions_started": False,
+            "errors": []
+        }
+        
+        # Step 1: Start RTSP Stream
+        try:
+            from app.services.rtsp.rtsp_manager import rtsp_manager
+            
+            video_file = terminal_config.get("video_file")
+            rtsp_url = terminal_config.get("rtsp_url", terminal_id)
+            rtsp_port = terminal_config.get("rtsp_port", 8554)
+            
+            if video_file:
+                video_path = os.path.join("data", "verticals", vertical_type, "videos", video_file)
+                
+                await rtsp_manager.start_stream(
+                    rtsp_url=rtsp_url,
+                    file_path=video_path,
+                    rtsp_port=rtsp_port,
+                    loop=True
+                )
+                results["stream_started"] = True
+                results["stream_url"] = f"rtsp://localhost:{rtsp_port}/{rtsp_url}"
+                results["video_file"] = video_file
+                logger.info(f"✅ Started RTSP stream for {terminal_id}")
+        except Exception as e:
+            logger.error(f"Failed to start RTSP stream: {e}")
+            results["errors"].append(f"Stream error: {str(e)}")
+        
+        # Step 2: Start Transactions (auto-detect mode)
+        try:
+            transaction_mode = terminal_config.get("transaction_mode", "random")
+            results["transaction_mode"] = transaction_mode
+            
+            if transaction_mode == "ai_sync":
+                # AI Sync Mode
+                from app.services.ai_sync_manager import ai_sync_manager
+                
+                metadata_file = terminal_config.get("ai_metadata_file")
+                if not metadata_file:
+                    # Auto-detect metadata file based on video filename
+                    if video_file:
+                        video_stem = Path(video_file).stem
+                        metadata_file = f"{video_stem}_metadata.json"
+                        logger.info(f"Auto-detected metadata file: {metadata_file}")
+                
+                if metadata_file:
+                    metadata_path = os.path.join("data", "analytics_output", "metadata", metadata_file)
+                    
+                    if os.path.exists(metadata_path):
+                        # Get transaction control settings
+                        transaction_control = config.get("transaction_control", {})
+                        target_host = transaction_control.get("target_host", "127.0.0.1")
+                        target_port = transaction_control.get("target_port", 9001)
+                        protocol = transaction_control.get("protocol", "tcp")
+                        
+                        # Start AI sync
+                        result = await ai_sync_manager.start_terminal(
+                            terminal_id=terminal_id,
+                            metadata_path=metadata_path,
+                            target_host=target_host,
+                            target_port=target_port,
+                            protocol=protocol,
+                            loop_video=True
+                        )
+                        
+                        if result.get("success"):
+                            results["transactions_started"] = True
+                            results["transaction_count"] = result.get("metadata_summary", {}).get("total_transactions", 0)
+                            
+                            # Track status
+                            if vertical_type not in terminal_automation_status:
+                                terminal_automation_status[vertical_type] = {}
+                            terminal_automation_status[vertical_type][terminal_id] = {
+                                "status": "running",
+                                "mode": "ai_sync",
+                                "metadata_file": metadata_file
+                            }
+                            logger.info(f"✅ Started AI Sync transactions for {terminal_id}")
+                        else:
+                            results["errors"].append(f"AI Sync error: {result.get('error')}")
+                    else:
+                        results["errors"].append(f"Metadata file not found: {metadata_file}")
+                else:
+                    results["errors"].append("No metadata file configured or detected")
+            
+            else:
+                # Random Mode
+                from app.services.automation.random_transaction import send_random_transaction
+                import asyncio
+                
+                transaction_control = config.get("transaction_control", {})
+                terminal_control = transaction_control.get("terminal_control", {}).get(terminal_id, {})
+                
+                frequency = terminal_control.get("frequency", 300)
+                target_host = transaction_control.get("target_host", "127.0.0.1")
+                target_port = transaction_control.get("target_port", 9001)
+                
+                async def transaction_loop():
+                    while True:
+                        try:
+                            await send_random_transaction(
+                                vertical_type=vertical_type,
+                                terminal_id=terminal_id,
+                                target_host=target_host,
+                                target_port=target_port
+                            )
+                        except Exception as e:
+                            logger.error(f"Random transaction error: {e}")
+                        await asyncio.sleep(frequency)
+                
+                task = asyncio.create_task(transaction_loop())
+                
+                # Track status
+                if vertical_type not in terminal_automation_status:
+                    terminal_automation_status[vertical_type] = {}
+                terminal_automation_status[vertical_type][terminal_id] = {
+                    "status": "running",
+                    "mode": "random",
+                    "task": task,
+                    "frequency": frequency
+                }
+                
+                results["transactions_started"] = True
+                results["frequency_seconds"] = frequency
+                logger.info(f"✅ Started Random transactions for {terminal_id}")
+        
+        except Exception as e:
+            logger.error(f"Failed to start transactions: {e}")
+            results["errors"].append(f"Transaction error: {str(e)}")
+        
+        # Determine overall success
+        if results["stream_started"] and results["transactions_started"]:
+            results["status"] = "success"
+            results["message"] = f"✅ Terminal {terminal_id} is now streaming video and sending transactions"
+        elif results["stream_started"]:
+            results["status"] = "partial"
+            results["message"] = f"⚠️ Terminal {terminal_id} is streaming but transactions failed to start"
+        elif results["transactions_started"]:
+            results["status"] = "partial"
+            results["message"] = f"⚠️ Terminal {terminal_id} transactions started but stream failed"
+        else:
+            results["status"] = "failed"
+            results["message"] = f"❌ Failed to start terminal {terminal_id}"
+        
+        return results
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error in start-all for terminal {terminal_id}: {e}")
+        raise HTTPException(500, f"Failed to start terminal: {str(e)}")
+
+@router.post("/{vertical_type}/terminals/{terminal_id}/stop-all", dependencies=[Depends(PermissionChecker("send_transaction"))])
+async def stop_terminal_complete(vertical_type: str, terminal_id: str):
+    """
+    🛑 SIMPLIFIED: One-button stop for both video stream AND transactions.
+    """
+    try:
+        results = {
+            "terminal_id": terminal_id,
+            "vertical_type": vertical_type,
+            "stream_stopped": False,
+            "transactions_stopped": False,
+            "errors": []
+        }
+        
+        # Stop RTSP Stream
+        try:
+            from app.services.rtsp.rtsp_manager import rtsp_manager
+            
+            # Load config to get rtsp_url
+            config_path = os.path.join("data", "verticals", vertical_type, "config.json")
+            if os.path.exists(config_path):
+                with open(config_path, 'r') as f:
+                    config = json.load(f)
+                
+                for site in config.get("sites", []):
+                    for terminal in site.get("terminals", []):
+                        if terminal["terminal_id"] == terminal_id:
+                            rtsp_url = terminal.get("rtsp_url", terminal_id)
+                            await rtsp_manager.stop_stream(rtsp_url)
+                            results["stream_stopped"] = True
+                            break
+            logger.info(f"✅ Stopped RTSP stream for {terminal_id}")
+        except Exception as e:
+            logger.error(f"Failed to stop RTSP stream: {e}")
+            results["errors"].append(f"Stream stop error: {str(e)}")
+        
+        # Stop Transactions
+        try:
+            if (vertical_type in terminal_automation_status and 
+                terminal_id in terminal_automation_status[vertical_type]):
+                
+                terminal_info = terminal_automation_status[vertical_type][terminal_id]
+                mode = terminal_info.get("mode", "random")
+                
+                if mode == "ai_sync":
+                    from app.services.ai_sync_manager import ai_sync_manager
+                    result = await ai_sync_manager.stop_terminal(terminal_id)
+                    if result.get("success"):
+                        results["transactions_stopped"] = True
+                else:
+                    if "task" in terminal_info and terminal_info["task"]:
+                        terminal_info["task"].cancel()
+                        results["transactions_stopped"] = True
+                
+                terminal_automation_status[vertical_type][terminal_id]["status"] = "stopped"
+                logger.info(f"✅ Stopped transactions for {terminal_id}")
+        except Exception as e:
+            logger.error(f"Failed to stop transactions: {e}")
+            results["errors"].append(f"Transaction stop error: {str(e)}")
+        
+        results["status"] = "success" if (results["stream_stopped"] or results["transactions_stopped"]) else "failed"
+        results["message"] = f"Terminal {terminal_id} stopped"
+        
+        return results
+        
+    except Exception as e:
+        logger.error(f"Error in stop-all for terminal {terminal_id}: {e}")
+        raise HTTPException(500, f"Failed to stop terminal: {str(e)}")
+
+@router.post("/{vertical_type}/terminals/{terminal_id}/set-transaction-mode", dependencies=[Depends(PermissionChecker("edit_automation"))])
+async def set_terminal_transaction_mode(vertical_type: str, terminal_id: str, request: Request):
+    """Set transaction mode for a terminal (random or ai_sync)"""
+    try:
+        body = await request.json()
+        mode = body.get("mode", "random")  # "random" or "ai_sync"
+        metadata_file = body.get("metadata_file")  # Required for ai_sync mode
+        
+        if mode not in ["random", "ai_sync"]:
+            raise HTTPException(400, "Mode must be 'random' or 'ai_sync'")
+        
+        if mode == "ai_sync" and not metadata_file:
+            raise HTTPException(400, "metadata_file is required for ai_sync mode")
+        
+        # Load vertical config
+        config_path = os.path.join("data", "verticals", vertical_type, "config.json")
+        if not os.path.exists(config_path):
+            raise HTTPException(404, f"Config file not found for {vertical_type}")
+        
+        with open(config_path, 'r') as f:
+            config = json.load(f)
+        
+        # Find and update the terminal
+        terminal_found = False
+        for site in config.get("sites", []):
+            for terminal in site.get("terminals", []):
+                if terminal["terminal_id"] == terminal_id:
+                    terminal["transaction_mode"] = mode
+                    if mode == "ai_sync":
+                        terminal["ai_metadata_file"] = metadata_file
+                    terminal_found = True
+                    break
+            if terminal_found:
+                break
+        
+        if not terminal_found:
+            raise HTTPException(404, f"Terminal {terminal_id} not found in {vertical_type}")
+        
+        # Save updated config
+        with open(config_path, 'w') as f:
+            json.dump(config, f, indent=2)
+        
+        logger.info(f"Updated transaction mode for terminal {terminal_id} to {mode}")
+        return {
+            "message": f"Transaction mode updated for terminal {terminal_id}",
+            "terminal_id": terminal_id,
+            "vertical_type": vertical_type,
+            "mode": mode,
+            "metadata_file": metadata_file if mode == "ai_sync" else None
+        }
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error updating terminal transaction mode: {e}")
+        raise HTTPException(500, f"Failed to update transaction mode for terminal {terminal_id}")
 
 @router.post("/{vertical_type}/terminals/{terminal_id}/update-frequency", dependencies=[Depends(PermissionChecker("edit_automation"))])
 async def update_terminal_frequency(vertical_type: str, terminal_id: str, request: Request):
@@ -897,3 +1469,39 @@ async def test_webhook(vertical_type: str, webhook_config: Dict[str, Any]):
             "success": False,
             "message": f"Webhook test failed: {str(e)}"
         }
+
+
+@router.post("/{vertical_type}/set-sync-offset", dependencies=[Depends(PermissionChecker("edit_automation"))])
+async def set_sync_offset(vertical_type: str, request: Request):
+    """Set a synchronization offset (in seconds) to align transaction cues with video playback.
+    The value is stored in data/verticals/<vertical_type>/config.json under automation_settings.sync_offset_seconds
+    """
+    try:
+        body = await request.json()
+        offset = float(body.get("offset_seconds", 0.0))
+        if offset < -300 or offset > 300:
+            # Safety bounds: +/- 5 minutes
+            raise HTTPException(400, "offset_seconds must be between -300 and 300")
+
+        config_path = os.path.join("data", "verticals", vertical_type, "config.json")
+        if not os.path.exists(config_path):
+            raise HTTPException(404, f"Config file not found for {vertical_type}")
+
+        with open(config_path, 'r') as f:
+            config = json.load(f)
+
+        automation = config.get("automation_settings", {})
+        automation["sync_offset_seconds"] = offset
+        config["automation_settings"] = automation
+
+        with open(config_path, 'w') as f:
+            json.dump(config, f, indent=2)
+
+        logger.info(f"Set sync_offset_seconds={offset} for vertical {vertical_type}")
+        return {"message": "Sync offset updated", "vertical_type": vertical_type, "offset_seconds": offset}
+
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error setting sync offset for {vertical_type}: {e}")
+        raise HTTPException(500, f"Failed to set sync offset: {str(e)}")

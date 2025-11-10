@@ -1,0 +1,21 @@
+{
+  "video_file": {
+    "id": 1,
+    "filename": "131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037.mp4",
+    "file_path": "H:\\Coding_Projects\\pos-sim-ui - Copy\\pos-sim-ui - Live\\data\\verticals\\banking\\videos\\131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037.mp4",
+    "vertical_type": "banking",
+    "duration": 68.89558000000001,
+    "fps": 10.015156269821663,
+    "resolution": [
+      1920,
+      1080
+    ],
+    "terminal_id": "TERMINAL01",
+    "site_id": null,
+    "processed_at": "2025-10-30T18:29:17.372537"
+  },
+  "zones": [
+    {
+      "id": 1,
+      "zone_name": "ATM_01",
+      "zone_type": 

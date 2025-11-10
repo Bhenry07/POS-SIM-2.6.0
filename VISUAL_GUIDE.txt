@@ -1,0 +1,226 @@
+═══════════════════════════════════════════════════════════════════════════════
+  TERMINAL SETTINGS MODAL - BEFORE & AFTER COMPARISON
+═══════════════════════════════════════════════════════════════════════════════
+
+╔═══════════════════════════════════════╗  ╔═══════════════════════════════════════╗
+║   BEFORE (OLD VERSION)                ║  ║   AFTER (NEW VERSION)                 ║
+╠═══════════════════════════════════════╣  ╠═══════════════════════════════════════╣
+║                                       ║  ║                                       ║
+║ Terminal Transaction Settings         ║  ║ Terminal Transaction Settings         ║
+║ ───────────────────────────────────── ║  ║ ───────────────────────────────────── ║
+║                                       ║  ║                                       ║
+║ Terminal ID: FNB002_ATM1              ║  ║ Terminal ID: FNB002_ATM1              ║
+║                                       ║  ║                                       ║
+║                                       ║  ║ ✨ Assigned Video:                    ║  ← NEW!
+║                                       ║  ║    131 - Register 1-131...            ║
+║                                       ║  ║    This is the video file currently   ║
+║                                       ║  ║    assigned to stream from terminal   ║
+║                                       ║  ║                                       ║
+║ Transaction Mode:                     ║  ║ Transaction Mode:                     ║
+║ [ Random               ▼ ]            ║  ║ [ AI Sync              ▼ ]            ║
+║                                       ║  ║                                       ║
+║ Random mode: Generates transactions   ║  ║ Random mode: Generates transactions   ║
+║ AI Sync mode: Replays transactions    ║  ║ AI Sync mode: Replays transactions    ║
+║                                       ║  ║                                       ║
+║                                       ║  ║ ┌─────────────────────────────────┐   ║
+║                                       ║  ║ │ ✅ AI Metadata Auto-Detected!   │   ║  ← NEW!
+║                                       ║  ║ │                                 │   ║
+║                                       ║  ║ │ The system found AI metadata    │   ║
+║                                       ║  ║ │ for your assigned video with    │   ║
+║                                       ║  ║ │ 0 transactions.                 │   ║
+║                                       ║  ║ └─────────────────────────────────┘   ║
+║                                       ║  ║                                       ║
+║ Select Video with AI Metadata:       ║  ║ Or Select Different Video with AI     ║  ← CHANGED!
+║ [ Select a video...    ▼ ]           ║  ║ Metadata:                             ║
+║                                       ║  ║ [ 131 - Register 1 (0 trans) ▼ ]     ║  ← ENHANCED!
+║ Only videos that have been processed  ║  ║ Only videos that have been processed  ║
+║ with AI analytics are shown.          ║  ║ with AI analytics are shown. You can  ║
+║                                       ║  ║ select a different video if needed.   ║  ← IMPROVED!
+║                                       ║  ║                                       ║
+║                                       ║  ║ ┌─────────────────────────────────┐   ║
+║                                       ║  ║ │ AI Metadata Details             │   ║  ← NEW!
+║                                       ║  ║ ├─────────────────────────────────┤   ║
+║                                       ║  ║ │ Video: 131 - Register 1...      │   ║
+║                                       ║  ║ │ Transactions: 0                 │   ║
+║                                       ║  ║ │ Duration: 69 seconds            │   ║
+║                                       ║  ║ │ Resolution: 1920x1080           │   ║
+║                                       ║  ║ │ FPS: 10.02                      │   ║
+║                                       ║  ║ │ Processed: 10/31/25, 11:29 PM   │   ║
+║                                       ║  ║ │ Metadata File:                  │   ║
+║                                       ║  ║ │ banking_20251031_230139_...     │   ║
+║                                       ║  ║ └─────────────────────────────────┘   ║
+║                                       ║  ║                                       ║
+║                     [Cancel] [Save]   ║  ║                     [Cancel] [Save]   ║
+║                                       ║  ║                                       ║
+╚═══════════════════════════════════════╝  ╚═══════════════════════════════════════╝
+
+
+═══════════════════════════════════════════════════════════════════════════════
+  IF NO METADATA FOUND
+═══════════════════════════════════════════════════════════════════════════════
+
+╔═══════════════════════════════════════╗
+║   NEW VERSION (No Metadata)           ║
+╠═══════════════════════════════════════╣
+║                                       ║
+║ Terminal ID: FNB001_Teller1           ║
+║                                       ║
+║ ✨ Assigned Video:                    ║  ← NEW!
+║    Drive Through-Banking...           ║
+║                                       ║
+║ Transaction Mode:                     ║
+║ [ AI Sync              ▼ ]            ║
+║                                       ║
+║ ┌─────────────────────────────────┐   ║
+║ │ ⚠️  No AI metadata found for    │   ║  ← NEW!
+║ │     this video.                 │   ║
+║ │                                 │   ║
+║ │ You need to process this video  │   ║
+║ │ with AI analytics first. Go to  │   ║
+║ │ the Video Analytics page to     │   ║
+║ │ process the video:              │   ║
+║ │                                 │   ║
+║ │ Drive Through-Banking...        │   ║
+║ │                                 │   ║
+║ │ [ 🤖 Go to Video Analytics ]    │   ║  ← NEW BUTTON!
+║ └─────────────────────────────────┘   ║
+║                                       ║
+║ Or Select Different Video with AI     ║
+║ Metadata:                             ║
+║ [ 131 - Register 1 (0 trans) ▼ ]     ║  ← ALTERNATIVES
+║                                       ║
+║                     [Cancel] [Save]   ║
+╚═══════════════════════════════════════╝
+
+
+═══════════════════════════════════════════════════════════════════════════════
+  KEY VISUAL INDICATORS
+═══════════════════════════════════════════════════════════════════════════════
+
+✨ = NEW ELEMENT
+✅ = SUCCESS (Green background)
+⚠️  = WARNING (Yellow background)
+🤖 = ACTION BUTTON
+📊 = DATA DISPLAY
+🎥 = VIDEO RELATED
+🔧 = SETTINGS
+
+COLORS:
+  Green Alert = Metadata found, ready to use
+  Yellow Alert = Action needed, go process video
+  Blue/Cyan = March Networks brand colors
+  White Card = Information display
+
+
+═══════════════════════════════════════════════════════════════════════════════
+  CONSOLE OUTPUT (When AI Sync Selected)
+═══════════════════════════════════════════════════════════════════════════════
+
+Browser Console (F12 → Console):
+
+  🔧 Opening settings for terminal FNB002_ATM1 in banking
+  🤖 AI Sync mode - Auto-detecting metadata for: 131 - Register 1...
+  ✅ Auto-detected metadata for 131 - Register 1-131-Upgrade Only TnB...
+
+If you see these emoji logs, the new code is running!
+
+
+═══════════════════════════════════════════════════════════════════════════════
+  ELEMENT IDs TO SEARCH FOR (Proof Changes Exist)
+═══════════════════════════════════════════════════════════════════════════════
+
+Press F12 → Elements tab → Search (Ctrl+F) for these IDs:
+
+  #assignedVideoName        ← Shows the assigned video
+  #aiSyncAutoDetect         ← Green success alert
+  #videoToProcess           ← Video name in warning
+  #metadataInfoCard         ← Details card
+  
+If found in DOM = Changes are there!
+
+
+═══════════════════════════════════════════════════════════════════════════════
+  USER WORKFLOW - STEPS TO SUCCESS
+═══════════════════════════════════════════════════════════════════════════════
+
+Step 1: Hard Refresh Browser
+  │
+  ├─ Windows: Ctrl + Shift + R
+  └─ Mac: Cmd + Shift + R
+
+Step 2: Navigate to Page
+  │
+  └─ http://localhost:8090/multi-vertical-management
+
+Step 3: Select Vertical
+  │
+  └─ Click "Banking" or your vertical
+
+Step 4: Open Terminal Settings
+  │
+  ├─ Find terminal card (e.g., FNB002_ATM1)
+  └─ Click ⚙️ (settings icon)
+
+Step 5: Switch to AI Sync
+  │
+  └─ Change "Transaction Mode" to "AI Sync"
+
+Step 6: See Auto-Detection! ✨
+  │
+  ├─ If metadata exists: GREEN ALERT ✅
+  ├─ If not: YELLOW WARNING ⚠️
+  └─ Dropdown auto-populated
+
+Step 7: Save Settings
+  │
+  └─ Click "Save Changes"
+
+DONE! 🎉
+
+
+═══════════════════════════════════════════════════════════════════════════════
+  TROUBLESHOOTING DECISION TREE
+═══════════════════════════════════════════════════════════════════════════════
+
+Can you see "Assigned Video:" text in modal?
+│
+├─ YES → Changes are working! ✅
+│   └─ Proceed with using AI Sync
+│
+└─ NO → Browser cache issue
+    │
+    ├─ Did you hard refresh? (Ctrl+Shift+R)
+    │   ├─ YES → Try clearing cache completely
+    │   └─ NO → Do it now!
+    │
+    ├─ Is server running? (localhost:8090)
+    │   ├─ YES → Check you're on right page
+    │   └─ NO → Start server
+    │
+    └─ Nuclear option:
+        ├─ Stop server
+        ├─ Close all browser tabs
+        ├─ Clear browser cache
+        ├─ Restart server
+        └─ Open fresh browser tab
+
+
+═══════════════════════════════════════════════════════════════════════════════
+  SUMMARY - 3 EASY CHECKS
+═══════════════════════════════════════════════════════════════════════════════
+
+  1. Look for "Assigned Video:" text
+     └─ If you see it → Changes are there ✅
+
+  2. Look for green alert box
+     └─ If you see it → Auto-detection working ✅
+
+  3. Look for console logs with emoji
+     └─ If you see them → JavaScript running ✅
+
+If you see ANY of these → Changes are deployed successfully!
+
+
+═══════════════════════════════════════════════════════════════════════════════
+  END OF VISUAL GUIDE
+═══════════════════════════════════════════════════════════════════════════════

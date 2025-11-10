@@ -12,6 +12,7 @@ import logging
 from app.services.rtsp_streamer import rtsp_manager
 from app.services.automation.random_transaction import send_random_transaction
 from app.services.video_sync_manager import video_sync_manager
+from app.services.analytics.enhanced_video_analysis_integration import enhanced_video_analysis
 from urllib.parse import urlparse, urlunparse
 import socket
 
@@ -75,48 +76,115 @@ class VerticalFeedManager:
             return {"success": False, "error": str(e)}
     
     async def _try_synchronized_feed(self, vertical_type: str, config: dict, terminals: List[str]) -> dict:
-        """Try to start a synchronized video-transaction feed"""
+        """Try to start a synchronized video-transaction feed
+        
+        Only starts transaction feeds for terminals that have active RTSP streams.
+        """
         try:
             automation_settings = config.get("automation_settings", {})
             sites = config.get("sites", [])
             
+            # Get currently active RTSP streams to know which terminals are streaming
+            active_rtsp_streams = rtsp_manager.list_streams()
+            active_rtsp_urls = {stream['url'] for stream in active_rtsp_streams}
+            
+            logger.info(f"Active RTSP streams: {active_rtsp_urls}")
+            
             # Determine the primary video file for sync
             video_file = automation_settings.get("video_file")
-            if not video_file:
-                return {"success": False, "error": "No video file configured for synchronization"}
+            if not video_file or video_file == "":
+                return {"success": False, "error": "No video file configured for AI Sync mode. Please configure a video file in the vertical automation settings or use Random transaction mode instead."}
             
             # Check if video metadata exists
             video_metadata = video_sync_manager.load_video_metadata(video_file, vertical_type)
             if not video_metadata or video_metadata.sync_mode == "random":
-                return {"success": False, "error": "Video does not support synchronization (no cues)"}
+                # Try to generate enhanced metadata if video exists but has no cues
+                logger.info(f"Video metadata missing or random mode - attempting enhanced analysis")
+                try:
+                    # Use enhanced analysis to generate transaction cues
+                    success = await enhanced_video_analysis.analyze_and_save_enhanced_metadata(
+                        video_path=video_file,
+                        vertical_type=vertical_type,
+                        max_duration=300  # Limit to 5 minutes for live feed analysis
+                    )
+                    
+                    if success:
+                        # Reload metadata after enhanced analysis
+                        video_metadata = video_sync_manager.load_video_metadata(video_file, vertical_type)
+                        logger.info(f"✓ Enhanced analysis completed - {len(video_metadata.transaction_cues) if video_metadata else 0} cues generated")
+                    else:
+                        logger.warning("Enhanced analysis failed - falling back to random mode")
+                        return {"success": False, "error": "Enhanced analysis failed, no cues available"}
+                        
+                except Exception as e:
+                    logger.error(f"Enhanced analysis error: {e}")
+                    return {"success": False, "error": f"Enhanced analysis failed: {str(e)}"}
             
-            # Start synchronized streams for each terminal
+            # Final check - if still no metadata, fail
+            if not video_metadata or video_metadata.sync_mode == "random":
+                return {"success": False, "error": "Video does not support synchronization (no cues available)"}
+            
+            # Start synchronized streams ONLY for terminals with active RTSP streams
             sync_results = []
             successful_syncs = 0
+            skipped_terminals = []
             
             for site in sites:
                 for terminal in site.get("terminals", []):
                     rtsp_url = terminal.get("rtsp_url")
+                    terminal_id = terminal.get("terminal_id")
+                    
                     if not rtsp_url:
                         continue
                     
-                    # Determine video for this terminal
-                    term_video = terminal.get("video_file", video_file)
+                    # ONLY start transaction feed if RTSP stream is already running
+                    if rtsp_url not in active_rtsp_urls:
+                        logger.info(f"Skipping {terminal_id} - RTSP stream not running for {rtsp_url}")
+                        skipped_terminals.append({
+                            "terminal_id": terminal_id,
+                            "rtsp_url": rtsp_url,
+                            "reason": "RTSP stream not running"
+                        })
+                        sync_results.append({
+                            "success": False,
+                            "terminal_id": terminal_id,
+                            "error": "RTSP stream not running - start the video stream first"
+                        })
+                        continue
+                    
+                    logger.info(f"Starting transaction feed for {terminal_id} (RTSP active: {rtsp_url})")
+                    
+                    # Determine video for this terminal - use fallback if terminal's video is null/empty
+                    term_video = terminal.get("video_file")
+                    if not term_video or term_video == "":
+                        term_video = video_file  # Use vertical's default video
+                    
+                    # Determine sync offset (vertical-level)
+                    sync_offset = float(automation_settings.get("sync_offset_seconds", 0.0))
                     
                     # Start synchronized feed for this terminal
                     sync_result = await video_sync_manager.start_synchronized_feed(
                         rtsp_url=rtsp_url,
                         video_path=term_video,
                         terminals=[terminal["terminal_id"]],  # Each stream handles its own terminal
-                        vertical_type=vertical_type
+                        vertical_type=vertical_type,
+                        sync_offset_seconds=sync_offset
                     )
                     
+                    sync_result["terminal_id"] = terminal_id
                     sync_results.append(sync_result)
                     if sync_result.get("success"):
                         successful_syncs += 1
-                        logger.info(f"Started synchronized feed: {rtsp_url} -> {term_video}")
+                        logger.info(f"✓ Started synchronized feed: {terminal_id} -> {rtsp_url} -> {term_video}")
             
             if successful_syncs == 0:
+                if skipped_terminals:
+                    terminal_list = ", ".join([t["terminal_id"] for t in skipped_terminals])
+                    return {
+                        "success": False, 
+                        "error": f"No RTSP streams running. Please start RTSP video streams first for terminals: {terminal_list}",
+                        "skipped_terminals": skipped_terminals
+                    }
                 return {"success": False, "error": "Failed to start any synchronized streams"}
             
             # Store feed info for status tracking
@@ -126,7 +194,8 @@ class VerticalFeedManager:
                 "sync_mode": "synchronized",
                 "started_at": datetime.now(),
                 "sync_results": sync_results,
-                "successful_syncs": successful_syncs
+                "successful_syncs": successful_syncs,
+                "skipped_terminals": skipped_terminals
             }
             
             with self.lock:

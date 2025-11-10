@@ -134,7 +134,8 @@ class VideoSyncManager:
         )
     
     async def start_synchronized_feed(self, rtsp_url: str, video_path: str, 
-                                    terminals: List[str], vertical_type: str = None) -> Dict:
+                                    terminals: List[str], vertical_type: str = None,
+                                    sync_offset_seconds: float = 0.0) -> Dict:
         """Start a synchronized video+transaction feed"""
         
         with self.lock:
@@ -146,9 +147,21 @@ class VideoSyncManager:
         if not metadata:
             return {"success": False, "error": "Could not load video metadata"}
         
-        # Start RTSP stream
-        stream_result = rtsp_manager.start_stream(video_path, rtsp_url)
-        if stream_result.get('status') != 'started':
+        # Build absolute path to video file
+        if not Path(video_path).is_absolute():
+            if vertical_type:
+                # Look in vertical-specific videos directory
+                abs_video_path = self.verticals_dir / vertical_type / "videos" / video_path
+            else:
+                # Fallback to global videos directory
+                abs_video_path = self.base_videos_dir / video_path
+            video_path_for_rtsp = str(abs_video_path)
+        else:
+            video_path_for_rtsp = video_path
+        
+        # Start RTSP stream (or verify it's already running)
+        stream_result = rtsp_manager.start_stream(video_path_for_rtsp, rtsp_url)
+        if stream_result.get('status') not in ['started', 'already_running']:
             return {"success": False, "error": f"Failed to start video stream: {stream_result}"}
         
         # Create sync info
@@ -162,7 +175,8 @@ class VideoSyncManager:
             "last_transaction": None,
             "transaction_count": 0,
             "cue_index": 0,  # For cue-based sync
-            "task": None
+            "task": None,
+            "sync_offset_seconds": float(sync_offset_seconds or 0.0)
         }
         
         # Start synchronization task
@@ -214,7 +228,12 @@ class VideoSyncManager:
         with self.lock:
             del self.active_syncs[rtsp_url]
         
-        logger.info(f"Stopped synchronized feed: {rtsp_url} ({transaction_count} transactions, {runtime:.1f}s)")
+        logger.info(f"Stopped synchronized feed for {rtsp_url}: {transaction_count} transactions in {runtime:.1f}s")
+    
+    def is_feed_active(self, rtsp_url: str) -> bool:
+        """Check if a transaction feed is active for a specific RTSP URL"""
+        with self.lock:
+            return rtsp_url in self.active_syncs
         
         return {
             "success": True,
@@ -239,7 +258,9 @@ class VideoSyncManager:
                 
                 # Calculate current position in video (with looping)
                 elapsed = time.time() - started_at
-                video_position = elapsed % metadata.duration
+                # Apply vertical-level synchronization offset to align with cues
+                offset = float(sync_info.get("sync_offset_seconds", 0.0))
+                video_position = (elapsed + offset) % metadata.duration
                 
                 logger.debug(f"Video position: {video_position:.2f}s, Cue index: {cue_index}/{len(metadata.transaction_cues)}")
                 

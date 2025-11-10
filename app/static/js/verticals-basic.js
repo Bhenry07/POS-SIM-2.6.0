@@ -705,8 +705,10 @@ function showCreateVerticalModal() {
 }
 
 async function createVertical() {
-  const createButton = document.querySelector('#createVerticalModal button[onclick="createVertical()"]');
-  
+  const createButton = document.querySelector(
+    '#createVerticalModal button[onclick="createVertical()"]'
+  );
+
   try {
     // Get form data
     const verticalType = document.getElementById("verticalType").value;
@@ -732,15 +734,25 @@ async function createVertical() {
 
     // Validation
     if (!chainName || siteCount <= 0 || terminalsPerSite <= 0) {
-      LoadingManager.showCompletionToast("Please fill in all required fields", "warning", "⚠️ Validation Error");
+      LoadingManager.showCompletionToast(
+        "Please fill in all required fields",
+        "warning",
+        "⚠️ Validation Error"
+      );
       return;
     }
 
     // Show loading states
     if (createButton) {
-      LoadingManager.showButtonLoading(createButton.id || 'createVerticalBtn', "Creating vertical...");
+      LoadingManager.showButtonLoading(
+        createButton.id || "createVerticalBtn",
+        "Creating vertical..."
+      );
     }
-    LoadingManager.showInlineLoading('createVerticalModal', "Creating vertical configuration...");
+    LoadingManager.showInlineLoading(
+      "createVerticalModal",
+      "Creating vertical configuration..."
+    );
 
     // Prepare vertical data
     const verticalData = {
@@ -773,43 +785,43 @@ async function createVertical() {
     if (response.ok) {
       const result = await response.json();
       console.log("Vertical created successfully:", result);
-      
+
       LoadingManager.showCompletionToast(
-        `Created ${chainName} vertical successfully!`, 
-        "success", 
+        `Created ${chainName} vertical successfully!`,
+        "success",
         "✅ Vertical Created"
       );
-      
+
       // Close modal
       const modal = bootstrap.Modal.getInstance(
         document.getElementById("createVerticalModal")
       );
       modal.hide();
-      
+
       // Refresh verticals list
       await loadVerticals();
     } else {
       const error = await response.text();
       console.error("Failed to create vertical:", response.status, error);
       LoadingManager.showCompletionToast(
-        `Failed to create vertical: ${error}`, 
-        "danger", 
+        `Failed to create vertical: ${error}`,
+        "danger",
         "❌ Creation Failed"
       );
     }
   } catch (error) {
     console.error("Error creating vertical:", error);
     LoadingManager.showCompletionToast(
-      "Failed to create vertical due to network error", 
-      "danger", 
+      "Failed to create vertical due to network error",
+      "danger",
       "❌ Network Error"
     );
   } finally {
     // Hide loading states
     if (createButton) {
-      LoadingManager.hideButtonLoading(createButton.id || 'createVerticalBtn');
+      LoadingManager.hideButtonLoading(createButton.id || "createVerticalBtn");
     }
-    LoadingManager.hideInlineLoading('createVerticalModal');
+    LoadingManager.hideInlineLoading("createVerticalModal");
   }
 }
 
@@ -1582,18 +1594,15 @@ async function startVerticalFeeds(verticalType) {
     console.log(`🚀 Starting AI Sync + RTSP feeds for ${verticalType}...`);
 
     // Start both video streams AND AI sync transactions with one call
-    const response = await fetch(
-      `/api/verticals/${verticalType}/feeds/start`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          sync_mode: "auto" // Let backend decide based on transaction_mode config
-        })
-      }
-    );
+    const response = await fetch(`/api/verticals/${verticalType}/feeds/start`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        sync_mode: "auto", // Let backend decide based on transaction_mode config
+      }),
+    });
 
     if (response.ok) {
       const result = await response.json();
@@ -2323,20 +2332,37 @@ async function loadStreamGrid(verticalType) {
     let streamHTML = "";
     terminals.forEach((terminal, index) => {
       const shortId = terminal.id.replace(/[^a-zA-Z0-9]/g, ""); // Clean ID for DOM
+      const transactionMode = terminal.transaction_mode || "random";
+      const modeIcon = transactionMode === "ai_sync" ? "robot" : "shuffle";
+      const modeColor =
+        transactionMode === "ai_sync" ? "text-info" : "text-warning";
+
       streamHTML += `
         <div class="col-lg-2 col-md-3 col-sm-4 col-6 mb-2">
-          <div class="terminal-stream-card" id="card-${shortId}">
+          <div class="terminal-stream-card" id="card-${shortId}" data-transaction-mode="${transactionMode}">
             <div class="terminal-id">${terminal.id}</div>
+            <div class="terminal-mode" title="Transaction Mode: ${
+              transactionMode === "ai_sync" ? "AI Sync" : "Random"
+            }">
+              <i class="bi bi-${modeIcon} ${modeColor}"></i>
+            </div>
             <div class="terminal-status" id="status-${shortId}">
               <span class="status-dot" id="dot-${shortId}"></span>
               <span class="status-text">Offline</span>
             </div>
             <div class="terminal-actions">
-              <button class="btn-stream-start" onclick="startTerminalStream('${terminal.rtsp_url}', '${shortId}', '${verticalType}')" title="Start Stream">
+              <button class="btn-stream-toggle" id="toggle-${shortId}" 
+                      data-state="stopped"
+                      onclick="toggleTerminalStream('${
+                        terminal.rtsp_url
+                      }', '${shortId}', '${verticalType}')" 
+                      title="Start Terminal (Video + Transactions)">
                 <i class="bi bi-play-circle-fill"></i>
               </button>
-              <button class="btn-stream-stop" onclick="stopTerminalStream('${terminal.rtsp_url}', '${shortId}', '${verticalType}')" title="Stop Stream">
-                <i class="bi bi-stop-circle-fill"></i>
+              <button class="btn-stream-settings" onclick="showTerminalSettings('${
+                terminal.id
+              }', '${verticalType}')" title="Terminal Settings">
+                <i class="bi bi-gear-fill"></i>
               </button>
             </div>
           </div>
@@ -2355,166 +2381,218 @@ async function loadStreamGrid(verticalType) {
   }
 }
 
+// 🎯 UNIFIED Terminal Control - ONE button does everything!
+async function toggleTerminalStream(rtspUrl, terminalShortId, verticalType) {
+  const toggleButton = document.getElementById(`toggle-${terminalShortId}`);
+  const currentState = toggleButton?.getAttribute("data-state") || "stopped";
+
+  if (currentState === "stopped") {
+    await startTerminalStream(rtspUrl, terminalShortId, verticalType);
+  } else {
+    await stopTerminalStream(rtspUrl, terminalShortId, verticalType);
+  }
+}
+
 // Terminal-specific stream control functions
 async function startTerminalStream(rtspUrl, terminalShortId, verticalType) {
-  const startButton = document.querySelector(`button[onclick*="startTerminalStream('${rtspUrl}'"`);
-  
+  const startButton = document.querySelector(
+    `button[onclick*="startTerminalStream('${rtspUrl}'"`
+  );
+
   try {
-    console.log(`Starting terminal stream: ${rtspUrl}`);
+    console.log(`🚀 Starting terminal (unified): ${rtspUrl}`);
 
     // Show loading state on the specific terminal card
     const card = document.getElementById(`card-${terminalShortId}`);
     if (card) {
-      card.classList.add('loading');
+      card.classList.add("loading");
     }
 
     // Update status to show starting
     const statusElement = document.getElementById(`status-${terminalShortId}`);
     if (statusElement) {
-      const statusText = statusElement.querySelector('.status-text');
-      if (statusText) statusText.textContent = 'Starting...';
+      const statusText = statusElement.querySelector(".status-text");
+      if (statusText) statusText.textContent = "Starting...";
     }
 
-    // Get vertical config to determine video file
-    const configResponse = await fetch(`/api/verticals/${verticalType}`);
-    let videoFile = "default_video.mp4"; // fallback
+    // Get terminal ID from the card's onclick attribute
+    // Terminal ID is embedded in the rtspUrl, e.g., rtsp://127.0.0.1:8554/banking/fnb001_tel1
+    const urlParts = rtspUrl.split("/");
+    const terminalId = urlParts[urlParts.length - 1]; // e.g., "fnb001_tel1"
 
-    if (configResponse.ok) {
-      const verticalData = await configResponse.json();
-      // Find the terminal and its video file
-      if (verticalData.config && verticalData.config.sites) {
-        for (const site of verticalData.config.sites) {
-          for (const terminal of site.terminals) {
-            if (terminal.rtsp_url === rtspUrl && terminal.video_file) {
-              videoFile = terminal.video_file;
-              break;
-            }
-          }
-        }
-      }
-    }
+    // Extract full terminal ID from the card
+    const cardElement = document.getElementById(`card-${terminalShortId}`);
+    const fullTerminalId = cardElement
+      ? cardElement.querySelector(".terminal-id").textContent.trim()
+      : terminalId.toUpperCase();
 
+    // 🎯 NEW UNIFIED ENDPOINT - Starts BOTH RTSP + Transactions together!
     const response = await fetch(
-      `/api/rtsp/streams/start?video=${encodeURIComponent(
-        videoFile
-      )}&url=${encodeURIComponent(rtspUrl)}`,
+      `/api/terminals/${verticalType}/${encodeURIComponent(
+        fullTerminalId
+      )}/start`,
       { method: "POST" }
     );
 
     if (response.ok) {
       const result = await response.json();
-      console.log(`Terminal stream started:`, result);
+      console.log(`✅ Terminal started (unified):`, result);
 
       // Update status to streaming
       if (statusElement) {
-        const statusText = statusElement.querySelector('.status-text');
-        const statusDot = statusElement.querySelector('.status-dot');
-        if (statusText) statusText.textContent = 'Streaming';
-        if (statusDot) statusDot.classList.add('active');
+        const statusText = statusElement.querySelector(".status-text");
+        const statusDot = statusElement.querySelector(".status-dot");
+        if (statusText) {
+          if (result.transactions && result.transactions.success) {
+            statusText.textContent = "Active"; // Video + Data
+          } else {
+            statusText.textContent = "Video Only"; // Just video
+          }
+        }
+        if (statusDot) statusDot.classList.add("active");
+      }
+
+      // Show detailed success message
+      let message = `Stream started for ${result.terminal_id}`;
+      if (result.transactions) {
+        if (result.transaction_mode === "ai_sync") {
+          message += ` (AI Sync: ${result.transactions.cue_count || 0} cues)`;
+        } else {
+          message += ` (Random mode)`;
+        }
       }
 
       LoadingManager.showCompletionToast(
-        `Stream started for terminal ${terminalShortId}`, 
-        "success", 
-        "✅ Stream Started"
+        message,
+        "success",
+        "✅ Terminal Started"
       );
+
+      // 🔄 Update toggle button to STOP state
+      const toggleButton = document.getElementById(`toggle-${terminalShortId}`);
+      if (toggleButton) {
+        toggleButton.setAttribute("data-state", "running");
+        toggleButton.innerHTML = '<i class="bi bi-stop-circle-fill"></i>';
+        toggleButton.title = "Stop Terminal (Video + Transactions)";
+        toggleButton.classList.add("active");
+      }
 
       // Update overall vertical status
       setTimeout(updateVerticalStatuses, 1000);
     } else {
-      throw new Error(`Failed to start stream: ${response.status}`);
+      throw new Error(`Failed to start terminal: ${response.status}`);
     }
   } catch (error) {
     console.error("Error starting terminal stream:", error);
-    
+
     // Update status to show error
     const statusElement = document.getElementById(`status-${terminalShortId}`);
     if (statusElement) {
-      const statusText = statusElement.querySelector('.status-text');
-      if (statusText) statusText.textContent = 'Error';
+      const statusText = statusElement.querySelector(".status-text");
+      if (statusText) statusText.textContent = "Error";
     }
-    
+
     LoadingManager.showCompletionToast(
-      `Failed to start terminal stream: ${error.message}`, 
-      "danger", 
+      `Failed to start terminal stream: ${error.message}`,
+      "danger",
       "❌ Stream Error"
     );
   } finally {
     // Remove loading state from card
     const card = document.getElementById(`card-${terminalShortId}`);
     if (card) {
-      card.classList.remove('loading');
+      card.classList.remove("loading");
     }
   }
 }
 
 async function stopTerminalStream(rtspUrl, terminalShortId, verticalType) {
-  const stopButton = document.querySelector(`button[onclick*="stopTerminalStream('${rtspUrl}'"`);
-  
+  const stopButton = document.querySelector(
+    `button[onclick*="stopTerminalStream('${rtspUrl}'"`
+  );
+
   try {
-    console.log(`Stopping terminal stream: ${rtspUrl}`);
+    console.log(`🛑 Stopping terminal (unified): ${rtspUrl}`);
 
     // Show loading state on the specific terminal card
     const card = document.getElementById(`card-${terminalShortId}`);
     if (card) {
-      card.classList.add('loading');
+      card.classList.add("loading");
     }
 
     // Update status to show stopping
     const statusElement = document.getElementById(`status-${terminalShortId}`);
     if (statusElement) {
-      const statusText = statusElement.querySelector('.status-text');
-      if (statusText) statusText.textContent = 'Stopping...';
+      const statusText = statusElement.querySelector(".status-text");
+      if (statusText) statusText.textContent = "Stopping...";
     }
 
+    // Get full terminal ID from card
+    const cardElement = document.getElementById(`card-${terminalShortId}`);
+    const fullTerminalId = cardElement
+      ? cardElement.querySelector(".terminal-id").textContent.trim()
+      : "";
+
+    // 🎯 NEW UNIFIED ENDPOINT - Stops BOTH RTSP + Transactions together!
     const response = await fetch(
-      `/api/rtsp/streams/stop?url=${encodeURIComponent(rtspUrl)}`,
+      `/api/terminals/${verticalType}/${encodeURIComponent(
+        fullTerminalId
+      )}/stop`,
       { method: "POST" }
     );
 
     if (response.ok) {
       const result = await response.json();
-      console.log(`Terminal stream stopped:`, result);
+      console.log(`✅ Terminal stopped (unified):`, result);
 
       // Update status to offline
       if (statusElement) {
-        const statusText = statusElement.querySelector('.status-text');
-        const statusDot = statusElement.querySelector('.status-dot');
-        if (statusText) statusText.textContent = 'Offline';
-        if (statusDot) statusDot.classList.remove('active');
+        const statusText = statusElement.querySelector(".status-text");
+        const statusDot = statusElement.querySelector(".status-dot");
+        if (statusText) statusText.textContent = "Offline";
+        if (statusDot) statusDot.classList.remove("active");
       }
 
       LoadingManager.showCompletionToast(
-        `Stream stopped for terminal ${terminalShortId}`, 
-        "success", 
-        "✅ Stream Stopped"
+        `Stopped ${result.terminal_id}`,
+        "success",
+        "✅ Terminal Stopped"
       );
+
+      // 🔄 Update toggle button back to START state
+      const toggleButton = document.getElementById(`toggle-${terminalShortId}`);
+      if (toggleButton) {
+        toggleButton.setAttribute("data-state", "stopped");
+        toggleButton.innerHTML = '<i class="bi bi-play-circle-fill"></i>';
+        toggleButton.title = "Start Terminal (Video + Transactions)";
+        toggleButton.classList.remove("active");
+      }
 
       // Update overall vertical status
       setTimeout(updateVerticalStatuses, 1000);
     } else {
-      throw new Error(`Failed to stop stream: ${response.status}`);
+      throw new Error(`Failed to stop terminal: ${response.status}`);
     }
   } catch (error) {
     console.error("Error stopping terminal stream:", error);
-    
+
     // Update status to show error
     const statusElement = document.getElementById(`status-${terminalShortId}`);
     if (statusElement) {
-      const statusText = statusElement.querySelector('.status-text');
-      if (statusText) statusText.textContent = 'Error';
+      const statusText = statusElement.querySelector(".status-text");
+      if (statusText) statusText.textContent = "Error";
     }
-    
+
     LoadingManager.showCompletionToast(
-      `Failed to stop terminal stream: ${error.message}`, 
-      "danger", 
+      `Failed to stop terminal stream: ${error.message}`,
+      "danger",
       "❌ Stream Error"
     );
   } finally {
     // Remove loading state from card
     const card = document.getElementById(`card-${terminalShortId}`);
     if (card) {
-      card.classList.remove('loading');
+      card.classList.remove("loading");
     }
   }
 }
@@ -2559,18 +2637,26 @@ async function updateTerminalStreamStatuses(verticalType, terminals) {
 }
 
 async function startAllStreams(verticalType) {
-  const startButton = document.querySelector(`button[onclick="startAllStreams('${verticalType}')"]`);
-  
+  const startButton = document.querySelector(
+    `button[onclick="startAllStreams('${verticalType}')"]`
+  );
+
   try {
     console.log(`Starting all streams for ${verticalType}...`);
-    
+
     // Show button loading state
     if (startButton) {
-      LoadingManager.showButtonLoading(startButton.id || `start-${verticalType}`, "Starting streams...");
+      LoadingManager.showButtonLoading(
+        startButton.id || `start-${verticalType}`,
+        "Starting streams..."
+      );
     }
 
     // Show inline loading for the stream controls section
-    LoadingManager.showInlineLoading(`stream-controls-${verticalType}`, "Starting all streams...");
+    LoadingManager.showInlineLoading(
+      `stream-controls-${verticalType}`,
+      "Starting all streams..."
+    );
 
     const response = await fetch(
       `/api/verticals/${verticalType}/streams/start`,
@@ -2582,9 +2668,13 @@ async function startAllStreams(verticalType) {
     if (response.ok) {
       const result = await response.json();
       console.log(`All streams started for ${verticalType}:`, result);
-      
+
       const message = `Started ${result.streams_started}/${result.total_streams} streams for ${verticalType}`;
-      LoadingManager.showCompletionToast(message, "success", `✅ ${verticalType.toUpperCase()}`);
+      LoadingManager.showCompletionToast(
+        message,
+        "success",
+        `✅ ${verticalType.toUpperCase()}`
+      );
 
       // Refresh the stream grid and status
       setTimeout(() => {
@@ -2600,32 +2690,42 @@ async function startAllStreams(verticalType) {
   } catch (error) {
     console.error(`Error starting all streams for ${verticalType}:`, error);
     LoadingManager.showCompletionToast(
-      `Failed to start ${verticalType} streams: ${error.message}`, 
-      "danger", 
+      `Failed to start ${verticalType} streams: ${error.message}`,
+      "danger",
       `❌ ${verticalType.toUpperCase()}`
     );
   } finally {
     // Hide loading states
     if (startButton) {
-      LoadingManager.hideButtonLoading(startButton.id || `start-${verticalType}`);
+      LoadingManager.hideButtonLoading(
+        startButton.id || `start-${verticalType}`
+      );
     }
     LoadingManager.hideInlineLoading(`stream-controls-${verticalType}`);
   }
 }
 
 async function stopAllStreams(verticalType) {
-  const stopButton = document.querySelector(`button[onclick="stopAllStreams('${verticalType}')"]`);
-  
+  const stopButton = document.querySelector(
+    `button[onclick="stopAllStreams('${verticalType}')"]`
+  );
+
   try {
     console.log(`Stopping all streams for ${verticalType}...`);
-    
+
     // Show button loading state
     if (stopButton) {
-      LoadingManager.showButtonLoading(stopButton.id || `stop-${verticalType}`, "Stopping streams...");
+      LoadingManager.showButtonLoading(
+        stopButton.id || `stop-${verticalType}`,
+        "Stopping streams..."
+      );
     }
 
     // Show inline loading for the stream controls section
-    LoadingManager.showInlineLoading(`stream-controls-${verticalType}`, "Stopping all streams...");
+    LoadingManager.showInlineLoading(
+      `stream-controls-${verticalType}`,
+      "Stopping all streams..."
+    );
 
     const response = await fetch(
       `/api/verticals/${verticalType}/streams/stop`,
@@ -2637,9 +2737,13 @@ async function stopAllStreams(verticalType) {
     if (response.ok) {
       const result = await response.json();
       console.log(`All streams stopped for ${verticalType}:`, result);
-      
+
       const message = `Stopped streams for ${verticalType}`;
-      LoadingManager.showCompletionToast(message, "success", `✅ ${verticalType.toUpperCase()}`);
+      LoadingManager.showCompletionToast(
+        message,
+        "success",
+        `✅ ${verticalType.toUpperCase()}`
+      );
 
       // Refresh the stream grid and status
       setTimeout(() => {
@@ -2655,8 +2759,8 @@ async function stopAllStreams(verticalType) {
   } catch (error) {
     console.error(`Error stopping all streams for ${verticalType}:`, error);
     LoadingManager.showCompletionToast(
-      `Failed to stop ${verticalType} streams: ${error.message}`, 
-      "danger", 
+      `Failed to stop ${verticalType} streams: ${error.message}`,
+      "danger",
       `❌ ${verticalType.toUpperCase()}`
     );
   } finally {

@@ -1,0 +1,666 @@
+{% extends "layouts/sidebar_layout.html" %} {% block title %}Multi-Vertical
+Management - POS Console{% endblock %} {% block page_icon %}<i
+  class="bi bi-diagram-3-fill"
+></i
+>{% endblock %} {% block page_title %}Multi-Vertical Management{% endblock %} {%
+block top_actions %}
+<button class="action-btn" onclick="MVM.refresh()">
+  <i class="bi bi-arrow-clockwise"></i>
+  Refresh
+</button>
+{% endblock %} {% block page_styles %}
+<style>
+  .mvm-container {
+    color: var(--bs-body-color);
+  }
+
+  /* Stats Bar */
+  .mvm-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+
+  .mvm-stat-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 1.5rem;
+    text-align: center;
+    transition: all 0.3s;
+  }
+
+  .mvm-stat-value {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: var(--bs-primary);
+  }
+
+  .mvm-stat-label {
+    color: var(--text-secondary);
+    margin-top: 0.5rem;
+  }
+
+  /* Vertical Cards Grid */
+  .mvm-verticals-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .mvm-vertical-card {
+    background: var(--card-bg);
+    border: 2px solid var(--border-color);
+    border-radius: 16px;
+    overflow: hidden;
+    transition: all 0.3s;
+    cursor: pointer;
+  }
+
+  .mvm-vertical-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+    border-color: var(--bs-primary);
+  }
+
+  .mvm-vertical-card.expanded {
+    grid-column: 1 / -1;
+    cursor: default;
+  }
+
+  /* Vertical Card Header */
+  .mvm-vcard-header {
+    background: linear-gradient(135deg, var(--bs-primary), var(--bs-info));
+    color: white;
+    padding: 1.5rem;
+    position: relative;
+  }
+
+  .mvm-vcard-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin: 0;
+  }
+
+  .mvm-vcard-type {
+    opacity: 0.9;
+    font-size: 0.875rem;
+  }
+
+  .mvm-vcard-status {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+  }
+
+  /* Vertical Card Body */
+  .mvm-vcard-body {
+    padding: 1.5rem;
+  }
+
+  .mvm-vcard-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .mvm-mini-stat {
+    text-align: center;
+    padding: 0.75rem;
+    background: var(--hover-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+  }
+
+  .mvm-mini-stat-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .mvm-mini-stat-label {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+  }
+
+  /* Vertical Card Actions */
+  .mvm-vcard-actions {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  /* Expanded View */
+  .mvm-expanded-content {
+    display: none;
+    border-top: 1px solid var(--border-color);
+    padding: 1.5rem;
+    background: var(--hover-bg);
+  }
+
+  .mvm-vertical-card.expanded .mvm-expanded-content {
+    display: block;
+  }
+
+  /* Terminal List */
+  .mvm-terminal-list {
+    display: grid;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .mvm-terminal-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    padding: 1rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .mvm-terminal-card.streaming {
+    border-color: var(--bs-success);
+    background: rgba(25, 135, 84, 0.1);
+  }
+
+  .mvm-terminal-info {
+    flex: 1;
+  }
+
+  .mvm-terminal-controls {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+  }
+
+  /* Form controls */
+  .form-control,
+  .form-select {
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+  }
+
+  .form-control:focus,
+  .form-select:focus {
+    background: var(--card-bg);
+    border-color: var(--bs-primary);
+    color: var(--text-primary);
+  }
+</style>
+{% endblock %} {% block content %}
+<div class="mvm-container">
+  <!-- Stats Overview -->
+  <div class="mvm-stats">
+    <div class="mvm-stat-card">
+      <div class="mvm-stat-value" id="mvm-stat-verticals">0</div>
+      <div class="mvm-stat-label">Verticals</div>
+    </div>
+    <div class="mvm-stat-card">
+      <div class="mvm-stat-value text-success" id="mvm-stat-active">0</div>
+      <div class="mvm-stat-label">Active Feeds</div>
+    </div>
+    <div class="mvm-stat-card">
+      <div class="mvm-stat-value" id="mvm-stat-terminals">0</div>
+      <div class="mvm-stat-label">Total Terminals</div>
+    </div>
+    <div class="mvm-stat-card">
+      <div class="mvm-stat-value text-primary" id="mvm-stat-transactions">
+        0
+      </div>
+      <div class="mvm-stat-label">Transactions Today</div>
+    </div>
+  </div>
+
+  <!-- Verticals Grid -->
+  <div class="mvm-verticals-grid" id="mvm-verticals-grid">
+    <div class="text-center py-5">
+      <div class="spinner-border text-primary" role="status"></div>
+      <div class="mt-2">Loading verticals...</div>
+    </div>
+  </div>
+</div>
+{% endblock %} {% block page_scripts %}
+<script>
+  const MVM = (() => {
+    let state = {
+      verticals: [],
+      expandedVertical: null,
+    };
+
+    async function init() {
+      await loadVerticals();
+      await loadStats();
+    }
+
+    async function loadVerticals() {
+      try {
+        const res = await fetch("/api/verticals");
+        const data = await res.json();
+        state.verticals = data.verticals || [];
+        renderVerticals();
+      } catch (err) {
+        console.error("Failed to load verticals:", err);
+        document.getElementById("mvm-verticals-grid").innerHTML =
+          '<div class="text-danger">Failed to load verticals</div>';
+      }
+    }
+
+    async function loadStats() {
+      document.getElementById("mvm-stat-verticals").textContent =
+        state.verticals.length;
+
+      let totalTerminals = 0;
+      let activeFeeds = 0;
+
+      for (const vertical of state.verticals) {
+        try {
+          const res = await fetch(`/api/verticals/${vertical.vertical_type}`);
+          const data = await res.json();
+          totalTerminals += (data.rtsp_streams || []).length;
+
+          const statusRes = await fetch(
+            `/api/vertical-feeds/${vertical.vertical_type}/status`
+          );
+          const statusData = await statusRes.json();
+          if (statusData.is_running) activeFeeds++;
+        } catch (err) {
+          console.error(
+            `Failed to load stats for ${vertical.vertical_type}:`,
+            err
+          );
+        }
+      }
+
+      document.getElementById("mvm-stat-terminals").textContent =
+        totalTerminals;
+      document.getElementById("mvm-stat-active").textContent = activeFeeds;
+    }
+
+    function renderVerticals() {
+      const grid = document.getElementById("mvm-verticals-grid");
+
+      if (state.verticals.length === 0) {
+        grid.innerHTML =
+          '<div class="text-center py-5"><h5>No verticals configured yet</h5><p>Create your first vertical to get started</p></div>';
+        return;
+      }
+
+      grid.innerHTML = state.verticals
+        .map(
+          (v) => `
+      <div class="mvm-vertical-card ${
+        state.expandedVertical === v.vertical_type ? "expanded" : ""
+      }" data-vertical="${v.vertical_type}">
+        <div class="mvm-vcard-header" onclick="MVM.toggleVertical('${
+          v.vertical_type
+        }')">
+          <div class="mvm-vcard-status">
+            <span class="badge bg-secondary" id="status-${
+              v.vertical_type
+            }">Idle</span>
+          </div>
+          <div class="mvm-vcard-title">${v.name}</div>
+          <div class="mvm-vcard-type">${v.vertical_type.toUpperCase()}</div>
+        </div>
+        
+        <div class="mvm-vcard-body">
+          <div class="mvm-vcard-stats">
+            <div class="mvm-mini-stat">
+              <div class="mvm-mini-stat-value" id="videos-${
+                v.vertical_type
+              }">-</div>
+              <div class="mvm-mini-stat-label">Videos</div>
+            </div>
+            <div class="mvm-mini-stat">
+              <div class="mvm-mini-stat-value" id="terminals-${
+                v.vertical_type
+              }">-</div>
+              <div class="mvm-mini-stat-label">Terminals</div>
+            </div>
+            <div class="mvm-mini-stat">
+              <div class="mvm-mini-stat-value" id="analyzed-${
+                v.vertical_type
+              }">-</div>
+              <div class="mvm-mini-stat-label">Analyzed</div>
+            </div>
+          </div>
+          
+          <div class="mvm-vcard-actions">
+            <button class="btn btn-sm btn-success" onclick="MVM.startAllFeeds('${
+              v.vertical_type
+            }'); event.stopPropagation();" id="start-${v.vertical_type}">
+              <i class="bi bi-play-fill me-1"></i>Start All
+            </button>
+            <button class="btn btn-sm btn-danger" onclick="MVM.stopAllFeeds('${
+              v.vertical_type
+            }'); event.stopPropagation();" id="stop-${
+            v.vertical_type
+          }" style="display:none">
+              <i class="bi bi-stop-fill me-1"></i>Stop All
+            </button>
+            <button class="btn btn-sm btn-outline-primary" onclick="MVM.configureVertical('${
+              v.vertical_type
+            }'); event.stopPropagation();">
+              <i class="bi bi-gear me-1"></i>Configure
+            </button>
+          </div>
+        </div>
+        
+        <div class="mvm-expanded-content" id="expanded-${v.vertical_type}">
+          <h5 class="mb-3">Terminals & Streams</h5>
+          <div class="mvm-terminal-list" id="terminals-list-${v.vertical_type}">
+            <div class="text-muted">Loading terminals...</div>
+          </div>
+
+          <div class="border rounded p-3 mb-3">
+            <label class="form-label mb-1"><i class="bi bi-clock-history me-1"></i>Sync Alignment (seconds)</label>
+            <div class="d-flex align-items-center gap-2">
+              <input
+                type="number"
+                class="form-control"
+                style="max-width: 160px"
+                step="0.1"
+                min="-300"
+                max="300"
+                id="sync-offset-${v.vertical_type}"
+                placeholder="0.0"
+              />
+              <button class="btn btn-sm btn-outline-primary" onclick="MVM.saveSyncOffset('${
+                v.vertical_type
+              }')">
+                <i class="bi bi-save me-1"></i>Save
+              </button>
+            </div>
+            <div class="text-muted small mt-2">Use positive values if transactions appear early; negative if late. Applies on next start.</div>
+          </div>
+          
+          <div class="d-flex justify-content-between">
+            <button class="btn btn-outline-secondary" onclick="MVM.collapseVertical()">
+              <i class="bi bi-chevron-up me-1"></i>Collapse
+            </button>
+            <div>
+              <button class="btn btn-outline-primary" onclick="MVM.configureVertical('${
+                v.vertical_type
+              }')">
+                <i class="bi bi-gear me-1"></i>Configure
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    `
+        )
+        .join("");
+
+      // Load mini-stats for each vertical
+      state.verticals.forEach((v) => loadVerticalMiniStats(v.vertical_type));
+    }
+
+    async function loadVerticalMiniStats(verticalType) {
+      try {
+        // Videos count
+        const vRes = await fetch(
+          `/api/enhanced-analysis/video-files/${verticalType}`
+        );
+        const vData = await vRes.json();
+        document.getElementById(`videos-${verticalType}`).textContent =
+          vData.total_files || 0;
+
+        // Terminals count
+        const tRes = await fetch(`/api/verticals/${verticalType}`);
+        const tData = await tRes.json();
+        const terminalCount = (tData.rtsp_streams || []).length;
+        document.getElementById(`terminals-${verticalType}`).textContent =
+          terminalCount;
+
+        // Analyzed count (placeholder)
+        document.getElementById(`analyzed-${verticalType}`).textContent = "?";
+
+        // Status
+        const sRes = await fetch(`/api/vertical-feeds/${verticalType}/status`);
+        const sData = await sRes.json();
+        const statusBadge = document.getElementById(`status-${verticalType}`);
+        if (sData.is_running) {
+          statusBadge.className = "badge bg-success";
+          statusBadge.textContent = "Live";
+          document.getElementById(`start-${verticalType}`).style.display =
+            "none";
+          document.getElementById(`stop-${verticalType}`).style.display =
+            "inline-block";
+        } else {
+          statusBadge.className = "badge bg-secondary";
+          statusBadge.textContent = "Idle";
+          document.getElementById(`start-${verticalType}`).style.display =
+            "inline-block";
+          document.getElementById(`stop-${verticalType}`).style.display =
+            "none";
+        }
+      } catch (err) {
+        console.error(`Failed to load stats for ${verticalType}:`, err);
+      }
+    }
+
+    async function toggleVertical(verticalType) {
+      if (state.expandedVertical === verticalType) {
+        collapseVertical();
+      } else {
+        state.expandedVertical = verticalType;
+        renderVerticals();
+        await loadTerminals(verticalType);
+        await loadSyncOffset(verticalType);
+      }
+    }
+
+    function collapseVertical() {
+      state.expandedVertical = null;
+      renderVerticals();
+    }
+
+    async function loadTerminals(verticalType) {
+      const container = document.getElementById(
+        `terminals-list-${verticalType}`
+      );
+
+      try {
+        const res = await fetch(`/api/verticals/${verticalType}`);
+        const data = await res.json();
+        const streams = data.rtsp_streams || [];
+
+        if (streams.length === 0) {
+          container.innerHTML =
+            '<div class="text-muted">No terminals configured yet</div>';
+          return;
+        }
+
+        container.innerHTML = streams
+          .map(
+            (stream, idx) => `
+        <div class="mvm-terminal-card" id="terminal-${verticalType}-${idx}">
+          <div class="mvm-terminal-info">
+            <strong>Terminal ${idx + 1}</strong>
+            <div class="text-muted small">${stream.url || "No RTSP URL"}</div>
+            <div class="text-muted small">Video: ${
+              stream.video_filename || "Not assigned"
+            }</div>
+          </div>
+          <div class="mvm-terminal-controls">
+            <button class="btn btn-sm btn-outline-success" onclick="MVM.startTerminal('${verticalType}', ${idx})">
+              <i class="bi bi-play"></i> Start
+            </button>
+            <button class="btn btn-sm btn-outline-danger" onclick="MVM.stopTerminal('${verticalType}', ${idx})">
+              <i class="bi bi-stop"></i> Stop
+            </button>
+            <button class="btn btn-sm btn-outline-primary" onclick="MVM.configureTerminal('${verticalType}', ${idx})">
+              <i class="bi bi-gear"></i>
+            </button>
+          </div>
+        </div>
+      `
+          )
+          .join("");
+      } catch (err) {
+        console.error("Failed to load terminals:", err);
+        container.innerHTML =
+          '<div class="text-danger">Failed to load terminals</div>';
+      }
+    }
+
+    async function startAllFeeds(verticalType) {
+      try {
+        // Start RTSP streams
+        const res = await fetch(`/api/verticals/${verticalType}`);
+        const data = await res.json();
+
+        for (const stream of data.rtsp_streams || []) {
+          if (stream.url && stream.video_filename) {
+            await fetch("/api/rtsp/start", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                url: stream.url,
+                video_path: `data/verticals/${verticalType}/videos/${stream.video_filename}`,
+              }),
+            });
+          }
+        }
+
+        // Start transaction feed
+        await fetch(`/api/vertical-feeds/${verticalType}/start`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            mode: "cue_based",
+          }),
+        });
+
+        alert(`Started all feeds for ${verticalType}`);
+        loadVerticalMiniStats(verticalType);
+      } catch (err) {
+        console.error("Failed to start feeds:", err);
+        alert("Error starting feeds: " + err.message);
+      }
+    }
+
+    async function stopAllFeeds(verticalType) {
+      try {
+        // Stop RTSP streams
+        const res = await fetch(`/api/verticals/${verticalType}`);
+        const data = await res.json();
+
+        for (const stream of data.rtsp_streams || []) {
+          if (stream.url) {
+            await fetch(
+              `/api/rtsp/stop?url=${encodeURIComponent(stream.url)}`,
+              {
+                method: "POST",
+              }
+            );
+          }
+        }
+
+        // Stop transaction feed
+        await fetch(`/api/vertical-feeds/${verticalType}/stop`, {
+          method: "POST",
+        });
+
+        alert(`Stopped all feeds for ${verticalType}`);
+        loadVerticalMiniStats(verticalType);
+      } catch (err) {
+        console.error("Failed to stop feeds:", err);
+        alert("Error stopping feeds: " + err.message);
+      }
+    }
+
+    async function loadSyncOffset(verticalType) {
+      try {
+        const res = await fetch(`/api/verticals/${verticalType}`);
+        const data = await res.json();
+        const offset =
+          data?.config?.automation_settings?.sync_offset_seconds ?? 0;
+        const input = document.getElementById(`sync-offset-${verticalType}`);
+        if (input) input.value = Number(offset).toFixed(1);
+      } catch (err) {
+        console.error("Failed to load sync offset:", err);
+      }
+    }
+
+    async function saveSyncOffset(verticalType) {
+      try {
+        const input = document.getElementById(`sync-offset-${verticalType}`);
+        if (!input) return;
+        const val = parseFloat(input.value);
+        if (Number.isNaN(val)) {
+          alert("Enter a valid number for sync alignment (seconds)");
+          return;
+        }
+        const res = await fetch(
+          `/api/verticals/${verticalType}/set-sync-offset`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ offset_seconds: val }),
+          }
+        );
+        if (!res.ok) {
+          const err = await res.text();
+          throw new Error(err || "Failed to save sync offset");
+        }
+        alert(
+          "Sync alignment saved. It will take effect the next time feeds start."
+        );
+      } catch (err) {
+        console.error("Failed to save sync offset:", err);
+        alert("Error saving sync alignment: " + err.message);
+      }
+    }
+
+    async function refresh() {
+      await init();
+    }
+
+    function configureVertical(verticalType) {
+      window.location.href = `/verticals/${verticalType}/edit`;
+    }
+
+    function configureTerminal(verticalType, terminalIdx) {
+      alert(
+        `Terminal configuration for ${verticalType} #${terminalIdx} - coming soon`
+      );
+    }
+
+    async function startTerminal(verticalType, terminalIdx) {
+      alert(
+        `Starting terminal ${terminalIdx} for ${verticalType} - individual control coming soon`
+      );
+    }
+
+    async function stopTerminal(verticalType, terminalIdx) {
+      alert(
+        `Stopping terminal ${terminalIdx} for ${verticalType} - individual control coming soon`
+      );
+    }
+
+    return {
+      init,
+      refresh,
+      toggleVertical,
+      collapseVertical,
+      startAllFeeds,
+      stopAllFeeds,
+      configureVertical,
+      configureTerminal,
+      startTerminal,
+      stopTerminal,
+      saveSyncOffset,
+      loadSyncOffset,
+    };
+  })();
+
+  // Init on load
+  MVM.init();
+</script>
+{% endblock %}

@@ -17,7 +17,9 @@
           "operator_id": "T001",
           "operator_name": "Maria Gonzalez",
           "terminal_type": "Teller",
-          "video_file": "Drive Through-Banking_CEC_GH-20150222.132000-20150222.143000.mp4"
+          "video_file": "131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037.mp4",
+          "transaction_mode": "ai_sync",
+          "ai_metadata_file": "131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037.json"
         },
         {
           "terminal_id": "FNB001_Teller2",
@@ -28,7 +30,9 @@
           "operator_id": "T002",
           "operator_name": "Robert Chen",
           "terminal_type": "Teller",
-          "video_file": "Break Room-Banking_CEC_GH-20150222.090414-20150222.092347.mp4"
+          "video_file": "Break Room-Banking_CEC_GH-20150222.085422-20150222.090307.mp4",
+          "transaction_mode": "ai_sync",
+          "ai_metadata_file": "Break Room-Banking_CEC_GH-20150222.085422-20150222.090307.json"
         },
         {
           "terminal_id": "FNB001_ATM1",
@@ -39,7 +43,9 @@
           "operator_id": "ATM001",
           "operator_name": "Automated System",
           "terminal_type": "ATM",
-          "video_file": "Walk-Up ATM-Banking_CEC_GH-20150221.160447-20150221.180137-1.mp4"
+          "video_file": null,
+          "transaction_mode": "random",
+          "ai_metadata_file": null
         }
       ],
       "timezone": "America/New_York",
@@ -59,7 +65,9 @@
           "operator_id": "T003",
           "operator_name": "Jennifer Smith",
           "terminal_type": "Teller",
-          "video_file": "UE5 TEST CAM-mn-at2438a220-20250824.142748-20250824.143407.mp4"
+          "video_file": null,
+          "transaction_mode": "random",
+          "ai_metadata_file": null
         },
         {
           "terminal_id": "FNB002_Teller2",
@@ -70,7 +78,9 @@
           "operator_id": "T004",
           "operator_name": "David Johnson",
           "terminal_type": "Teller",
-          "video_file": "Break Room-Banking_CEC_GH-20150222.085422-20150222.090307.mp4"
+          "video_file": "Walk-Up ATM-Banking_CEC_GH-20150221.160447-20150221.180137_1.mp4",
+          "transaction_mode": "random",
+          "ai_metadata_file": null
         },
         {
           "terminal_id": "FNB002_ATM1",
@@ -81,7 +91,9 @@
           "operator_id": "ATM002",
           "operator_name": "Automated System",
           "terminal_type": "ATM",
-          "video_file": "131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037.mp4"
+          "video_file": null,
+          "transaction_mode": "random",
+          "ai_metadata_file": null
         }
       ],
       "timezone": "America/New_York",
@@ -133,7 +145,7 @@
   "supports_loyalty": false,
   "automation_settings": {
     "transaction_frequency_seconds": 420,
-    "video_file": "Break Room-Banking_CEC_GH-20150222.090414-20150222.092347.mp4",
+    "video_file": "Break Room-Banking_CEC_GH-20150222.085422-20150222.090307.mp4",
     "fallback_video": "UE5 TEST CAM-mn-at2438a220-20250824.142748-20250824.143407.mp4",
     "min_items_per_transaction": 1,
     "max_items_per_transaction": 2,

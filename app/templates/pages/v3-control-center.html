@@ -1,0 +1,1018 @@
+{% extends "layouts/sidebar_layout.html" %} {% block title %}V3 Control Center -
+POS Console{% endblock %} {% block page_icon %}<i
+  class="bi bi-grid-3x3-gap-fill"
+></i
+>{% endblock %} {% block page_title %}V3 Control Center{% endblock %} {% block
+top_actions %}
+<button class="action-btn" onclick="V3.refresh()">
+  <i class="bi bi-arrow-clockwise"></i>
+  Refresh
+</button>
+<button class="action-btn" onclick="V3.showAnalyzeModal()">
+  <i class="bi bi-robot"></i>
+  Analyze Video
+</button>
+{% endblock %} {% block page_styles %}
+<style>
+  /* Main Container */
+  .v3-container {
+    color: var(--bs-body-color);
+  }
+
+  /* Stats Bar */
+  .v3-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+  .v3-stat-card {
+    background: var(--bs-body-bg);
+    border: 1px solid var(--bs-border-color);
+    border-radius: 12px;
+    padding: 1.5rem;
+    text-align: center;
+  }
+  body.dark-theme .v3-stat-card {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.1);
+  }
+  .v3-stat-value {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: var(--bs-primary);
+  }
+  .v3-stat-label {
+    color: var(--bs-secondary-color);
+    margin-top: 0.5rem;
+  }
+
+  /* Vertical Cards Grid */
+  .v3-verticals-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .v3-vertical-card {
+    background: var(--bs-body-bg);
+    border: 2px solid var(--bs-border-color);
+    border-radius: 16px;
+    overflow: hidden;
+    transition: all 0.3s;
+    cursor: pointer;
+  }
+  body.dark-theme .v3-vertical-card {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.1);
+  }
+  .v3-vertical-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+    border-color: var(--bs-primary);
+  }
+  body.dark-theme .v3-vertical-card:hover {
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  }
+  .v3-vertical-card.expanded {
+    grid-column: 1 / -1;
+    cursor: default;
+  }
+
+  /* Vertical Card Header */
+  .v3-vcard-header {
+    background: linear-gradient(135deg, var(--bs-primary), var(--bs-info));
+    color: white;
+    padding: 1.5rem;
+    position: relative;
+  }
+  .v3-vcard-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin: 0;
+  }
+  .v3-vcard-type {
+    opacity: 0.9;
+    font-size: 0.875rem;
+  }
+  .v3-vcard-status {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+  }
+
+  /* Vertical Card Body */
+  .v3-vcard-body {
+    padding: 1.5rem;
+  }
+  .v3-vcard-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+  .v3-mini-stat {
+    text-align: center;
+    padding: 0.75rem;
+    background: var(--bs-body-bg);
+    border: 1px solid var(--bs-border-color);
+    border-radius: 8px;
+  }
+  body.dark-theme .v3-mini-stat {
+    background: rgba(255, 255, 255, 0.03);
+    border-color: rgba(255, 255, 255, 0.1);
+  }
+  .v3-mini-stat-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+  }
+  .v3-mini-stat-label {
+    font-size: 0.75rem;
+    color: var(--bs-secondary-color);
+  }
+
+  /* Vertical Card Actions */
+  .v3-vcard-actions {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  /* Expanded View */
+  .v3-expanded-content {
+    display: none;
+    border-top: 1px solid var(--bs-border-color);
+    padding: 1.5rem;
+    background: var(--bs-body-bg);
+  }
+  body.dark-theme .v3-expanded-content {
+    background: rgba(255, 255, 255, 0.02);
+    border-color: rgba(255, 255, 255, 0.1);
+  }
+  .v3-vertical-card.expanded .v3-expanded-content {
+    display: block;
+  }
+
+  /* Terminal List */
+  .v3-terminal-list {
+    display: grid;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  .v3-terminal-card {
+    background: var(--bs-body-bg);
+    border: 1px solid var(--bs-border-color);
+    border-radius: 10px;
+    padding: 1rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  body.dark-theme .v3-terminal-card {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.1);
+  }
+  .v3-terminal-card.streaming {
+    border-color: var(--bs-success);
+    background: var(--bs-success-bg-subtle);
+  }
+  .v3-terminal-info {
+    flex: 1;
+  }
+  .v3-terminal-controls {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+  }
+
+  /* Analyze Modal */
+  .v3-analyze-modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.7);
+    z-index: 2000;
+    align-items: center;
+    justify-content: center;
+  }
+  .v3-analyze-modal.show {
+    display: flex;
+  }
+  .v3-analyze-panel {
+    background: var(--bs-body-bg);
+    border-radius: 16px;
+    max-width: 800px;
+    width: 90%;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 2rem;
+  }
+  body.dark-theme .v3-analyze-panel {
+    background: #1a1d23;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  /* Form controls dark theme */
+  body.dark-theme .v3-container .form-select,
+  body.dark-theme .v3-container .form-control {
+    background-color: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.1);
+    color: var(--bs-body-color);
+  }
+  body.dark-theme .v3-container .form-select:focus,
+  body.dark-theme .v3-container .form-control:focus {
+    background-color: rgba(255, 255, 255, 0.08);
+    border-color: var(--bs-primary);
+  }
+</style>
+{% endblock %} {% block content %}
+<div class="v3-container">
+  <!-- Stats Overview -->
+  <div class="v3-stats">
+    <div class="v3-stat-card">
+      <div class="v3-stat-value" id="v3-stat-verticals">0</div>
+      <div class="v3-stat-label">Verticals</div>
+    </div>
+    <div class="v3-stat-card">
+      <div class="v3-stat-value text-success" id="v3-stat-active">0</div>
+      <div class="v3-stat-label">Active Feeds</div>
+    </div>
+    <div class="v3-stat-card">
+      <div class="v3-stat-value" id="v3-stat-terminals">0</div>
+      <div class="v3-stat-label">Total Terminals</div>
+    </div>
+    <div class="v3-stat-card">
+      <div class="v3-stat-value text-primary" id="v3-stat-transactions">0</div>
+      <div class="v3-stat-label">Transactions Today</div>
+    </div>
+  </div>
+
+  <!-- Verticals Grid -->
+  <div class="v3-verticals-grid" id="v3-verticals-grid">
+    <div class="text-center py-5">
+      <div class="spinner-border text-primary" role="status"></div>
+      <div class="mt-2">Loading verticals...</div>
+    </div>
+  </div>
+</div>
+
+<!-- Analyze Video Modal -->
+<div class="v3-analyze-modal" id="v3-analyze-modal">
+  <div class="v3-analyze-panel">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h4><i class="bi bi-robot me-2"></i>Analyze Video</h4>
+      <button class="btn-close" onclick="V3.closeAnalyzeModal()"></button>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label">Select Vertical</label>
+      <select
+        class="form-select"
+        id="v3-analyze-vertical"
+        onchange="V3.loadVideosForAnalysis()"
+      >
+        <option value="">Choose vertical...</option>
+      </select>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label">Select Video to Analyze</label>
+      <div
+        id="v3-analyze-video-list"
+        class="border rounded p-3"
+        style="max-height: 300px; overflow-y: auto"
+      >
+        <div class="text-muted">Select a vertical first...</div>
+      </div>
+    </div>
+
+    <div class="mb-3" id="v3-analyze-options" style="display: none">
+      <label class="form-label">Analysis Method</label>
+      <select class="form-select mb-3" id="v3-analyze-method">
+        <option value="motion">Motion Detection (Default)</option>
+        <option value="people-count">
+          People Count (>1 person = transaction)
+        </option>
+      </select>
+
+      <div id="v3-people-threshold-group" style="display: none" class="mb-3">
+        <label class="form-label">People Threshold</label>
+        <input
+          type="number"
+          class="form-control"
+          id="v3-people-threshold"
+          value="1"
+          min="0"
+          max="10"
+        />
+        <small class="form-text text-muted"
+          >Transaction starts when more than this many people are present</small
+        >
+      </div>
+
+      <label class="form-label">Additional Options</label>
+      <div class="row g-2">
+        <div class="col-md-6">
+          <input
+            type="number"
+            class="form-control"
+            id="v3-analyze-duration"
+            placeholder="Max duration (sec)"
+            min="10"
+          />
+        </div>
+        <div class="col-md-6">
+          <select class="form-select" id="v3-analyze-mode">
+            <option value="auto">Auto Zones</option>
+            <option value="custom">Custom Zones</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div id="v3-analyze-progress" style="display: none" class="mb-3">
+      <h6>Analysis in Progress...</h6>
+      <div class="progress mb-2" style="height: 25px">
+        <div
+          class="progress-bar progress-bar-striped progress-bar-animated"
+          id="v3-analyze-bar"
+          style="width: 0%"
+        >
+          0%
+        </div>
+      </div>
+      <div class="text-muted" id="v3-analyze-message">Starting...</div>
+    </div>
+
+    <div class="d-flex justify-content-end gap-2">
+      <button class="btn btn-secondary" onclick="V3.closeAnalyzeModal()">
+        Cancel
+      </button>
+      <button
+        class="btn btn-primary"
+        id="v3-analyze-start-btn"
+        onclick="V3.startAnalysis()"
+        disabled
+      >
+        <i class="bi bi-play-fill me-1"></i>Start Analysis
+      </button>
+    </div>
+  </div>
+</div>
+{% endblock %} {% block page_scripts %}
+<script>
+  const V3 = (() => {
+    let state = {
+      verticals: [],
+      expandedVertical: null,
+      analysisId: null,
+      selectedVideoForAnalysis: null,
+    };
+
+    async function init() {
+      await loadVerticals();
+      await loadStats();
+      populateVerticalSelects();
+    }
+
+    async function loadVerticals() {
+      try {
+        const res = await fetch("/api/verticals");
+        const data = await res.json();
+        state.verticals = data.verticals || [];
+        renderVerticals();
+      } catch (err) {
+        console.error("Failed to load verticals:", err);
+        document.getElementById("v3-verticals-grid").innerHTML =
+          '<div class="text-danger">Failed to load verticals</div>';
+      }
+    }
+
+    async function loadStats() {
+      document.getElementById("v3-stat-verticals").textContent =
+        state.verticals.length;
+
+      let totalTerminals = 0;
+      let activeFeeds = 0;
+
+      for (const vertical of state.verticals) {
+        try {
+          const res = await fetch(`/api/verticals/${vertical.vertical_type}`);
+          const data = await res.json();
+          totalTerminals += (data.rtsp_streams || []).length;
+
+          const statusRes = await fetch(
+            `/api/vertical-feeds/${vertical.vertical_type}/status`
+          );
+          const statusData = await statusRes.json();
+          if (statusData.is_running) activeFeeds++;
+        } catch (err) {
+          console.error(
+            `Failed to load stats for ${vertical.vertical_type}:`,
+            err
+          );
+        }
+      }
+
+      document.getElementById("v3-stat-terminals").textContent = totalTerminals;
+      document.getElementById("v3-stat-active").textContent = activeFeeds;
+    }
+
+    function renderVerticals() {
+      const grid = document.getElementById("v3-verticals-grid");
+
+      if (state.verticals.length === 0) {
+        grid.innerHTML =
+          '<div class="text-center py-5"><h5>No verticals configured yet</h5><p>Create your first vertical to get started</p></div>';
+        return;
+      }
+
+      grid.innerHTML = state.verticals
+        .map(
+          (v) => `
+      <div class="v3-vertical-card ${
+        state.expandedVertical === v.vertical_type ? "expanded" : ""
+      }" data-vertical="${v.vertical_type}">
+        <div class="v3-vcard-header" onclick="V3.toggleVertical('${
+          v.vertical_type
+        }')">
+          <div class="v3-vcard-status">
+            <span class="badge bg-secondary" id="status-${
+              v.vertical_type
+            }">Idle</span>
+          </div>
+          <div class="v3-vcard-title">${v.name}</div>
+          <div class="v3-vcard-type">${v.vertical_type.toUpperCase()}</div>
+        </div>
+        
+        <div class="v3-vcard-body">
+          <div class="v3-vcard-stats">
+            <div class="v3-mini-stat">
+              <div class="v3-mini-stat-value" id="videos-${
+                v.vertical_type
+              }">-</div>
+              <div class="v3-mini-stat-label">Videos</div>
+            </div>
+            <div class="v3-mini-stat">
+              <div class="v3-mini-stat-value" id="terminals-${
+                v.vertical_type
+              }">-</div>
+              <div class="v3-mini-stat-label">Terminals</div>
+            </div>
+            <div class="v3-mini-stat">
+              <div class="v3-mini-stat-value" id="analyzed-${
+                v.vertical_type
+              }">-</div>
+              <div class="v3-mini-stat-label">Analyzed</div>
+            </div>
+          </div>
+          
+          <div class="v3-vcard-actions">
+            <button class="btn btn-sm btn-primary" onclick="V3.showAnalyzeModalFor('${
+              v.vertical_type
+            }'); event.stopPropagation();">
+              <i class="bi bi-robot me-1"></i>Analyze Video
+            </button>
+            <button class="btn btn-sm btn-success" onclick="V3.startAllFeeds('${
+              v.vertical_type
+            }'); event.stopPropagation();" id="start-${v.vertical_type}">
+              <i class="bi bi-play-fill me-1"></i>Start All
+            </button>
+            <button class="btn btn-sm btn-danger" onclick="V3.stopAllFeeds('${
+              v.vertical_type
+            }'); event.stopPropagation();" id="stop-${
+            v.vertical_type
+          }" style="display:none">
+              <i class="bi bi-stop-fill me-1"></i>Stop All
+            </button>
+          </div>
+        </div>
+        
+        <div class="v3-expanded-content" id="expanded-${v.vertical_type}">
+          <h5 class="mb-3">Terminals & Streams</h5>
+          <div class="v3-terminal-list" id="terminals-list-${v.vertical_type}">
+            <div class="text-muted">Loading terminals...</div>
+          </div>
+          
+          <div class="border rounded p-3 mb-3">
+            <label class="form-label mb-1"><i class="bi bi-clock-history me-1"></i>Sync Alignment (seconds)</label>
+            <div class="d-flex align-items-center gap-2">
+              <input
+                type="number"
+                class="form-control"
+                style="max-width: 160px"
+                step="0.1"
+                min="-300"
+                max="300"
+                id="sync-offset-${v.vertical_type}"
+                placeholder="0.0"
+              />
+              <button class="btn btn-sm btn-outline-primary" onclick="V3.saveSyncOffset('${
+                v.vertical_type
+              }')">
+                <i class="bi bi-save me-1"></i>Save
+              </button>
+            </div>
+            <div class="text-muted small mt-2">Use positive values if transactions appear early; negative if late. Applies on next start.</div>
+          </div>
+          
+          <div class="d-flex justify-content-between">
+            <button class="btn btn-outline-secondary" onclick="V3.collapseVertical()">
+              <i class="bi bi-chevron-up me-1"></i>Collapse
+            </button>
+            <div>
+              <button class="btn btn-outline-primary" onclick="V3.configureVertical('${
+                v.vertical_type
+              }')">
+                <i class="bi bi-gear me-1"></i>Configure
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    `
+        )
+        .join("");
+
+      // Load mini-stats for each vertical
+      state.verticals.forEach((v) => loadVerticalMiniStats(v.vertical_type));
+    }
+
+    async function loadVerticalMiniStats(verticalType) {
+      try {
+        // Videos count
+        const vRes = await fetch(
+          `/api/enhanced-analysis/video-files/${verticalType}`
+        );
+        const vData = await vRes.json();
+        document.getElementById(`videos-${verticalType}`).textContent =
+          vData.total_files || 0;
+
+        // Terminals count
+        const tRes = await fetch(`/api/verticals/${verticalType}`);
+        const tData = await tRes.json();
+        const terminalCount = (tData.rtsp_streams || []).length;
+        document.getElementById(`terminals-${verticalType}`).textContent =
+          terminalCount;
+
+        // Analyzed count (placeholder - would need to check metadata files)
+        document.getElementById(`analyzed-${verticalType}`).textContent = "?";
+
+        // Status
+        const sRes = await fetch(`/api/vertical-feeds/${verticalType}/status`);
+        const sData = await sRes.json();
+        const statusBadge = document.getElementById(`status-${verticalType}`);
+        if (sData.is_running) {
+          statusBadge.className = "badge bg-success";
+          statusBadge.textContent = "Live";
+          document.getElementById(`start-${verticalType}`).style.display =
+            "none";
+          document.getElementById(`stop-${verticalType}`).style.display =
+            "inline-block";
+        } else {
+          statusBadge.className = "badge bg-secondary";
+          statusBadge.textContent = "Idle";
+          document.getElementById(`start-${verticalType}`).style.display =
+            "inline-block";
+          document.getElementById(`stop-${verticalType}`).style.display =
+            "none";
+        }
+      } catch (err) {
+        console.error(`Failed to load stats for ${verticalType}:`, err);
+      }
+    }
+
+    async function toggleVertical(verticalType) {
+      if (state.expandedVertical === verticalType) {
+        collapseVertical();
+      } else {
+        state.expandedVertical = verticalType;
+        renderVerticals();
+        await loadTerminals(verticalType);
+        await loadSyncOffset(verticalType);
+      }
+    }
+
+    function collapseVertical() {
+      state.expandedVertical = null;
+      renderVerticals();
+    }
+
+    async function loadTerminals(verticalType) {
+      const container = document.getElementById(
+        `terminals-list-${verticalType}`
+      );
+
+      try {
+        const res = await fetch(`/api/verticals/${verticalType}`);
+        const data = await res.json();
+        const streams = data.rtsp_streams || [];
+
+        if (streams.length === 0) {
+          container.innerHTML =
+            '<div class="text-muted">No terminals configured yet</div>';
+          return;
+        }
+
+        container.innerHTML = streams
+          .map(
+            (stream, idx) => `
+        <div class="v3-terminal-card" id="terminal-${verticalType}-${idx}">
+          <div class="v3-terminal-info">
+            <strong>Terminal ${idx + 1}</strong>
+            <div class="text-muted small">${stream.url || "No RTSP URL"}</div>
+            <div class="text-muted small">Video: ${
+              stream.video_filename || "Not assigned"
+            }</div>
+          </div>
+          <div class="v3-terminal-controls">
+            <button class="btn btn-sm btn-outline-success" onclick="V3.startTerminal('${verticalType}', ${idx})">
+              <i class="bi bi-play"></i>
+            </button>
+            <button class="btn btn-sm btn-outline-danger" onclick="V3.stopTerminal('${verticalType}', ${idx})">
+              <i class="bi bi-stop"></i>
+            </button>
+            <button class="btn btn-sm btn-outline-primary" onclick="V3.configureTerminal('${verticalType}', ${idx})">
+              <i class="bi bi-gear"></i>
+            </button>
+          </div>
+        </div>
+      `
+          )
+          .join("");
+      } catch (err) {
+        console.error("Failed to load terminals:", err);
+        container.innerHTML =
+          '<div class="text-danger">Failed to load terminals</div>';
+      }
+    }
+
+    async function startAllFeeds(verticalType) {
+      try {
+        // Start RTSP streams
+        const res = await fetch(`/api/verticals/${verticalType}`);
+        const data = await res.json();
+
+        for (const stream of data.rtsp_streams || []) {
+          if (stream.url && stream.video_filename) {
+            await fetch("/api/rtsp/start", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                url: stream.url,
+                video_path: `data/verticals/${verticalType}/videos/${stream.video_filename}`,
+              }),
+            });
+          }
+        }
+
+        // Start transaction feed
+        await fetch(`/api/vertical-feeds/${verticalType}/start`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            mode: "cue_based",
+          }),
+        });
+
+        alert(`Started all feeds for ${verticalType}`);
+        loadVerticalMiniStats(verticalType);
+      } catch (err) {
+        console.error("Failed to start feeds:", err);
+        alert("Error starting feeds: " + err.message);
+      }
+    }
+
+    async function loadSyncOffset(verticalType) {
+      try {
+        const res = await fetch(`/api/verticals/${verticalType}`);
+        const data = await res.json();
+        const offset =
+          data?.config?.automation_settings?.sync_offset_seconds ?? 0;
+        const input = document.getElementById(`sync-offset-${verticalType}`);
+        if (input) input.value = Number(offset).toFixed(1);
+      } catch (err) {
+        console.error("Failed to load sync offset:", err);
+      }
+    }
+
+    async function saveSyncOffset(verticalType) {
+      try {
+        const input = document.getElementById(`sync-offset-${verticalType}`);
+        if (!input) return;
+        const val = parseFloat(input.value);
+        if (Number.isNaN(val)) {
+          alert("Enter a valid number for sync alignment (seconds)");
+          return;
+        }
+        const res = await fetch(
+          `/api/verticals/${verticalType}/set-sync-offset`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ offset_seconds: val }),
+          }
+        );
+        if (!res.ok) {
+          const err = await res.text();
+          throw new Error(err || "Failed to save sync offset");
+        }
+        alert(
+          "Sync alignment saved. It will take effect the next time feeds start."
+        );
+      } catch (err) {
+        console.error("Failed to save sync offset:", err);
+        alert("Error saving sync alignment: " + err.message);
+      }
+    }
+
+    async function stopAllFeeds(verticalType) {
+      try {
+        // Stop RTSP streams
+        const res = await fetch(`/api/verticals/${verticalType}`);
+        const data = await res.json();
+
+        for (const stream of data.rtsp_streams || []) {
+          if (stream.url) {
+            await fetch(
+              `/api/rtsp/stop?url=${encodeURIComponent(stream.url)}`,
+              {
+                method: "POST",
+              }
+            );
+          }
+        }
+
+        // Stop transaction feed
+        await fetch(`/api/vertical-feeds/${verticalType}/stop`, {
+          method: "POST",
+        });
+
+        alert(`Stopped all feeds for ${verticalType}`);
+        loadVerticalMiniStats(verticalType);
+      } catch (err) {
+        console.error("Failed to stop feeds:", err);
+        alert("Error stopping feeds: " + err.message);
+      }
+    }
+
+    function showAnalyzeModal() {
+      document.getElementById("v3-analyze-modal").classList.add("show");
+    }
+
+    function showAnalyzeModalFor(verticalType) {
+      document.getElementById("v3-analyze-vertical").value = verticalType;
+      showAnalyzeModal();
+      loadVideosForAnalysis();
+    }
+
+    function closeAnalyzeModal() {
+      document.getElementById("v3-analyze-modal").classList.remove("show");
+      state.selectedVideoForAnalysis = null;
+      document.getElementById("v3-analyze-start-btn").disabled = true;
+      document.getElementById("v3-analyze-progress").style.display = "none";
+    }
+
+    async function loadVideosForAnalysis() {
+      const vertical = document.getElementById("v3-analyze-vertical").value;
+      const container = document.getElementById("v3-analyze-video-list");
+
+      if (!vertical) {
+        container.innerHTML =
+          '<div class="text-muted">Select a vertical first...</div>';
+        return;
+      }
+
+      container.innerHTML = '<div class="text-muted">Loading videos...</div>';
+
+      try {
+        const res = await fetch(
+          `/api/enhanced-analysis/video-files/${vertical}`
+        );
+        const data = await res.json();
+
+        if (data.video_files && data.video_files.length > 0) {
+          container.innerHTML = data.video_files
+            .map(
+              (v) => `
+          <div class="border rounded p-2 mb-2" style="cursor:pointer" onclick="V3.selectVideoForAnalysis('${
+            v.path
+          }', '${v.filename}')">
+            <i class="bi bi-play-circle me-2"></i><strong>${v.filename}</strong>
+            <div class="text-muted small">${
+              v.size_mb ? v.size_mb.toFixed(1) + " MB" : ""
+            }</div>
+          </div>
+        `
+            )
+            .join("");
+        } else {
+          container.innerHTML = '<div class="text-muted">No videos found</div>';
+        }
+      } catch (err) {
+        console.error(err);
+        container.innerHTML =
+          '<div class="text-danger">Failed to load videos</div>';
+      }
+    }
+
+    function selectVideoForAnalysis(path, filename) {
+      state.selectedVideoForAnalysis = { path, filename };
+      document.getElementById("v3-analyze-start-btn").disabled = false;
+      document.getElementById("v3-analyze-options").style.display = "block";
+
+      // Set up method selector change event
+      const methodSelect = document.getElementById("v3-analyze-method");
+      const thresholdGroup = document.getElementById(
+        "v3-people-threshold-group"
+      );
+
+      methodSelect.onchange = function () {
+        if (this.value === "people-count") {
+          thresholdGroup.style.display = "block";
+        } else {
+          thresholdGroup.style.display = "none";
+        }
+      };
+
+      document
+        .querySelectorAll("#v3-analyze-video-list > div")
+        .forEach((el) => {
+          el.style.background = "";
+          el.style.borderColor = "";
+        });
+      event.target.closest("div").style.background =
+        "var(--bs-primary-bg-subtle)";
+      event.target.closest("div").style.borderColor = "var(--bs-primary)";
+    }
+
+    async function startAnalysis() {
+      if (!state.selectedVideoForAnalysis) return;
+
+      const vertical = document.getElementById("v3-analyze-vertical").value;
+      const duration = document.getElementById("v3-analyze-duration").value;
+      const method = document.getElementById("v3-analyze-method").value;
+      const peopleThreshold = document.getElementById(
+        "v3-people-threshold"
+      ).value;
+
+      document.getElementById("v3-analyze-start-btn").disabled = true;
+      document.getElementById("v3-analyze-progress").style.display = "block";
+
+      try {
+        // Choose endpoint based on method
+        let endpoint = "/api/enhanced-analysis/analyze";
+        let body = {
+          video_path: state.selectedVideoForAnalysis.path,
+          vertical_type: vertical,
+          max_duration: duration ? parseInt(duration) : null,
+        };
+
+        if (method === "people-count") {
+          // Use people-count analysis endpoint
+          endpoint =
+            "/api/video-analysis/analyze-people-count?" +
+            new URLSearchParams({ people_threshold: peopleThreshold || "1" });
+          body = {
+            video_file: state.selectedVideoForAnalysis.filename,
+            vertical_type: vertical,
+            max_duration: duration ? parseFloat(duration) : null,
+            auto_save: true,
+          };
+        }
+
+        const res = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        });
+
+        const data = await res.json();
+
+        if (method === "people-count") {
+          // Synchronous response for people-count
+          if (data.success) {
+            alert(
+              `Analysis complete! ${data.cues_detected} transactions detected using people-count method.`
+            );
+            closeAnalyzeModal();
+            refresh();
+          } else {
+            throw new Error(data.message || "Failed to analyze");
+          }
+        } else {
+          // Async polling for enhanced analysis
+          if (data.success && data.analysis_id) {
+            state.analysisId = data.analysis_id;
+            pollAnalysis();
+          } else {
+            throw new Error(data.detail || "Failed to start");
+          }
+        }
+      } catch (err) {
+        alert("Error: " + err.message);
+        document.getElementById("v3-analyze-start-btn").disabled = false;
+        document.getElementById("v3-analyze-progress").style.display = "none";
+      }
+    }
+
+    async function pollAnalysis() {
+      if (!state.analysisId) return;
+
+      const interval = setInterval(async () => {
+        try {
+          const res = await fetch(
+            `/api/enhanced-analysis/status/${state.analysisId}`
+          );
+          const data = await res.json();
+
+          const pct = data.progress || 0;
+          document.getElementById("v3-analyze-bar").style.width = `${pct}%`;
+          document.getElementById("v3-analyze-bar").textContent = `${Math.round(
+            pct
+          )}%`;
+          document.getElementById("v3-analyze-message").textContent =
+            data.message || "Processing...";
+
+          if (data.status === "completed") {
+            clearInterval(interval);
+            alert("Analysis complete! Video metadata saved.");
+            closeAnalyzeModal();
+            refresh();
+          } else if (data.status === "failed") {
+            clearInterval(interval);
+            alert("Analysis failed: " + (data.error || "Unknown error"));
+            document.getElementById("v3-analyze-start-btn").disabled = false;
+            document.getElementById("v3-analyze-progress").style.display =
+              "none";
+          }
+        } catch (err) {
+          console.error("Poll error:", err);
+        }
+      }, 2000);
+    }
+
+    function populateVerticalSelects() {
+      const sel = document.getElementById("v3-analyze-vertical");
+      sel.innerHTML =
+        '<option value="">Choose vertical...</option>' +
+        state.verticals
+          .map((v) => `<option value="${v.vertical_type}">${v.name}</option>`)
+          .join("");
+    }
+
+    async function refresh() {
+      await init();
+    }
+
+    function configureVertical(verticalType) {
+      window.location.href = `/verticals/${verticalType}/edit`;
+    }
+
+    function configureTerminal(verticalType, terminalIdx) {
+      alert(
+        `Terminal configuration for ${verticalType} #${terminalIdx} - coming soon`
+      );
+    }
+
+    async function startTerminal(verticalType, terminalIdx) {
+      alert(
+        `Starting terminal ${terminalIdx} for ${verticalType} - individual control coming soon`
+      );
+    }
+
+    async function stopTerminal(verticalType, terminalIdx) {
+      alert(
+        `Stopping terminal ${terminalIdx} for ${verticalType} - individual control coming soon`
+      );
+    }
+
+    return {
+      init,
+      refresh,
+      toggleVertical,
+      collapseVertical,
+      startAllFeeds,
+      stopAllFeeds,
+      showAnalyzeModal,
+      showAnalyzeModalFor,
+      closeAnalyzeModal,
+      loadVideosForAnalysis,
+      selectVideoForAnalysis,
+      startAnalysis,
+      configureVertical,
+      configureTerminal,
+      startTerminal,
+      stopTerminal,
+      saveSyncOffset,
+      loadSyncOffset,
+    };
+  })();
+
+  // Init on load
+  V3.init();
+</script>
+{% endblock %}

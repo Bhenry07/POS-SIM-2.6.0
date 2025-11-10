@@ -1,0 +1,150 @@
+{
+  "feed_id": "analytics_banking_1_1761967397",
+  "feed_name": "gfgf",
+  "video_file_id": 1,
+  "vertical_type": "banking",
+  "terminal_config": {
+    "terminal_id": "TERMINAL01",
+    "site_id": "SITE001",
+    "rtsp_url": "rtsp://localhost:8554",
+    "transaction_host": "localhost",
+    "transaction_port": 8080,
+    "transaction_protocol": "tcp"
+  },
+  "metadata": {
+    "video_file": {
+      "id": 1,
+      "filename": "131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037.mp4",
+      "file_path": "H:\\Coding_Projects\\pos-sim-ui - Copy\\pos-sim-ui - Live\\data\\verticals\\banking\\videos\\131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037.mp4",
+      "vertical_type": "banking",
+      "duration": 68.89558000000001,
+      "fps": 10.015156269821663,
+      "resolution": [
+        1920,
+        1080
+      ],
+      "terminal_id": "TERMINAL01",
+      "site_id": null,
+      "processed_at": "2025-10-30T18:29:17.372537"
+    },
+    "zones": [
+      {
+        "id": 1,
+        "zone_name": "ATM_01",
+        "zone_type": "atm",
+        "bbox": [
+          0.1,
+          0.2,
+          0.45,
+          0.8
+        ],
+        "min_dwell_time": 5.0,
+        "transaction_config": {
+          "vertical": "banking",
+          "terminal_type": "atm"
+        }
+      },
+      {
+        "id": 2,
+        "zone_name": "TELLER_01",
+        "zone_type": "teller_station",
+        "bbox": [
+          0.55,
+          0.2,
+          0.9,
+          0.8
+        ],
+        "min_dwell_time": 8.0,
+        "transaction_config": {
+          "vertical": "banking",
+          "terminal_type": "teller"
+        }
+      }
+    ],
+    "transactions": [
+      {
+        "event_id": 1,
+        "timestamp": 0.0,
+        "transaction_id": "TXN_1_2_1",
+        "zone_id": 2,
+        "zone_name": "TELLER_01",
+        "person_track_id": 1,
+        "dwell_time": 8.0,
+        "event_type": "teller_transaction",
+        "confidence": 0.85,
+        "transaction_data": {
+          "zone_name": "TELLER_01",
+          "zone_type": "teller_station",
+          "amount": 207.28
+        },
+        "searchlight_format": ""
+      },
+      {
+        "event_id": 2,
+        "timestamp": 6.190617333333334,
+        "transaction_id": "TXN_1_1_3",
+        "zone_id": 1,
+        "zone_name": "ATM_01",
+        "person_track_id": 3,
+        "dwell_time": 5.0,
+        "event_type": "atm_transaction",
+        "confidence": 0.85,
+        "transaction_data": {
+          "zone_name": "ATM_01",
+          "zone_type": "atm",
+          "amount": 214.84
+        },
+        "searchlight_format": ""
+      },
+      {
+        "event_id": 3,
+        "timestamp": 22.56579866666667,
+        "transaction_id": "TXN_1_1_8",
+        "zone_id": 1,
+        "zone_name": "ATM_01",
+        "person_track_id": 8,
+        "dwell_time": 5.0,
+        "event_type": "atm_transaction",
+        "confidence": 0.85,
+        "transaction_data": {
+          "zone_name": "ATM_01",
+          "zone_type": "atm",
+          "amount": 86.73
+        },
+        "searchlight_format": ""
+      },
+      {
+        "event_id": 4,
+        "timestamp": 63.10435733333334,
+        "transaction_id": "TXN_1_1_16",
+        "zone_id": 1,
+        "zone_name": "ATM_01",
+        "person_track_id": 16,
+        "dwell_time": 5.0,
+        "event_type": "atm_transaction",
+        "confidence": 0.85,
+        "transaction_data": {
+          "zone_name": "ATM_01",
+          "zone_type": "atm",
+          "amount": 339.92
+        },
+        "searchlight_format": ""
+      }
+    ],
+    "statistics": {
+      "total_detections": 679,
+      "total_transactions": 4,
+      "total_zones": 2,
+      "processing_time": 27.640332,
+      "detection_model": "yolov8n",
+      "confidence_threshold": 0.5
+    },
+    "export_info": {
+      "exported_at": "2025-10-31T23:03:46.078659",
+      "format_version": "1.0",
+      "generator": "POS-Sim-UI Analytics Engine"
+    }
+  },
+  "status": "configured",
+  "created_at": "2025-10-31T23:23:17.146609"
+}

@@ -1,0 +1,2404 @@
+{% extends "layouts/sidebar_layout.html" %}
+
+{% block title %}Multi-Vertical Management - POS Console{% endblock %}
+
+{% block page_icon %}<i class="bi bi-building"></i>{% endblock %}
+
+{% block page_title %}Multi-Vertical Management{% endblock %}
+
+{% block top_actions %}
+  <button class="action-btn" onclick="location.reload()">
+    <i class="bi bi-arrow-clockwise"></i>
+    Refresh
+  </button>
+{% endblock %}
+
+{% block content %}
+
+{% block page_styles %}
+  <style>
+    /* Multi-Vertical Management Page Styles */
+  .verticals-hero {
+    background: linear-gradient(135deg, var(--masitee-blue) 0%, var(--cyan) 50%, var(--persian-green) 100%);
+    padding: 3rem 2rem;
+    border-radius: 20px;
+    margin-bottom: 2rem;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 8px 32px rgba(0, 103, 171, 0.3);
+  }
+
+  .verticals-hero::before {
+    content: "";
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: repeating-linear-gradient(
+      45deg,
+      transparent,
+      transparent 10px,
+      rgba(255, 255, 255, 0.03) 10px,
+      rgba(255, 255, 255, 0.03) 20px
+    );
+    animation: slide 20s linear infinite;
+  }
+
+  @keyframes slide {
+    0% {
+      transform: translate(0, 0);
+    }
+    100% {
+      transform: translate(50px, 50px);
+    }
+  }
+
+  .verticals-hero-content {
+    position: relative;
+    z-index: 1;
+    color: white;
+  }
+
+  .verticals-hero h1 {
+    font-size: 2.5rem;
+    font-weight: 800;
+    margin-bottom: 0.5rem;
+    text-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    background: none;
+    -webkit-text-fill-color: white;
+  }
+
+  .verticals-hero p {
+    font-size: 1.1rem;
+    opacity: 0.95;
+    margin: 0;
+  }
+
+  .action-buttons {
+    display: flex;
+    gap: 1rem;
+    margin-top: 1.5rem;
+    flex-wrap: wrap;
+  }
+
+  .vertical-card {
+    background: rgba(255, 255, 255, 0.03);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 16px;
+    padding: 0;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+  }
+
+  .vertical-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+    border-color: rgba(0, 174, 239, 0.3);
+  }
+
+  .vertical-card-header {
+    background: linear-gradient(135deg, rgba(0, 103, 171, 0.15), rgba(0, 174, 239, 0.15));
+    padding: 1.25rem 1.5rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .vertical-card-body {
+    padding: 1.5rem;
+  }
+
+  /* Simplified Terminal Settings Modal */
+  .simplified-settings-section {
+    margin-bottom: 1.5rem;
+    padding: 1rem;
+    background: rgba(0, 103, 171, 0.05);
+    border-radius: 8px;
+    border-left: 3px solid var(--masitee-blue);
+  }
+
+  .simplified-settings-section h4 {
+    font-size: 0.9rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    color: var(--masitee-blue);
+  }
+
+  .simplified-settings-section p {
+    font-size: 0.85rem;
+    opacity: 0.8;
+    margin-bottom: 0.75rem;
+  }
+
+  .video-option {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 6px;
+    margin-bottom: 0.5rem;
+  }
+
+  .video-status-badge {
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  .video-status-ready {
+    background: var(--success-green);
+    color: white;
+  }
+
+  .video-status-processing {
+    background: var(--amber);
+    color: var(--cello-navy);
+  }
+
+  .video-status-unprocessed {
+    background: var(--secondary-gray);
+    color: white;
+  }
+
+  .vertical-type-badge {
+    display: inline-block;
+    padding: 0.4rem 0.8rem;
+    border-radius: 8px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .badge-banking {
+    background: linear-gradient(135deg, var(--masitee-blue), var(--cyan));
+    color: white;
+  }
+  .badge-qsr {
+    background: linear-gradient(135deg, var(--amber), #f2c94c);
+    color: var(--cello-navy);
+  }
+  .badge-retail {
+    background: linear-gradient(135deg, var(--red-orange), #f45c43);
+    color: white;
+  }
+
+  .status-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    margin-bottom: 0.75rem;
+  }
+
+  .status-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #6c757d;
+  }
+
+  .status-dot.active {
+    background: #56ab2f;
+    box-shadow: 0 0 10px rgba(86, 171, 47, 0.5);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.5;
+    }
+  }
+
+  /* Split View Layout */
+  .split-view-container {
+    display: flex;
+    gap: 1.5rem;
+    height: auto;
+    min-height: 600px;
+  }
+
+  .verticals-sidebar {
+    width: 350px;
+    flex-shrink: 0;
+    background: rgba(255, 255, 255, 0.03);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 16px;
+    padding: 1.5rem;
+    overflow-y: auto;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+  }
+
+  .verticals-sidebar h5 {
+    color: #ffffff;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 2px solid rgba(0, 174, 239, 0.3);
+  }
+
+  .vertical-list-item {
+    padding: 1rem;
+    margin-bottom: 0.75rem;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  .vertical-list-item:hover {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(0, 174, 239, 0.3);
+    transform: translateX(4px);
+  }
+
+  .vertical-list-item.active {
+    background: linear-gradient(135deg, rgba(0, 103, 171, 0.2), rgba(0, 174, 239, 0.2));
+    border-color: rgba(0, 174, 239, 0.5);
+    box-shadow: 0 4px 12px rgba(0, 174, 239, 0.3);
+  }
+
+  .vertical-list-item .vertical-name {
+    color: #ffffff;
+    font-weight: 600;
+    font-size: 0.95rem;
+    margin-bottom: 0.25rem;
+  }
+
+  .vertical-list-item .vertical-meta {
+    color: rgba(255, 255, 255, 0.6);
+    font-size: 0.75rem;
+    display: flex;
+    gap: 1rem;
+  }
+
+  .server-status-indicator {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.25rem 0.5rem;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    transition: all 0.3s ease;
+  }
+
+  .server-status-indicator i {
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.5;
+    }
+  }
+
+  .vertical-details-panel {
+    flex: 1;
+    background: rgba(255, 255, 255, 0.03);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 16px;
+    padding: 2rem;
+    overflow-y: auto;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+  }
+
+  .vertical-details-panel .empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    color: rgba(255, 255, 255, 0.5);
+  }
+
+  .vertical-details-panel .empty-state i {
+    font-size: 4rem;
+    margin-bottom: 1rem;
+    opacity: 0.3;
+  }
+
+  @media (max-width: 992px) {
+    .split-view-container {
+      flex-direction: column;
+      height: auto;
+    }
+    
+    .verticals-sidebar {
+      width: 100%;
+      max-height: 400px;
+    }
+  }
+
+  .info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+
+  .info-item {
+    text-align: center;
+    padding: 1rem;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  body.dark-theme .info-item {
+    background: rgba(255, 255, 255, 0.05) !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  }
+
+  /* Override Bootstrap bg-light in dark mode */
+  body.dark-theme .bg-light {
+    background-color: #2a2d35 !important;
+    color: rgba(255, 255, 255, 0.87) !important;
+    border-color: rgba(255, 255, 255, 0.1) !important;
+  }
+
+  body.dark-theme .modal .bg-light {
+    background-color: #2a2d35 !important;
+    color: rgba(255, 255, 255, 0.87) !important;
+    border-color: rgba(255, 255, 255, 0.1) !important;
+  }
+
+  /* Ensure all text in bg-light sections is readable in dark mode */
+  body.dark-theme .bg-light,
+  body.dark-theme .bg-light p,
+  body.dark-theme .bg-light div,
+  body.dark-theme .bg-light span,
+  body.dark-theme .bg-light strong,
+  body.dark-theme .bg-light label {
+    color: rgba(255, 255, 255, 0.87) !important;
+  }
+
+  body.dark-theme .bg-light h1,
+  body.dark-theme .bg-light h2,
+  body.dark-theme .bg-light h3,
+  body.dark-theme .bg-light h4,
+  body.dark-theme .bg-light h5,
+  body.dark-theme .bg-light h6 {
+    color: rgba(255, 255, 255, 0.87) !important;
+  }
+
+  body.dark-theme .bg-light .text-muted {
+    color: rgba(255, 255, 255, 0.5) !important;
+  }
+
+  body.dark-theme .bg-light small {
+    color: rgba(255, 255, 255, 0.7) !important;
+  }
+
+  /* Form controls (dropdowns, inputs) in dark mode */
+  body.dark-theme .form-select,
+  body.dark-theme .form-control {
+    background-color: rgba(255, 255, 255, 0.05) !important;
+    color: rgba(255, 255, 255, 0.87) !important;
+    border-color: rgba(255, 255, 255, 0.2) !important;
+  }
+
+  body.dark-theme .form-select:focus,
+  body.dark-theme .form-control:focus {
+    background-color: rgba(255, 255, 255, 0.08) !important;
+    color: rgba(255, 255, 255, 0.87) !important;
+    border-color: var(--cyan) !important;
+    box-shadow: 0 0 0 0.2rem rgba(0, 174, 239, 0.25) !important;
+  }
+
+  /* Dropdown options in dark mode */
+  body.dark-theme .form-select option {
+    background-color: #1a1d26 !important;
+    color: rgba(255, 255, 255, 0.87) !important;
+  }
+
+  body.dark-theme .form-select option:hover,
+  body.dark-theme .form-select option:checked {
+    background-color: rgba(0, 174, 239, 0.2) !important;
+  }
+
+  .info-label {
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 0.5rem;
+  }
+
+  body.dark-theme .info-label {
+    color: rgba(255, 255, 255, 0.7) !important;
+  }
+
+  .info-value {
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 1.25rem;
+  }
+
+  body.dark-theme .info-value {
+    color: rgba(255, 255, 255, 0.87) !important;
+  }
+
+  .action-buttons {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .action-buttons .btn {
+    flex: 1;
+    min-width: 100px;
+  }
+
+  /* Stats cards */
+  .debug-section-card {
+    background: rgba(255, 255, 255, 0.03);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 16px;
+    padding: 2rem;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+    transition: all 0.3s ease;
+  }
+
+  .debug-section-card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(0, 174, 239, 0.3);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+  }
+
+  /* Filter buttons */
+  .btn-group .btn-outline-light.active {
+    background: linear-gradient(135deg, var(--masitee-blue), var(--cyan));
+    border-color: var(--cyan);
+  }
+
+  /* Override container background */
+  body {
+    background: #0a0e27;
+  }
+
+  /* Terminal Stream Cards - Clean Modern Design */
+  .terminal-stream-card {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    padding: 0.75rem;
+    text-align: center;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .terminal-stream-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: rgba(108, 117, 125, 0.5);
+    transition: all 0.3s ease;
+  }
+
+  .terminal-stream-card.streaming::before {
+    background: linear-gradient(90deg, #56ab2f, #a8e063);
+    box-shadow: 0 0 10px rgba(86, 171, 47, 0.5);
+  }
+
+  .terminal-stream-card:hover {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(0, 174, 239, 0.3);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  }
+
+  .terminal-stream-card .terminal-id {
+    color: #ffffff;
+    font-size: 0.8rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .terminal-stream-card .terminal-mode {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    font-size: 0.75rem;
+    opacity: 0.7;
+  }
+
+  .terminal-stream-card .terminal-status {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    margin-bottom: 0.5rem;
+    font-size: 0.7rem;
+  }
+
+  .terminal-stream-card .terminal-status .status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #6c757d;
+    transition: all 0.3s ease;
+  }
+
+  .terminal-stream-card .terminal-status .status-dot.active {
+    background: #56ab2f;
+    box-shadow: 0 0 8px rgba(86, 171, 47, 0.6);
+    animation: pulse 2s infinite;
+  }
+
+  .terminal-stream-card .terminal-status .status-text {
+    color: rgba(255, 255, 255, 0.6);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .terminal-stream-card.streaming .terminal-status .status-text {
+    color: #56ab2f;
+  }
+
+  .terminal-stream-card .terminal-actions {
+    display: flex;
+    gap: 0.5rem;
+    justify-content: center;
+  }
+
+  /* 🎯 NEW: Unified Toggle Button (replaces separate start/stop buttons) */
+  .terminal-stream-card .btn-stream-toggle,
+  .terminal-stream-card .btn-stream-settings {
+    background: none;
+    border: none;
+    font-size: 1.2rem;
+    padding: 0;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    color: rgba(255, 255, 255, 0.4);
+  }
+
+  .terminal-stream-card .btn-stream-settings {
+    font-size: 1rem;
+  }
+
+  .terminal-stream-card .btn-stream-settings:hover {
+    color: #00aeef;
+    transform: scale(1.1);
+  }
+
+  /* Toggle button - Stopped state (green play icon) */
+  .terminal-stream-card .btn-stream-toggle[data-state="stopped"] {
+    color: rgba(86, 171, 47, 0.6);
+  }
+
+  .terminal-stream-card .btn-stream-toggle[data-state="stopped"]:hover {
+    color: #56ab2f;
+    transform: scale(1.1);
+  }
+
+  /* Toggle button - Running state (red stop icon) */
+  .terminal-stream-card .btn-stream-toggle[data-state="running"],
+  .terminal-stream-card .btn-stream-toggle.active {
+    color: rgba(220, 53, 69, 0.6);
+  }
+
+  .terminal-stream-card .btn-stream-toggle[data-state="running"]:hover,
+  .terminal-stream-card .btn-stream-toggle.active:hover {
+    color: #dc3545;
+    transform: scale(1.1);
+  }
+
+  /* Adapt cards for sidebar layout */
+  .vertical-card {
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 0;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  }
+
+  body.dark-theme .vertical-card {
+    background: #2a2d35;
+    border-color: rgba(255, 255, 255, 0.1);
+  }
+
+  .vertical-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+    border-color: var(--masitee-blue);
+  }
+
+  .vertical-card-header {
+    background: linear-gradient(135deg, rgba(0, 103, 171, 0.1), rgba(0, 174, 239, 0.1));
+    padding: 1.25rem 1.5rem;
+    border-bottom: 1px solid #e5e7eb;
+  }
+
+  body.dark-theme .vertical-card-header {
+    background: linear-gradient(135deg, rgba(0, 174, 239, 0.15), rgba(0, 103, 171, 0.15));
+    border-bottom-color: rgba(255, 255, 255, 0.1);
+  }
+
+  .vertical-card-body {
+    padding: 1.5rem;
+  }
+
+  .stats-card {
+    background: white;
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    text-align: center;
+  }
+
+  body.dark-theme .stats-card {
+    background: #2a2d35;
+  }
+
+  .stats-card-icon {
+    color: #6b7280;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 0.5rem;
+  }
+
+  body.dark-theme .stats-card-icon {
+    color: rgba(255, 255, 255, 0.7);
+  }
+
+  .stats-card-value {
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--cello-navy);
+  }
+
+  body.dark-theme .stats-card-value {
+    color: rgba(255, 255, 255, 0.87);
+  }
+
+  .stats-card-value.active {
+    color: var(--persian-green);
+  }
+
+  .stats-card-value.primary {
+    color: var(--masitee-blue);
+  }
+
+  /* ============================================
+     TABLE DARK MODE STYLES
+     ============================================ */
+  
+  /* Base table styling */
+  .table {
+    background: white;
+  }
+
+  body.dark-theme .table {
+    background: #2a2d35;
+    color: rgba(255, 255, 255, 0.87);
+  }
+
+  body.dark-theme .table thead th {
+    color: rgba(255, 255, 255, 0.87);
+    background-color: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.1);
+  }
+
+  .table tbody td {
+    color: #374151;
+    border-color: #e5e7eb;
+  }
+
+  body.dark-theme .table tbody td {
+    color: rgba(255, 255, 255, 0.87);
+    border-color: rgba(255, 255, 255, 0.1);
+  }
+
+  /* Ensure all table cell text is readable in dark mode */
+  body.dark-theme .table td,
+  body.dark-theme .table th {
+    color: rgba(255, 255, 255, 0.87) !important;
+    background-color: transparent !important;
+  }
+
+  body.dark-theme .table tbody tr {
+    background-color: transparent !important;
+  }
+
+  body.dark-theme .table tbody tr:hover {
+    background-color: rgba(255, 255, 255, 0.05) !important;
+  }
+
+  /* Table light variant for dark mode */
+  .table-light {
+    background-color: #f9fafb;
+  }
+
+  body.dark-theme .table-light {
+    background-color: rgba(255, 255, 255, 0.05);
+  }
+
+  body.dark-theme .table-light th,
+  body.dark-theme .table-light td {
+    background-color: rgba(255, 255, 255, 0.05);
+    color: rgba(255, 255, 255, 0.87);
+  }
+
+  /* Table dark header styling */
+  .table-dark {
+    background-color: #374151;
+  }
+
+  body.dark-theme .table-dark {
+    background-color: #1f2937;
+  }
+
+  body.dark-theme .table-dark th {
+    color: rgba(255, 255, 255, 0.87) !important;
+    background-color: #1f2937 !important;
+  }
+
+  /* Override Bootstrap text color utilities in tables */
+  body.dark-theme .table .text-success {
+    color: #4ade80 !important;
+  }
+
+  body.dark-theme .table .text-danger {
+    color: #f87171 !important;
+  }
+
+  body.dark-theme .table .text-warning {
+    color: #fbbf24 !important;
+  }
+
+  body.dark-theme .table .text-primary {
+    color: var(--cyan) !important;
+  }
+
+  body.dark-theme .table .text-muted {
+    color: rgba(255, 255, 255, 0.5) !important;
+  }
+
+  /* Badge colors in dark mode */
+  body.dark-theme .table .badge {
+    background-color: rgba(255, 255, 255, 0.15) !important;
+    color: rgba(255, 255, 255, 0.87) !important;
+  }
+
+  body.dark-theme .table .badge.bg-secondary {
+    background-color: rgba(255, 255, 255, 0.15) !important;
+  }
+
+  body.dark-theme .table .badge.bg-success {
+    background-color: rgba(74, 222, 128, 0.2) !important;
+    color: #4ade80 !important;
+  }
+
+  body.dark-theme .table .badge.bg-primary {
+    background-color: rgba(0, 174, 239, 0.2) !important;
+    color: var(--cyan) !important;
+  }
+
+  /* Small/monospace text in tables */
+  body.dark-theme .table small,
+  body.dark-theme .table .font-monospace {
+    color: rgba(255, 255, 255, 0.7) !important;
+  }
+
+  /* Code in tables */
+  body.dark-theme .table code {
+    color: #60a5fa !important;
+    background-color: rgba(96, 165, 250, 0.1) !important;
+  }
+
+  /* Form controls in tables */
+  body.dark-theme .table .form-select,
+  body.dark-theme .table .form-control {
+    background-color: rgba(255, 255, 255, 0.05) !important;
+    color: rgba(255, 255, 255, 0.87) !important;
+    border-color: rgba(255, 255, 255, 0.2) !important;
+  }
+
+  /* ============================================
+     MODAL DARK MODE STYLES
+     ============================================ */
+  
+  body.dark-theme .modal-content {
+    background: #2a2d35;
+    border-color: rgba(255, 255, 255, 0.1);
+  }
+
+  body.dark-theme .modal-header {
+    background: linear-gradient(135deg, rgba(0, 174, 239, 0.2), rgba(0, 103, 171, 0.2));
+    border-bottom-color: rgba(255, 255, 255, 0.1);
+    color: rgba(255, 255, 255, 0.87);
+  }
+
+  body.dark-theme .modal-title {
+    color: rgba(255, 255, 255, 0.87);
+  }
+
+  body.dark-theme .modal-body {
+    background: #2a2d35;
+    color: rgba(255, 255, 255, 0.87);
+  }
+
+  body.dark-theme .modal-footer {
+    background: #2a2d35;
+    border-top-color: rgba(255, 255, 255, 0.1);
+  }
+
+  /* Form elements in modals */
+  body.dark-theme .modal .form-label {
+    color: rgba(255, 255, 255, 0.87);
+  }
+
+  body.dark-theme .modal .form-control,
+  body.dark-theme .modal .form-select {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.2);
+    color: rgba(255, 255, 255, 0.87);
+  }
+
+  body.dark-theme .modal .form-control:focus,
+  body.dark-theme .modal .form-select:focus {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: var(--cyan);
+    color: rgba(255, 255, 255, 0.87);
+  }
+
+  body.dark-theme .modal .form-control::placeholder {
+    color: rgba(255, 255, 255, 0.4);
+  }
+
+  /* Dropdown options dark mode */
+  body.dark-theme .modal .form-select option {
+    background: #2a2d35;
+    color: rgba(255, 255, 255, 0.87);
+  }
+
+  body.dark-theme .form-select option {
+    background: #2a2d35;
+    color: rgba(255, 255, 255, 0.87);
+  }
+
+  /* Alert styling for dark mode */
+  body.dark-theme .alert-warning {
+    background: rgba(255, 193, 7, 0.15);
+    border-color: rgba(255, 193, 7, 0.3);
+    color: rgba(255, 255, 255, 0.87);
+  }
+
+  body.dark-theme .alert-warning strong {
+    color: rgba(255, 255, 255, 0.95);
+  }
+
+  body.dark-theme .alert-warning .btn-warning {
+    background: rgba(255, 193, 7, 0.8);
+    border-color: rgba(255, 193, 7, 0.9);
+    color: #000;
+  }
+
+  body.dark-theme .alert-warning .btn-warning:hover {
+    background: rgba(255, 193, 7, 1);
+    border-color: rgba(255, 193, 7, 1);
+  }
+
+  /* Text colors in modals */
+  body.dark-theme .modal p,
+  body.dark-theme .modal div,
+  body.dark-theme .modal span,
+  body.dark-theme .modal strong {
+    color: rgba(255, 255, 255, 0.87);
+  }
+
+  body.dark-theme .modal .text-muted {
+    color: rgba(255, 255, 255, 0.5) !important;
+  }
+
+  /* Close button */
+  body.dark-theme .modal .btn-close {
+    filter: invert(1);
+  }
+
+  /* ============================================
+     LIGHT MODE OVERRIDES
+     ============================================ */
+  
+  /* Override dark background for light mode */
+  body:not(.dark-theme) {
+    background: #f5f7fa !important;
+  }
+
+  /* Hero section - lighter gradient with better contrast */
+  body:not(.dark-theme) .verticals-hero {
+    background: linear-gradient(135deg, var(--masitee-blue) 0%, var(--cyan) 50%, var(--persian-green) 100%);
+    box-shadow: 0 4px 20px rgba(0, 103, 171, 0.2);
+  }
+
+  body:not(.dark-theme) .verticals-hero h1,
+  body:not(.dark-theme) .verticals-hero p,
+  body:not(.dark-theme) .verticals-hero-content {
+    color: white;
+  }
+
+  /* Stats cards - white background with subtle shadow */
+  body:not(.dark-theme) .stats-card {
+    background: white;
+    border: 1px solid rgba(0, 103, 171, 0.1);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  }
+
+  body:not(.dark-theme) .stats-card:hover {
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+    border-color: var(--cyan);
+  }
+
+  body:not(.dark-theme) .stats-card-icon {
+    color: var(--masitee-blue);
+    opacity: 1;
+  }
+
+  body:not(.dark-theme) .stats-card-value {
+    color: var(--cello-navy);
+  }
+
+  /* Sidebar - maintain glass-morphism look */
+  body:not(.dark-theme) .verticals-sidebar {
+    background: rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(0, 103, 171, 0.15);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+    /* Same layout as dark mode, just lighter background */
+  }
+
+  body:not(.dark-theme) .verticals-sidebar h5 {
+    color: var(--cello-navy);
+    border-bottom: 2px solid rgba(0, 174, 239, 0.3);
+  }
+
+  /* Filter buttons - maintain glass-morphism style */
+  body:not(.dark-theme) .btn-group {
+    background: rgba(255, 255, 255, 0.6);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(0, 103, 171, 0.2);
+    border-radius: 8px;
+    padding: 0.25rem;
+  }
+
+  body:not(.dark-theme) .btn-group .btn-outline-light {
+    color: var(--cello-navy);
+    border-color: transparent;
+    background: transparent;
+  }
+
+  body:not(.dark-theme) .btn-group .btn-outline-light:hover {
+    background: rgba(0, 174, 239, 0.1);
+    color: var(--masitee-blue);
+  }
+
+  body:not(.dark-theme) .btn-group .btn-outline-light.active {
+    background: linear-gradient(135deg, var(--masitee-blue), var(--cyan));
+    color: white;
+    border-color: var(--cyan);
+  }
+
+  /* Vertical list items - maintain glass-morphism style */
+  body:not(.dark-theme) .vertical-list-item {
+    background: rgba(255, 255, 255, 0.6);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(0, 103, 171, 0.1);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  }
+
+  body:not(.dark-theme) .vertical-list-item:hover {
+    background: rgba(255, 255, 255, 0.8);
+    border-color: rgba(0, 174, 239, 0.3);
+    box-shadow: 0 4px 12px rgba(0, 174, 239, 0.1);
+    transform: translateX(4px);
+  }
+
+  body:not(.dark-theme) .vertical-list-item.active {
+    background: rgba(0, 103, 171, 0.1);
+    backdrop-filter: blur(10px);
+    border-color: var(--cyan);
+    box-shadow: 0 4px 12px rgba(0, 174, 239, 0.2);
+  }
+
+  body:not(.dark-theme) .vertical-name {
+    color: var(--cello-navy);
+  }
+
+  body:not(.dark-theme) .vertical-type {
+    color: var(--masitee-blue);
+    opacity: 0.8;
+  }
+
+  body:not(.dark-theme) .terminal-count {
+    color: var(--cyan);
+  }
+
+  /* Details panel - maintain glass-morphism style */
+  body:not(.dark-theme) .vertical-details-panel {
+    background: rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(0, 103, 171, 0.15);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+  }
+
+  body:not(.dark-theme) .vertical-details-panel h3,
+  body:not(.dark-theme) .vertical-details-panel h4,
+  body:not(.dark-theme) .vertical-details-panel h5,
+  body:not(.dark-theme) .vertical-details-panel h6 {
+    color: var(--cello-navy) !important;
+  }
+
+  body:not(.dark-theme) .vertical-details-panel .info-label,
+  body:not(.dark-theme) .vertical-details-panel .status-label,
+  body:not(.dark-theme) .vertical-details-panel label {
+    color: var(--masitee-blue) !important;
+  }
+
+  body:not(.dark-theme) .vertical-details-panel .info-value,
+  body:not(.dark-theme) .vertical-details-panel .status-value,
+  body:not(.dark-theme) .vertical-details-panel span:not(.badge):not(.status-dot) {
+    color: var(--cello-navy) !important;
+  }
+
+  body:not(.dark-theme) .vertical-details-panel strong {
+    color: var(--cello-navy) !important;
+  }
+
+  body:not(.dark-theme) .no-selection-message,
+  body:not(.dark-theme) .no-selection-icon {
+    color: rgba(40, 55, 98, 0.4);
+  }
+
+  /* Status section - maintain glass-morphism style */
+  body:not(.dark-theme) .status-section {
+    background: rgba(255, 255, 255, 0.5);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(0, 103, 171, 0.1);
+    border-radius: 12px;
+  }
+
+  body:not(.dark-theme) .status-indicator {
+    background: rgba(255, 255, 255, 0.6);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(0, 103, 171, 0.15);
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+  }
+
+  body:not(.dark-theme) .status-item {
+    background: rgba(255, 255, 255, 0.6);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(0, 103, 171, 0.15);
+  }
+
+  body:not(.dark-theme) .status-label {
+    color: var(--masitee-blue) !important;
+  }
+
+  body:not(.dark-theme) .status-value {
+    color: var(--cello-navy) !important;
+  }
+
+  /* Overview section - maintain glass-morphism style */
+  body:not(.dark-theme) .overview-section {
+    background: rgba(255, 255, 255, 0.5);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(0, 103, 171, 0.1);
+    border-radius: 12px;
+  }
+
+  body:not(.dark-theme) .info-grid {
+    background: transparent;
+    border: none;
+  }
+
+  body:not(.dark-theme) .info-item {
+    background: rgba(255, 255, 255, 0.6);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(0, 103, 171, 0.15);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  }
+
+  body:not(.dark-theme) .info-label {
+    color: var(--masitee-blue);
+    opacity: 0.9;
+  }
+
+  body:not(.dark-theme) .info-value {
+    color: var(--cello-navy);
+  }
+
+  /* Quick actions - maintain glass-morphism style */
+  body:not(.dark-theme) .quick-actions-section {
+    background: rgba(255, 255, 255, 0.5);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(0, 103, 171, 0.1);
+    border-radius: 12px;
+  }
+
+  /* Action buttons in light mode - fix text color */
+  body:not(.dark-theme) .btn-outline-light {
+    background: white;
+    border: 1px solid rgba(0, 103, 171, 0.3);
+    color: var(--masitee-blue);
+  }
+
+  body:not(.dark-theme) .btn-outline-light:hover {
+    background: var(--masitee-blue);
+    border-color: var(--masitee-blue);
+    color: white;
+  }
+
+  body:not(.dark-theme) .btn-outline-primary,
+  body:not(.dark-theme) .btn-outline-success,
+  body:not(.dark-theme) .btn-outline-info,
+  body:not(.dark-theme) .btn-outline-secondary {
+    background: white;
+    border-color: var(--masitee-blue);
+    color: var(--masitee-blue);
+  }
+
+  body:not(.dark-theme) .btn-outline-primary:hover {
+    background: var(--masitee-blue);
+    color: white;
+  }
+
+  body:not(.dark-theme) .btn-outline-success {
+    border-color: var(--persian-green);
+    color: var(--persian-green);
+  }
+
+  body:not(.dark-theme) .btn-outline-success:hover {
+    background: var(--persian-green);
+    color: white;
+  }
+
+  body:not(.dark-theme) .btn-outline-info {
+    border-color: var(--cyan);
+    color: var(--cyan);
+  }
+
+  body:not(.dark-theme) .btn-outline-info:hover {
+    background: var(--cyan);
+    color: white;
+  }
+
+  /* Stream controls */
+  body:not(.dark-theme) .stream-controls-section {
+    background: #f8f9fa;
+    border: 1px solid rgba(0, 103, 171, 0.1);
+  }
+
+  body:not(.dark-theme) .btn-success {
+    background: linear-gradient(135deg, var(--persian-green), #2ecc71);
+    border-color: var(--persian-green);
+    color: white;
+  }
+
+  body:not(.dark-theme) .btn-success:hover {
+    background: linear-gradient(135deg, #1a8070, var(--persian-green));
+    border-color: #1a8070;
+    color: white;
+  }
+
+  body:not(.dark-theme) .btn-danger {
+    background: linear-gradient(135deg, var(--red-orange), #e74c3c);
+    border-color: var(--red-orange);
+    color: white;
+  }
+
+  body:not(.dark-theme) .btn-danger:hover {
+    background: linear-gradient(135deg, #c41513, var(--red-orange));
+    border-color: #c41513;
+    color: white;
+  }
+
+  body:not(.dark-theme) .btn-info {
+    background: linear-gradient(135deg, var(--cyan), #17a2b8);
+    border-color: var(--cyan);
+    color: white;
+  }
+
+  body:not(.dark-theme) .btn-info:hover {
+    background: linear-gradient(135deg, #008fc4, var(--cyan));
+    border-color: #008fc4;
+    color: white;
+  }
+
+  /* Terminal stream cards */
+  body:not(.dark-theme) .terminal-stream-card {
+    background: white;
+    border: 1px solid rgba(0, 103, 171, 0.15);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+  }
+
+  body:not(.dark-theme) .terminal-stream-card:hover {
+    background: #f8f9fa;
+    border-color: var(--cyan);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  }
+
+  body:not(.dark-theme) .terminal-stream-card .terminal-id {
+    color: var(--cello-navy);
+  }
+
+  body:not(.dark-theme) .terminal-stream-card .terminal-status .status-text {
+    color: rgba(40, 55, 98, 0.6);
+  }
+
+  body:not(.dark-theme) .terminal-stream-card.streaming .terminal-status .status-text {
+    color: var(--persian-green);
+  }
+
+  body:not(.dark-theme) .terminal-stream-card .btn-sm {
+    background: white;
+    border: 1px solid rgba(0, 103, 171, 0.2);
+    color: var(--masitee-blue);
+  }
+
+  body:not(.dark-theme) .terminal-stream-card .btn-sm:hover {
+    background: var(--masitee-blue);
+    color: white;
+    border-color: var(--masitee-blue);
+  }
+
+  /* Individual stream control buttons - UNIFIED TOGGLE button for light mode */
+  body:not(.dark-theme) .terminal-stream-card .btn-stream-toggle[data-state="stopped"] {
+    color: var(--persian-green);
+    opacity: 0.7;
+  }
+
+  body:not(.dark-theme) .terminal-stream-card .btn-stream-toggle[data-state="stopped"]:hover {
+    color: var(--persian-green);
+    opacity: 1;
+    transform: scale(1.15);
+  }
+
+  body:not(.dark-theme) .terminal-stream-card .btn-stream-toggle[data-state="running"],
+  body:not(.dark-theme) .terminal-stream-card .btn-stream-toggle.active {
+    color: var(--red-orange);
+    opacity: 0.7;
+  }
+
+  body:not(.dark-theme) .terminal-stream-card .btn-stream-toggle[data-state="running"]:hover,
+  body:not(.dark-theme) .terminal-stream-card .btn-stream-toggle.active:hover {
+    color: var(--red-orange);
+    opacity: 1;
+    transform: scale(1.15);
+  }
+
+  body:not(.dark-theme) .terminal-actions {
+    display: flex;
+    gap: 0.5rem;
+    justify-content: center;
+    margin-top: 0.5rem;
+  }
+
+  /* Modals */
+  body:not(.dark-theme) .modal-content {
+    background: white;
+    color: var(--cello-navy);
+    border: 1px solid rgba(0, 103, 171, 0.2);
+  }
+
+  body:not(.dark-theme) .modal-header {
+    background: linear-gradient(135deg, var(--masitee-blue), var(--cyan));
+    color: white;
+    border-bottom: none;
+  }
+
+  body:not(.dark-theme) .modal-body {
+    background: white;
+  }
+
+  body:not(.dark-theme) .modal-body .card {
+    background: rgba(0, 103, 171, 0.05);
+    border-color: rgba(0, 103, 171, 0.2);
+  }
+
+  body:not(.dark-theme) .modal-body .card-title {
+    color: var(--masitee-blue);
+  }
+
+  body:not(.dark-theme) .modal-body .card-body dt {
+    color: var(--masitee-blue);
+  }
+
+  body:not(.dark-theme) .modal-body .card-body dd {
+    color: var(--cello-navy);
+  }
+
+  body:not(.dark-theme) .alert-warning {
+    background: rgba(255, 193, 7, 0.1);
+    border-color: rgba(255, 193, 7, 0.3);
+    color: var(--cello-navy);
+  }
+
+  body:not(.dark-theme) .form-label {
+    color: var(--cello-navy);
+  }
+
+  body:not(.dark-theme) .form-control,
+  body:not(.dark-theme) .form-select {
+    background: white;
+    border: 1px solid rgba(0, 103, 171, 0.2);
+    color: var(--cello-navy);
+  }
+
+  body:not(.dark-theme) .form-control:focus,
+  body:not(.dark-theme) .form-select:focus {
+    background: white;
+    border-color: var(--cyan);
+    box-shadow: 0 0 0 0.2rem rgba(0, 174, 239, 0.15);
+    color: var(--cello-navy);
+  }
+
+  body:not(.dark-theme) .form-select option {
+    background: white;
+    color: var(--cello-navy);
+  }
+
+  body:not(.dark-theme) .form-select-sm {
+    background: white;
+    border: 1px solid rgba(0, 103, 171, 0.2);
+    color: var(--cello-navy);
+  }
+
+  /* Debug section cards */
+  body:not(.dark-theme) .debug-section-card {
+    background: white;
+    border: 1px solid rgba(0, 103, 171, 0.15);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  }
+
+  body:not(.dark-theme) .debug-section-card:hover {
+    border-color: var(--cyan);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  }
+
+  body:not(.dark-theme) .debug-section-card h4 {
+    color: var(--cello-navy);
+  }
+
+  /* Vertical cards */
+  body:not(.dark-theme) .vertical-card {
+    background: white;
+    border: 1px solid rgba(0, 103, 171, 0.15);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  }
+
+  body:not(.dark-theme) .vertical-card:hover {
+    border-color: var(--cyan);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  }
+
+  body:not(.dark-theme) .vertical-card-header {
+    background: linear-gradient(135deg, rgba(0, 103, 171, 0.08), rgba(0, 174, 239, 0.08));
+    border-bottom: 1px solid rgba(0, 103, 171, 0.15);
+  }
+
+  body:not(.dark-theme) .vertical-card-title {
+    color: var(--cello-navy);
+  }
+
+  body:not(.dark-theme) .vertical-card-body {
+    color: var(--cello-navy);
+  }
+
+  /* Text colors */
+  body:not(.dark-theme) .text-white-50 {
+    color: rgba(40, 55, 98, 0.6) !important;
+  }
+
+  body:not(.dark-theme) h1,
+  body:not(.dark-theme) h2,
+  body:not(.dark-theme) h3,
+  body:not(.dark-theme) h4,
+  body:not(.dark-theme) h5,
+  body:not(.dark-theme) h6 {
+    color: var(--cello-navy);
+  }
+
+  body:not(.dark-theme) p,
+  body:not(.dark-theme) span:not(.badge) {
+    color: var(--cello-navy);
+  }
+
+  /* Badges remain vibrant in light mode */
+  body:not(.dark-theme) .badge-banking,
+  body:not(.dark-theme) .badge-qsr,
+  body:not(.dark-theme) .badge-retail {
+    color: white;
+  }
+
+  /* Ensure all inline styled elements respect light mode */
+  body:not(.dark-theme) [style*="color: #ffffff"],
+  body:not(.dark-theme) [style*="color: rgba(255, 255, 255"] {
+    color: var(--cello-navy) !important;
+  }
+
+  body:not(.dark-theme) [style*="color: rgba(255,255,255"] {
+    color: var(--cello-navy) !important;
+  }
+
+  /* Terminal status text in light mode */
+  body:not(.dark-theme) .vertical-details-panel [style*="color: rgba(255,255,255,0.7)"] {
+    color: rgba(40, 55, 98, 0.7) !important;
+  }
+
+  body:not(.dark-theme) .vertical-details-panel [style*="color: rgba(255, 255, 255, 0.7)"] {
+    color: rgba(40, 55, 98, 0.7) !important;
+  }
+  </style>
+{% endblock %}
+
+  <!-- Overview Stats -->
+  <div class="row g-3 mb-4" id="stats-overview">
+    <div class="col-md-3">
+      <div class="stats-card">
+        <div class="stats-card-icon">
+          <i class="bi bi-building"></i> Total Verticals
+        </div>
+        <div class="stats-card-value" id="stat-total-verticals">0</div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="stats-card">
+        <div class="stats-card-icon">
+          <i class="bi bi-broadcast"></i> Active Feeds
+        </div>
+        <div class="stats-card-value active" id="stat-active-feeds">0</div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="stats-card">
+        <div class="stats-card-icon">
+          <i class="bi bi-display"></i> Total Terminals
+        </div>
+        <div class="stats-card-value primary" id="stat-total-terminals">0</div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="stats-card">
+        <div class="stats-card-icon">
+          <i class="bi bi-camera-video"></i> RTSP Streams
+        </div>
+        <div class="stats-card-value" id="stat-total-streams" style="color: var(--cyan);">0</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Split View Layout -->
+  <div class="split-view-container">
+    <!-- Left Sidebar: Vertical List -->
+    <div class="verticals-sidebar">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 style="margin: 0; padding: 0; border: none;">
+          <i class="bi bi-list-ul"></i> Verticals
+        </h5>
+        <div class="btn-group-vertical btn-group-sm">
+          <button class="btn btn-xs btn-outline-light" onclick="filterVerticals('all')" id="filter-all" style="font-size: 0.7rem; padding: 0.25rem 0.5rem;">
+            All
+          </button>
+          <button class="btn btn-xs btn-outline-light" onclick="filterVerticals('banking')" id="filter-banking" style="font-size: 0.7rem; padding: 0.25rem 0.5rem;">
+            Banking
+          </button>
+          <button class="btn btn-xs btn-outline-light" onclick="filterVerticals('qsr')" id="filter-qsr" style="font-size: 0.7rem; padding: 0.25rem 0.5rem;">
+            QSR
+          </button>
+          <button class="btn btn-xs btn-outline-light" onclick="filterVerticals('retail')" id="filter-retail" style="font-size: 0.7rem; padding: 0.25rem 0.5rem;">
+            Retail
+          </button>
+        </div>
+      </div>
+      
+      <div id="verticals-list">
+        <div class="text-center py-4">
+          <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Loading...</span>
+          </div>
+          <p class="mt-2" style="color: rgba(255, 255, 255, 0.7); font-size: 0.875rem;">
+            Loading verticals...
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Panel: Vertical Details -->
+    <div class="vertical-details-panel" id="vertical-details-panel">
+      <div class="empty-state">
+        <i class="bi bi-arrow-left-circle"></i>
+        <h5>Select a Vertical</h5>
+        <p>Choose a vertical from the list to view details</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Vertical Details Panel -->
+  <div class="mt-4" id="vertical-details-row" style="display: none">
+    <div class="vertical-card">
+      <div
+        class="vertical-card-header d-flex justify-content-between align-items-center"
+      >
+        <h4 id="vertical-details-title" style="margin: 0; color: white">
+          <i class="bi bi-info-circle"></i> Vertical Details
+        </h4>
+        <button
+          type="button"
+          class="btn btn-outline-light btn-sm"
+          onclick="hideVerticalDetails()"
+        >
+          <i class="bi bi-x-lg"></i> Close
+        </button>
+      </div>
+      <div class="vertical-card-body">
+        <div class="row">
+          <!-- Configuration Tab -->
+          <div class="col-md-6">
+            <h6 style="color: #ffffff; margin-bottom: 1rem; font-weight: 600">
+              <i class="bi bi-gear"></i> Configuration
+            </h6>
+            <div
+              id="vertical-config-content"
+              style="color: rgba(255, 255, 255, 0.8)"
+            >
+              <!-- Config details will be loaded here -->
+            </div>
+          </div>
+          <!-- Terminals Tab -->
+          <div class="col-md-6">
+            <h6 style="color: #ffffff; margin-bottom: 1rem; font-weight: 600">
+              <i class="bi bi-display"></i> Terminals & Streams
+            </h6>
+            <div
+              id="vertical-terminals-content"
+              style="color: rgba(255, 255, 255, 0.8)"
+            >
+              <!-- Terminal details will be loaded here -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Product Catalog -->
+        <div class="row mt-3">
+          <div class="col-12">
+            <h6 style="color: #ffffff; margin-bottom: 1rem; font-weight: 600">
+              <i class="bi bi-box-seam"></i> Product Catalog
+            </h6>
+            <div
+              id="vertical-catalog-content"
+              style="color: rgba(255, 255, 255, 0.8)"
+            >
+              <!-- Catalog will be loaded here -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Create Vertical Modal -->
+<div class="modal fade" id="createVerticalModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Create New Vertical</h5>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="modal"
+        ></button>
+      </div>
+      <div class="modal-body">
+        <form id="createVerticalForm">
+          <div class="row">
+            <div class="col-md-6">
+              <div class="mb-3">
+                <label for="verticalType" class="form-label"
+                  >Vertical Type</label
+                >
+                <select class="form-select" id="verticalType" required>
+                  <option value="">Select type...</option>
+                  <option value="qsr">QSR (Quick Service Restaurant)</option>
+                  <option value="retail">Retail (Shoe Store, etc.)</option>
+                  <option value="c-store">C-Store (Convenience Store)</option>
+                  <option value="banking">Banking (Financial Services)</option>
+                  <option value="pharmacy">Pharmacy (Healthcare)</option>
+                  <option value="grocery">Grocery (Supermarket)</option>
+                  <option value="gas">Gas Station</option>
+                  <option value="hotel">Hotel (Hospitality)</option>
+                </select>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="mb-3">
+                <label for="chainName" class="form-label">Chain Name</label>
+                <input
+                  type="text"
+                  class="form-control"
+                  id="chainName"
+                  placeholder="e.g., FootLocker, McDonald's"
+                  required
+                />
+              </div>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-md-6">
+              <div class="mb-3">
+                <label for="baseRtspPort" class="form-label"
+                  >Base RTSP Port</label
+                >
+                <input
+                  type="number"
+                  class="form-control"
+                  id="baseRtspPort"
+                  value="8554"
+                  required
+                />
+                <small style="color: #adb5bd"
+                  >QSR: 8554, Retail: 8556, etc.</small
+                >
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="mb-3">
+                <label for="avgTransactionValue" class="form-label"
+                  >Average Transaction Value</label
+                >
+                <input
+                  type="number"
+                  class="form-control"
+                  id="avgTransactionValue"
+                  step="0.01"
+                  placeholder="12.50"
+                  required
+                />
+              </div>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Sites Configuration</label>
+            <div class="row">
+              <div class="col-md-4">
+                <input
+                  type="number"
+                  class="form-control"
+                  id="siteCount"
+                  placeholder="Number of sites"
+                  min="1"
+                  value="3"
+                />
+              </div>
+              <div class="col-md-4">
+                <input
+                  type="number"
+                  class="form-control"
+                  id="terminalsPerSite"
+                  placeholder="Terminals per site"
+                  min="1"
+                  value="2"
+                />
+              </div>
+              <div class="col-md-4">
+                <button
+                  type="button"
+                  class="btn btn-outline-secondary"
+                  onclick="generateSitesPreview()"
+                >
+                  <i class="bi bi-eye"></i> Preview
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div id="sitesPreview" style="display: none">
+            <label class="form-label">Sites Preview & Terminal Naming</label>
+            <div
+              class="border rounded p-2 bg-light"
+              style="max-height: 300px; overflow-y: auto"
+            >
+              <div id="sitesPreviewContent"></div>
+            </div>
+            <div class="mt-2">
+              <small style="color: #adb5bd"
+                >Click on terminal names to customize (Register, Teller, POS,
+                Counter)</small
+              >
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-12">
+              <div class="form-check">
+                <input
+                  class="form-check-input"
+                  type="checkbox"
+                  id="supportsReturns"
+                  checked
+                />
+                <label class="form-check-label" for="supportsReturns"
+                  >Supports Returns</label
+                >
+              </div>
+              <div class="form-check">
+                <input
+                  class="form-check-input"
+                  type="checkbox"
+                  id="supportsExchanges"
+                  checked
+                />
+                <label class="form-check-label" for="supportsExchanges"
+                  >Supports Exchanges</label
+                >
+              </div>
+              <div class="form-check">
+                <input
+                  class="form-check-input"
+                  type="checkbox"
+                  id="supportsEmployeeDiscount"
+                  checked
+                />
+                <label class="form-check-label" for="supportsEmployeeDiscount"
+                  >Supports Employee Discount</label
+                >
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+          Cancel
+        </button>
+        <button
+          type="button"
+          class="btn btn-primary"
+          onclick="createVertical()"
+          data-permission="create_vertical"
+        >
+          Create Vertical
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Terminal Generator Modal -->
+<div class="modal fade" id="terminalGeneratorModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Terminal ID Generator</h5>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="modal"
+        ></button>
+      </div>
+      <div class="modal-body">
+        <p style="color: #adb5bd; font-size: 1rem">
+          Generate terminal naming conventions for your chain (e.g.,
+          Store001_Register1)
+        </p>
+        <form id="terminalGeneratorForm">
+          <div class="mb-3">
+            <label for="genChainName" class="form-label">Chain Name</label>
+            <input
+              type="text"
+              class="form-control"
+              id="genChainName"
+              placeholder="FootLocker"
+            />
+          </div>
+          <div class="row">
+            <div class="col-md-6">
+              <div class="mb-3">
+                <label for="genSiteCount" class="form-label"
+                  >Number of Sites</label
+                >
+                <input
+                  type="number"
+                  class="form-control"
+                  id="genSiteCount"
+                  min="1"
+                  max="99"
+                  value="25"
+                />
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="mb-3">
+                <label for="genTerminalsPerSite" class="form-label"
+                  >Terminals per Site</label
+                >
+                <input
+                  type="number"
+                  class="form-control"
+                  id="genTerminalsPerSite"
+                  min="1"
+                  max="10"
+                  value="2"
+                />
+              </div>
+            </div>
+          </div>
+          <button
+            type="button"
+            class="btn btn-primary"
+            onclick="generateTerminals()"
+          >
+            Generate
+          </button>
+        </form>
+        <div id="terminalGeneratorResults" style="display: none" class="mt-3">
+          <h6>Generated Terminals:</h6>
+          <div
+            class="border rounded p-2 bg-light"
+            style="max-height: 300px; overflow-y: auto"
+          >
+            <div id="terminalGeneratorOutput"></div>
+          </div>
+          <div class="mt-2">
+            <button
+              type="button"
+              class="btn btn-outline-secondary btn-sm"
+              onclick="copyTerminalList()"
+            >
+              <i class="bi bi-clipboard"></i> Copy List
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Terminal Settings Modal -->
+<div class="modal fade" id="terminalSettingsModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Terminal Transaction Settings</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-3">
+          <label class="form-label"><strong>Terminal ID:</strong></label>
+          <p id="terminalSettingsId" class="text-muted mb-0"></p>
+        </div>
+        
+        <!-- Video Selection Dropdown -->
+        <div class="mb-3">
+          <label for="terminalVideoSelect" class="form-label">Video File</label>
+          <select class="form-select" id="terminalVideoSelect" onchange="onVideoSelectionChange()">
+            <option value="">Loading videos...</option>
+          </select>
+          <small class="text-muted">Select the video file to stream from this terminal.</small>
+        </div>
+
+        <!-- Metadata Selection Dropdown (Auto-populated based on video) -->
+        <div class="mb-3" id="metadataSelectGroup">
+          <label for="terminalMetadataSelect" class="form-label">Metadata File</label>
+          <select class="form-select" id="terminalMetadataSelect" onchange="onMetadataSelectionChange()">
+            <option value="">Select a video first...</option>
+          </select>
+          <small class="text-muted" id="metadataSelectHint">Metadata files contain AI-detected transactions for synchronized playback.</small>
+        </div>
+        
+        <!-- Transaction Mode Selection -->
+        <div class="mb-3">
+          <label for="transactionModeSelect" class="form-label">Transaction Mode</label>
+          <select class="form-select" id="transactionModeSelect" onchange="toggleMetadataFileSelector()">
+            <option value="random">Random - Generate random transactions</option>
+            <option value="ai_sync">AI Sync - Use AI-generated transactions from video</option>
+          </select>
+          <small class="text-muted">
+            <strong>Random mode:</strong> Generates transactions based on product catalog.<br>
+            <strong>AI Sync mode:</strong> Replays transactions extracted from video analytics with synchronized timing.
+          </small>
+        </div>
+        
+        <!-- Metadata Status Alerts -->
+        <div id="metadataStatusAlert"></div>
+        
+        <!-- Metadata Details Card -->
+        <div id="metadataInfoCard" style="display: none;" class="card mt-3">
+          <div class="card-body">
+            <h6 class="card-title">AI Metadata Details</h6>
+            <div id="metadataInfoContent">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-primary" id="saveTerminalSettingsBtn" onclick="saveTerminalSettings()">Save Changes</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block page_scripts %}
+<script src="/static/js/verticals-basic.js?v=20251109-2320"></script>
+<script>
+// Terminal Settings Functions
+let currentTerminalId = null;
+let currentVerticalType = null;
+
+// Store all videos data for quick lookup
+let allVideosData = [];
+let currentTerminalData = null;
+
+async function showTerminalSettings(terminalId, verticalType) {
+  currentTerminalId = terminalId;
+  currentVerticalType = verticalType;
+  
+  console.log(`🔧 Opening settings for terminal ${terminalId} in ${verticalType}`);
+  
+  // Set terminal ID in modal
+  document.getElementById('terminalSettingsId').textContent = terminalId;
+  
+  // Load current terminal configuration
+  try {
+    const [configResponse, videosResponse] = await Promise.all([
+      fetch(`/api/verticals/${verticalType}`),
+      fetch(`/api/verticals/${verticalType}/videos-with-metadata`)
+    ]);
+    
+    if (!configResponse.ok) throw new Error('Failed to load vertical config');
+    if (!videosResponse.ok) throw new Error('Failed to load videos');
+    
+    const configData = await configResponse.json();
+    const videosData = await videosResponse.json();
+    const config = configData.config;
+    
+    // Store videos data globally
+    allVideosData = videosData.videos;
+    
+    // Find the terminal
+    let terminal = null;
+    if (config && config.sites) {
+      for (const site of config.sites) {
+        for (const term of site.terminals) {
+          if (term.terminal_id === terminalId) {
+            terminal = term;
+            break;
+          }
+        }
+        if (terminal) break;
+      }
+    }
+    
+    currentTerminalData = terminal;
+    
+    if (terminal) {
+      // Populate video dropdown
+      await populateTerminalVideoDropdown(allVideosData, terminal.video_file);
+      
+      // Populate metadata dropdown based on selected video
+      await populateTerminalMetadataDropdown(terminal.video_file, terminal.ai_metadata_file);
+      
+      // Set transaction mode
+      const mode = terminal.transaction_mode || 'random';
+      document.getElementById('transactionModeSelect').value = mode;
+      
+      // Show/hide metadata info
+      await updateMetadataStatusDisplay(terminal.video_file, terminal.ai_metadata_file);
+    }
+    
+    // Show modal
+    const modal = new bootstrap.Modal(document.getElementById('terminalSettingsModal'));
+    modal.show();
+    
+  } catch (error) {
+    console.error('Error loading terminal settings:', error);
+    showError('Failed to load terminal settings');
+  }
+}
+
+async function populateTerminalVideoDropdown(videos, selectedVideo) {
+  const videoSelect = document.getElementById('terminalVideoSelect');
+  
+  videoSelect.innerHTML = '<option value="">Select a video...</option>';
+  
+  videos.forEach(video => {
+    const option = document.createElement('option');
+    option.value = video.filename;
+    option.textContent = video.display_name;
+    
+    // Add indicator if video has metadata
+    if (video.has_metadata && video.metadata_files && video.metadata_files.length > 0) {
+      option.textContent += ` ✓ (${video.metadata_files[0].total_transactions || 0} transactions)`;
+    }
+    
+    if (video.filename === selectedVideo) {
+      option.selected = true;
+    }
+    
+    videoSelect.appendChild(option);
+  });
+}
+
+async function populateTerminalMetadataDropdown(videoFilename, selectedMetadata) {
+  const metadataSelect = document.getElementById('terminalMetadataSelect');
+  const metadataHint = document.getElementById('metadataSelectHint');
+  
+  if (!videoFilename) {
+    metadataSelect.innerHTML = '<option value="">Select a video first...</option>';
+    metadataHint.textContent = 'Metadata files contain AI-detected transactions for synchronized playback.';
+    return;
+  }
+  
+  // Find the video
+  const video = allVideosData.find(v => v.filename === videoFilename);
+  
+  if (!video) {
+    metadataSelect.innerHTML = '<option value="">Video not found</option>';
+    return;
+  }
+  
+  // Check if video has metadata
+  if (video.has_metadata && video.metadata_files && video.metadata_files.length > 0) {
+    metadataSelect.innerHTML = '<option value="">(None - Use random mode)</option>';
+    
+    video.metadata_files.forEach(metadata => {
+      const option = document.createElement('option');
+      option.value = metadata.filename;
+      option.textContent = `${metadata.filename} (${metadata.total_transactions || 0} transactions)`;
+      
+      if (metadata.filename === selectedMetadata) {
+        option.selected = true;
+      }
+      
+      metadataSelect.appendChild(option);
+    });
+    
+    metadataHint.innerHTML = `<strong class="text-success">✓ Metadata available!</strong> Select a metadata file for AI-synced transaction playback.`;
+  } else {
+    metadataSelect.innerHTML = '<option value="">No metadata available for this video</option>';
+    metadataHint.innerHTML = `<strong class="text-warning">⚠ No metadata found.</strong> Process this video in <a href="/analytics">Video Analytics</a> to generate metadata.`;
+  }
+}
+
+async function onVideoSelectionChange() {
+  const videoSelect = document.getElementById('terminalVideoSelect');
+  const selectedVideo = videoSelect.value;
+  
+  console.log(`📹 Video changed to: ${selectedVideo}`);
+  
+  // Update metadata dropdown
+  await populateTerminalMetadataDropdown(selectedVideo, null);
+  
+  // Update status display
+  await updateMetadataStatusDisplay(selectedVideo, null);
+}
+
+async function onMetadataSelectionChange() {
+  const videoSelect = document.getElementById('terminalVideoSelect');
+  const metadataSelect = document.getElementById('terminalMetadataSelect');
+  const selectedVideo = videoSelect.value;
+  const selectedMetadata = metadataSelect.value;
+  
+  console.log(`📊 Metadata changed to: ${selectedMetadata}`);
+  
+  // Update status display
+  await updateMetadataStatusDisplay(selectedVideo, selectedMetadata);
+}
+
+async function updateMetadataStatusDisplay(videoFilename, metadataFilename) {
+  const statusAlert = document.getElementById('metadataStatusAlert');
+  const metadataCard = document.getElementById('metadataInfoCard');
+  const metadataContent = document.getElementById('metadataInfoContent');
+  
+  // Clear previous status
+  statusAlert.innerHTML = '';
+  metadataCard.style.display = 'none';
+  
+  if (!videoFilename) {
+    return;
+  }
+  
+  const video = allVideosData.find(v => v.filename === videoFilename);
+  if (!video) return;
+  
+  if (metadataFilename && video.has_metadata) {
+    const metadata = video.metadata_files.find(m => m.filename === metadataFilename);
+    if (metadata) {
+      // Show success alert
+      statusAlert.innerHTML = `
+        <div class="alert alert-success">
+          <i class="bi bi-check-circle"></i>
+          <strong>AI Metadata Selected!</strong> This terminal will use synchronized transactions from the metadata file.
+        </div>
+      `;
+      
+      // Show metadata details
+      metadataContent.innerHTML = `
+        <dl class="row mb-0">
+          <dt class="col-sm-4">Video:</dt>
+          <dd class="col-sm-8">${video.display_name}</dd>
+          
+          <dt class="col-sm-4">Transactions:</dt>
+          <dd class="col-sm-8"><strong>${metadata.total_transactions || 0}</strong></dd>
+          
+          <dt class="col-sm-4">Duration:</dt>
+          <dd class="col-sm-8">${Math.round(video.duration || 0)} seconds</dd>
+          
+          <dt class="col-sm-4">Metadata File:</dt>
+          <dd class="col-sm-8"><code>${metadata.filename}</code></dd>
+        </dl>
+      `;
+      metadataCard.style.display = 'block';
+    }
+  } else if (!video.has_metadata) {
+    // Show warning - no metadata available
+    statusAlert.innerHTML = `
+      <div class="alert alert-warning">
+        <i class="bi bi-exclamation-triangle"></i>
+        <strong>No metadata available for this video.</strong> 
+        <p class="mb-0 mt-2">Process <strong>${video.display_name}</strong> in <a href="/analytics">Video Analytics</a> to generate AI metadata.</p>
+      </div>
+    `;
+  }
+}
+
+// Legacy function - kept for backwards compatibility but not actively used
+async function loadVideosWithMetadata(verticalType) {
+  try {
+    const response = await fetch(`/api/verticals/${verticalType}/videos-with-metadata`);
+    if (!response.ok) throw new Error('Failed to load videos');
+    
+    const data = await response.json();
+    const videoSelect = document.getElementById('videoSelect');
+    const noMetadataWarning = document.getElementById('noMetadataWarning');
+    
+    // Filter videos that have metadata
+    const videosWithMetadata = data.videos.filter(v => v.has_metadata && v.metadata_files && v.metadata_files.length > 0);
+    
+    if (videosWithMetadata.length > 0) {
+      videoSelect.innerHTML = '<option value="">Select a video...</option>';
+      
+      videosWithMetadata.forEach(video => {
+        // Use the first metadata file for each video
+        const metadataFile = video.metadata_files[0];
+        const option = document.createElement('option');
+        option.value = metadataFile.filename;
+        option.textContent = `${video.display_name}`;
+        
+        // Store complete metadata info
+        option.dataset.videoInfo = JSON.stringify({
+          filename: video.filename,
+          display_name: video.display_name,
+          metadata_file: metadataFile.filename,
+          total_transactions: metadataFile.total_transactions || 0,
+          duration: Math.round(video.duration || 0),
+          resolution: video.resolution,
+          fps: video.fps,
+          processed_at: video.processed_at
+        });
+        
+        videoSelect.appendChild(option);
+      });
+      
+      noMetadataWarning.style.display = 'none';
+    } else {
+      videoSelect.innerHTML = '<option value="">No videos with AI metadata found</option>';
+      noMetadataWarning.style.display = 'block';
+    }
+  } catch (error) {
+    console.error('Error loading videos with metadata:', error);
+    document.getElementById('videoSelect').innerHTML = '<option value="">Error loading videos</option>';
+    document.getElementById('noMetadataWarning').style.display = 'block';
+  }
+}
+
+async function toggleMetadataFileSelector() {
+  const mode = document.getElementById('transactionModeSelect').value;
+  const metadataSelectGroup = document.getElementById('metadataSelectGroup');
+  const statusAlert = document.getElementById('metadataStatusAlert');
+  
+  if (mode === 'ai_sync') {
+    console.log('🤖 AI Sync mode activated - metadata selection required');
+    
+    // Ensure metadata dropdown is visible
+    metadataSelectGroup.style.display = 'block';
+    
+    // Show info message
+    statusAlert.innerHTML = `
+      <div class="alert alert-info">
+        <i class="bi bi-info-circle"></i>
+        <strong>AI Sync Mode:</strong> Select a metadata file to synchronize transactions with video timestamps.
+      </div>
+    `;
+    
+    // Refresh display with current selection
+    const videoSelect = document.getElementById('terminalVideoSelect');
+    const metadataSelect = document.getElementById('terminalMetadataSelect');
+    await updateMetadataStatusDisplay(videoSelect.value, metadataSelect.value);
+    
+  } else {
+    console.log('🎲 Random mode activated - metadata not required');
+    
+    // Metadata dropdown still visible but not required
+    statusAlert.innerHTML = `
+      <div class="alert alert-secondary">
+        <i class="bi bi-shuffle"></i>
+        <strong>Random Mode:</strong> Transactions will be generated randomly from the catalog.
+      </div>
+    `;
+  }
+}
+
+async function saveTerminalSettings() {
+  if (!currentTerminalId || !currentVerticalType) {
+    showError('No terminal selected');
+    return;
+  }
+  
+  const videoSelect = document.getElementById('terminalVideoSelect');
+  const metadataSelect = document.getElementById('terminalMetadataSelect');
+  const mode = document.getElementById('transactionModeSelect').value;
+  
+  const selectedVideo = videoSelect.value;
+  const selectedMetadata = metadataSelect.value;
+  
+  // Validation
+  if (!selectedVideo) {
+    showError('Please select a video file');
+    return;
+  }
+  
+  if (mode === 'ai_sync' && !selectedMetadata) {
+    showError('Please select a metadata file for AI Sync mode, or switch to Random mode');
+    return;
+  }
+  
+  // Disable save button while saving
+  const saveBtn = document.getElementById('saveTerminalSettingsBtn');
+  saveBtn.disabled = true;
+  saveBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Saving...';
+  
+  try {
+    // Load current config
+    const configResponse = await fetch(`/api/verticals/${currentVerticalType}`);
+    if (!configResponse.ok) throw new Error('Failed to load config');
+    
+    const configData = await configResponse.json();
+    const config = configData.config;
+    
+    // Find and update the terminal
+    let terminalUpdated = false;
+    if (config && config.sites) {
+      for (const site of config.sites) {
+        for (const terminal of site.terminals) {
+          if (terminal.terminal_id === currentTerminalId) {
+            // Update terminal configuration
+            terminal.video_file = selectedVideo;
+            terminal.transaction_mode = mode;
+            
+            if (mode === 'ai_sync' && selectedMetadata) {
+              terminal.ai_metadata_file = selectedMetadata;
+            } else {
+              // Remove metadata file if not in AI sync mode
+              delete terminal.ai_metadata_file;
+            }
+            
+            terminalUpdated = true;
+            break;
+          }
+        }
+        if (terminalUpdated) break;
+      }
+    }
+    
+    if (!terminalUpdated) {
+      throw new Error('Terminal not found in configuration');
+    }
+    
+    // Save updated config
+    const saveResponse = await fetch(`/api/verticals/${currentVerticalType}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(config)
+    });
+    
+    if (!saveResponse.ok) {
+      const error = await saveResponse.text();
+      throw new Error(error);
+    }
+    
+    const result = await saveResponse.json();
+    console.log('✅ Terminal settings saved:', result);
+    
+    // Close modal
+    const modal = bootstrap.Modal.getInstance(document.getElementById('terminalSettingsModal'));
+    modal.hide();
+
+    // Show success message
+    const videoName = videoSelect.selectedOptions[0]?.textContent || selectedVideo;
+    const modeText = mode === 'ai_sync' ? 'AI Sync' : 'Random';
+    let successMsg = `Terminal ${currentTerminalId} updated:\n• Video: ${videoName}\n• Mode: ${modeText}`;
+    
+    if (mode === 'ai_sync' && selectedMetadata) {
+      successMsg += `\n• Metadata: ${selectedMetadata}`;
+    }
+    
+    showSuccess(successMsg);
+
+    // Reload the vertical display
+    if (typeof loadVertical === 'function') {
+      loadVertical(currentVerticalType);
+    }
+
+  } catch (error) {
+    console.error('Error saving terminal settings:', error);
+    showError(`Failed to save settings: ${error.message}`);
+  } finally {
+    // Re-enable save button
+    saveBtn.disabled = false;
+    saveBtn.textContent = 'Save Changes';
+  }
+}
+</script>
+{% endblock %}

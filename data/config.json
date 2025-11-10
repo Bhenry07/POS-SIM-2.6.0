@@ -40,6 +40,6 @@
     }
   ],
   "audit_enabled": false,
-  "save_text_messages": false,
+  "save_text_messages": true,
   "dev_mode": true
 }

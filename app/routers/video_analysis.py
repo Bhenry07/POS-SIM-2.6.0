@@ -134,6 +134,89 @@ async def analyze_video(request: AnalysisRequest):
         logger.error(f"Error analyzing video {request.video_file}: {e}")
         raise HTTPException(status_code=500, detail=str(e))
 
+@router.post("/analyze-people-count", response_model=AnalysisResult)
+async def analyze_video_people_count(request: AnalysisRequest, people_threshold: int = 1):
+    """
+    Analyze video using people-count logic:
+    - Start transaction when >people_threshold people present
+    - Stop transaction when ≤people_threshold people remain
+    - Each window = 1 transaction
+    """
+    try:
+        logger.info(f"Starting people-count analysis: {request.video_file} (threshold: >{people_threshold})")
+        
+        # Find video path (same logic as regular analyze)
+        video_path = None
+        videos_dir = Path(__file__).parent.parent.parent / "videos"
+        candidate_path = videos_dir / request.video_file
+        if candidate_path.exists():
+            video_path = candidate_path
+        
+        if not video_path:
+            verticals_dir = Path(__file__).parent.parent.parent / "data" / "verticals"
+            for vertical_folder in verticals_dir.glob("*/videos"):
+                candidate_path = vertical_folder / request.video_file
+                if candidate_path.exists():
+                    video_path = candidate_path
+                    break
+        
+        if not video_path:
+            video_path = Path(request.video_file)
+            if not video_path.exists():
+                video_path = None
+        
+        if not video_path:
+            raise HTTPException(status_code=404, detail=f"Video file not found: {request.video_file}")
+        
+        # Analyze with people-count method
+        metadata = video_analysis_engine.analyze_video_people_count(
+            str(video_path),
+            request.max_duration,
+            people_threshold=people_threshold
+        )
+        
+        # Auto-save if requested
+        saved = False
+        if request.auto_save:
+            saved = video_sync_manager.save_video_metadata(
+                request.video_file,
+                metadata,
+                request.vertical_type
+            )
+        
+        result = AnalysisResult(
+            success=True,
+            video_file=request.video_file,
+            duration=metadata.duration,
+            cues_detected=len(metadata.transaction_cues),
+            sync_mode=metadata.sync_mode,
+            metadata={
+                "video_file": metadata.video_file,
+                "duration": metadata.duration,
+                "fps": metadata.fps,
+                "sync_mode": metadata.sync_mode,
+                "description": metadata.description,
+                "random_interval": metadata.random_interval,
+                "transaction_cues": [
+                    {
+                        "timestamp": cue.timestamp,
+                        "transaction_type": cue.transaction_type,
+                        "payment_method": cue.payment_method,
+                        "description": cue.description
+                    } for cue in metadata.transaction_cues
+                ]
+            },
+            message=f"People-count analysis complete: {len(metadata.transaction_cues)} transactions detected"
+            + (f" and saved" if saved else "")
+        )
+        
+        logger.info(f"People-count analysis completed: {len(metadata.transaction_cues)} transactions")
+        return result
+        
+    except Exception as e:
+        logger.error(f"Error in people-count analysis {request.video_file}: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
 @router.post("/analyze-async", response_model=Dict[str, str])
 async def analyze_video_async(request: AnalysisRequest, background_tasks: BackgroundTasks):
     """

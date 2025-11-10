@@ -680,15 +680,51 @@ function showCreateFeedModal() {
     const modalEl = document.getElementById('createFeedModal');
     if (modalEl) {
         console.log('📦 Modal element found');
-        const modal = new bootstrap.Modal(modalEl, {
-            backdrop: true,
-            keyboard: true,
-            focus: true
-        });
-        modal.show();
-        console.log('✅ Modal shown');
+        // Check if Bootstrap is loaded
+        if (typeof bootstrap === 'undefined') {
+            console.error('❌ Bootstrap not loaded!');
+            // Fallback: show modal manually
+            modalEl.style.display = 'block';
+            modalEl.classList.add('show');
+            document.body.classList.add('modal-open');
+            // Create backdrop
+            const backdrop = document.createElement('div');
+            backdrop.className = 'modal-backdrop fade show';
+            backdrop.id = 'modal-backdrop';
+            document.body.appendChild(backdrop);
+            console.log('✅ Modal shown (fallback method)');
+        } else {
+            const modal = new bootstrap.Modal(modalEl, {
+                backdrop: true,
+                keyboard: true,
+                focus: true
+            });
+            modal.show();
+            console.log('✅ Modal shown');
+        }
     } else {
         console.error('❌ Modal not found!');
+    }
+}
+
+function hideCreateFeedModal() {
+    const modalEl = document.getElementById('createFeedModal');
+    if (modalEl) {
+        if (typeof bootstrap !== 'undefined') {
+            const modal = bootstrap.Modal.getInstance(modalEl);
+            if (modal) {
+                modal.hide();
+            }
+        } else {
+            // Manual hide
+            modalEl.style.display = 'none';
+            modalEl.classList.remove('show');
+            document.body.classList.remove('modal-open');
+            const backdrop = document.getElementById('modal-backdrop');
+            if (backdrop) {
+                backdrop.remove();
+            }
+        }
     }
 }
 
@@ -730,15 +766,11 @@ async function handleCreateFeed(event) {
         
         if (result.success) {
             alert('Feed created successfully!');
-            const modalEl = document.getElementById('createFeedModal');
-            const modal = bootstrap.Modal.getInstance(modalEl);
-            if (modal) {
-                modal.hide();
-            }
+            hideCreateFeedModal();
             document.getElementById('createFeedForm').reset();
             await loadFeeds();
         } else {
-            alert(`Error: ${result.error || 'Unknown error'}`);
+            alert(`Error: ${result.error || result.message || 'Unknown error'}`);
         }
     } catch (error) {
         console.error('❌ Error creating feed:', error);

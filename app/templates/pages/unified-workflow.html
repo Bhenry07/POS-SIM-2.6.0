@@ -1,0 +1,1149 @@
+{% extends "layouts/sidebar_layout.html" %} {% block title %}Unified Workflow -
+POS Console{% endblock %} {% block page_icon %}<i
+  class="bi bi-diagram-3-fill"
+></i
+>{% endblock %} {% block page_title %}Unified Workflow{% endblock %} {% block
+top_actions %}
+<button class="action-btn" onclick="UW.reset()">
+  <i class="bi bi-arrow-clockwise"></i>
+  Start Over
+</button>
+<button class="action-btn" onclick="UW.showHelp()">
+  <i class="bi bi-question-circle"></i>
+  Guide
+</button>
+{% endblock %} {% block page_styles %}
+<style>
+  /* Container */
+  .uw-container {
+    color: var(--bs-body-color);
+  }
+
+  /* Progress Tracker */
+  .uw-progress-tracker {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 2rem;
+    position: relative;
+  }
+  .uw-progress-tracker::before {
+    content: "";
+    position: absolute;
+    top: 1.5rem;
+    left: 1.5rem;
+    right: 1.5rem;
+    height: 2px;
+    background: var(--bs-border-color);
+    z-index: 0;
+  }
+  .uw-step-indicator {
+    flex: 1;
+    text-align: center;
+    position: relative;
+    z-index: 1;
+  }
+  .uw-step-circle {
+    width: 3rem;
+    height: 3rem;
+    margin: 0 auto 0.5rem;
+    border-radius: 50%;
+    background: var(--bs-body-bg);
+    border: 2px solid var(--bs-border-color);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    transition: all 0.3s;
+  }
+  .uw-step-indicator.completed .uw-step-circle {
+    background: var(--bs-success);
+    border-color: var(--bs-success);
+    color: white;
+  }
+  .uw-step-indicator.active .uw-step-circle {
+    background: var(--bs-primary);
+    border-color: var(--bs-primary);
+    color: white;
+    box-shadow: 0 0 0 4px var(--bs-primary-bg-subtle);
+  }
+  body.dark-theme .uw-step-circle {
+    background: rgba(255, 255, 255, 0.05);
+  }
+  body.dark-theme .uw-step-indicator.active .uw-step-circle,
+  body.dark-theme .uw-step-indicator.completed .uw-step-circle {
+    background: var(--bs-primary);
+  }
+  .uw-step-label {
+    font-size: 0.875rem;
+    color: var(--bs-secondary-color);
+  }
+  .uw-step-indicator.active .uw-step-label,
+  .uw-step-indicator.completed .uw-step-label {
+    color: var(--bs-body-color);
+    font-weight: 600;
+  }
+
+  /* Main content area */
+  .uw-main-content {
+    background: var(--bs-body-bg);
+    border: 1px solid var(--bs-border-color);
+    border-radius: 12px;
+    padding: 2rem;
+    min-height: 400px;
+  }
+  body.dark-theme .uw-main-content {
+    background: rgba(255, 255, 255, 0.03);
+    border-color: rgba(255, 255, 255, 0.1);
+  }
+
+  /* Video Grid */
+  .uw-video-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1rem;
+  }
+  .uw-video-card {
+    background: var(--bs-body-bg);
+    border: 2px solid var(--bs-border-color);
+    border-radius: 10px;
+    padding: 1rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+  }
+  body.dark-theme .uw-video-card {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.1);
+  }
+  .uw-video-card:hover {
+    border-color: var(--bs-primary);
+    transform: translateY(-4px);
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+  }
+  body.dark-theme .uw-video-card:hover {
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.4);
+  }
+  .uw-video-card.selected {
+    border-color: var(--bs-success);
+    border-width: 3px;
+    padding: calc(1rem - 1px);
+  }
+  .uw-video-card .status-badge {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    font-size: 0.75rem;
+  }
+
+  /* Upload Zone */
+  .uw-upload-zone {
+    border: 3px dashed var(--bs-border-color);
+    border-radius: 12px;
+    padding: 3rem 2rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: var(--bs-body-bg);
+  }
+  body.dark-theme .uw-upload-zone {
+    background: rgba(255, 255, 255, 0.02);
+    border-color: rgba(255, 255, 255, 0.15);
+  }
+  .uw-upload-zone:hover {
+    border-color: var(--bs-primary);
+    background: var(--bs-primary-bg-subtle);
+  }
+  .uw-upload-zone.dragover {
+    border-color: var(--bs-success);
+    background: var(--bs-success-bg-subtle);
+  }
+
+  /* Config Panel */
+  .uw-config-section {
+    background: var(--bs-body-bg);
+    border: 1px solid var(--bs-border-color);
+    border-radius: 10px;
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+  }
+  body.dark-theme .uw-config-section {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.1);
+  }
+
+  /* Live Monitor */
+  .uw-monitor {
+    background: var(--bs-body-bg);
+    border: 1px solid var(--bs-border-color);
+    border-radius: 10px;
+    padding: 1rem;
+  }
+  body.dark-theme .uw-monitor {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.1);
+  }
+  .uw-stat-card {
+    text-align: center;
+    padding: 1rem;
+    background: var(--bs-body-bg);
+    border: 1px solid var(--bs-border-color);
+    border-radius: 8px;
+  }
+  body.dark-theme .uw-stat-card {
+    background: rgba(255, 255, 255, 0.03);
+    border-color: rgba(255, 255, 255, 0.1);
+  }
+  .uw-stat-value {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--bs-primary);
+  }
+  .uw-stat-label {
+    font-size: 0.875rem;
+    color: var(--bs-secondary-color);
+    margin-top: 0.25rem;
+  }
+
+  /* Action Buttons */
+  .uw-action-btn {
+    padding: 0.75rem 2rem;
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
+
+  /* Hidden sections */
+  .uw-section {
+    display: none;
+  }
+  .uw-section.active {
+    display: block;
+  }
+
+  /* Form controls dark theme */
+  body.dark-theme .uw-main-content .form-select,
+  body.dark-theme .uw-main-content .form-control {
+    background-color: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.1);
+    color: var(--bs-body-color);
+  }
+  body.dark-theme .uw-main-content .form-select:focus,
+  body.dark-theme .uw-main-content .form-control:focus {
+    background-color: rgba(255, 255, 255, 0.08);
+    border-color: var(--bs-primary);
+  }
+</style>
+{% endblock %} {% block content %}
+<div class="uw-container">
+  <!-- Progress Tracker -->
+  <div class="uw-progress-tracker">
+    <div class="uw-step-indicator" id="step-ind-1">
+      <div class="uw-step-circle">1</div>
+      <div class="uw-step-label">Select Video</div>
+    </div>
+    <div class="uw-step-indicator" id="step-ind-2">
+      <div class="uw-step-circle">2</div>
+      <div class="uw-step-label">Analyze</div>
+    </div>
+    <div class="uw-step-indicator" id="step-ind-3">
+      <div class="uw-step-circle">3</div>
+      <div class="uw-step-label">Configure Vertical</div>
+    </div>
+    <div class="uw-step-indicator" id="step-ind-4">
+      <div class="uw-step-circle">4</div>
+      <div class="uw-step-label">Launch Streams</div>
+    </div>
+    <div class="uw-step-indicator" id="step-ind-5">
+      <div class="uw-step-circle">5</div>
+      <div class="uw-step-label">Monitor</div>
+    </div>
+  </div>
+
+  <div class="row g-3">
+    <div class="col-lg-9">
+      <div class="uw-main-content">
+        <!-- Step 1: Select Video -->
+        <div id="uw-step-1" class="uw-section active">
+          <h4 class="mb-3">Step 1: Select or Upload Video</h4>
+
+          <div class="row g-3 mb-3">
+            <div class="col-md-4">
+              <label class="form-label">Business Vertical</label>
+              <select
+                id="uw-vertical"
+                class="form-select"
+                onchange="UW.loadVideos()"
+              >
+                <option value="">Choose vertical...</option>
+                <option value="banking">Banking</option>
+                <option value="qsr">QSR</option>
+                <option value="retail">Retail</option>
+              </select>
+            </div>
+            <div class="col-md-8 d-flex align-items-end">
+              <button class="btn btn-outline-primary" onclick="UW.showUpload()">
+                <i class="bi bi-cloud-upload me-2"></i>Upload New Video
+              </button>
+            </div>
+          </div>
+
+          <div id="uw-upload-area" style="display: none" class="mb-3">
+            <div class="uw-upload-zone" id="uw-dropzone">
+              <i
+                class="bi bi-cloud-arrow-up fs-1 text-primary d-block mb-2"
+              ></i>
+              <h5>Drop video file here or click to browse</h5>
+              <p class="text-muted mb-0">Supported: MP4, AVI, MOV, MKV</p>
+              <input
+                type="file"
+                id="uw-file-input"
+                accept="video/*"
+                style="display: none"
+              />
+            </div>
+          </div>
+
+          <div id="uw-video-list">
+            <div class="uw-video-grid" id="uw-video-grid"></div>
+          </div>
+
+          <div class="d-flex justify-content-end mt-3">
+            <button
+              class="btn btn-primary uw-action-btn"
+              id="uw-next-1"
+              onclick="UW.goToAnalyze()"
+              disabled
+            >
+              Next: Analyze <i class="bi bi-arrow-right ms-2"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Step 2: Analyze -->
+        <div id="uw-step-2" class="uw-section">
+          <h4 class="mb-3">Step 2: Analyze Video</h4>
+
+          <div class="alert alert-info">
+            <i class="bi bi-info-circle me-2"></i>
+            <strong>Selected:</strong> <span id="uw-selected-video-name"></span>
+          </div>
+
+          <div class="uw-config-section">
+            <h6>Analysis Options</h6>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label">Max Duration (seconds)</label>
+                <input
+                  type="number"
+                  class="form-control"
+                  id="uw-max-duration"
+                  placeholder="Full video"
+                  min="10"
+                  max="3600"
+                />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Detection Mode</label>
+                <select class="form-select" id="uw-detection-mode">
+                  <option value="auto">Auto (Default Zones)</option>
+                  <option value="custom">Custom Zones</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div id="uw-analysis-progress" style="display: none" class="mb-3">
+            <h6 class="mb-2">Analysis in Progress...</h6>
+            <div class="progress mb-2" style="height: 30px">
+              <div
+                class="progress-bar progress-bar-striped progress-bar-animated"
+                id="uw-analysis-bar"
+                style="width: 0%"
+              >
+                0%
+              </div>
+            </div>
+            <div class="text-muted" id="uw-analysis-message">
+              Starting analysis...
+            </div>
+          </div>
+
+          <div
+            id="uw-analysis-results"
+            style="display: none"
+            class="uw-config-section"
+          >
+            <h6 class="text-success">
+              <i class="bi bi-check-circle me-2"></i>Analysis Complete
+            </h6>
+            <div class="row g-2">
+              <div class="col-md-3">
+                <div class="uw-stat-card">
+                  <div class="uw-stat-value" id="uw-result-transactions">-</div>
+                  <div class="uw-stat-label">Transaction Cues</div>
+                </div>
+              </div>
+              <div class="col-md-3">
+                <div class="uw-stat-card">
+                  <div class="uw-stat-value" id="uw-result-detections">-</div>
+                  <div class="uw-stat-label">Detections</div>
+                </div>
+              </div>
+              <div class="col-md-3">
+                <div class="uw-stat-card">
+                  <div class="uw-stat-value" id="uw-result-time">-</div>
+                  <div class="uw-stat-label">Processing Time</div>
+                </div>
+              </div>
+              <div class="col-md-3">
+                <div class="uw-stat-card">
+                  <div class="uw-stat-value text-success">
+                    <i class="bi bi-check-lg"></i>
+                  </div>
+                  <div class="uw-stat-label">Ready</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-between mt-3">
+            <button
+              class="btn btn-outline-secondary"
+              onclick="UW.backToSelect()"
+            >
+              <i class="bi bi-arrow-left me-2"></i>Back
+            </button>
+            <div>
+              <button
+                class="btn btn-primary uw-action-btn me-2"
+                id="uw-start-analysis"
+                onclick="UW.startAnalysis()"
+              >
+                <i class="bi bi-play-fill me-2"></i>Start Analysis
+              </button>
+              <button
+                class="btn btn-success uw-action-btn"
+                id="uw-next-2"
+                onclick="UW.goToConfigure()"
+                disabled
+              >
+                Next: Configure <i class="bi bi-arrow-right ms-2"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 3: Configure Vertical -->
+        <div id="uw-step-3" class="uw-section">
+          <h4 class="mb-3">Step 3: Configure Vertical & Streams</h4>
+
+          <div class="uw-config-section">
+            <h6><i class="bi bi-camera-video me-2"></i>RTSP Streams</h6>
+            <div id="uw-rtsp-list"></div>
+            <button
+              class="btn btn-sm btn-outline-primary mt-2"
+              onclick="UW.addRTSP()"
+            >
+              <i class="bi bi-plus-circle me-1"></i>Add Stream
+            </button>
+          </div>
+
+          <div class="uw-config-section">
+            <h6><i class="bi bi-gear me-2"></i>Transaction Settings</h6>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label">Transaction Rate</label>
+                <select class="form-select" id="uw-tx-rate">
+                  <option value="cue">Use Video Cues (Recommended)</option>
+                  <option value="random">Random Intervals</option>
+                  <option value="fixed">Fixed Interval</option>
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Items per Transaction</label>
+                <div class="row g-2">
+                  <div class="col">
+                    <input
+                      type="number"
+                      class="form-control"
+                      id="uw-tx-min-items"
+                      value="1"
+                      min="1"
+                      placeholder="Min"
+                    />
+                  </div>
+                  <div class="col-auto d-flex align-items-center">to</div>
+                  <div class="col">
+                    <input
+                      type="number"
+                      class="form-control"
+                      id="uw-tx-max-items"
+                      value="5"
+                      min="1"
+                      placeholder="Max"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-between mt-3">
+            <button
+              class="btn btn-outline-secondary"
+              onclick="UW.backToAnalyze()"
+            >
+              <i class="bi bi-arrow-left me-2"></i>Back
+            </button>
+            <button
+              class="btn btn-success uw-action-btn"
+              onclick="UW.goToLaunch()"
+            >
+              Next: Launch <i class="bi bi-rocket-takeoff ms-2"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Step 4: Launch -->
+        <div id="uw-step-4" class="uw-section">
+          <h4 class="mb-3">Step 4: Launch Streams & Transactions</h4>
+
+          <div class="alert alert-success">
+            <i class="bi bi-check-circle me-2"></i>
+            Everything is configured and ready to launch!
+          </div>
+
+          <div class="uw-config-section">
+            <h6 class="mb-3">Launch Summary</h6>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <strong>Video:</strong>
+                <div class="text-muted" id="uw-launch-video">-</div>
+              </div>
+              <div class="col-md-6">
+                <strong>Vertical:</strong>
+                <div class="text-muted" id="uw-launch-vertical">-</div>
+              </div>
+              <div class="col-md-6">
+                <strong>RTSP Streams:</strong>
+                <div class="text-muted" id="uw-launch-rtsp-count">-</div>
+              </div>
+              <div class="col-md-6">
+                <strong>Transaction Mode:</strong>
+                <div class="text-muted" id="uw-launch-tx-mode">-</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-between align-items-center mt-3">
+            <button
+              class="btn btn-outline-secondary"
+              onclick="UW.backToConfigure()"
+            >
+              <i class="bi bi-arrow-left me-2"></i>Back to Config
+            </button>
+            <button
+              class="btn btn-success uw-action-btn"
+              onclick="UW.launch()"
+              id="uw-launch-btn"
+            >
+              <i class="bi bi-rocket-takeoff-fill me-2"></i>Launch Everything
+            </button>
+          </div>
+        </div>
+
+        <!-- Step 5: Monitor -->
+        <div id="uw-step-5" class="uw-section">
+          <h4 class="mb-3">Step 5: Live Monitoring</h4>
+
+          <div class="alert alert-success">
+            <i class="bi bi-broadcast me-2"></i>
+            <strong>Live!</strong> Streams and transactions are running.
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-md-3">
+              <div class="uw-stat-card">
+                <div class="uw-stat-value" id="uw-live-tx-count">0</div>
+                <div class="uw-stat-label">Transactions Sent</div>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="uw-stat-card">
+                <div
+                  class="uw-stat-value text-success"
+                  id="uw-live-stream-count"
+                >
+                  0
+                </div>
+                <div class="uw-stat-label">Active Streams</div>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="uw-stat-card">
+                <div class="uw-stat-value" id="uw-live-uptime">00:00</div>
+                <div class="uw-stat-label">Uptime</div>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="uw-stat-card">
+                <div class="uw-stat-value text-primary" id="uw-live-status">
+                  ●
+                </div>
+                <div class="uw-stat-label">Status</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="uw-monitor mb-3">
+            <h6 class="mb-2">Activity Log</h6>
+            <div
+              id="uw-activity-log"
+              style="
+                max-height: 200px;
+                overflow-y: auto;
+                font-family: monospace;
+                font-size: 0.875rem;
+              "
+            >
+              <div class="text-muted">Activity will appear here...</div>
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-between">
+            <button class="btn btn-outline-danger" onclick="UW.stopAll()">
+              <i class="bi bi-stop-circle me-2"></i>Stop All
+            </button>
+            <button class="btn btn-primary" onclick="UW.reset()">
+              <i class="bi bi-arrow-clockwise me-2"></i>Start New Workflow
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sidebar: Context & Quick Info -->
+    <div class="col-lg-3">
+      <div class="uw-monitor mb-3">
+        <h6 class="mb-2">Current Progress</h6>
+        <div class="mb-2">
+          <strong>Step:</strong> <span id="uw-sidebar-step">Select Video</span>
+        </div>
+        <div class="mb-2">
+          <strong>Vertical:</strong>
+          <span id="uw-sidebar-vertical" class="text-muted">Not selected</span>
+        </div>
+        <div class="mb-2">
+          <strong>Video:</strong>
+          <span id="uw-sidebar-video" class="text-muted">Not selected</span>
+        </div>
+        <div>
+          <strong>Status:</strong>
+          <span id="uw-sidebar-status" class="badge bg-secondary">Ready</span>
+        </div>
+      </div>
+
+      <div class="uw-monitor">
+        <h6 class="mb-2">Quick Actions</h6>
+        <div class="d-grid gap-2">
+          <a
+            href="/multi-vertical-management"
+            class="btn btn-sm btn-outline-primary"
+          >
+            <i class="bi bi-diagram-3 me-1"></i>Multi-Vertical Page
+          </a>
+          <a href="/enhanced-analysis" class="btn btn-sm btn-outline-primary">
+            <i class="bi bi-robot me-1"></i>Analysis Page
+          </a>
+          <a href="/video-library" class="btn btn-sm btn-outline-primary">
+            <i class="bi bi-collection-play me-1"></i>Video Library
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %} {% block page_scripts %}
+<script>
+  const UW = (() => {
+    let state = {
+      step: 1,
+      vertical: null,
+      selectedVideo: null,
+      analysisId: null,
+      analysisResults: null,
+      rtspStreams: [],
+      launchStartTime: null,
+      pollInterval: null,
+      uptimeInterval: null,
+    };
+
+    function updateProgressTracker() {
+      for (let i = 1; i <= 5; i++) {
+        const ind = document.getElementById(`step-ind-${i}`);
+        ind.classList.remove("active", "completed");
+        if (i < state.step) ind.classList.add("completed");
+        if (i === state.step) ind.classList.add("active");
+      }
+    }
+
+    function showStep(n) {
+      state.step = n;
+      document
+        .querySelectorAll(".uw-section")
+        .forEach((s) => s.classList.remove("active"));
+      document.getElementById(`uw-step-${n}`).classList.add("active");
+      updateProgressTracker();
+      updateSidebar();
+    }
+
+    function updateSidebar() {
+      const stepNames = [
+        "",
+        "Select Video",
+        "Analyze",
+        "Configure",
+        "Launch",
+        "Monitor",
+      ];
+      document.getElementById("uw-sidebar-step").textContent =
+        stepNames[state.step] || "Unknown";
+      document.getElementById("uw-sidebar-vertical").textContent =
+        state.vertical || "Not selected";
+      document.getElementById("uw-sidebar-video").textContent =
+        state.selectedVideo?.filename || "Not selected";
+
+      const statusEl = document.getElementById("uw-sidebar-status");
+      if (state.step === 5) {
+        statusEl.className = "badge bg-success";
+        statusEl.textContent = "Live";
+      } else if (state.step === 2 && state.analysisId) {
+        statusEl.className = "badge bg-warning";
+        statusEl.textContent = "Analyzing";
+      } else {
+        statusEl.className = "badge bg-secondary";
+        statusEl.textContent = "Ready";
+      }
+    }
+
+    async function loadVideos() {
+      const vertical = document.getElementById("uw-vertical").value;
+      state.vertical = vertical;
+      updateSidebar();
+
+      const grid = document.getElementById("uw-video-grid");
+      grid.innerHTML = '<div class="text-muted">Loading videos...</div>';
+
+      if (!vertical) {
+        grid.innerHTML = "";
+        return;
+      }
+
+      try {
+        const res = await fetch(
+          `/api/enhanced-analysis/video-files/${vertical}`
+        );
+        const data = await res.json();
+
+        if (data.video_files && data.video_files.length > 0) {
+          grid.innerHTML = data.video_files
+            .map(
+              (v) => `
+          <div class="uw-video-card" data-filename="${v.filename}" data-path="${
+                v.path
+              }">
+            <span class="status-badge badge bg-secondary">
+              ${v.location === "general" ? "General" : "Vertical"}
+            </span>
+            <i class="bi bi-play-circle-fill fs-1 text-primary mb-2"></i>
+            <h6 class="mb-1">${v.filename}</h6>
+            <div class="text-muted small">${
+              v.size_mb ? v.size_mb.toFixed(1) + " MB" : ""
+            }</div>
+          </div>
+        `
+            )
+            .join("");
+
+          grid.querySelectorAll(".uw-video-card").forEach((card) => {
+            card.addEventListener("click", () => {
+              grid
+                .querySelectorAll(".uw-video-card")
+                .forEach((c) => c.classList.remove("selected"));
+              card.classList.add("selected");
+              state.selectedVideo = {
+                filename: card.dataset.filename,
+                path: card.dataset.path,
+              };
+              document.getElementById("uw-next-1").disabled = false;
+              updateSidebar();
+            });
+          });
+        } else {
+          grid.innerHTML =
+            '<div class="text-muted">No videos found in this vertical.</div>';
+        }
+      } catch (err) {
+        console.error(err);
+        grid.innerHTML = '<div class="text-danger">Failed to load videos</div>';
+      }
+    }
+
+    function showUpload() {
+      const area = document.getElementById("uw-upload-area");
+      area.style.display = area.style.display === "none" ? "block" : "none";
+    }
+
+    function goToAnalyze() {
+      if (!state.selectedVideo) return;
+      document.getElementById("uw-selected-video-name").textContent =
+        state.selectedVideo.filename;
+      showStep(2);
+    }
+
+    function backToSelect() {
+      showStep(1);
+    }
+
+    async function startAnalysis() {
+      if (!state.selectedVideo) return;
+
+      document.getElementById("uw-start-analysis").disabled = true;
+      document.getElementById("uw-analysis-progress").style.display = "block";
+      document.getElementById("uw-analysis-results").style.display = "none";
+
+      try {
+        const res = await fetch("/api/enhanced-analysis/analyze", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            video_path: state.selectedVideo.path,
+            vertical_type: state.vertical,
+            max_duration:
+              document.getElementById("uw-max-duration").value || null,
+          }),
+        });
+
+        const data = await res.json();
+        if (data.success && data.analysis_id) {
+          state.analysisId = data.analysis_id;
+          updateSidebar();
+          pollAnalysis();
+        } else {
+          throw new Error(data.detail || "Analysis failed to start");
+        }
+      } catch (err) {
+        alert("Error starting analysis: " + err.message);
+        document.getElementById("uw-start-analysis").disabled = false;
+        document.getElementById("uw-analysis-progress").style.display = "none";
+      }
+    }
+
+    async function pollAnalysis() {
+      if (!state.analysisId) return;
+
+      const interval = setInterval(async () => {
+        try {
+          const res = await fetch(
+            `/api/enhanced-analysis/status/${state.analysisId}`
+          );
+          const data = await res.json();
+
+          const pct = data.progress || 0;
+          document.getElementById("uw-analysis-bar").style.width = `${pct}%`;
+          document.getElementById(
+            "uw-analysis-bar"
+          ).textContent = `${Math.round(pct)}%`;
+          document.getElementById("uw-analysis-message").textContent =
+            data.message || "Processing...";
+
+          if (data.status === "completed") {
+            clearInterval(interval);
+            state.analysisResults = data.results;
+            showAnalysisResults(data.results);
+            document.getElementById("uw-analysis-progress").style.display =
+              "none";
+            document.getElementById("uw-next-2").disabled = false;
+            updateSidebar();
+          } else if (data.status === "failed") {
+            clearInterval(interval);
+            alert("Analysis failed: " + (data.error || "Unknown error"));
+            document.getElementById("uw-analysis-progress").style.display =
+              "none";
+            document.getElementById("uw-start-analysis").disabled = false;
+          }
+        } catch (err) {
+          console.error("Poll error:", err);
+        }
+      }, 2000);
+    }
+
+    function showAnalysisResults(results) {
+      document.getElementById("uw-analysis-results").style.display = "block";
+      document.getElementById("uw-result-transactions").textContent =
+        results.transactions_generated || 0;
+      document.getElementById("uw-result-detections").textContent =
+        results.total_detections || 0;
+      document.getElementById("uw-result-time").textContent =
+        results.processing_time
+          ? results.processing_time.toFixed(1) + "s"
+          : "-";
+    }
+
+    function goToConfigure() {
+      loadRTSPConfig();
+      showStep(3);
+    }
+
+    function backToAnalyze() {
+      showStep(2);
+    }
+
+    async function loadRTSPConfig() {
+      // Fetch existing RTSP streams for this vertical
+      try {
+        const res = await fetch(`/api/verticals/${state.vertical}`);
+        const data = await res.json();
+        state.rtspStreams = data.rtsp_streams || [];
+        renderRTSPList();
+      } catch (err) {
+        console.error("Failed to load vertical config:", err);
+        state.rtspStreams = [];
+        renderRTSPList();
+      }
+    }
+
+    function renderRTSPList() {
+      const list = document.getElementById("uw-rtsp-list");
+      if (state.rtspStreams.length === 0) {
+        list.innerHTML =
+          '<div class="text-muted">No RTSP streams configured yet.</div>';
+      } else {
+        list.innerHTML = state.rtspStreams
+          .map(
+            (stream, i) => `
+        <div class="d-flex align-items-center gap-2 mb-2">
+          <input type="text" class="form-control" value="${stream.url}" data-idx="${i}">
+          <button class="btn btn-sm btn-outline-danger" onclick="UW.removeRTSP(${i})">
+            <i class="bi bi-trash"></i>
+          </button>
+        </div>
+      `
+          )
+          .join("");
+      }
+    }
+
+    function addRTSP() {
+      state.rtspStreams.push({
+        url: "rtsp://localhost:8554/stream" + (state.rtspStreams.length + 1),
+      });
+      renderRTSPList();
+    }
+
+    function removeRTSP(idx) {
+      state.rtspStreams.splice(idx, 1);
+      renderRTSPList();
+    }
+
+    function goToLaunch() {
+      // Collect RTSP URLs from inputs
+      document.querySelectorAll("#uw-rtsp-list input").forEach((input) => {
+        const idx = parseInt(input.dataset.idx);
+        if (state.rtspStreams[idx]) {
+          state.rtspStreams[idx].url = input.value;
+        }
+      });
+
+      // Populate launch summary
+      document.getElementById("uw-launch-video").textContent =
+        state.selectedVideo.filename;
+      document.getElementById("uw-launch-vertical").textContent =
+        state.vertical.toUpperCase();
+      document.getElementById("uw-launch-rtsp-count").textContent =
+        state.rtspStreams.length + " stream(s)";
+      const txMode = document.getElementById("uw-tx-rate").value;
+      document.getElementById("uw-launch-tx-mode").textContent =
+        txMode === "cue"
+          ? "Video Cues"
+          : txMode === "random"
+          ? "Random"
+          : "Fixed";
+
+      showStep(4);
+    }
+
+    function backToConfigure() {
+      showStep(3);
+    }
+
+    async function launch() {
+      document.getElementById("uw-launch-btn").disabled = true;
+
+      // Start RTSP streams
+      for (const stream of state.rtspStreams) {
+        try {
+          await fetch("/api/rtsp/start", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              url: stream.url,
+              video_path: state.selectedVideo.path,
+            }),
+          });
+          logActivity(`Started RTSP stream: ${stream.url}`);
+        } catch (err) {
+          console.error("Failed to start stream:", err);
+        }
+      }
+
+      // Start transactions
+      try {
+        const txMode = document.getElementById("uw-tx-rate").value;
+        await fetch(`/api/vertical-feeds/${state.vertical}/start`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            video_filename: state.selectedVideo.filename,
+            mode: txMode === "cue" ? "cue_based" : "random",
+            min_items: parseInt(
+              document.getElementById("uw-tx-min-items").value
+            ),
+            max_items: parseInt(
+              document.getElementById("uw-tx-max-items").value
+            ),
+          }),
+        });
+        logActivity("Started transaction feed");
+      } catch (err) {
+        console.error("Failed to start transactions:", err);
+      }
+
+      state.launchStartTime = Date.now();
+      showStep(5);
+      startLiveMonitoring();
+    }
+
+    function startLiveMonitoring() {
+      document.getElementById("uw-live-stream-count").textContent =
+        state.rtspStreams.length;
+
+      // Poll for transaction count
+      state.pollInterval = setInterval(async () => {
+        try {
+          const res = await fetch(
+            `/api/vertical-feeds/${state.vertical}/status`
+          );
+          const data = await res.json();
+          if (data.transaction_count !== undefined) {
+            document.getElementById("uw-live-tx-count").textContent =
+              data.transaction_count;
+          }
+        } catch (err) {
+          console.error("Failed to fetch status:", err);
+        }
+      }, 3000);
+
+      // Update uptime
+      state.uptimeInterval = setInterval(() => {
+        if (state.launchStartTime) {
+          const elapsed = Math.floor(
+            (Date.now() - state.launchStartTime) / 1000
+          );
+          const mins = Math.floor(elapsed / 60);
+          const secs = elapsed % 60;
+          document.getElementById("uw-live-uptime").textContent = `${mins
+            .toString()
+            .padStart(2, "0")}:${secs.toString().padStart(2, "0")}`;
+        }
+      }, 1000);
+    }
+
+    function logActivity(message) {
+      const log = document.getElementById("uw-activity-log");
+      const time = new Date().toLocaleTimeString();
+      const entry = document.createElement("div");
+      entry.textContent = `[${time}] ${message}`;
+      log.appendChild(entry);
+      log.scrollTop = log.scrollHeight;
+    }
+
+    async function stopAll() {
+      // Stop RTSP streams
+      for (const stream of state.rtspStreams) {
+        try {
+          await fetch(`/api/rtsp/stop?url=${encodeURIComponent(stream.url)}`, {
+            method: "POST",
+          });
+          logActivity(`Stopped RTSP stream: ${stream.url}`);
+        } catch (err) {
+          console.error("Failed to stop stream:", err);
+        }
+      }
+
+      // Stop transactions
+      try {
+        await fetch(`/api/vertical-feeds/${state.vertical}/stop`, {
+          method: "POST",
+        });
+        logActivity("Stopped transaction feed");
+      } catch (err) {
+        console.error("Failed to stop transactions:", err);
+      }
+
+      if (state.pollInterval) clearInterval(state.pollInterval);
+      if (state.uptimeInterval) clearInterval(state.uptimeInterval);
+
+      alert("All streams and transactions stopped.");
+    }
+
+    function reset() {
+      if (state.pollInterval) clearInterval(state.pollInterval);
+      if (state.uptimeInterval) clearInterval(state.uptimeInterval);
+
+      state = {
+        step: 1,
+        vertical: null,
+        selectedVideo: null,
+        analysisId: null,
+        analysisResults: null,
+        rtspStreams: [],
+        launchStartTime: null,
+        pollInterval: null,
+        uptimeInterval: null,
+      };
+
+      document.getElementById("uw-vertical").value = "";
+      document.getElementById("uw-video-grid").innerHTML = "";
+      document.getElementById("uw-next-1").disabled = true;
+      showStep(1);
+    }
+
+    function showHelp() {
+      alert(
+        "Unified Workflow Guide:\n\n1. Select a video from your vertical or upload a new one\n2. Run AI analysis to detect transaction moments\n3. Configure RTSP streams and transaction settings\n4. Launch everything with one click\n5. Monitor live streams and transaction activity"
+      );
+    }
+
+    return {
+      loadVideos,
+      showUpload,
+      goToAnalyze,
+      backToSelect,
+      startAnalysis,
+      goToConfigure,
+      backToAnalyze,
+      addRTSP,
+      removeRTSP,
+      goToLaunch,
+      backToConfigure,
+      launch,
+      stopAll,
+      reset,
+      showHelp,
+    };
+  })();
+
+  // Init
+  UW.reset();
+</script>
+{% endblock %}

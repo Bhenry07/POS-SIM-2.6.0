@@ -1,0 +1,28 @@
+{
+  "video_file": "Walk-Up ATM-Banking_CEC_GH-20150221.160447-20150221.180137_1.mp4",
+  "duration": 124.4243,
+  "fps": 29.97002997002997,
+  "sync_mode": "cues",
+  "transaction_cues": [
+    {
+      "timestamp": 67.93453333333333,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Debit",
+      "amount_range": null,
+      "description": "Teller Window 1: complex_transaction (52.4s, 80% confidence)"
+    },
+    {
+      "timestamp": 112.2121,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Debit",
+      "amount_range": null,
+      "description": "Teller Window 1: simple_transaction (37.9s, 80% confidence)"
+    }
+  ],
+  "random_interval": 30.0,
+  "description": "Enhanced AI analysis: 2 transactions detected"
+}

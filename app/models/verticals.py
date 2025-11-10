@@ -31,6 +31,10 @@ class PaymentMethod(str, Enum):
     CHECK = "check"
     STORE_CREDIT = "store_credit"
 
+class TransactionMode(str, Enum):
+    RANDOM = "random"  # Generate random transactions
+    AI_SYNC = "ai_sync"  # Use AI-generated transactions synced with video
+
 class TerminalConfig(BaseModel):
     terminal_id: str
     terminal_name: str
@@ -42,6 +46,10 @@ class TerminalConfig(BaseModel):
     terminal_type: str = "Register"  # Register, Teller, POS, Counter, etc.
     # Optional per-terminal video file (stored under data/verticals/<vertical_type>/videos/)
     video_file: Optional[str] = None
+    # Transaction generation mode
+    transaction_mode: TransactionMode = TransactionMode.RANDOM
+    # Path to AI-generated metadata JSON file (used when transaction_mode is AI_SYNC)
+    ai_metadata_file: Optional[str] = None
 
 class SiteConfig(BaseModel):
     site_id: str

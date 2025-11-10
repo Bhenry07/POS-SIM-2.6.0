@@ -1,3 +1,16 @@
+# ============================================================================
+# POS-Sim-UI Stop Script
+# ============================================================================
+# This script ONLY stops processes related to POS-Sim-UI:
+#   - Python processes running uvicorn/FastAPI (app.main)
+#   - MediaMTX RTSP server processes
+#   - ffmpeg streaming processes
+#   - PowerShell processes started by start_all.ps1
+#   - POS-Trigger-Monitor executables
+# 
+# It will NOT stop other applications like Steam, browsers, etc.
+# ============================================================================
+
 # Simple execution policy bypass
 if ($PSVersionTable.PSVersion.Major -ge 3) {
     Set-ExecutionPolicy -ExecutionPolicy Bypass -Scope Process -Force -ErrorAction SilentlyContinue
@@ -38,35 +51,32 @@ function Stop-ProcessSafely {
     }
 }
 
-# Function to kill processes by port
+# Function to kill only POS-Sim-UI related processes by port
 function Stop-ProcessByPort {
     param(
         [int]$Port,
         [string]$DisplayName
     )
     
+    # Only kill these specific process names - all related to POS-Sim-UI
+    $allowedToKill = @("python", "pythonw", "mediamtx", "MediaMTX", "ffmpeg", "powershell", "pwsh", "POS-Trigger-Monitor")
+    
     try {
         $netstatOutput = netstat -ano | Select-String ":$Port "
         if ($netstatOutput) {
-            Write-Host "Stopping processes using port $Port ($DisplayName)..." -ForegroundColor Cyan
+            Write-Host "Checking port $Port ($DisplayName)..." -ForegroundColor Cyan
             foreach ($line in $netstatOutput) {
                 if ($line -match '\s+(\d+)$') {
                     $procId = $matches[1]
-                    # Skip system processes (PID 0, 4) but be more aggressive for port 8090
                     if ($procId -gt 4) {
                         $process = Get-Process -Id $procId -ErrorAction SilentlyContinue
                         if ($process) {
-                            # For port 8090 (our FastAPI server), kill any process except critical system ones
-                            if ($Port -eq 8090) {
-                                if ($process.ProcessName -notin @("Idle", "System", "csrss", "winlogon", "services", "lsass", "svchost")) {
-                                    Write-Host "  - Force stopping $($process.ProcessName) (PID $procId) using port $Port" -ForegroundColor Yellow
-                                    Stop-Process -Id $procId -Force -ErrorAction SilentlyContinue
-                                }
-                            }
-                            # For other ports, use the original filter
-                            elseif ($process.ProcessName -notin @("Idle", "System", "csrss", "winlogon", "services", "lsass")) {
-                                Write-Host "  - Stopping $($process.ProcessName) (PID $procId)" -ForegroundColor Gray
+                            # ONLY kill if it's one of our app processes
+                            if ($process.ProcessName -in $allowedToKill) {
+                                Write-Host "  - Stopping $($process.ProcessName) (PID $procId) using port $Port" -ForegroundColor Yellow
                                 Stop-Process -Id $procId -Force -ErrorAction SilentlyContinue
+                            } else {
+                                Write-Host "  - Skipping non-app process: $($process.ProcessName) (PID $procId)" -ForegroundColor Gray
                             }
                         }
                     }
@@ -77,7 +87,7 @@ function Stop-ProcessByPort {
         }
     }
     catch {
-        Write-Host "Error stopping processes on port $Port`: $($_.Exception.Message)" -ForegroundColor Red
+        Write-Host "Error checking port $Port`: $($_.Exception.Message)" -ForegroundColor Red
     }
 }
 
@@ -174,21 +184,26 @@ if ($powershellProcesses) {
 }
 
 # Stop processes by port as backup
-Write-Host "`n=== Force Stopping Port 8090 (FastAPI) ===" -ForegroundColor Yellow
-# Special aggressive cleanup for port 8090
+Write-Host "`n=== Checking Port 8090 (FastAPI) ===" -ForegroundColor Yellow
+# Only kill POS-Sim-UI related processes on port 8090
+$appProcessNames = @("python", "pythonw", "POS-Trigger-Monitor", "uvicorn")
 $port8090Output = netstat -ano | Select-String ":8090 "
 if ($port8090Output) {
-    Write-Host "Found processes using port 8090, force killing..." -ForegroundColor Red
+    Write-Host "Found processes using port 8090..." -ForegroundColor Cyan
     foreach ($line in $port8090Output) {
         if ($line -match '\s+(\d+)$') {
             $processId = $matches[1]
             if ($processId -gt 4) {
                 $proc = Get-Process -Id $processId -ErrorAction SilentlyContinue
                 if ($proc) {
-                    Write-Host "  - Force killing $($proc.ProcessName) (PID $processId) using port 8090" -ForegroundColor Yellow
-                    # Use taskkill for more aggressive termination
-                    cmd /c "taskkill /F /PID $processId" 2>$null
-                    Start-Sleep -Milliseconds 500
+                    # ONLY kill if it's a POS-Sim-UI app process
+                    if ($proc.ProcessName -in $appProcessNames) {
+                        Write-Host "  - Stopping POS-Sim-UI process: $($proc.ProcessName) (PID $processId)" -ForegroundColor Yellow
+                        cmd /c "taskkill /F /PID $processId" 2>$null
+                        Start-Sleep -Milliseconds 500
+                    } else {
+                        Write-Host "  - Skipping non-app process: $($proc.ProcessName) (PID $processId)" -ForegroundColor Gray
+                    }
                 }
             }
         }
@@ -197,7 +212,7 @@ if ($port8090Output) {
     Write-Host "Waiting for port 8090 to be released..." -ForegroundColor Cyan
     Start-Sleep -Seconds 2
 } else {
-    Write-Host "No processes found using port 8090" -ForegroundColor Green
+    Write-Host "No POS-Sim-UI processes found on port 8090" -ForegroundColor Green
 }
 
 Write-Host "`n=== Stopping Processes by Port ===" -ForegroundColor Yellow
@@ -228,8 +243,10 @@ foreach ($check in $finalCheck) {
 }
 
 
-# Aggressive: Forcibly kill any process using critical ports (8090, 8554, 1935)
-$criticalPorts = @(8090, 8554, 1935)
+# Final cleanup: Only kill POS-Sim-UI processes on critical ports
+$criticalPorts = @(8090, 8554, 1935, 8888, 8889)
+$appProcessNames = @("python", "pythonw", "mediamtx", "MediaMTX", "ffmpeg", "POS-Trigger-Monitor", "uvicorn")
+Write-Host "`n=== Final Port Cleanup (POS-Sim-UI processes only) ===" -ForegroundColor Yellow
 foreach ($port in $criticalPorts) {
     $netstatLines = netstat -ano | Select-String ":$port "
     $killedPids = @()
@@ -240,16 +257,18 @@ foreach ($port in $criticalPorts) {
                 try {
                     $proc = Get-Process -Id $procId -ErrorAction SilentlyContinue
                     if ($proc) {
-                        Write-Host "Aggressively killing PID $procId ($($proc.ProcessName)) using port $port" -ForegroundColor Magenta
-                    } else {
-                        Write-Host "Aggressively killing PID $procId (unknown process) using port $port" -ForegroundColor Magenta
+                        # ONLY kill if it's a POS-Sim-UI app process
+                        if ($proc.ProcessName -in $appProcessNames) {
+                            Write-Host "Stopping POS-Sim-UI process: $($proc.ProcessName) (PID $procId) on port $port" -ForegroundColor Magenta
+                            cmd /c "taskkill /F /PID $procId" 2>$null
+                            $killedPids += $procId
+                        } else {
+                            Write-Host "Skipping non-app process: $($proc.ProcessName) (PID $procId) on port $port" -ForegroundColor Gray
+                        }
                     }
-                    cmd /c "taskkill /F /PID $procId" 2>$null
-                    $killedPids += $procId
                 } catch {
                     $errMsg = $_.Exception.Message
-                    $msg = "Failed to kill PID $($procId) on port $($port): $($errMsg)"
-                    Write-Host $msg -ForegroundColor Red
+                    Write-Host "Error checking PID $procId on port $port`: $errMsg" -ForegroundColor Red
                 }
             }
         }

@@ -691,3 +691,107 @@ async def scan_vertical_videos(
     except Exception as e:
         log.error(f"Error scanning vertical videos: {e}", exc_info=True)
         raise HTTPException(500, f"Failed to scan videos: {str(e)}")
+
+
+@router.get("/api/analytics/videos/{video_file_id}/metadata")
+async def get_video_metadata(video_file_id: int, db: AsyncSession = Depends(get_db)):
+    """
+    Get AI-generated metadata for a processed video
+    Used by Multi-Vertical Management to preview AI Sync transaction data
+    """
+    try:
+        import json
+        from pathlib import Path
+        from app.utils.settings import get_base_dir
+        
+        # Get video file
+        stmt = select(VideoFile).where(VideoFile.id == video_file_id)
+        result = await db.execute(stmt)
+        video_file = result.scalar_one_or_none()
+        
+        if not video_file:
+            raise HTTPException(404, f"Video file {video_file_id} not found")
+        
+        # Check if video has been processed
+        if video_file.status != ProcessingStatus.COMPLETED.value and video_file.status != "completed":
+            raise HTTPException(400, f"Video has not been processed yet. Status: {video_file.status}")
+        
+        # Try to load metadata file
+        metadata = None
+        metadata_path = None
+        
+        # Method 1: Check if metadata_file_path is stored in database
+        if video_file.metadata_file_path:
+            metadata_path = Path(video_file.metadata_file_path)
+            if metadata_path.exists():
+                with open(metadata_path, 'r', encoding='utf-8') as f:
+                    metadata = json.load(f)
+                log.info(f"Loaded metadata from database path: {metadata_path}")
+        
+        # Method 2: Search in analytics_output/metadata directory
+        if not metadata:
+            metadata_dir = get_base_dir() / "data" / "analytics_output" / "metadata"
+            if metadata_dir.exists():
+                # Look for metadata files matching this video
+                pattern = f"{video_file.vertical_type}_*_metadata.json"
+                metadata_files = sorted(
+                    metadata_dir.glob(pattern),
+                    key=lambda p: p.stat().st_mtime,
+                    reverse=True
+                )
+                
+                for meta_file in metadata_files:
+                    try:
+                        with open(meta_file, 'r', encoding='utf-8') as f:
+                            meta_data = json.load(f)
+                        
+                        # Check if this metadata belongs to our video
+                        if meta_data.get("video_file", {}).get("id") == video_file_id:
+                            metadata = meta_data
+                            metadata_path = meta_file
+                            log.info(f"Loaded metadata from search: {meta_file.name}")
+                            break
+                    except Exception as e:
+                        log.warning(f"Failed to load {meta_file}: {e}")
+        
+        if not metadata:
+            raise HTTPException(404, f"No metadata found for video {video_file_id}. Process video with AI first.")
+        
+        # Get zone and transaction counts
+        zone_stmt = select(func.count()).select_from(DetectionZone).where(DetectionZone.video_file_id == video_file_id)
+        zone_result = await db.execute(zone_stmt)
+        zone_count = zone_result.scalar()
+        
+        evt_stmt = select(func.count()).select_from(TransactionEvent).where(TransactionEvent.video_file_id == video_file_id)
+        evt_result = await db.execute(evt_stmt)
+        transaction_count = evt_result.scalar()
+        
+        # Return metadata with additional stats
+        return JSONResponse({
+            "success": True,
+            "metadata_file_path": str(metadata_path) if metadata_path else None,
+            "video_file": {
+                "id": video_file.id,
+                "filename": video_file.filename,
+                "file_path": video_file.file_path,
+                "vertical_type": video_file.vertical_type,
+                "duration": metadata.get("video_file", {}).get("duration", video_file.duration),
+                "fps": metadata.get("video_file", {}).get("fps", video_file.fps),
+                "resolution": metadata.get("video_file", {}).get("resolution", [video_file.resolution_width, video_file.resolution_height]),
+                "terminal_id": metadata.get("video_file", {}).get("terminal_id", "TERMINAL01")
+            },
+            "transactions": metadata.get("transactions", []),
+            "zones": metadata.get("zones", []),
+            "statistics": {
+                "total_zones": zone_count,
+                "total_transactions": transaction_count,
+                "total_detections": metadata.get("statistics", {}).get("total_detections", 0),
+                "detection_summary": metadata.get("statistics", {}).get("detection_summary", {})
+            }
+        })
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        log.error(f"Error getting video metadata: {e}", exc_info=True)
+        raise HTTPException(500, f"Failed to get video metadata: {str(e)}")

@@ -22,6 +22,7 @@ from app.routers import automation as automation_router
 from app.routers import verticals as verticals_router
 from app.routers import vertical_feeds as vertical_feeds_router
 from app.routers import vertical_control as vertical_control_router
+from app.routers import terminal_control as terminal_control_router
 from app.routers import users as users_router
 from app.routers import profiles as profiles_router
 from app.routers import permissions as permissions_router
@@ -29,6 +30,7 @@ from app.routers import auth as auth_router
 from app.routers import user_settings as user_settings_router
 from app.routers import transaction_parser as transaction_parser_router
 from app.routers import analytics as analytics_router
+from app.routers import enhanced_analysis as enhanced_analysis_router
 from app.routers import analytics_feeds as analytics_feeds_router
 from app.routes import replay_routes
 
@@ -155,6 +157,11 @@ app.add_middleware(DebugStatsMiddleware)
 # static
 app.mount("/static", StaticFiles(directory=os.path.join(get_app_base_path(), "app/static")), name="static")
 
+# Mount data directory for direct access to config files (dev mode)
+data_path = os.path.join(get_app_base_path(), "data")
+if os.path.exists(data_path):
+    app.mount("/data", StaticFiles(directory=data_path), name="data")
+
 # ✅ include the routers so /api/* endpoints exist
 app.include_router(cfg_router.router)
 app.include_router(catalog_router.router)
@@ -170,6 +177,7 @@ app.include_router(automation_router.router)
 app.include_router(verticals_router.router)
 app.include_router(vertical_feeds_router.router)
 app.include_router(vertical_control_router.router)
+app.include_router(terminal_control_router.router)
 app.include_router(users_router.router)
 app.include_router(profiles_router.router)
 app.include_router(permissions_router.router)
@@ -204,6 +212,7 @@ app.include_router(timeline_player_router.router)
 
 # Analytics router (AI detection and transaction generation)
 app.include_router(analytics_router.router)
+app.include_router(enhanced_analysis_router.router)
 
 # Analytics feeds router (Bridge System - AI-driven feeds)
 app.include_router(analytics_feeds_router.router)
@@ -436,6 +445,11 @@ def automation_page(request: Request):
 def multi_vertical_management_page(request: Request):
     return render("pages/multi-vertical-management.html", page="multi-vertical-management", cfg=_effective_cfg())
 
+# Multi-Vertical Management UI (route alias)
+@app.get("/multi-vertical")
+def multi_vertical_page(request: Request):
+    return render("pages/multi-vertical-management.html", page="multi-vertical", cfg=_effective_cfg())
+
 # AI Video Cue Analysis Interface
 @app.get("/ai-video-cue")
 def ai_video_cue_page(request: Request):
@@ -464,13 +478,43 @@ def analytics_page(request: Request):
 @app.get("/analytics-feeds")
 def analytics_feeds_page(request: Request):
     """Analytics Feeds - Manage AI-driven video feeds with auto-generated transactions"""
-    return render("analytics_feeds.html", page="analytics-feeds", cfg=_effective_cfg())
+    return render("pages/analytics_feeds.html", page="analytics-feeds", cfg=_effective_cfg())
+
+# Enhanced Analysis Interface - NEW (Improved AI Detection)
+@app.get("/enhanced-analysis")
+def enhanced_analysis_page(request: Request):
+    """Enhanced Analysis - Advanced AI transaction detection with YOLO and behavioral analysis"""
+    return render("pages/enhanced-analysis.html", page="enhanced-analysis", cfg=_effective_cfg())
+
+# Enhanced Analysis v3 - Streamlined workflow
+@app.get("/enhanced-analysis-v3")
+def enhanced_analysis_v3_page(request: Request):
+    """Enhanced Analysis v3 - Streamlined, step-based UX for running AI analysis"""
+    return render("pages/enhanced-analysis-v3.html", page="enhanced-analysis-v3", cfg=_effective_cfg())
+
+# Unified Workflow - Complete end-to-end workflow
+@app.get("/unified-workflow")
+def unified_workflow_page(request: Request):
+    """Unified Workflow - Complete video-to-stream pipeline in one interface"""
+    return render("pages/unified-workflow.html", page="unified-workflow", cfg=_effective_cfg())
+
+# V3 Control Center - THE unified interface
+@app.get("/v3")
+def v3_control_center_page(request: Request):
+    """V3 Control Center - Unified hub for verticals, videos, analysis, and stream control"""
+    return render("pages/v3-control-center.html", page="v3", cfg=_effective_cfg())
 
 # Video Library Interface - Staging and Assignment
 @app.get("/video-library")
 def video_library_page(request: Request):
     """Video Library Interface - Review analyzed videos and assign to verticals"""
     return render("pages/video-library.html", page="video-library", cfg=_effective_cfg())
+
+# Video Metadata Viewer - Visualize detected data
+@app.get("/video-metadata-viewer")
+def video_metadata_viewer_page(request: Request):
+    """Video Metadata Viewer - Visualize detected transaction cues and video analysis data"""
+    return render("pages/video-metadata-viewer.html", page="video-metadata-viewer", cfg=_effective_cfg())
 
 # Transaction Data Parser Interface
 @app.get("/transaction-data-parser")

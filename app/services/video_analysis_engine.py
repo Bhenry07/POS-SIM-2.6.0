@@ -597,6 +597,208 @@ class VideoAnalysisEngine:
         except Exception as e:
             logger.error(f"Error analyzing video {video_path}: {e}")
             return False
+    
+    def analyze_video_people_count(self, video_path: str, max_duration: Optional[float] = None, 
+                                   progress_callback=None, people_threshold: int = 1) -> VideoMetadata:
+        """
+        Analyze video using people count logic:
+        - Start transaction timer when more than people_threshold people present
+        - Stop timer when people_threshold or fewer people remain
+        - Each start/stop cycle = 1 transaction window
+        
+        Args:
+            video_path: Path to video file
+            max_duration: Optional maximum duration to analyze
+            progress_callback: Optional callback(percent, message)
+            people_threshold: Number of people to trigger transaction (default: 1, so >1 starts timer)
+            
+        Returns:
+            VideoMetadata with people-count-based transaction cues
+        """
+        
+        if not CV2_AVAILABLE or not NUMPY_AVAILABLE:
+            raise ImportError("cv2 (OpenCV) or numpy is not installed")
+        
+        # Try to use YOLO-based person detection
+        try:
+            from app.services.analytics.enhanced_transaction_detector import EnhancedTransactionDetector, YOLO_AVAILABLE
+            
+            if not YOLO_AVAILABLE:
+                logger.warning("YOLO not available, falling back to motion-based detection")
+                return self.analyze_video(video_path, max_duration, progress_callback)
+            
+            detector = EnhancedTransactionDetector()
+            
+        except ImportError:
+            logger.warning("Enhanced detector not available, falling back to motion-based detection")
+            return self.analyze_video(video_path, max_duration, progress_callback)
+        
+        logger.info(f"Starting people-count analysis: {video_path} (threshold: >{people_threshold} people)")
+        
+        if not Path(video_path).exists():
+            videos_dir = Path(__file__).parent.parent.parent / "videos"
+            full_path = videos_dir / video_path
+            if full_path.exists():
+                video_path = str(full_path)
+            else:
+                raise FileNotFoundError(f"Video file not found: {video_path}")
+        
+        # Open video
+        cap = cv2.VideoCapture(video_path)
+        if not cap.isOpened():
+            raise ValueError(f"Could not open video: {video_path}")
+        
+        fps = cap.get(cv2.CAP_PROP_FPS)
+        frame_count = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
+        duration = frame_count / fps if fps > 0 else 0
+        
+        if max_duration:
+            duration = min(duration, max_duration)
+            frame_count = int(fps * duration)
+        
+        logger.info(f"Video properties: {duration:.1f}s, {fps:.1f}fps, {frame_count} frames")
+        
+        if progress_callback:
+            progress_callback(15, "Loading video...")
+        
+        # Track transaction windows
+        transaction_windows = []
+        in_transaction = False
+        transaction_start = None
+        people_counts = []  # For debugging/visualization
+        
+        frame_num = 0
+        frame_skip = max(1, int(fps / 5))  # Process 5 frames per second
+        
+        logger.info(f"Processing every {frame_skip} frame(s)")
+        
+        if progress_callback:
+            progress_callback(20, "Detecting people...")
+        
+        while True:
+            ret, frame = cap.read()
+            if not ret:
+                break
+            
+            timestamp = frame_num / fps
+            
+            if max_duration and timestamp > max_duration:
+                break
+            
+            # Skip frames for performance
+            if frame_num % frame_skip != 0:
+                frame_num += 1
+                continue
+            
+            # Detect people in frame
+            try:
+                results = detector.model(frame, verbose=False)
+                people_in_frame = 0
+                
+                # Count person detections (class 0 in COCO dataset)
+                for result in results:
+                    boxes = result.boxes
+                    for box in boxes:
+                        if int(box.cls[0]) == 0:  # Person class
+                            if float(box.conf[0]) > 0.5:  # Confidence threshold
+                                people_in_frame += 1
+                
+                people_counts.append((timestamp, people_in_frame))
+                
+                # Transaction logic: >threshold starts, ≤threshold stops
+                if not in_transaction and people_in_frame > people_threshold:
+                    # Start transaction
+                    in_transaction = True
+                    transaction_start = timestamp
+                    logger.info(f"Transaction START at {timestamp:.2f}s ({people_in_frame} people)")
+                
+                elif in_transaction and people_in_frame <= people_threshold:
+                    # Stop transaction
+                    in_transaction = False
+                    transaction_end = timestamp
+                    duration_sec = transaction_end - transaction_start
+                    
+                    # Only record if transaction lasted reasonable time (>2 seconds)
+                    if duration_sec >= 2.0:
+                        transaction_windows.append({
+                            "start": transaction_start,
+                            "end": transaction_end,
+                            "duration": duration_sec
+                        })
+                        logger.info(f"Transaction END at {transaction_end:.2f}s (duration: {duration_sec:.1f}s)")
+                
+            except Exception as e:
+                logger.error(f"Error detecting people at frame {frame_num}: {e}")
+            
+            frame_num += 1
+            
+            # Progress updates
+            if frame_num % 30 == 0:
+                progress = min(int((frame_num / frame_count) * 50 + 20), 70)
+                if progress_callback:
+                    progress_callback(progress, f"Analyzing... {progress}%")
+        
+        # Handle case where transaction is still active at end of video
+        if in_transaction and transaction_start is not None:
+            transaction_windows.append({
+                "start": transaction_start,
+                "end": duration,
+                "duration": duration - transaction_start
+            })
+            logger.info(f"Transaction ongoing at end of video (duration: {duration - transaction_start:.1f}s)")
+        
+        cap.release()
+        
+        if progress_callback:
+            progress_callback(75, "Converting to transaction cues...")
+        
+        # Convert transaction windows to cues
+        transaction_cues = []
+        for idx, window in enumerate(transaction_windows):
+            # Create a cue at the midpoint of the transaction window
+            midpoint = window["start"] + (window["duration"] / 2)
+            
+            transaction_cues.append(TransactionCue(
+                timestamp=midpoint,
+                transaction_type="purchase",
+                terminal_id=None,
+                items=None,
+                payment_method="Cash" if idx % 2 == 0 else "Credit",
+                amount_range=None,
+                description=f"Transaction window {idx+1} (duration: {window['duration']:.1f}s, people-based)"
+            ))
+        
+        logger.info(f"Detected {len(transaction_windows)} transaction windows -> {len(transaction_cues)} cues")
+        
+        if progress_callback:
+            progress_callback(90, "Finalizing...")
+        
+        # Create metadata
+        video_file = Path(video_path).name
+        metadata = VideoMetadata(
+            video_file=video_file,
+            duration=duration,
+            fps=fps,
+            sync_mode="cues" if len(transaction_cues) > 0 else "random",
+            transaction_cues=transaction_cues,
+            random_interval=30.0,
+            description=f"People-count analysis: {len(transaction_cues)} transactions detected (threshold: >{people_threshold} people)"
+        )
+        
+        # Add people count data to metadata for visualization
+        metadata_dict = asdict(metadata)
+        metadata_dict["people_counts"] = people_counts
+        metadata_dict["transaction_windows"] = transaction_windows
+        metadata_dict["detection_method"] = "people_count"
+        metadata_dict["people_threshold"] = people_threshold
+        
+        if progress_callback:
+            progress_callback(100, "Complete!")
+        
+        logger.info(f"People-count analysis complete: {len(transaction_cues)} cues")
+        
+        # Return as VideoMetadata (people_counts will be lost in conversion, but saved separately)
+        return metadata
 
 # Global instance - only create if dependencies are available
 try:
