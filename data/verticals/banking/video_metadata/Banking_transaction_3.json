@@ -1,0 +1,939 @@
+{
+  "video_file": "1763170104853-662818459.mp4",
+  "duration": 3600.5234,
+  "fps": 30,
+  "sync_mode": "cues",
+  "transaction_cues": [
+    {
+      "timestamp": 0,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.65)"
+    },
+    {
+      "timestamp": 6.27,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.50)"
+    },
+    {
+      "timestamp": 12.32,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.54)"
+    },
+    {
+      "timestamp": 18.43,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.55)"
+    },
+    {
+      "timestamp": 24.56,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.63)"
+    },
+    {
+      "timestamp": 30.59,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.73)"
+    },
+    {
+      "timestamp": 36.58,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.86)"
+    },
+    {
+      "timestamp": 42.56,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.83)"
+    },
+    {
+      "timestamp": 48.51,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.74)"
+    },
+    {
+      "timestamp": 54.44,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.79)"
+    },
+    {
+      "timestamp": 60.62,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.80)"
+    },
+    {
+      "timestamp": 66.77,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.83)"
+    },
+    {
+      "timestamp": 72.78,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.88)"
+    },
+    {
+      "timestamp": 78.63,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.64)"
+    },
+    {
+      "timestamp": 84.55,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.59)"
+    },
+    {
+      "timestamp": 93.46,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.62)"
+    },
+    {
+      "timestamp": 99.69,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.54)"
+    },
+    {
+      "timestamp": 105.85,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "3 person(s) detected (confidence: 0.80)"
+    },
+    {
+      "timestamp": 112.06,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "3 person(s) detected (confidence: 0.64)"
+    },
+    {
+      "timestamp": 118.47,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.76)"
+    },
+    {
+      "timestamp": 124.76,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.66)"
+    },
+    {
+      "timestamp": 131.05,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.53)"
+    },
+    {
+      "timestamp": 137.29,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.59)"
+    },
+    {
+      "timestamp": 143.52,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.57)"
+    },
+    {
+      "timestamp": 149.74,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.74)"
+    },
+    {
+      "timestamp": 156.13,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "4 person(s) detected (confidence: 0.90)"
+    },
+    {
+      "timestamp": 162.3,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.54)"
+    },
+    {
+      "timestamp": 168.43,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "3 person(s) detected (confidence: 0.81)"
+    },
+    {
+      "timestamp": 174.6,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.70)"
+    },
+    {
+      "timestamp": 180.67,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.71)"
+    },
+    {
+      "timestamp": 186.66,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.67)"
+    },
+    {
+      "timestamp": 192.62,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "3 person(s) detected (confidence: 0.61)"
+    },
+    {
+      "timestamp": 198.61,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "5 person(s) detected (confidence: 0.65)"
+    },
+    {
+      "timestamp": 204.53,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "4 person(s) detected (confidence: 0.62)"
+    },
+    {
+      "timestamp": 210.53,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "3 person(s) detected (confidence: 0.71)"
+    },
+    {
+      "timestamp": 216.51,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "3 person(s) detected (confidence: 0.72)"
+    },
+    {
+      "timestamp": 222.33,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.78)"
+    },
+    {
+      "timestamp": 228.15,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "3 person(s) detected (confidence: 0.73)"
+    },
+    {
+      "timestamp": 234.1,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "4 person(s) detected (confidence: 0.89)"
+    },
+    {
+      "timestamp": 239.86,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "3 person(s) detected (confidence: 0.63)"
+    },
+    {
+      "timestamp": 245.82,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.60)"
+    },
+    {
+      "timestamp": 251.63,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.67)"
+    },
+    {
+      "timestamp": 257.63,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.71)"
+    },
+    {
+      "timestamp": 263.48,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.69)"
+    },
+    {
+      "timestamp": 269.39,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.55)"
+    },
+    {
+      "timestamp": 275.18,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "4 person(s) detected (confidence: 0.86)"
+    },
+    {
+      "timestamp": 281.08,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "3 person(s) detected (confidence: 0.56)"
+    },
+    {
+      "timestamp": 287.08,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.67)"
+    },
+    {
+      "timestamp": 295.96,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.83)"
+    },
+    {
+      "timestamp": 302.07,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.55)"
+    },
+    {
+      "timestamp": 313.75,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.60)"
+    },
+    {
+      "timestamp": 319.58,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.88)"
+    },
+    {
+      "timestamp": 325.4,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.69)"
+    },
+    {
+      "timestamp": 361.8,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.61)"
+    },
+    {
+      "timestamp": 367.65,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.77)"
+    },
+    {
+      "timestamp": 373.49,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "3 person(s) detected (confidence: 0.82)"
+    },
+    {
+      "timestamp": 379.31,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.84)"
+    },
+    {
+      "timestamp": 385.23,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.90)"
+    },
+    {
+      "timestamp": 391.07,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "3 person(s) detected (confidence: 0.83)"
+    },
+    {
+      "timestamp": 396.99,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.75)"
+    },
+    {
+      "timestamp": 402.87,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "4 person(s) detected (confidence: 0.78)"
+    },
+    {
+      "timestamp": 408.81,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "4 person(s) detected (confidence: 0.76)"
+    },
+    {
+      "timestamp": 414.68,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.86)"
+    },
+    {
+      "timestamp": 420.56,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.91)"
+    },
+    {
+      "timestamp": 426.33,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "3 person(s) detected (confidence: 0.87)"
+    },
+    {
+      "timestamp": 432.12,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "4 person(s) detected (confidence: 0.86)"
+    },
+    {
+      "timestamp": 438.02,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.85)"
+    },
+    {
+      "timestamp": 444.02,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.70)"
+    },
+    {
+      "timestamp": 449.81,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.78)"
+    },
+    {
+      "timestamp": 456.63,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "4 person(s) detected (confidence: 0.84)"
+    },
+    {
+      "timestamp": 462.46,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "5 person(s) detected (confidence: 0.85)"
+    },
+    {
+      "timestamp": 468.26,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "6 person(s) detected (confidence: 0.65)"
+    },
+    {
+      "timestamp": 474.17,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "4 person(s) detected (confidence: 0.74)"
+    },
+    {
+      "timestamp": 480.08,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.60)"
+    },
+    {
+      "timestamp": 485.86,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "5 person(s) detected (confidence: 0.85)"
+    },
+    {
+      "timestamp": 492.81,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "3 person(s) detected (confidence: 0.95)"
+    },
+    {
+      "timestamp": 498.7,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "3 person(s) detected (confidence: 0.89)"
+    },
+    {
+      "timestamp": 505.7,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "4 person(s) detected (confidence: 0.84)"
+    },
+    {
+      "timestamp": 511.54,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "5 person(s) detected (confidence: 0.82)"
+    },
+    {
+      "timestamp": 517.77,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.85)"
+    },
+    {
+      "timestamp": 523.62,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "3 person(s) detected (confidence: 0.97)"
+    },
+    {
+      "timestamp": 529.73,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "5 person(s) detected (confidence: 0.91)"
+    },
+    {
+      "timestamp": 535.57,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "6 person(s) detected (confidence: 0.91)"
+    },
+    {
+      "timestamp": 541.45,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "5 person(s) detected (confidence: 0.87)"
+    },
+    {
+      "timestamp": 547.76,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.73)"
+    },
+    {
+      "timestamp": 554.01,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.93)"
+    },
+    {
+      "timestamp": 560.32,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "4 person(s) detected (confidence: 0.88)"
+    },
+    {
+      "timestamp": 566.35,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "4 person(s) detected (confidence: 0.89)"
+    },
+    {
+      "timestamp": 573.64,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "4 person(s) detected (confidence: 0.88)"
+    },
+    {
+      "timestamp": 579.83,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "3 person(s) detected (confidence: 0.94)"
+    },
+    {
+      "timestamp": 586.22,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "3 person(s) detected (confidence: 0.94)"
+    },
+    {
+      "timestamp": 592.96,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "4 person(s) detected (confidence: 0.84)"
+    },
+    {
+      "timestamp": 599.41,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "5 person(s) detected (confidence: 0.93)"
+    },
+    {
+      "timestamp": 605.61,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "4 person(s) detected (confidence: 0.85)"
+    },
+    {
+      "timestamp": 611.68,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.84)"
+    },
+    {
+      "timestamp": 617.7,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "3 person(s) detected (confidence: 0.87)"
+    },
+    {
+      "timestamp": 624.25,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "3 person(s) detected (confidence: 0.82)"
+    },
+    {
+      "timestamp": 645.44,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "4 person(s) detected (confidence: 0.89)"
+    },
+    {
+      "timestamp": 655.97,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "4 person(s) detected (confidence: 0.89)"
+    },
+    {
+      "timestamp": 665.25,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "4 person(s) detected (confidence: 0.90)"
+    },
+    {
+      "timestamp": 674.44,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "5 person(s) detected (confidence: 0.94)"
+    },
+    {
+      "timestamp": 682.45,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "6 person(s) detected (confidence: 0.91)"
+    }
+  ],
+  "random_interval": 30,
+  "description": "Auto-generated from video analytics | 102 transaction cues | Video: 3600.5s (239 frames) | 239 total person detections",
+  "generation_info": {
+    "generated_at": "2025-11-15T02:02:27.176Z",
+    "source": "video-analytics-system",
+    "vertical_type": "retail",
+    "conversion_settings": {
+      "min_separation": 5,
+      "min_people": 1,
+      "transaction_type": "purchase",
+      "payment_method": "Credit"
+    }
+  }
+}

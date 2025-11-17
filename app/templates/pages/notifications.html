@@ -1,0 +1,534 @@
+{% extends "layouts/sidebar_layout.html" %} {% block title %}Notifications - POS
+Console{% endblock %} {% block page_icon %}<i class="bi bi-envelope-at-fill"></i
+>{% endblock %} {% block page_title %}Notification Settings{% endblock %} {%
+block page_styles %}
+<style>
+  .settings-container {
+    max-width: 800px;
+    margin: 0 auto;
+  }
+
+  .settings-card {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(0, 0, 0, 0.05);
+    border-radius: 16px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  }
+
+  body.dark-theme .settings-card {
+    background: rgba(42, 45, 53, 0.95);
+    border-color: rgba(255, 255, 255, 0.1);
+  }
+
+  .settings-card h3 {
+    color: var(--cyan);
+    font-weight: 700;
+    margin-bottom: 1.5rem;
+    font-size: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .form-group {
+    margin-bottom: 1.5rem;
+  }
+
+  .form-group label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    font-size: 0.9rem;
+  }
+
+  body.dark-theme .form-group label {
+    color: rgba(255, 255, 255, 0.9);
+  }
+
+  .form-control {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border: 2px solid rgba(0, 0, 0, 0.1);
+    border-radius: 8px;
+    background: white;
+    color: var(--text-primary);
+    font-size: 0.95rem;
+    transition: all 0.3s ease;
+  }
+
+  body.dark-theme .form-control {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.1);
+    color: rgba(255, 255, 255, 0.9);
+  }
+
+  .form-control:focus {
+    outline: none;
+    border-color: var(--cyan);
+    box-shadow: 0 0 0 3px rgba(0, 174, 239, 0.1);
+  }
+
+  .form-help {
+    font-size: 0.85rem;
+    color: rgba(0, 0, 0, 0.6);
+    margin-top: 0.25rem;
+  }
+
+  body.dark-theme .form-help {
+    color: rgba(255, 255, 255, 0.6);
+  }
+
+  .btn-group {
+    display: flex;
+    gap: 1rem;
+    margin-top: 2rem;
+  }
+
+  .btn {
+    padding: 0.75rem 1.5rem;
+    border-radius: 12px;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-size: 0.95rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--cyan), var(--persian-green));
+    color: white;
+    box-shadow: 0 4px 12px rgba(0, 174, 239, 0.3);
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(0, 174, 239, 0.4);
+  }
+
+  .btn-secondary {
+    background: linear-gradient(135deg, #ff6b6b, #ff8e53);
+    color: white;
+    box-shadow: 0 4px 12px rgba(255, 107, 107, 0.3);
+  }
+
+  .btn-secondary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(255, 107, 107, 0.4);
+  }
+
+  .btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .alert {
+    padding: 1rem 1.5rem;
+    border-radius: 12px;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.95rem;
+  }
+
+  .alert-success {
+    background: rgba(31, 153, 135, 0.1);
+    border: 1px solid rgba(31, 153, 135, 0.3);
+    color: var(--persian-green);
+  }
+
+  .alert-error {
+    background: rgba(221, 28, 26, 0.1);
+    border: 1px solid rgba(221, 28, 26, 0.3);
+    color: var(--red-orange);
+  }
+
+  body.dark-theme .alert-success {
+    background: rgba(31, 153, 135, 0.2);
+  }
+
+  body.dark-theme .alert-error {
+    background: rgba(221, 28, 26, 0.2);
+  }
+</style>
+{% endblock %} {% block content %}
+<div class="container-fluid">
+  <div class="settings-container">
+    <!-- Alert Messages -->
+    <div id="alertContainer"></div>
+
+    <!-- SMTP Settings Card -->
+    <div class="settings-card">
+      <h3><i class="bi bi-server"></i> SMTP Server Configuration</h3>
+
+      <div class="form-group">
+        <label><i class="bi bi-hdd-network"></i> SMTP Server</label>
+        <input
+          type="text"
+          id="smtp-server"
+          class="form-control"
+          placeholder="smtp.gmail.com"
+        />
+        <div class="form-help">
+          Enter your SMTP server address (e.g., smtp.gmail.com,
+          smtp.office365.com)
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label><i class="bi bi-outlet"></i> SMTP Port</label>
+        <input
+          type="number"
+          id="smtp-port"
+          class="form-control"
+          placeholder="587"
+          value="587"
+        />
+        <div class="form-help">
+          Common ports: 587 (TLS), 465 (SSL), 25 (Plain)
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label><i class="bi bi-shield-lock"></i> Use TLS/SSL</label>
+        <select id="smtp-use-tls" class="form-control">
+          <option value="true" selected>Yes (TLS - Recommended)</option>
+          <option value="false">No (Plain Connection)</option>
+        </select>
+        <div class="form-help">
+          TLS is recommended for secure email transmission
+        </div>
+      </div>
+    </div>
+
+    <!-- Authentication Card -->
+    <div class="settings-card">
+      <h3><i class="bi bi-key"></i> Authentication</h3>
+
+      <div class="form-group">
+        <label><i class="bi bi-person"></i> Username</label>
+        <input
+          type="text"
+          id="smtp-username"
+          class="form-control"
+          placeholder="your-email@gmail.com"
+        />
+        <div class="form-help">Your email address or SMTP username</div>
+      </div>
+
+      <div class="form-group">
+        <label><i class="bi bi-lock"></i> Password</label>
+        <input
+          type="password"
+          id="smtp-password"
+          class="form-control"
+          placeholder="••••••••"
+        />
+        <div class="form-help">
+          For Gmail, use an App Password (not your regular password)
+        </div>
+      </div>
+    </div>
+
+    <!-- Sender Information Card -->
+    <div class="settings-card">
+      <h3><i class="bi bi-envelope"></i> Sender Information</h3>
+
+      <div class="form-group">
+        <label><i class="bi bi-at"></i> From Email</label>
+        <input
+          type="email"
+          id="smtp-from-email"
+          class="form-control"
+          placeholder="notifications@yourcompany.com"
+        />
+        <div class="form-help">
+          Email address that will appear as the sender
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label><i class="bi bi-person-badge"></i> From Name</label>
+        <input
+          type="text"
+          id="smtp-from-name"
+          class="form-control"
+          placeholder="POS Simulator"
+          value="POS Simulator"
+        />
+        <div class="form-help">Display name that will appear as the sender</div>
+      </div>
+    </div>
+
+    <!-- Alert Configuration Card -->
+    <div class="settings-card">
+      <h3><i class="bi bi-bell"></i> Alert Configuration</h3>
+      <p style="margin-bottom: 1.5rem; color: rgba(0,0,0,0.7);">Choose which events trigger email notifications</p>
+
+      <div class="form-group">
+        <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+          <input type="checkbox" id="alert-stream-stopped" class="form-check" checked>
+          <span><i class="bi bi-camera-video-off"></i> Stream Stopped</span>
+        </label>
+        <div class="form-help">Notify when an RTSP video stream stops unexpectedly</div>
+      </div>
+
+      <div class="form-group">
+        <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+          <input type="checkbox" id="alert-transaction-stopped" class="form-check" checked>
+          <span><i class="bi bi-receipt"></i> Transactions Stopped</span>
+        </label>
+        <div class="form-help">Notify when no transactions have been generated for 5+ minutes</div>
+      </div>
+
+      <div class="form-group">
+        <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+          <input type="checkbox" id="alert-feed-error" class="form-check" checked>
+          <span><i class="bi bi-exclamation-triangle"></i> Feed Errors</span>
+        </label>
+        <div class="form-help">Notify when an AI_SYNC or transaction feed encounters errors</div>
+      </div>
+
+      <div class="form-group">
+        <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+          <input type="checkbox" id="alert-terminal-offline" class="form-check" checked>
+          <span><i class="bi bi-hdd-network"></i> Terminal Offline</span>
+        </label>
+        <div class="form-help">Notify when a terminal goes offline or becomes unreachable</div>
+      </div>
+
+      <div class="form-group">
+        <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+          <input type="checkbox" id="alert-analysis-complete" class="form-check">
+          <span><i class="bi bi-check-circle"></i> Video Analysis Complete</span>
+        </label>
+        <div class="form-help">Notify when video AI analysis finishes processing</div>
+      </div>
+
+      <div class="form-group">
+        <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+          <input type="checkbox" id="alert-high-transaction-volume" class="form-check">
+          <span><i class="bi bi-graph-up"></i> High Transaction Volume</span>
+        </label>
+        <div class="form-help">Notify when transaction volume exceeds normal thresholds</div>
+      </div>
+
+      <div class="form-group">
+        <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+          <input type="checkbox" id="alert-disk-space-low" class="form-check" checked>
+          <span><i class="bi bi-hdd"></i> Low Disk Space</span>
+        </label>
+        <div class="form-help">Notify when system disk space falls below 10%</div>
+      </div>
+    </div>
+
+    <!-- Recipients Card -->
+    <div class="settings-card">
+      <h3><i class="bi bi-people"></i> Notification Recipients</h3>
+
+      <div class="form-group">
+        <label><i class="bi bi-envelope-check"></i> Primary Email</label>
+        <input
+          type="email"
+          id="smtp-test-email"
+          class="form-control"
+          placeholder="admin@yourcompany.com"
+        />
+        <div class="form-help">Primary email for all notifications</div>
+      </div>
+
+      <div class="form-group">
+        <label><i class="bi bi-envelope-plus"></i> Additional Recipients (comma-separated)</label>
+        <input
+          type="text"
+          id="additional-recipients"
+          class="form-control"
+          placeholder="user1@company.com, user2@company.com"
+        />
+        <div class="form-help">Optional: Additional email addresses to receive alerts</div>
+      </div>
+
+      <div class="btn-group">
+        <button class="btn btn-primary" onclick="saveSettings()">
+          <i class="bi bi-check-circle"></i> Save Settings
+        </button>
+        <button class="btn btn-secondary" onclick="testConnection()">
+          <i class="bi bi-send"></i> Send Test Email
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Load settings on page load
+  document.addEventListener("DOMContentLoaded", async () => {
+    await loadSettings();
+  });
+
+  async function loadSettings() {
+    try {
+      const response = await fetch("/api/settings/smtp");
+      if (response.ok) {
+        const settings = await response.json();
+
+        document.getElementById("smtp-server").value =
+          settings.smtp_server || "";
+        document.getElementById("smtp-port").value = settings.smtp_port || 587;
+        document.getElementById("smtp-use-tls").value =
+          settings.smtp_use_tls !== false ? "true" : "false";
+        document.getElementById("smtp-username").value =
+          settings.smtp_username || "";
+        document.getElementById("smtp-password").value =
+          settings.smtp_password || "";
+        document.getElementById("smtp-from-email").value =
+          settings.smtp_from_email || "";
+        document.getElementById("smtp-from-name").value =
+          settings.smtp_from_name || "POS Simulator";
+        document.getElementById("smtp-test-email").value =
+          settings.smtp_test_email || "";
+        document.getElementById("additional-recipients").value =
+          settings.additional_recipients || "";
+        
+        // Load alert preferences
+        document.getElementById("alert-stream-stopped").checked = settings.alert_stream_stopped !== false;
+        document.getElementById("alert-transaction-stopped").checked = settings.alert_transaction_stopped !== false;
+        document.getElementById("alert-feed-error").checked = settings.alert_feed_error !== false;
+        document.getElementById("alert-terminal-offline").checked = settings.alert_terminal_offline !== false;
+        document.getElementById("alert-analysis-complete").checked = settings.alert_analysis_complete || false;
+        document.getElementById("alert-high-transaction-volume").checked = settings.alert_high_transaction_volume || false;
+        document.getElementById("alert-disk-space-low").checked = settings.alert_disk_space_low !== false;
+      }
+    } catch (error) {
+      console.error("Error loading settings:", error);
+      showAlert("Failed to load settings", "error");
+    }
+  }
+
+  async function saveSettings() {
+    const settings = {
+      smtp_server: document.getElementById("smtp-server").value,
+      smtp_port: parseInt(document.getElementById("smtp-port").value),
+      smtp_use_tls: document.getElementById("smtp-use-tls").value === "true",
+      smtp_username: document.getElementById("smtp-username").value,
+      smtp_password: document.getElementById("smtp-password").value,
+      smtp_from_email: document.getElementById("smtp-from-email").value,
+      smtp_from_name: document.getElementById("smtp-from-name").value,
+      smtp_test_email: document.getElementById("smtp-test-email").value,
+      additional_recipients: document.getElementById("additional-recipients").value,
+      
+      // Alert preferences
+      alert_stream_stopped: document.getElementById("alert-stream-stopped").checked,
+      alert_transaction_stopped: document.getElementById("alert-transaction-stopped").checked,
+      alert_feed_error: document.getElementById("alert-feed-error").checked,
+      alert_terminal_offline: document.getElementById("alert-terminal-offline").checked,
+      alert_analysis_complete: document.getElementById("alert-analysis-complete").checked,
+      alert_high_transaction_volume: document.getElementById("alert-high-transaction-volume").checked,
+      alert_disk_space_low: document.getElementById("alert-disk-space-low").checked,
+    };
+
+    try {
+      const response = await fetch("/api/settings/smtp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(settings),
+      });
+
+      if (response.ok) {
+        showAlert("Settings saved successfully!", "success");
+      } else {
+        const error = await response.json();
+        throw new Error(error.detail || "Failed to save settings");
+      }
+    } catch (error) {
+      console.error("Error saving settings:", error);
+      showAlert(`Failed to save settings: ${error.message}`, "error");
+    }
+  }
+
+  async function testConnection() {
+    const testEmail = document.getElementById("smtp-test-email").value;
+
+    if (!testEmail) {
+      showAlert("Please enter a test recipient email address", "error");
+      return;
+    }
+
+    const btn = event.target;
+    const originalHTML = btn.innerHTML;
+    btn.innerHTML = '<i class="bi bi-hourglass-split"></i> Sending...';
+    btn.disabled = true;
+
+    try {
+      const response = await fetch("/api/settings/smtp/test", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          recipient: testEmail,
+          smtp_server: document.getElementById("smtp-server").value,
+          smtp_port: parseInt(document.getElementById("smtp-port").value),
+          smtp_use_tls:
+            document.getElementById("smtp-use-tls").value === "true",
+          smtp_username: document.getElementById("smtp-username").value,
+          smtp_password: document.getElementById("smtp-password").value,
+          smtp_from_email: document.getElementById("smtp-from-email").value,
+          smtp_from_name: document.getElementById("smtp-from-name").value,
+        }),
+      });
+
+      const result = await response.json();
+
+      if (response.ok) {
+        showAlert(
+          `Test email sent successfully to ${testEmail}! Check your inbox.`,
+          "success"
+        );
+      } else {
+        throw new Error(result.detail || "Test failed");
+      }
+    } catch (error) {
+      console.error("Error testing SMTP:", error);
+      showAlert(
+        `Test failed: ${error.message}. Please check your SMTP settings.`,
+        "error"
+      );
+    } finally {
+      btn.innerHTML = originalHTML;
+      btn.disabled = false;
+    }
+  }
+
+  function showAlert(message, type) {
+    const alertContainer = document.getElementById("alertContainer");
+    const iconClass =
+      type === "success"
+        ? "bi-check-circle-fill"
+        : "bi-exclamation-triangle-fill";
+
+    const alert = document.createElement("div");
+    alert.className = `alert alert-${type}`;
+    alert.innerHTML = `
+      <i class="bi ${iconClass}"></i>
+      <span>${message}</span>
+    `;
+
+    alertContainer.innerHTML = "";
+    alertContainer.appendChild(alert);
+
+    // Auto-remove after 5 seconds
+    setTimeout(() => {
+      alert.style.opacity = "0";
+      alert.style.transition = "opacity 0.3s ease";
+      setTimeout(() => alert.remove(), 300);
+    }, 5000);
+  }
+</script>
+{% endblock %}

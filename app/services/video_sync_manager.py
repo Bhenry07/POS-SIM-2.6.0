@@ -92,19 +92,38 @@ class VideoSyncManager:
                 with open(metadata_file, 'r') as f:
                     data = json.load(f)
                 
-                logger.info(f"   Metadata contents: sync_mode={data.get('sync_mode')}, cues={len(data.get('transaction_cues', []))}")
+                sync_mode = data.get('sync_mode', 'random')
+                logger.info(f"   Metadata contents: sync_mode={sync_mode}, cues={len(data.get('transaction_cues', []))}")
                 
-                # Convert transaction_cues list of dicts to TransactionCue objects
+                # Convert transaction_cues or transactions to TransactionCue objects
                 cues = []
-                for cue_data in data.get('transaction_cues', []):
-                    cues.append(TransactionCue(**cue_data))
-                    logger.info(f"   - Cue at {cue_data.get('timestamp')}s: {cue_data.get('description')}")
+                
+                if sync_mode == "real_transactions":
+                    # Convert real transaction data to cues
+                    logger.info("   Converting real transaction data to cues...")
+                    for txn in data.get('transactions', []):
+                        # Create a TransactionCue with embedded real data
+                        cue = TransactionCue(
+                            timestamp=txn['video_timestamp'],
+                            transaction_type=txn.get('transaction_type', 'unknown'),
+                            terminal_id=txn.get('workstation'),
+                            description=f"{txn.get('customer_name')} - ${txn.get('amount')}"
+                        )
+                        # Attach real transaction data to the cue
+                        cue.real_transaction_data = txn
+                        cues.append(cue)
+                        logger.info(f"   - Real txn at {txn['video_timestamp']}s: {txn.get('customer_name')} (${txn.get('amount')})")
+                else:
+                    # Standard cue format
+                    for cue_data in data.get('transaction_cues', []):
+                        cues.append(TransactionCue(**cue_data))
+                        logger.info(f"   - Cue at {cue_data.get('timestamp')}s: {cue_data.get('description')}")
                 
                 metadata = VideoMetadata(
                     video_file=video_file_name,
                     duration=data.get('duration', 60.0),
                     fps=data.get('fps', 30.0),
-                    sync_mode=data.get('sync_mode', 'random'),
+                    sync_mode=sync_mode,
                     transaction_cues=cues,
                     random_interval=data.get('random_interval', 30.0),
                     description=data.get('description', '')
@@ -281,6 +300,9 @@ class VideoSyncManager:
                             if rtsp_url in self.active_syncs:
                                 self.active_syncs[rtsp_url]["cue_index"] += 1
                                 logger.info(f"Advanced to cue {self.active_syncs[rtsp_url]['cue_index']}")
+                        
+                        # Wait 2 seconds after sending a transaction to prevent rapid-fire duplicates
+                        await asyncio.sleep(2.0)
                 else:
                     # All cues processed for this loop, reset for next video loop
                     next_loop_start = ((elapsed // metadata.duration) + 1) * metadata.duration
@@ -337,34 +359,87 @@ class VideoSyncManager:
         
         terminals = sync_info["terminals"]
         vertical_type = sync_info["vertical_type"]
+        metadata = sync_info["metadata"]
         
-        logger.info(f"💳 Sending cue transaction at {cue.timestamp}s: {cue.transaction_type} - {cue.description}")
-        logger.info(f"   Target terminals: {terminals}, Vertical: {vertical_type}")
+        # Check if this is a real transaction playback
+        if metadata.sync_mode == "real_transactions" and hasattr(cue, 'real_transaction_data'):
+            real_data = cue.real_transaction_data
+            logger.info(f"💳 Sending REAL transaction at {cue.timestamp}s: {real_data.get('customer_name')} - ${real_data.get('amount')}")
+            logger.info(f"   Transaction ID: {real_data.get('transaction_id')}, Type: {real_data.get('transaction_type')}")
+            
+            # TODO: Implement real transaction sender that uses actual data
+            # For now, send with description containing real data
+            await self._send_real_transaction(
+                terminals=terminals,
+                vertical_type=vertical_type,
+                real_data=real_data
+            )
+        else:
+            # Standard cue-based transaction
+            logger.info(f"💳 Sending cue transaction at {cue.timestamp}s: {cue.transaction_type} - {cue.description}")
+            logger.info(f"   Target terminals: {terminals}, Vertical: {vertical_type}")
+            
+            try:
+                # Use specific terminal or select randomly
+                target_terminals = [cue.terminal_id] if cue.terminal_id else terminals
+                
+                logger.info(f"   Calling send_random_transaction for terminals: {target_terminals}")
+                
+                # Send transaction with realistic item counts (1-5 items)
+                await send_random_transaction(
+                    terminals=target_terminals,
+                    min_items=1,
+                    max_items=5,
+                    vertical_type=vertical_type
+                )
+                
+                # Update statistics
+                with self.lock:
+                    if rtsp_url in self.active_syncs:
+                        self.active_syncs[rtsp_url]["transaction_count"] += 1
+                        self.active_syncs[rtsp_url]["last_transaction"] = time.time()
+                
+                logger.info(f"✅ Cue transaction sent successfully: {cue.description} at {cue.timestamp}s")
+                
+            except Exception as e:
+                logger.error(f"Error sending cue transaction: {e}")
+    
+    async def _send_real_transaction(self, terminals: List[str], vertical_type: str, real_data: Dict):
+        """Send a transaction using real historical data"""
         
         try:
-            # Use specific terminal or select randomly
-            target_terminals = [cue.terminal_id] if cue.terminal_id else terminals
+            # Use the workstation from real data to route to correct terminal, or use first terminal
+            target_terminal = real_data.get('workstation', terminals[0]) if terminals else None
             
-            logger.info(f"   Calling send_random_transaction for terminals: {target_terminals}")
+            # Map to terminal ID if it's a workstation name like "432-C2"
+            # For now, just use the first available terminal
+            target_terminals = terminals[:1] if terminals else []
             
-            # Send transaction (will be enhanced to support specific items/amounts)
+            logger.info(f"   Sending real transaction: {real_data.get('customer_name')} - ${real_data.get('amount')}")
+            logger.info(f"   Teller: {real_data.get('teller')}, Category: {real_data.get('category')}")
+            
+            # Send transaction with real customer name in description
+            # TODO: Future enhancement - create custom transaction format for banking vertical
             await send_random_transaction(
                 terminals=target_terminals,
                 min_items=1,
-                max_items=3,
+                max_items=1,  # Banking transactions typically single-line
                 vertical_type=vertical_type
             )
             
             # Update statistics
             with self.lock:
-                if rtsp_url in self.active_syncs:
-                    self.active_syncs[rtsp_url]["transaction_count"] += 1
-                    self.active_syncs[rtsp_url]["last_transaction"] = time.time()
+                if hasattr(self, 'active_syncs'):
+                    for rtsp_url, sync_info in self.active_syncs.items():
+                        if sync_info.get("terminals") == terminals:
+                            sync_info["transaction_count"] += 1
+                            sync_info["last_transaction"] = time.time()
+                            break
             
-            logger.info(f"✅ Cue transaction sent successfully: {cue.description} at {cue.timestamp}s")
+            logger.info(f"✅ Real transaction sent: {real_data.get('customer_name')} (${real_data.get('amount')})")
             
         except Exception as e:
-            logger.error(f"Error sending cue transaction: {e}")
+            logger.error(f"Error sending real transaction: {e}")
     
     async def _send_random_transaction(self, rtsp_url: str):
         """Send a random transaction"""

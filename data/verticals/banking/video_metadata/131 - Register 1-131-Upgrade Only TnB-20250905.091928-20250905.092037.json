@@ -1,19 +1,84 @@
 {
   "video_file": "131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037.mp4",
-  "duration": 68.89558000000001,
-  "fps": 10.015156269821663,
+  "duration": 68.991875,
+  "fps": 30.0,
   "sync_mode": "cues",
   "transaction_cues": [
     {
-      "timestamp": 68.89558000000001,
-      "transaction_type": "purchase",
+      "timestamp": 0.21,
+      "transaction_type": "withdrawal",
       "terminal_id": null,
       "items": null,
-      "payment_method": "Credit",
+      "payment_method": "Cash",
       "amount_range": null,
-      "description": "ATM Terminal: complex_transaction (68.9s, 80% confidence)"
+      "description": "1 person(s) detected (confidence: 0.96)"
+    },
+    {
+      "timestamp": 10.35,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.93)"
+    },
+    {
+      "timestamp": 20.42,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.97)"
+    },
+    {
+      "timestamp": 30.47,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.93)"
+    },
+    {
+      "timestamp": 40.56,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.92)"
+    },
+    {
+      "timestamp": 50.64,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.83)"
+    },
+    {
+      "timestamp": 60.7,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.80)"
     }
   ],
   "random_interval": 30.0,
-  "description": "Enhanced AI analysis: 1 transactions detected"
+  "description": "Auto-generated from video analytics | 7 transaction cues | Video: 69.0s (341 frames) | Detection: confidence\u226560% | 0 total person detections",
+  "generation_info": {
+    "generated_at": "2025-11-13T20:34:01.781518",
+    "source": "video-analytics-system",
+    "vertical_type": "banking",
+    "conversion_settings": {
+      "min_separation": 10.0,
+      "min_people": 1,
+      "transaction_type": "withdrawal",
+      "payment_method": "Cash"
+    }
+  }
 }

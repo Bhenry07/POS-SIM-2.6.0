@@ -256,8 +256,13 @@ async def update_terminal_settings(
                         terminal['video_file'] = settings['video_path']
                     if 'metadata_path' in settings:
                         terminal['metadata_path'] = settings['metadata_path']
+                        terminal['ai_metadata_file'] = settings['metadata_path']  # Keep both in sync
                     if 'transaction_mode' in settings:
                         terminal['transaction_mode'] = settings['transaction_mode']
+                    if 'destination_host' in settings:
+                        terminal['destination_host'] = settings['destination_host']
+                    if 'destination_port' in settings:
+                        terminal['destination_port'] = settings['destination_port']
                     
                     terminal_found = True
                     break
@@ -271,7 +276,8 @@ async def update_terminal_settings(
         with open(config_path, 'w') as f:
             json.dump(config, f, indent=2)
         
-        # Reload the config in memory
+        # Clear the cache and reload from disk
+        vertical_manager._config_cache.pop(vertical_type, None)
         vertical_manager.load_vertical_config(vertical_type)
         
         return JSONResponse({

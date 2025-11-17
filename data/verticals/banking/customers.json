@@ -1,0 +1,326 @@
+{
+  "vertical_type": "banking",
+  "last_updated": "2025-11-15",
+  "customers": [
+    {
+      "customer_id": 1,
+      "name": "Dorothy Reynolds",
+      "account_number": "16003807024",
+      "masked_account": "XXXXXXX7024",
+      "account_type": "checking",
+      "member_since": "2012-03-15"
+    },
+    {
+      "customer_id": 2,
+      "name": "William Smith",
+      "account_number": "16003807022",
+      "masked_account": "XXXXXXX7022",
+      "account_type": "savings",
+      "member_since": "2010-07-22"
+    },
+    {
+      "customer_id": 3,
+      "name": "Lena Cain",
+      "account_number": "16003814690",
+      "masked_account": "XXXXXXX4690",
+      "account_type": "checking",
+      "member_since": "2015-01-10"
+    },
+    {
+      "customer_id": 4,
+      "name": "Manuel Berglund",
+      "account_number": "16003839979",
+      "masked_account": "XXXXXXX9979",
+      "account_type": "checking",
+      "member_since": "2008-11-03"
+    },
+    {
+      "customer_id": 5,
+      "name": "James Merritt",
+      "account_number": "16003819556",
+      "masked_account": "XXXXXXX9556",
+      "account_type": "checking",
+      "member_since": "2013-05-18"
+    },
+    {
+      "customer_id": 6,
+      "name": "Megan Perez",
+      "account_number": "16003823297",
+      "masked_account": "XXXXXXX3297",
+      "account_type": "savings",
+      "member_since": "2011-09-27"
+    },
+    {
+      "customer_id": 7,
+      "name": "Christopher Payne",
+      "account_number": "16003842785",
+      "masked_account": "XXXXXXX2785",
+      "account_type": "checking",
+      "member_since": "2014-02-14"
+    },
+    {
+      "customer_id": 8,
+      "name": "Richard Leahy",
+      "account_number": "16003830299",
+      "masked_account": "XXXXXXX0299",
+      "account_type": "checking",
+      "member_since": "2009-12-05"
+    },
+    {
+      "customer_id": 9,
+      "name": "Heather Conway",
+      "account_number": "16003839226",
+      "masked_account": "XXXXXXX9226",
+      "account_type": "savings",
+      "member_since": "2012-08-19"
+    },
+    {
+      "customer_id": 10,
+      "name": "Margaret Mayer",
+      "account_number": "16003846560",
+      "masked_account": "XXXXXXX6560",
+      "account_type": "checking",
+      "member_since": "2010-04-11"
+    },
+    {
+      "customer_id": 11,
+      "name": "Mario Graham",
+      "account_number": "16003851686",
+      "masked_account": "XXXXXXX1686",
+      "account_type": "business_checking",
+      "member_since": "2007-06-23"
+    },
+    {
+      "customer_id": 12,
+      "name": "Brent Jenkins",
+      "account_number": "16003857778",
+      "masked_account": "XXXXXXX7778",
+      "account_type": "checking",
+      "member_since": "2013-10-30"
+    },
+    {
+      "customer_id": 13,
+      "name": "Marion Holloway",
+      "account_number": "16003863692",
+      "masked_account": "XXXXXXX3692",
+      "account_type": "savings",
+      "member_since": "2011-03-17"
+    },
+    {
+      "customer_id": 14,
+      "name": "Grace Beaudoin",
+      "account_number": "16003863978",
+      "masked_account": "XXXXXXX3978",
+      "account_type": "checking",
+      "member_since": "2014-07-08"
+    },
+    {
+      "customer_id": 15,
+      "name": "Delbert Hanson",
+      "account_number": "16003864330",
+      "masked_account": "XXXXXXX4330",
+      "account_type": "checking",
+      "member_since": "2009-01-25"
+    },
+    {
+      "customer_id": 16,
+      "name": "Xiong Huang",
+      "account_number": "16003844455",
+      "masked_account": "XXXXXXX4455",
+      "account_type": "savings",
+      "member_since": "2012-11-12"
+    },
+    {
+      "customer_id": 17,
+      "name": "Enrique Baker",
+      "account_number": "16003847679",
+      "masked_account": "XXXXXXX7679",
+      "account_type": "checking",
+      "member_since": "2010-09-03"
+    },
+    {
+      "customer_id": 18,
+      "name": "Juan Tucker",
+      "account_number": "16003843673",
+      "masked_account": "XXXXXXX3673",
+      "account_type": "checking",
+      "member_since": "2015-02-01"
+    },
+    {
+      "customer_id": 19,
+      "name": "Eileen Channell",
+      "account_number": "16003864038",
+      "masked_account": "XXXXXXX4038",
+      "account_type": "business_checking",
+      "member_since": "2008-04-19"
+    },
+    {
+      "customer_id": 20,
+      "name": "Cai Mao",
+      "account_number": "16003825283",
+      "masked_account": "XXXXXXX5283",
+      "account_type": "savings",
+      "member_since": "2011-12-07"
+    },
+    {
+      "customer_id": 21,
+      "name": "Patricia Henderson",
+      "account_number": "16003901234",
+      "masked_account": "XXXXXXX1234",
+      "account_type": "checking",
+      "member_since": "2013-04-22"
+    },
+    {
+      "customer_id": 22,
+      "name": "Robert Thompson",
+      "account_number": "16003912456",
+      "masked_account": "XXXXXXX2456",
+      "account_type": "business_checking",
+      "member_since": "2009-08-14"
+    },
+    {
+      "customer_id": 23,
+      "name": "Linda Martinez",
+      "account_number": "16003923678",
+      "masked_account": "XXXXXXX3678",
+      "account_type": "savings",
+      "member_since": "2014-11-05"
+    },
+    {
+      "customer_id": 24,
+      "name": "Michael Anderson",
+      "account_number": "16003934890",
+      "masked_account": "XXXXXXX4890",
+      "account_type": "checking",
+      "member_since": "2012-02-18"
+    },
+    {
+      "customer_id": 25,
+      "name": "Jennifer Wilson",
+      "account_number": "16003945012",
+      "masked_account": "XXXXXXX5012",
+      "account_type": "checking",
+      "member_since": "2010-06-30"
+    },
+    {
+      "customer_id": 26,
+      "name": "David Garcia",
+      "account_number": "16003956234",
+      "masked_account": "XXXXXXX6234",
+      "account_type": "savings",
+      "member_since": "2015-03-12"
+    },
+    {
+      "customer_id": 27,
+      "name": "Sarah Rodriguez",
+      "account_number": "16003967456",
+      "masked_account": "XXXXXXX7456",
+      "account_type": "checking",
+      "member_since": "2011-07-25"
+    },
+    {
+      "customer_id": 28,
+      "name": "James Foster",
+      "account_number": "16003978678",
+      "masked_account": "XXXXXXX8678",
+      "account_type": "business_checking",
+      "member_since": "2008-10-09"
+    },
+    {
+      "customer_id": 29,
+      "name": "Barbara Coleman",
+      "account_number": "16003989890",
+      "masked_account": "XXXXXXX9890",
+      "account_type": "savings",
+      "member_since": "2013-12-16"
+    },
+    {
+      "customer_id": 30,
+      "name": "Thomas Bryant",
+      "account_number": "16003990123",
+      "masked_account": "XXXXXXX0123",
+      "account_type": "checking",
+      "member_since": "2012-05-08"
+    },
+    {
+      "customer_id": 31,
+      "name": "Elizabeth Cooper",
+      "account_number": "16003901567",
+      "masked_account": "XXXXXXX1567",
+      "account_type": "checking",
+      "member_since": "2010-09-21"
+    },
+    {
+      "customer_id": 32,
+      "name": "Daniel Russell",
+      "account_number": "16003912789",
+      "masked_account": "XXXXXXX2789",
+      "account_type": "savings",
+      "member_since": "2014-01-14"
+    },
+    {
+      "customer_id": 33,
+      "name": "Nancy Phillips",
+      "account_number": "16003923901",
+      "masked_account": "XXXXXXX3901",
+      "account_type": "checking",
+      "member_since": "2011-04-27"
+    },
+    {
+      "customer_id": 34,
+      "name": "Kevin Evans",
+      "account_number": "16003935023",
+      "masked_account": "XXXXXXX5023",
+      "account_type": "business_checking",
+      "member_since": "2009-11-03"
+    },
+    {
+      "customer_id": 35,
+      "name": "Carol Turner",
+      "account_number": "16003946245",
+      "masked_account": "XXXXXXX6245",
+      "account_type": "savings",
+      "member_since": "2013-08-19"
+    },
+    {
+      "customer_id": 36,
+      "name": "Steven Morris",
+      "account_number": "16003957467",
+      "masked_account": "XXXXXXX7467",
+      "account_type": "checking",
+      "member_since": "2012-10-05"
+    },
+    {
+      "customer_id": 37,
+      "name": "Michelle Powell",
+      "account_number": "16003968689",
+      "masked_account": "XXXXXXX8689",
+      "account_type": "checking",
+      "member_since": "2010-12-28"
+    },
+    {
+      "customer_id": 38,
+      "name": "Kenneth Hughes",
+      "account_number": "16003979801",
+      "masked_account": "XXXXXXX9801",
+      "account_type": "savings",
+      "member_since": "2014-06-11"
+    },
+    {
+      "customer_id": 39,
+      "name": "Angela Brooks",
+      "account_number": "16003980234",
+      "masked_account": "XXXXXXX0234",
+      "account_type": "checking",
+      "member_since": "2011-02-15"
+    },
+    {
+      "customer_id": 40,
+      "name": "Brian Sanders",
+      "account_number": "16003991456",
+      "masked_account": "XXXXXXX1456",
+      "account_type": "business_checking",
+      "member_since": "2009-05-20"
+    }
+  ]
+}

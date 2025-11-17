@@ -3,8 +3,36 @@ import json
 from app.routers.transactions import _build_txn_from_items, _send_and_record
 from app.utils.settings import settings, get_base_dir
 from app.models.state import state
-from typing import List
+from typing import List, Optional, Dict
 from pathlib import Path
+
+# Cache for customer data
+_customer_cache: Dict[str, list] = {}
+
+def load_customers(vertical_type: str) -> Optional[list]:
+    """Load customer data for a specific vertical"""
+    if vertical_type in _customer_cache:
+        return _customer_cache[vertical_type]
+    
+    try:
+        customers_path = get_base_dir() / "data" / "verticals" / vertical_type / "customers.json"
+        if customers_path.exists():
+            with open(customers_path, 'r', encoding='utf-8') as f:
+                data = json.load(f)
+                customers = data.get('customers', [])
+                _customer_cache[vertical_type] = customers
+                print(f"Loaded {len(customers)} customers for {vertical_type} vertical")
+                return customers
+    except Exception as e:
+        print(f"Error loading customers for {vertical_type}: {e}")
+    
+    return None
+
+def select_random_customer(customers: list) -> Optional[Dict]:
+    """Select a random customer from the list"""
+    if customers:
+        return random.choice(customers)
+    return None
 
 # This function generates and sends a random transaction
 async def send_random_transaction(terminals: List[str], min_items=1, max_items=5, products: list = None, vertical_type: str = None):
@@ -68,7 +96,9 @@ async def send_random_transaction(terminals: List[str], min_items=1, max_items=5
                             "site_name": site.site_name,
                             "operator": terminal.operator_id,
                             "operator_name": terminal.operator_name,
-                            "terminal_type": getattr(terminal, 'terminal_type', 'POS')
+                            "terminal_type": getattr(terminal, 'terminal_type', 'POS'),
+                            "destination_host": getattr(terminal, 'destination_host', settings.target_host),
+                            "destination_port": getattr(terminal, 'destination_port', settings.target_port)
                         }
                 print(f"Loaded {len(terminal_configs)} terminal configs for {vertical_type}")
         except Exception as e:
@@ -106,7 +136,7 @@ async def send_random_transaction(terminals: List[str], min_items=1, max_items=5
         print(f"Terminal config: Site={terminal_config.get('site_id')}, Operator={terminal_config.get('operator')}, Name={terminal_config.get('operator_name')}, Type={terminal_config.get('terminal_type')}")
     else:
         print(f"No terminal config found for {selected_terminal_id}, using basic setup")
-    # Generate random items
+    # Generate random items using weighted selection for realism
     items = []
     
     # Check if this should be a void transaction based on vertical config
@@ -122,13 +152,79 @@ async def send_random_transaction(terminals: List[str], min_items=1, max_items=5
         except Exception as e:
             print(f"Error checking void rate for {vertical_type}: {e}")
     
-    for _ in range(random.randint(min_items, max_items)):
-        prod = random.choice(data)
+    # Categorize items by price tier for realistic selection
+    # Expensive (top 25%), Medium (middle 50%), Cheap (bottom 25%)
+    sorted_products = sorted(data, key=lambda x: x["price"], reverse=True)
+    total_products = len(sorted_products)
+    
+    expensive_threshold = int(total_products * 0.25)
+    cheap_threshold = int(total_products * 0.75)
+    
+    expensive_items = sorted_products[:expensive_threshold] if expensive_threshold > 0 else []
+    medium_items = sorted_products[expensive_threshold:cheap_threshold] if cheap_threshold > expensive_threshold else []
+    cheap_items = sorted_products[cheap_threshold:] if cheap_threshold < total_products else []
+    
+    # Fallback if categorization fails
+    if not expensive_items and not medium_items and not cheap_items:
+        expensive_items = sorted_products
+    
+    # Determine transaction pattern: 
+    # 70% chance: Start with 1 expensive item, fill rest with medium/cheap
+    # 20% chance: All medium items
+    # 10% chance: Many cheap items
+    pattern_roll = random.random()
+    
+    num_items = random.randint(min_items, max_items)
+    remaining_budget_weight = 100.0  # Start with 100% budget
+    
+    print(f"Generating transaction with {num_items} items using pattern roll: {pattern_roll:.2f}")
+    
+    for item_index in range(num_items):
+        # First item selection logic
+        if item_index == 0:
+            if pattern_roll < 0.7 and expensive_items:
+                # 70% chance: Start with expensive item
+                prod = random.choice(expensive_items)
+                qty = 1  # Usually buy 1 of expensive items
+                remaining_budget_weight -= 25.0
+                print(f"  Item {item_index+1}: Expensive ({prod['name']}, ${prod['price']})")
+            elif pattern_roll < 0.9 and medium_items:
+                # 20% chance: Start with medium item
+                prod = random.choice(medium_items)
+                qty = random.randint(1, 2)
+                remaining_budget_weight -= 15.0
+                print(f"  Item {item_index+1}: Medium ({prod['name']}, ${prod['price']}) x{qty}")
+            else:
+                # 10% chance: Start with cheap item
+                prod = random.choice(cheap_items if cheap_items else medium_items if medium_items else expensive_items)
+                qty = random.randint(1, 3)
+                remaining_budget_weight -= 10.0
+                print(f"  Item {item_index+1}: Cheap ({prod['name']}, ${prod['price']}) x{qty}")
+        else:
+            # Subsequent items: weighted by remaining budget
+            if remaining_budget_weight > 50 and medium_items:
+                # Still have budget, can buy medium items
+                prod = random.choice(medium_items)
+                qty = random.randint(1, 2)
+                remaining_budget_weight -= 15.0
+                print(f"  Item {item_index+1}: Medium ({prod['name']}, ${prod['price']}) x{qty}")
+            elif remaining_budget_weight > 20 and cheap_items:
+                # Lower budget, stick to cheap items
+                prod = random.choice(cheap_items)
+                qty = random.randint(1, 3)
+                remaining_budget_weight -= 10.0
+                print(f"  Item {item_index+1}: Cheap ({prod['name']}, ${prod['price']}) x{qty}")
+            else:
+                # Very low budget or no categorization, pick randomly
+                prod = random.choice(data)
+                qty = 1
+                print(f"  Item {item_index+1}: Random ({prod['name']}, ${prod['price']})")
+        
         item = {
             "sku": prod["sku"],
             "name": prod["name"],
             "price": prod["price"],
-            "qty": random.randint(1, 3)
+            "qty": qty
         }
         
         # Apply void to items if this is a void transaction
@@ -137,7 +233,16 @@ async def send_random_transaction(terminals: List[str], min_items=1, max_items=5
             
         items.append(item)
     
-    # Build transaction with terminal-specific information
+    # Load customer data if this is a banking vertical
+    customer = None
+    if vertical_type == "banking":
+        customers = load_customers(vertical_type)
+        if customers:
+            customer = select_random_customer(customers)
+            if customer:
+                print(f"Selected customer: {customer['name']} (Account: {customer['masked_account']})")
+    
+    # Build transaction with terminal-specific information and customer data
     if terminal_config:
         txn = _build_txn_from_items(
             items, 
@@ -151,35 +256,59 @@ async def send_random_transaction(terminals: List[str], min_items=1, max_items=5
         # Fallback to basic terminal ID
         txn = _build_txn_from_items(items, payment_method="Cash", terminal=selected_terminal_id)
     
-    # If vertical_type provided, try to override sending target from vertical config
-    if vertical_type:
+    # Add customer information to transaction if available
+    if customer:
+        txn["customer_name"] = customer["name"]
+        txn["account_number"] = customer["masked_account"]
+        txn["customer_id"] = customer["customer_id"]
+        print(f"Added customer info to transaction: {customer['name']} - {customer['masked_account']}")
+    
+    # Use terminal-specific or vertical-level settings for destination
+    send_host = settings.target_host
+    send_port = settings.target_port
+    
+    # Try terminal-specific settings first
+    if terminal_config:
+        send_host = terminal_config.get("destination_host", settings.target_host)
+        send_port = terminal_config.get("destination_port", settings.target_port)
+        print(f"Using terminal-specific destination: {send_host}:{send_port}")
+    # Fall back to vertical-level settings
+    elif vertical_type:
         try:
             from app.services.vertical_manager import vertical_manager
             vcfg = vertical_manager.load_vertical_config(vertical_type)
             if vcfg:
-                # Temporarily override global settings for this send
-                from app.utils import settings as settings_mod
-                prev = (
-                    settings.target_host,
-                    settings.target_port,
-                    settings.target_proto,
-                    settings.message_format,
-                    settings.line_timestamp,
-                )
-                try:
-                    settings.target_host = getattr(vcfg, 'target_host', settings.target_host)
-                    settings.target_port = int(getattr(vcfg, 'target_port', settings.target_port))
+                send_host = getattr(vcfg, 'target_host', settings.target_host)
+                send_port = int(getattr(vcfg, 'target_port', settings.target_port))
+                print(f"Using vertical-level destination: {send_host}:{send_port}")
+        except Exception as e:
+            print(f"Error getting vertical settings: {e}")
+    
+    # Temporarily override global settings for this send
+    prev = (
+        settings.target_host,
+        settings.target_port,
+        settings.target_proto,
+        settings.message_format,
+        settings.line_timestamp,
+    )
+    try:
+        settings.target_host = send_host
+        settings.target_port = send_port
+        if vertical_type:
+            try:
+                from app.services.vertical_manager import vertical_manager
+                vcfg = vertical_manager.load_vertical_config(vertical_type)
+                if vcfg:
                     settings.target_proto = getattr(vcfg, 'target_proto', settings.target_proto)
                     settings.message_format = getattr(vcfg, 'message_format', settings.message_format)
                     settings.line_timestamp = getattr(vcfg, 'line_timestamp', settings.line_timestamp)
-                    await _send_and_record(txn)
-                finally:
-                    (settings.target_host,
-                     settings.target_port,
-                     settings.target_proto,
-                     settings.message_format,
-                     settings.line_timestamp) = prev
-                return
-        except Exception:
-            pass
-    await _send_and_record(txn)
+            except Exception:
+                pass
+        await _send_and_record(txn)
+    finally:
+        (settings.target_host,
+         settings.target_port,
+         settings.target_proto,
+         settings.message_format,
+         settings.line_timestamp) = prev

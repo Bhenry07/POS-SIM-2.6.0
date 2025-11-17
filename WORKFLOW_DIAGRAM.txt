@@ -1,0 +1,270 @@
+═══════════════════════════════════════════════════════════════════════════
+  VIDEO ANALYTICS → POS INTEGRATION WORKFLOW
+═══════════════════════════════════════════════════════════════════════════
+
+
+┌─────────────────────────────────────────────────────────────────────────┐
+│ YOUR VIDEO LIBRARY                                                      │
+│                                                                         │
+│ 🏦 Banking: ATM lobbies, teller windows, branch surveillance           │
+│ 🏪 Retail: Checkout lanes, POS terminals, self-checkout                │
+│ 🍔 QSR: Fast food counters, drive-thrus, order pickup (Jimmy Johns)    │
+└─────────────────────────────────────────────────────────────────────────┘
+                                    │
+                                    │ Upload Videos
+                                    ▼
+┌─────────────────────────────────────────────────────────────────────────┐
+│ STEP 1: VIDEO ANALYTICS SYSTEM                                          │
+│ Port: 3000 | Tech: Node.js + TensorFlow.js                             │
+│                                                                         │
+│ Actions:                                                                │
+│  • Upload video file (MP4, AVI, MOV)                                   │
+│  • Configure: Enable "Detect People", Set confidence 60%               │
+│  • Run analysis: AI detects people frame-by-frame                      │
+│  • Export JSON: Timestamps + person count + confidence                 │
+│                                                                         │
+│ Output Example:                                                         │
+│  {                                                                      │
+│    "detections": [                                                      │
+│      {"timestamp": 5.2, "predictions": [{"class": "person"}]},        │
+│      {"timestamp": 15.6, "predictions": [{"class": "person"}]}        │
+│    ]                                                                    │
+│  }                                                                      │
+└─────────────────────────────────────────────────────────────────────────┘
+                                    │
+                                    │ analytics.json
+                                    ▼
+┌─────────────────────────────────────────────────────────────────────────┐
+│ STEP 2: CONVERSION SCRIPT (YOUR NEW BRIDGE)                            │
+│ File: convert_analytics_to_metadata.py                                 │
+│                                                                         │
+│ Command:                                                                │
+│  python convert_analytics_to_metadata.py \                             │
+│    analytics.json video.mp4 banking --min-separation 10                │
+│                                                                         │
+│ What It Does:                                                           │
+│  ✓ Reads person detections from Video Analytics                        │
+│  ✓ Filters by confidence and minimum separation                        │
+│  ✓ Applies vertical-specific defaults (banking/retail/qsr)            │
+│  ✓ Generates transaction cues at person detection timestamps          │
+│  ✓ Creates POS Simulator metadata format                              │
+│                                                                         │
+│ Output Example:                                                         │
+│  {                                                                      │
+│    "video_file": "video.mp4",                                          │
+│    "sync_mode": "cues",                                                │
+│    "transaction_cues": [                                               │
+│      {"timestamp": 5.2, "transaction_type": "withdrawal"},            │
+│      {"timestamp": 15.6, "transaction_type": "withdrawal"}            │
+│    ]                                                                    │
+│  }                                                                      │
+└─────────────────────────────────────────────────────────────────────────┘
+                                    │
+                                    │ metadata.json
+                                    ▼
+┌─────────────────────────────────────────────────────────────────────────┐
+│ STEP 3: INSTALL FILES                                                   │
+│                                                                         │
+│ Manual:                                                                 │
+│  copy metadata.json → data\verticals\banking\video_metadata\           │
+│  copy video.mp4 → videos\                                              │
+│                                                                         │
+│ Automated:                                                              │
+│  convert_and_install.bat analytics.json video.mp4 banking              │
+│  (does everything automatically!)                                       │
+└─────────────────────────────────────────────────────────────────────────┘
+                                    │
+                                    │ Files Ready
+                                    ▼
+┌─────────────────────────────────────────────────────────────────────────┐
+│ STEP 4: POS SIMULATOR CONFIGURATION                                     │
+│ Port: 8000 | Tech: Python + FastAPI                                    │
+│                                                                         │
+│ Configure Terminal:                                                     │
+│  1. Navigate to: Verticals → Banking                                   │
+│  2. Create/Edit Terminal                                               │
+│  3. Set Video File: video.mp4                                          │
+│  4. Set Video Sync Mode: cues                                          │
+│  5. Save configuration                                                  │
+│                                                                         │
+│ What Happens:                                                           │
+│  • POS loads video + metadata                                          │
+│  • VideoSyncManager reads transaction cues                             │
+│  • Prepares to fire transactions at specified timestamps              │
+└─────────────────────────────────────────────────────────────────────────┘
+                                    │
+                                    │ Start RTSP Stream
+                                    ▼
+┌─────────────────────────────────────────────────────────────────────────┐
+│ STEP 5: SYNCHRONIZED PLAYBACK                                           │
+│ Protocol: RTSP | Server: MediaMTX                                       │
+│                                                                         │
+│ Video Timeline:                                                         │
+│                                                                         │
+│  0s ────── 5.2s ────── 15.6s ────── 22.8s ────── 30.0s ────────      │
+│       │          │           │           │           │                  │
+│       │          👤          │          👤          👤                  │
+│       │          ↓          │           ↓           ↓                   │
+│       │          💳         │           💳          💳                  │
+│       │     WITHDRAWAL      │      WITHDRAWAL   WITHDRAWAL              │
+│       │                     │                                           │
+│       └─ No transaction     └─ No transaction                          │
+│          (no people)           (no people)                              │
+│                                                                         │
+│ ✨ RESULT: Transactions ONLY when people detected! ✨                  │
+└─────────────────────────────────────────────────────────────────────────┘
+                                    │
+                                    ▼
+┌─────────────────────────────────────────────────────────────────────────┐
+│ FINAL RESULT: REALISTIC SIMULATION                                      │
+│                                                                         │
+│ ✅ Video shows person → Transaction fires                               │
+│ ✅ Video empty → No transaction                                         │
+│ ✅ Multiple people → Multiple transactions possible                     │
+│ ✅ Vertical-specific timing (banking slower than QSR)                   │
+│ ✅ Professional demos, training, and testing                            │
+└─────────────────────────────────────────────────────────────────────────┘
+
+
+═══════════════════════════════════════════════════════════════════════════
+  BEFORE vs AFTER COMPARISON
+═══════════════════════════════════════════════════════════════════════════
+
+BEFORE (The Problem):
+╔════════════════════════════════════════════════════════════════╗
+║ Video:        │--person--|--empty--|--2 people--|--empty--|    ║
+║               │    👤    │         │   👤 👤   │         │    ║
+║                                                                ║
+║ Transactions: │---💳----|---💳----|----💳------|---💳----|    ║
+║ Problem:           ✅       ❌         ✅          ❌         ║
+║                  (OK)    (BAD!)     (OK)       (BAD!)        ║
+╚════════════════════════════════════════════════════════════════╝
+❌ Random transactions fire even when no one visible
+❌ Breaks realism for demos and training
+❌ Not representative of actual POS usage
+
+
+AFTER (The Solution):
+╔════════════════════════════════════════════════════════════════╗
+║ Video:        │--person--|--empty--|--2 people--|--empty--|    ║
+║               │    👤    │         │   👤 👤   │         │    ║
+║                                                                ║
+║ Transactions: │---💳----|---------|----💳 💳--|---------|    ║
+║ Result:            ✅       ✅         ✅          ✅         ║
+║                  (OK)    (GOOD!)    (OK)       (GOOD!)       ║
+╚════════════════════════════════════════════════════════════════╝
+✅ Transactions ONLY when people detected
+✅ Realistic simulations
+✅ Professional demos and training
+✅ Leverages your video library
+
+
+═══════════════════════════════════════════════════════════════════════════
+  VERTICAL-SPECIFIC CONFIGURATIONS
+═══════════════════════════════════════════════════════════════════════════
+
+🏦 BANKING
+┌───────────────────────────────────────────────────────────────┐
+│ Min Separation:    10-15 seconds (ATM transactions are slow) │
+│ Transaction Types: withdrawal, deposit, balance_inquiry      │
+│ Payment Methods:   Cash (ATM), Check (Teller)                │
+│ Use Cases:         ATM lobbies, teller windows, branches     │
+│                                                               │
+│ Command:                                                      │
+│  python convert_analytics_to_metadata.py \                   │
+│    analytics.json atm_lobby.mp4 banking --min-separation 10  │
+└───────────────────────────────────────────────────────────────┘
+
+🏪 RETAIL
+┌───────────────────────────────────────────────────────────────┐
+│ Min Separation:    5-7 seconds (medium checkout speed)       │
+│ Transaction Types: purchase, return                           │
+│ Payment Methods:   Cash, Credit, Debit (varied)              │
+│ Use Cases:         Checkout lanes, POS, self-checkout        │
+│                                                               │
+│ Command:                                                      │
+│  python convert_analytics_to_metadata.py \                   │
+│    analytics.json checkout.mp4 retail --min-separation 5     │
+└───────────────────────────────────────────────────────────────┘
+
+🍔 QSR (Jimmy Johns, etc.)
+┌───────────────────────────────────────────────────────────────┐
+│ Min Separation:    3-5 seconds (fast service!)               │
+│ Transaction Types: purchase, combo_meal                       │
+│ Payment Methods:   Cash, Credit, Mobile_Pay                   │
+│ Use Cases:         Counters, drive-thrus, pickup areas       │
+│                                                               │
+│ Command:                                                      │
+│  python convert_analytics_to_metadata.py \                   │
+│    analytics.json counter.mp4 qsr --min-separation 3         │
+└───────────────────────────────────────────────────────────────┘
+
+
+═══════════════════════════════════════════════════════════════════════════
+  QUICK COMMAND REFERENCE
+═══════════════════════════════════════════════════════════════════════════
+
+Convert Only:
+  python convert_analytics_to_metadata.py <json> <video> <vertical>
+
+Convert + Auto-Install:
+  convert_and_install.bat <json> <video> <vertical>
+
+Examples:
+  convert_and_install.bat atm.json atm_lobby.mp4 banking
+  convert_and_install.bat store.json checkout.mp4 retail
+  convert_and_install.bat counter.json jimmy_johns.mp4 qsr
+
+Advanced:
+  python convert_analytics_to_metadata.py \
+    analytics.json video.mp4 banking \
+    --min-separation 15 \
+    --transaction-type withdrawal \
+    --payment-method Cash
+
+
+═══════════════════════════════════════════════════════════════════════════
+  SUCCESS METRICS
+═══════════════════════════════════════════════════════════════════════════
+
+✅ IMMEDIATE BENEFITS:
+  • Transactions sync with people in video
+  • Professional, realistic simulations
+  • Better training and demo experiences
+  • Leverage existing video library
+
+✅ LONG-TERM VALUE:
+  • Reusable workflow for new videos
+  • Foundation for advanced features (ROI, activity detection)
+  • Competitive advantage in presentations
+  • Time saved vs manual cue creation
+
+
+═══════════════════════════════════════════════════════════════════════════
+  FILES CREATED FOR YOU
+═══════════════════════════════════════════════════════════════════════════
+
+📚 Documentation (Desktop):
+  1. VIDEO_ANALYTICS_POS_INTEGRATION_PLAN.md    (20+ pages technical)
+  2. QUICK_START_INTEGRATION.md                 (Fast getting started)
+  3. INTEGRATION_SUMMARY.md                     (Executive overview)
+  4. WORKFLOW_DIAGRAM.txt                       (This file)
+
+🔧 Working Tools (POS App):
+  1. convert_analytics_to_metadata.py           (Main script ✓ TESTED)
+  2. convert_and_install.bat                    (Automated workflow)
+  3. VIDEO_ANALYTICS_INTEGRATION_README.md      (Usage guide)
+  4. test_conversion_sample.json                (Test data)
+  5. test_conversion_sample.metadata.json       (Verified output)
+
+
+═══════════════════════════════════════════════════════════════════════════
+  START HERE → QUICK_START_INTEGRATION.md
+═══════════════════════════════════════════════════════════════════════════
+
+  Follow the 5-minute test and see it work!
+  You'll have your first synced video running in under 30 minutes.
+
+  EVERYTHING IS READY. GO BUILD AMAZING THINGS! 🚀
+
+═══════════════════════════════════════════════════════════════════════════

@@ -40,6 +40,14 @@
     }
   ],
   "audit_enabled": false,
-  "save_text_messages": true,
-  "dev_mode": true
+  "save_text_messages": false,
+  "dev_mode": true,
+  "smtp_server": "smtp.gmail.com",
+  "smtp_port": 587,
+  "smtp_use_tls": true,
+  "smtp_username": "noreply@henrydigitalmedia.com",
+  "smtp_password": "cflh fgjn aywb nhox",
+  "smtp_from_email": "noreply@henrydigitalmedia.com",
+  "smtp_from_name": "POS Simulator",
+  "smtp_test_email": "brandonhenry07@gmail.com"
 }

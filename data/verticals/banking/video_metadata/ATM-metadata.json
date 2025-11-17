@@ -1,0 +1,156 @@
+{
+  "video_file": "1762749538488-298090864.mp4",
+  "duration": 124.4243,
+  "fps": 30,
+  "sync_mode": "cues",
+  "transaction_cues": [
+    {
+      "timestamp": 15.99,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.71)"
+    },
+    {
+      "timestamp": 22.36,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.83)"
+    },
+    {
+      "timestamp": 30.35,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.87)"
+    },
+    {
+      "timestamp": 39.04,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.89)"
+    },
+    {
+      "timestamp": 46.4,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.77)"
+    },
+    {
+      "timestamp": 55.72,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.92)"
+    },
+    {
+      "timestamp": 62.08,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.89)"
+    },
+    {
+      "timestamp": 70.55,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.95)"
+    },
+    {
+      "timestamp": 76.87,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.88)"
+    },
+    {
+      "timestamp": 83.12,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.76)"
+    },
+    {
+      "timestamp": 89.34,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.78)"
+    },
+    {
+      "timestamp": 95.49,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.82)"
+    },
+    {
+      "timestamp": 102.78,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.88)"
+    },
+    {
+      "timestamp": 109.12,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.85)"
+    },
+    {
+      "timestamp": 114.27,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.67)"
+    }
+  ],
+  "random_interval": 30,
+  "description": "Auto-generated from video analytics | 15 transaction cues | Video: 124.4s (206 frames) | 206 total person detections",
+  "generation_info": {
+    "generated_at": "2025-11-15T01:09:37.094Z",
+    "source": "video-analytics-system",
+    "vertical_type": "retail",
+    "conversion_settings": {
+      "min_separation": 5,
+      "min_people": 1,
+      "transaction_type": "purchase",
+      "payment_method": "Credit"
+    }
+  }
+}

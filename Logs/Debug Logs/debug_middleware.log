@@ -1,0 +1,2 @@
+[2025-11-14 21:13:42,439] WARNING debug_middleware: Slow request: GET /multi-vertical took 4.48s
+[2025-11-14 21:56:26,259] WARNING debug_middleware: Slow request: GET /api/verticals/banking/streams/status took 3.12s

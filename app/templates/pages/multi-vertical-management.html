@@ -4,6 +4,9 @@ Management - POS Console{% endblock %} {% block page_icon %}<i
 ></i
 >{% endblock %} {% block page_title %}Multi-Vertical Management{% endblock %} {%
 block top_actions %}
+<button class="action-btn" onclick="openSmtpSettings()">
+  <i class="bi bi-envelope-at"></i> SMTP Settings
+</button>
 <button class="action-btn" onclick="location.reload()">
   <i class="bi bi-arrow-clockwise"></i> Refresh
 </button>
@@ -1039,17 +1042,33 @@ block top_actions %}
 
       const data = await response.json();
 
-      // Update each terminal based on active streams
-      const activeStreams = Array.isArray(data.active_streams)
-        ? data.active_streams
-        : [];
-      const activeUrls = new Set(activeStreams.map((s) => s.url || s));
+      // Update each terminal based on its streaming status
+      if (data.terminal_status && Array.isArray(data.terminal_status)) {
+        data.terminal_status.forEach((terminal) => {
+          const terminalId = terminal.terminal_id.replace(/[^a-zA-Z0-9]/g, "");
+          const card = document.getElementById(`card-${terminalId}`);
+          const dot = document.getElementById(`dot-${terminalId}`);
+          const text = document.getElementById(`text-${terminalId}`);
+          const startBtn = document.getElementById(`btn-start-${terminalId}`);
+          const stopBtn = document.getElementById(`btn-stop-${terminalId}`);
 
-      document.querySelectorAll(".terminal-card").forEach((card) => {
-        const terminalId = card.id.replace("card-", "");
-        // Check if terminal is active (you'll need to match RTSP URLs)
-        // For now, we'll update based on the presence of active streams
-      });
+          if (terminal.is_streaming) {
+            // Terminal is active
+            card?.classList.add("active");
+            dot?.classList.add("active");
+            if (text) text.textContent = "Active";
+            if (startBtn) startBtn.style.display = "none";
+            if (stopBtn) stopBtn.style.display = "block";
+          } else {
+            // Terminal is offline
+            card?.classList.remove("active");
+            dot?.classList.remove("active");
+            if (text) text.textContent = "Offline";
+            if (startBtn) startBtn.style.display = "block";
+            if (stopBtn) stopBtn.style.display = "none";
+          }
+        });
+      }
     } catch (error) {
       console.error("Error updating statuses:", error);
     }
@@ -1173,8 +1192,20 @@ block top_actions %}
     // Get current values from terminal config
     const currentVideo = terminal.video_file || terminal.video_path || "";
     const currentMetadata =
-      terminal.metadata_path || terminal.metadata_file || "";
+      terminal.metadata_path ||
+      terminal.ai_metadata_file ||
+      terminal.metadata_file ||
+      "";
     const currentMode = terminal.transaction_mode || "random";
+
+    console.log(`📋 Terminal ${terminalId} settings loaded:`, {
+      video: currentVideo,
+      metadata: currentMetadata,
+      mode: currentMode,
+      "terminal.metadata_path": terminal.metadata_path,
+      "terminal.ai_metadata_file": terminal.ai_metadata_file,
+      fullTerminal: terminal,
+    });
 
     // Generate video options (videos is array of strings)
     const videoOptions =
@@ -1242,6 +1273,26 @@ block top_actions %}
               }>AI Sync</option>
             </select>
           </div>
+
+          <hr style="border-color: rgba(255, 255, 255, 0.1); margin: 1.5rem 0;">
+          
+          <h4 style="color: var(--cyan); font-size: 1rem; margin-bottom: 1rem;">
+            <i class="bi bi-broadcast"></i> Transaction Destination
+          </h4>
+          
+          <div class="form-group">
+            <label><i class="bi bi-hdd-network"></i> Destination IP Address</label>
+            <input type="text" id="modal-destination-host" class="form-control" 
+                   value="${terminal.destination_host || "192.168.1.53"}" 
+                   placeholder="192.168.1.53">
+          </div>
+          
+          <div class="form-group">
+            <label><i class="bi bi-outlet"></i> Destination Port</label>
+            <input type="number" id="modal-destination-port" class="form-control" 
+                   value="${terminal.destination_port || 1003}" 
+                   placeholder="1003" min="1" max="65535">
+          </div>
         </div>
         <div class="modal-footer">
           <button class="btn-secondary" onclick="this.closest('.settings-modal').remove()">Cancel</button>
@@ -1263,6 +1314,12 @@ block top_actions %}
     const videoPath = document.getElementById("modal-video").value;
     const metadataPath = document.getElementById("modal-metadata").value;
     const transactionMode = document.getElementById("modal-mode").value;
+    const destinationHost = document.getElementById(
+      "modal-destination-host"
+    ).value;
+    const destinationPort = parseInt(
+      document.getElementById("modal-destination-port").value
+    );
 
     try {
       const response = await fetch(
@@ -1274,6 +1331,8 @@ block top_actions %}
             video_path: videoPath,
             metadata_path: metadataPath,
             transaction_mode: transactionMode,
+            destination_host: destinationHost,
+            destination_port: destinationPort,
           }),
         }
       );
@@ -1286,8 +1345,13 @@ block top_actions %}
       alert("Settings saved successfully!");
       document.querySelector(".settings-modal").remove();
 
-      // Reload the vertical to show updated settings
-      loadVerticalDetails(vertical);
+      // Reload the vertical to show updated settings (with cache-bust to force fresh data)
+      const cacheBust = Date.now();
+      await loadVerticalDetails(vertical);
+
+      console.log(
+        `✅ Saved settings for ${terminalId}: video=${videoPath}, metadata=${metadataPath}, mode=${transactionMode}, destination=${destinationHost}:${destinationPort}`
+      );
     } catch (error) {
       console.error("Error saving settings:", error);
       alert(`Failed to save settings: ${error.message}`);
@@ -1319,6 +1383,191 @@ block top_actions %}
         updateTerminalStatuses();
       }
     }, 3000);
+  }
+
+  // ===== SMTP SETTINGS =====
+  async function openSmtpSettings() {
+    try {
+      // Load current SMTP settings
+      const response = await fetch("/api/settings/smtp");
+      const settings = response.ok ? await response.json() : {};
+
+      const modal = document.createElement("div");
+      modal.className = "settings-modal";
+      modal.innerHTML = `
+        <div class="modal-content" style="max-width: 600px;">
+          <div class="modal-header">
+            <h3><i class="bi bi-envelope-at"></i> SMTP Notification Settings</h3>
+            <button class="close-btn" onclick="this.closest('.settings-modal').remove()">✕</button>
+          </div>
+          <div class="modal-body">
+            <div class="form-group">
+              <label><i class="bi bi-server"></i> SMTP Server</label>
+              <input type="text" id="smtp-server" class="form-control" 
+                     value="${settings.smtp_server || ""}" 
+                     placeholder="smtp.gmail.com">
+            </div>
+            
+            <div class="form-group">
+              <label><i class="bi bi-outlet"></i> SMTP Port</label>
+              <input type="number" id="smtp-port" class="form-control" 
+                     value="${settings.smtp_port || 587}" 
+                     placeholder="587">
+            </div>
+            
+            <div class="form-group">
+              <label><i class="bi bi-shield-lock"></i> Use TLS/SSL</label>
+              <select id="smtp-use-tls" class="form-control">
+                <option value="true" ${
+                  settings.smtp_use_tls !== false ? "selected" : ""
+                }>Yes (TLS)</option>
+                <option value="false" ${
+                  settings.smtp_use_tls === false ? "selected" : ""
+                }>No (Plain)</option>
+              </select>
+            </div>
+            
+            <div class="form-group">
+              <label><i class="bi bi-person"></i> Username</label>
+              <input type="text" id="smtp-username" class="form-control" 
+                     value="${settings.smtp_username || ""}" 
+                     placeholder="your-email@gmail.com">
+            </div>
+            
+            <div class="form-group">
+              <label><i class="bi bi-key"></i> Password</label>
+              <input type="password" id="smtp-password" class="form-control" 
+                     value="${settings.smtp_password || ""}" 
+                     placeholder="••••••••">
+            </div>
+            
+            <div class="form-group">
+              <label><i class="bi bi-envelope"></i> From Email</label>
+              <input type="email" id="smtp-from-email" class="form-control" 
+                     value="${settings.smtp_from_email || ""}" 
+                     placeholder="notifications@yourcompany.com">
+            </div>
+            
+            <div class="form-group">
+              <label><i class="bi bi-person-badge"></i> From Name</label>
+              <input type="text" id="smtp-from-name" class="form-control" 
+                     value="${settings.smtp_from_name || "POS Simulator"}" 
+                     placeholder="POS Simulator">
+            </div>
+            
+            <div class="form-group">
+              <label><i class="bi bi-people"></i> Test Recipient Email</label>
+              <input type="email" id="smtp-test-email" class="form-control" 
+                     value="${settings.smtp_test_email || ""}" 
+                     placeholder="admin@yourcompany.com">
+              <small style="color: rgba(255,255,255,0.6); font-size: 0.85rem;">Used for testing notifications</small>
+            </div>
+          </div>
+          <div class="modal-footer" style="display: flex; justify-content: space-between;">
+            <button class="btn-secondary" onclick="testSmtpConnection()" style="background: linear-gradient(135deg, #FF6B6B, #FF8E53);">
+              <i class="bi bi-send"></i> Test Connection
+            </button>
+            <div>
+              <button class="btn-secondary" onclick="this.closest('.settings-modal').remove()">Cancel</button>
+              <button class="btn-primary" onclick="saveSmtpSettings()">Save Settings</button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.body.appendChild(modal);
+
+      // Close on backdrop click
+      modal.addEventListener("click", (e) => {
+        if (e.target === modal) modal.remove();
+      });
+    } catch (error) {
+      console.error("Error opening SMTP settings:", error);
+      alert("Failed to load SMTP settings");
+    }
+  }
+
+  async function saveSmtpSettings() {
+    const settings = {
+      smtp_server: document.getElementById("smtp-server").value,
+      smtp_port: parseInt(document.getElementById("smtp-port").value),
+      smtp_use_tls: document.getElementById("smtp-use-tls").value === "true",
+      smtp_username: document.getElementById("smtp-username").value,
+      smtp_password: document.getElementById("smtp-password").value,
+      smtp_from_email: document.getElementById("smtp-from-email").value,
+      smtp_from_name: document.getElementById("smtp-from-name").value,
+      smtp_test_email: document.getElementById("smtp-test-email").value,
+    };
+
+    try {
+      const response = await fetch("/api/settings/smtp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(settings),
+      });
+
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.detail || "Failed to save SMTP settings");
+      }
+
+      alert("✅ SMTP settings saved successfully!");
+      document.querySelector(".settings-modal").remove();
+    } catch (error) {
+      console.error("Error saving SMTP settings:", error);
+      alert(`❌ Failed to save settings: ${error.message}`);
+    }
+  }
+
+  async function testSmtpConnection() {
+    const testEmail = document.getElementById("smtp-test-email").value;
+
+    if (!testEmail) {
+      alert("Please enter a test recipient email address first");
+      return;
+    }
+
+    // Show loading state
+    const testBtn = event.target.closest("button");
+    const originalText = testBtn.innerHTML;
+    testBtn.innerHTML = '<i class="bi bi-hourglass-split"></i> Sending...';
+    testBtn.disabled = true;
+
+    try {
+      const response = await fetch("/api/settings/smtp/test", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          recipient: testEmail,
+          smtp_server: document.getElementById("smtp-server").value,
+          smtp_port: parseInt(document.getElementById("smtp-port").value),
+          smtp_use_tls:
+            document.getElementById("smtp-use-tls").value === "true",
+          smtp_username: document.getElementById("smtp-username").value,
+          smtp_password: document.getElementById("smtp-password").value,
+          smtp_from_email: document.getElementById("smtp-from-email").value,
+          smtp_from_name: document.getElementById("smtp-from-name").value,
+        }),
+      });
+
+      const result = await response.json();
+
+      if (response.ok) {
+        alert(
+          `✅ Test email sent successfully to ${testEmail}!\n\nCheck your inbox.`
+        );
+      } else {
+        throw new Error(result.detail || "Test failed");
+      }
+    } catch (error) {
+      console.error("Error testing SMTP:", error);
+      alert(
+        `❌ Test failed: ${error.message}\n\nPlease check your SMTP settings.`
+      );
+    } finally {
+      testBtn.innerHTML = originalText;
+      testBtn.disabled = false;
+    }
   }
 </script>
 {% endblock %}

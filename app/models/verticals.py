@@ -50,6 +50,11 @@ class TerminalConfig(BaseModel):
     transaction_mode: TransactionMode = TransactionMode.RANDOM
     # Path to AI-generated metadata JSON file (used when transaction_mode is AI_SYNC)
     ai_metadata_file: Optional[str] = None
+    # Preferred metadata path (takes priority over ai_metadata_file)
+    metadata_path: Optional[str] = None
+    # Transaction destination settings
+    destination_host: str = "192.168.1.53"
+    destination_port: int = 1003
 
 class SiteConfig(BaseModel):
     site_id: str

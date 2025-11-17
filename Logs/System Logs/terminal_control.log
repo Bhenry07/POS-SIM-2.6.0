@@ -1,2 +1,39 @@
 [2025-11-09 23:15:11,601] INFO terminal_control: Starting terminal FNB001_Teller1: video=131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037.mp4, mode=TransactionMode.AI_SYNC
 [2025-11-09 23:16:07,500] INFO terminal_control: Starting terminal FNB001_Teller1: video=131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037.mp4, mode=TransactionMode.AI_SYNC
+[2025-11-10 11:11:18,466] INFO terminal_control: Starting terminal FNB001_Teller1: video=131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037.mp4, mode=TransactionMode.AI_SYNC
+[2025-11-10 11:31:30,813] INFO terminal_control: Starting terminal FNB001_Teller1: video=131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037.mp4, mode=TransactionMode.AI_SYNC
+[2025-11-10 11:40:51,225] INFO terminal_control: Starting terminal FNB001_Teller1: video=131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037.mp4, mode=TransactionMode.AI_SYNC
+[2025-11-10 11:42:05,073] INFO terminal_control: Starting terminal FNB001_Teller1: video=131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037.mp4, mode=TransactionMode.RANDOM
+[2025-11-10 11:42:44,128] INFO terminal_control: Starting terminal FNB001_Teller1: video=131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037.mp4, mode=TransactionMode.RANDOM
+[2025-11-13 20:37:30,390] INFO terminal_control: Starting terminal FNB001_Teller1: video=131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037.mp4, mode=TransactionMode.RANDOM
+[2025-11-13 20:46:58,148] INFO terminal_control: Starting terminal FNB001_Teller1: video=131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037.mp4, mode=TransactionMode.AI_SYNC
+[2025-11-13 20:47:07,216] INFO terminal_control: Starting terminal FNB001_Teller1: video=131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037.mp4, mode=TransactionMode.AI_SYNC
+[2025-11-14 14:30:33,957] INFO terminal_control: Starting terminal FNB001_Teller2: video=Break Room-Banking_CEC_GH-20150222.085422-20150222.090307.mp4, mode=TransactionMode.AI_SYNC
+[2025-11-14 14:46:39,126] INFO terminal_control: Starting terminal FNB001_Teller2: video=Front Line-Retail_CEC_GH-20251001.190000-20251001.215900.mp4, mode=TransactionMode.AI_SYNC
+[2025-11-14 14:48:05,868] INFO terminal_control: Starting terminal FNB001_Teller1: video=131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037.mp4, mode=TransactionMode.AI_SYNC
+[2025-11-14 14:56:33,317] INFO terminal_control: Starting terminal FNB001_Teller1: video=131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037.mp4, mode=TransactionMode.AI_SYNC
+[2025-11-14 14:57:36,895] INFO terminal_control: Starting terminal FNB001_Teller1: video=131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037.mp4, mode=TransactionMode.AI_SYNC
+[2025-11-14 14:59:58,620] INFO terminal_control: Starting terminal FNB001_Teller1: video=131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037.mp4, mode=TransactionMode.AI_SYNC
+[2025-11-14 15:04:06,059] INFO terminal_control: Starting terminal FNB001_Teller1: video=131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037.mp4, mode=TransactionMode.AI_SYNC
+[2025-11-14 15:04:13,104] INFO terminal_control: Starting terminal FNB001_Teller2: video=Front Line-Retail_CEC_GH-20251001.190000-20251001.215900.mp4, mode=TransactionMode.AI_SYNC
+[2025-11-14 15:10:36,217] INFO terminal_control: Starting terminal FNB001_Teller1: video=131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037.mp4, mode=TransactionMode.AI_SYNC
+[2025-11-14 15:10:36,914] INFO terminal_control: Starting terminal FNB001_Teller2: video=Front Line-Retail_CEC_GH-20251001.190000-20251001.215900.mp4, mode=TransactionMode.AI_SYNC
+[2025-11-14 20:02:17,009] INFO terminal_control: Starting terminal FNB001_Teller1: video=131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037.mp4, mode=TransactionMode.AI_SYNC
+[2025-11-14 20:02:17,914] INFO terminal_control: Starting terminal FNB001_Teller2: video=Front Line-Retail_CEC_GH-20251001.190000-20251001.215900.mp4, mode=TransactionMode.AI_SYNC
+[2025-11-14 20:13:04,206] INFO terminal_control: Starting terminal FNB001_Teller1: video=131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037.mp4, mode=TransactionMode.AI_SYNC
+[2025-11-14 20:13:04,539] INFO terminal_control: Starting terminal FNB001_Teller2: video=Front Line-Retail_CEC_GH-20251001.190000-20251001.215900.mp4, mode=TransactionMode.AI_SYNC
+[2025-11-14 20:13:05,310] INFO terminal_control: Starting terminal FNB001_ATM1: video=Walk-Up ATM-Banking_CEC_GH-20150221.160447-20150221.180137-1.mp4, mode=TransactionMode.AI_SYNC
+[2025-11-14 21:18:38,465] INFO terminal_control: Starting terminal FNB001_Teller1: video=131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037.mp4, mode=TransactionMode.AI_SYNC
+[2025-11-14 21:18:38,818] INFO terminal_control: Starting terminal FNB001_Teller2: video=Front Line-Retail_CEC_GH-20251001.190000-20251001.215900.mp4, mode=TransactionMode.AI_SYNC
+[2025-11-14 21:18:39,165] INFO terminal_control: Starting terminal FNB001_ATM1: video=Walk-Up ATM-Banking_CEC_GH-20150221.160447-20150221.180137-1.mp4, mode=TransactionMode.AI_SYNC
+[2025-11-14 21:18:39,626] INFO terminal_control: Starting terminal FNB002_Teller1: video=Analytic Teller Overview-Banking_3.mp4, mode=TransactionMode.AI_SYNC
+[2025-11-15 00:07:29,554] INFO terminal_control: Starting terminal FNB002_Teller1: video=Analytic Teller Overview-Banking_5-6.mp4, mode=TransactionMode.AI_SYNC
+[2025-11-15 00:22:58,563] INFO terminal_control: Starting terminal FNB001_Teller1: video=131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037.mp4, mode=TransactionMode.AI_SYNC
+[2025-11-15 00:22:58,937] INFO terminal_control: Starting terminal FNB001_Teller2: video=Front Line-Retail_CEC_GH-20251001.190000-20251001.215900.mp4, mode=TransactionMode.AI_SYNC
+[2025-11-15 00:22:59,271] INFO terminal_control: Starting terminal FNB001_ATM1: video=Walk-Up ATM-Banking_CEC_GH-20150221.160447-20150221.180137-1.mp4, mode=TransactionMode.AI_SYNC
+[2025-11-15 00:22:59,700] INFO terminal_control: Starting terminal FNB002_Teller1: video=Analytic Teller Overview-Banking_5-6.mp4, mode=TransactionMode.AI_SYNC
+[2025-11-15 21:19:09,510] INFO terminal_control: Starting terminal FNB001_Teller1: video=131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037.mp4, mode=TransactionMode.AI_SYNC
+[2025-11-15 21:19:10,549] INFO terminal_control: Starting terminal FNB001_Teller2: video=Front Line-Retail_CEC_GH-20251001.190000-20251001.215900.mp4, mode=TransactionMode.AI_SYNC
+[2025-11-15 21:19:10,971] INFO terminal_control: Starting terminal FNB001_ATM1: video=Walk-Up ATM-Banking_CEC_GH-20150221.160447-20150221.180137-1.mp4, mode=TransactionMode.AI_SYNC
+[2025-11-15 21:19:11,532] INFO terminal_control: Starting terminal FNB002_Teller1: video=Analytic Teller Overview-Banking_5-6.mp4, mode=TransactionMode.AI_SYNC
+[2025-11-15 21:24:30,800] INFO terminal_control: Starting terminal FNB002_Teller2: video=Analytic Teller Overview-Banking_5-6.mp4, mode=TransactionMode.AI_SYNC

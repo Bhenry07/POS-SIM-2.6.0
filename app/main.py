@@ -450,6 +450,11 @@ def multi_vertical_management_page(request: Request):
 def multi_vertical_page(request: Request):
     return render("pages/multi-vertical-management.html", page="multi-vertical", cfg=_effective_cfg())
 
+# Notifications Settings UI
+@app.get("/notifications")
+def notifications_page(request: Request):
+    return render("pages/notifications.html", page="notifications", cfg=_effective_cfg())
+
 # AI Video Cue Analysis Interface
 @app.get("/ai-video-cue")
 def ai_video_cue_page(request: Request):

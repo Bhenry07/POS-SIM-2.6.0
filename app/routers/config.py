@@ -112,3 +112,163 @@ def put_config(update: dict):
 @router.get("/config/effective")
 def get_config_effective():
     return get_config()
+
+# ===== SMTP SETTINGS =====
+
+class SmtpSettings(BaseModel):
+    smtp_server: str = ""
+    smtp_port: int = 587
+    smtp_use_tls: bool = True
+    smtp_username: str = ""
+    smtp_password: str = ""
+    smtp_from_email: str = ""
+    smtp_from_name: str = "POS Simulator"
+    smtp_test_email: str = ""
+    additional_recipients: str = ""
+    
+    # Alert preferences
+    alert_stream_stopped: bool = True
+    alert_transaction_stopped: bool = True
+    alert_feed_error: bool = True
+    alert_terminal_offline: bool = True
+    alert_analysis_complete: bool = False
+    alert_high_transaction_volume: bool = False
+    alert_disk_space_low: bool = True
+
+class SmtpTestRequest(BaseModel):
+    recipient: str
+    smtp_server: str
+    smtp_port: int
+    smtp_use_tls: bool
+    smtp_username: str
+    smtp_password: str
+    smtp_from_email: str
+    smtp_from_name: str
+
+@router.get("/settings/smtp")
+def get_smtp_settings():
+    """Get current SMTP settings"""
+    current = _safe_read(CONFIG_PATH)
+    return {
+        "smtp_server": current.get("smtp_server", ""),
+        "smtp_port": current.get("smtp_port", 587),
+        "smtp_use_tls": current.get("smtp_use_tls", True),
+        "smtp_username": current.get("smtp_username", ""),
+        "smtp_password": current.get("smtp_password", ""),
+        "smtp_from_email": current.get("smtp_from_email", ""),
+        "smtp_from_name": current.get("smtp_from_name", "POS Simulator"),
+        "smtp_test_email": current.get("smtp_test_email", ""),
+        "additional_recipients": current.get("additional_recipients", ""),
+        
+        # Alert preferences with defaults
+        "alert_stream_stopped": current.get("alert_stream_stopped", True),
+        "alert_transaction_stopped": current.get("alert_transaction_stopped", True),
+        "alert_feed_error": current.get("alert_feed_error", True),
+        "alert_terminal_offline": current.get("alert_terminal_offline", True),
+        "alert_analysis_complete": current.get("alert_analysis_complete", False),
+        "alert_high_transaction_volume": current.get("alert_high_transaction_volume", False),
+        "alert_disk_space_low": current.get("alert_disk_space_low", True)
+    }
+
+@router.post("/settings/smtp")
+def save_smtp_settings(settings_data: SmtpSettings):
+    """Save SMTP settings"""
+    try:
+        current = _safe_read(CONFIG_PATH)
+        
+        # Update SMTP settings
+        current["smtp_server"] = settings_data.smtp_server
+        current["smtp_port"] = settings_data.smtp_port
+        current["smtp_use_tls"] = settings_data.smtp_use_tls
+        current["smtp_username"] = settings_data.smtp_username
+        current["smtp_password"] = settings_data.smtp_password
+        current["smtp_from_email"] = settings_data.smtp_from_email
+        current["smtp_from_name"] = settings_data.smtp_from_name
+        current["smtp_test_email"] = settings_data.smtp_test_email
+        current["additional_recipients"] = settings_data.additional_recipients
+        
+        # Save alert preferences
+        current["alert_stream_stopped"] = settings_data.alert_stream_stopped
+        current["alert_transaction_stopped"] = settings_data.alert_transaction_stopped
+        current["alert_feed_error"] = settings_data.alert_feed_error
+        current["alert_terminal_offline"] = settings_data.alert_terminal_offline
+        current["alert_analysis_complete"] = settings_data.alert_analysis_complete
+        current["alert_high_transaction_volume"] = settings_data.alert_high_transaction_volume
+        current["alert_disk_space_low"] = settings_data.alert_disk_space_low
+        
+        CONFIG_PATH.parent.mkdir(parents=True, exist_ok=True)
+        CONFIG_PATH.write_text(json.dumps(current, indent=2), encoding="utf-8")
+        
+        return {"ok": True, "message": "SMTP settings saved successfully"}
+    except Exception as e:
+        raise HTTPException(500, f"Failed to save SMTP settings: {e}")
+
+@router.post("/settings/smtp/test")
+async def test_smtp_connection(test_request: SmtpTestRequest):
+    """Test SMTP connection by sending a test email"""
+    import smtplib
+    from email.mime.text import MIMEText
+    from email.mime.multipart import MIMEMultipart
+    from datetime import datetime
+    
+    try:
+        # Validate required fields
+        if not test_request.smtp_server:
+            raise HTTPException(400, "SMTP server is required")
+        if not test_request.smtp_from_email:
+            raise HTTPException(400, "From email is required")
+        if not test_request.recipient:
+            raise HTTPException(400, "Recipient email is required")
+        
+        # Create test email
+        msg = MIMEMultipart()
+        msg['From'] = f"{test_request.smtp_from_name} <{test_request.smtp_from_email}>"
+        msg['To'] = test_request.recipient
+        msg['Subject'] = "POS Simulator - SMTP Test Email"
+        
+        body = f"""
+        <html>
+          <body style="font-family: Arial, sans-serif; padding: 20px;">
+            <h2 style="color: #00AEEF;">✅ SMTP Connection Test Successful</h2>
+            <p>This is a test email from the POS Simulator system.</p>
+            <p><strong>Configuration Details:</strong></p>
+            <ul>
+              <li>SMTP Server: {test_request.smtp_server}</li>
+              <li>SMTP Port: {test_request.smtp_port}</li>
+              <li>TLS Enabled: {test_request.smtp_use_tls}</li>
+              <li>From: {test_request.smtp_from_name} &lt;{test_request.smtp_from_email}&gt;</li>
+              <li>Test Time: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}</li>
+            </ul>
+            <p style="color: #666; margin-top: 30px; font-size: 12px;">
+              If you received this email, your SMTP settings are configured correctly.
+            </p>
+          </body>
+        </html>
+        """
+        
+        msg.attach(MIMEText(body, 'html'))
+        
+        # Connect and send
+        if test_request.smtp_use_tls:
+            server = smtplib.SMTP(test_request.smtp_server, test_request.smtp_port)
+            server.starttls()
+        else:
+            server = smtplib.SMTP(test_request.smtp_server, test_request.smtp_port)
+        
+        if test_request.smtp_username and test_request.smtp_password:
+            server.login(test_request.smtp_username, test_request.smtp_password)
+        
+        server.send_message(msg)
+        server.quit()
+        
+        return {
+            "ok": True,
+            "message": f"Test email sent successfully to {test_request.recipient}"
+        }
+        
+    except smtplib.SMTPAuthenticationError:
+        raise HTTPException(401, "SMTP authentication failed. Check username and password.")
+    except smtplib.SMTPConnectError:
+        raise HTTPException(503, f"Could not connect to SMTP server {test_request.smtp_server}:{test_request.smtp_port}")
+    except Exception as e:
+        raise HTTPException(500, f"SMTP test failed: {str(e)}")

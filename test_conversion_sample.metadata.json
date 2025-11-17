@@ -1,0 +1,120 @@
+{
+  "video_file": "sample_video.mp4",
+  "duration": 90.0,
+  "fps": 30.0,
+  "sync_mode": "cues",
+  "transaction_cues": [
+    {
+      "timestamp": 5.2,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.87)"
+    },
+    {
+      "timestamp": 15.6,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.80)"
+    },
+    {
+      "timestamp": 22.8,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.85)"
+    },
+    {
+      "timestamp": 30.0,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.89)"
+    },
+    {
+      "timestamp": 38.2,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "3 person(s) detected (confidence: 0.79)"
+    },
+    {
+      "timestamp": 45.4,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.91)"
+    },
+    {
+      "timestamp": 52.6,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.84)"
+    },
+    {
+      "timestamp": 60.0,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.85)"
+    },
+    {
+      "timestamp": 67.8,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.86)"
+    },
+    {
+      "timestamp": 75.2,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.80)"
+    },
+    {
+      "timestamp": 83.4,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.81)"
+    }
+  ],
+  "random_interval": 30.0,
+  "description": "Auto-generated from video analytics | 11 transaction cues | Video: 90.0s (450 frames) | Detection: confidence\u226560% | 12 total person detections",
+  "generation_info": {
+    "generated_at": "2025-11-13T11:20:37.240174",
+    "source": "video-analytics-system",
+    "vertical_type": "retail",
+    "conversion_settings": {
+      "min_separation": 5.0,
+      "min_people": 1,
+      "transaction_type": "purchase",
+      "payment_method": "Credit"
+    }
+  }
+}

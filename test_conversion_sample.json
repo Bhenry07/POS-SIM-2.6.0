@@ -1,0 +1,176 @@
+{
+  "exportDate": "2025-01-13T16:00:00.000Z",
+  "totalFrames": 450,
+  "videoDuration": 90.0,
+  "detectionSettings": {
+    "detectPeople": true,
+    "detectVehicles": false,
+    "detectObjects": false,
+    "confidenceThreshold": 0.6,
+    "detectionFPS": 5
+  },
+  "statistics": {
+    "totalPeople": 12,
+    "averagePeoplePerFrame": 0.45,
+    "peakPeople": 3
+  },
+  "detections": [
+    {
+      "timestamp": 5.2,
+      "frameNumber": 156,
+      "predictions": [
+        {
+          "class": "person",
+          "score": 0.87,
+          "bbox": [120, 80, 200, 350]
+        }
+      ]
+    },
+    {
+      "timestamp": 8.4,
+      "frameNumber": 252,
+      "predictions": [
+        {
+          "class": "person",
+          "score": 0.92,
+          "bbox": [150, 90, 220, 380]
+        }
+      ]
+    },
+    {
+      "timestamp": 15.6,
+      "frameNumber": 468,
+      "predictions": [
+        {
+          "class": "person",
+          "score": 0.78,
+          "bbox": [100, 70, 180, 340]
+        },
+        {
+          "class": "person",
+          "score": 0.81,
+          "bbox": [220, 85, 300, 360]
+        }
+      ]
+    },
+    {
+      "timestamp": 22.8,
+      "frameNumber": 684,
+      "predictions": [
+        {
+          "class": "person",
+          "score": 0.85,
+          "bbox": [140, 95, 210, 370]
+        }
+      ]
+    },
+    {
+      "timestamp": 30.0,
+      "frameNumber": 900,
+      "predictions": [
+        {
+          "class": "person",
+          "score": 0.89,
+          "bbox": [160, 100, 230, 390]
+        }
+      ]
+    },
+    {
+      "timestamp": 38.2,
+      "frameNumber": 1146,
+      "predictions": [
+        {
+          "class": "person",
+          "score": 0.76,
+          "bbox": [130, 75, 190, 330]
+        },
+        {
+          "class": "person",
+          "score": 0.83,
+          "bbox": [240, 90, 310, 370]
+        },
+        {
+          "class": "person",
+          "score": 0.79,
+          "bbox": [320, 85, 380, 350]
+        }
+      ]
+    },
+    {
+      "timestamp": 45.4,
+      "frameNumber": 1362,
+      "predictions": [
+        {
+          "class": "person",
+          "score": 0.91,
+          "bbox": [170, 105, 240, 400]
+        }
+      ]
+    },
+    {
+      "timestamp": 52.6,
+      "frameNumber": 1578,
+      "predictions": [
+        {
+          "class": "person",
+          "score": 0.84,
+          "bbox": [110, 65, 170, 320]
+        }
+      ]
+    },
+    {
+      "timestamp": 60.0,
+      "frameNumber": 1800,
+      "predictions": [
+        {
+          "class": "person",
+          "score": 0.88,
+          "bbox": [145, 80, 205, 345]
+        },
+        {
+          "class": "person",
+          "score": 0.82,
+          "bbox": [230, 95, 295, 375]
+        }
+      ]
+    },
+    {
+      "timestamp": 67.8,
+      "frameNumber": 2034,
+      "predictions": [
+        {
+          "class": "person",
+          "score": 0.86,
+          "bbox": [155, 90, 215, 360]
+        }
+      ]
+    },
+    {
+      "timestamp": 75.2,
+      "frameNumber": 2256,
+      "predictions": [
+        {
+          "class": "person",
+          "score": 0.80,
+          "bbox": [135, 70, 195, 335]
+        }
+      ]
+    },
+    {
+      "timestamp": 83.4,
+      "frameNumber": 2502,
+      "predictions": [
+        {
+          "class": "person",
+          "score": 0.77,
+          "bbox": [165, 100, 225, 385]
+        },
+        {
+          "class": "person",
+          "score": 0.85,
+          "bbox": [250, 85, 315, 365]
+        }
+      ]
+    }
+  ]
+}
