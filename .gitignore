@@ -55,6 +55,9 @@ data/outgoing/
 mediamtx/
 app/bin/
 
+# Archive directory (unused code preserved locally)
+archive/
+
 # Database and sensitive data files
 data/pos_sim.db*
 data/debug_stats.json

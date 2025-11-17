@@ -228,3 +228,6 @@
 [2025-11-17 12:18:35,500] INFO enhanced_transaction_detector: ✅ Successfully loaded YOLO model (weights_only=False): yolov8n.pt
 [2025-11-17 12:19:08,343] INFO enhanced_transaction_detector: ✅ Successfully loaded YOLO model (weights_only=False): yolov8n.pt
 [2025-11-17 12:19:08,383] INFO enhanced_transaction_detector: ✅ Successfully loaded YOLO model (weights_only=False): yolov8n.pt
+[2025-11-17 13:51:27,032] WARNING enhanced_transaction_detector: YOLO not available - using fallback detection
+[2025-11-17 14:15:11,735] WARNING enhanced_transaction_detector: YOLO not available - using fallback detection
+[2025-11-17 14:16:12,237] WARNING enhanced_transaction_detector: YOLO not available - using fallback detection

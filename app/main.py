@@ -387,34 +387,6 @@ def history_page(request: Request):
 def debug_page(request: Request):
     return render("pages/debug.html", page="debug", cfg=_effective_cfg())
 
-@app.get("/debug2")
-def debug2_page(request: Request):
-    return render("pages/debug2.html", page="debug2", cfg=_effective_cfg())
-
-# Debug 2 - V2 Sidebar Layout Version
-@app.get("/debug2-v2")
-def debug2_v2_page(request: Request):
-    return render("pages/debug2_v2.html", page="debug2-v2", cfg=_effective_cfg())
-
-@app.get("/ux-testing")
-def ux_testing_page(request: Request):
-    return render("pages/ux_testing.html", page="ux-testing", cfg=_effective_cfg())
-
-# Archive routes for v1 and v3 designs
-@app.get("/ux-testing-v1")
-def ux_testing_v1_page(request: Request):
-    return render("archive/ux_testing_v1.html", page="ux-testing-v1", cfg=_effective_cfg())
-
-@app.get("/ux-testing-v3")
-def ux_testing_v3_page(request: Request):
-    return render("archive/ux_testing_v3.html", page="ux-testing-v3", cfg=_effective_cfg())
-
-# Example page demonstrating sidebar layout v2 system
-@app.get("/example")
-def example_page(request: Request):
-    return render("pages/example_page.html", page="example", cfg=_effective_cfg())
-
-
 # ✅ add dashboard page (your template exists in the repo)
 @app.get("/dashboard")
 def dashboard_page(request: Request):
@@ -573,11 +545,6 @@ async def upload_video_for_analysis(video_file: UploadFile = File(...)):
 # @app.get("/vertical-creation-wizard")
 # def vertical_creation_wizard_page(request: Request):
 #     return render("pages/vertical-creation-wizard.html", page="vertical-creation-wizard", cfg=_effective_cfg())
-
-# Old Multi-Vertical Management UI (for comparison)
-@app.get("/multi-vertical-management-old")
-def multi_vertical_management_old_page(request: Request):
-    return render("pages/old-multi-vertical-management.html", page="multi-vertical-management", cfg=_effective_cfg())
 
 # Legacy verticals route (redirect to new name)
 @app.get("/verticals")
