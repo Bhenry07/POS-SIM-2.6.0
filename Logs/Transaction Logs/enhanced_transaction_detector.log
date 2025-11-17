@@ -220,3 +220,11 @@
 [2025-11-15 21:18:06,490] INFO enhanced_transaction_detector: ✅ Successfully loaded YOLO model (weights_only=False): yolov8n.pt
 [2025-11-15 21:18:33,818] INFO enhanced_transaction_detector: ✅ Successfully loaded YOLO model (weights_only=False): yolov8n.pt
 [2025-11-15 21:18:33,884] INFO enhanced_transaction_detector: ✅ Successfully loaded YOLO model (weights_only=False): yolov8n.pt
+[2025-11-17 10:56:43,326] INFO enhanced_transaction_detector: ✅ Successfully loaded YOLO model (weights_only=False): yolov8n.pt
+[2025-11-17 10:56:43,351] INFO enhanced_transaction_detector: ✅ Successfully loaded YOLO model (weights_only=False): yolov8n.pt
+[2025-11-17 12:16:23,259] INFO enhanced_transaction_detector: ✅ Successfully loaded YOLO model (weights_only=False): yolov8n.pt
+[2025-11-17 12:16:23,283] INFO enhanced_transaction_detector: ✅ Successfully loaded YOLO model (weights_only=False): yolov8n.pt
+[2025-11-17 12:18:35,450] INFO enhanced_transaction_detector: ✅ Successfully loaded YOLO model (weights_only=False): yolov8n.pt
+[2025-11-17 12:18:35,500] INFO enhanced_transaction_detector: ✅ Successfully loaded YOLO model (weights_only=False): yolov8n.pt
+[2025-11-17 12:19:08,343] INFO enhanced_transaction_detector: ✅ Successfully loaded YOLO model (weights_only=False): yolov8n.pt
+[2025-11-17 12:19:08,383] INFO enhanced_transaction_detector: ✅ Successfully loaded YOLO model (weights_only=False): yolov8n.pt

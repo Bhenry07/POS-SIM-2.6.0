@@ -68,3 +68,18 @@ def upload_video(file: UploadFile = File(...)):
     with open(dest_path, "wb") as buffer:
         shutil.copyfileobj(file.file, buffer)
     return {"status": "uploaded", "filename": file.filename}
+
+@router.get("/settings")
+def get_settings():
+    """Get current RTSP/FFmpeg settings"""
+    settings = rtsp_manager.get_settings()
+    return JSONResponse(settings)
+
+@router.post("/settings")
+def save_settings(settings: dict):
+    """Save RTSP/FFmpeg settings"""
+    try:
+        rtsp_manager.save_settings(settings)
+        return JSONResponse({"status": "success", "message": "Settings saved successfully"})
+    except Exception as e:
+        return JSONResponse({"status": "error", "message": str(e)}, status_code=500)

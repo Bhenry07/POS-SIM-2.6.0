@@ -136,3 +136,9 @@
 [2025-11-15 21:18:56,419] INFO debug_stats: Server started fresh - Total historical: 18529 transactions
 [2025-11-15 21:18:56,420] INFO debug_stats: Debug stats initialized: 0 transactions this session
 [2025-11-15 21:18:56,420] INFO debug_stats: Debug stats collector initialized
+[2025-11-17 10:56:45,933] INFO debug_stats: Server started fresh - Total historical: 18639 transactions
+[2025-11-17 10:56:45,934] INFO debug_stats: Debug stats initialized: 0 transactions this session
+[2025-11-17 10:56:45,934] INFO debug_stats: Debug stats collector initialized
+[2025-11-17 12:16:30,940] INFO debug_stats: Server started fresh - Total historical: 19129 transactions
+[2025-11-17 12:16:30,941] INFO debug_stats: Debug stats initialized: 0 transactions this session
+[2025-11-17 12:16:30,941] INFO debug_stats: Debug stats collector initialized

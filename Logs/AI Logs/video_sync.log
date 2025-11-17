@@ -17802,3 +17802,57 @@
 [2025-11-15 21:27:48,948] INFO video_sync: Stopped synchronized feed for rtsp://127.0.0.1:8554/banking/fnb002_tel1: 18 transactions in 517.4s
 [2025-11-15 21:27:49,297] INFO video_sync: Random sync loop cancelled for rtsp://127.0.0.1:8554/banking/fnb002_tel2
 [2025-11-15 21:27:49,297] INFO video_sync: Stopped synchronized feed for rtsp://127.0.0.1:8554/banking/fnb002_tel2: 7 transactions in 198.5s
+[2025-11-17 11:29:23,265] INFO video_sync: 🔍 Looking for metadata: Analytic Teller Overview-Banking_5-6.json
+[2025-11-17 11:29:23,267] INFO video_sync:    Checking: H:\Coding_Projects\pos-sim-ui - Copy\pos-sim-ui - Live\data\verticals\banking\video_metadata\Analytic Teller Overview-Banking_5-6.json
+[2025-11-17 11:29:23,267] INFO video_sync:    Checking: H:\Coding_Projects\pos-sim-ui - Copy\pos-sim-ui - Live\videos\metadata\Analytic Teller Overview-Banking_5-6.json
+[2025-11-17 11:29:23,268] WARNING video_sync: ⚠️ No metadata found for Analytic Teller Overview-Banking_5-6.mp4, using defaults
+[2025-11-17 11:29:23,269] INFO video_sync: Started synchronized feed: rtsp://127.0.0.1:8554/banking/fnb001_tel1 -> Analytic Teller Overview-Banking_5-6.mp4 (random mode)
+[2025-11-17 11:29:23,270] INFO video_sync: Starting random sync loop for rtsp://127.0.0.1:8554/banking/fnb001_tel1
+[2025-11-17 11:29:23,309] INFO video_sync: 📦 Using cached metadata for Analytic Teller Overview-Banking_5-6.mp4
+[2025-11-17 11:29:23,310] INFO video_sync: Started synchronized feed: rtsp://127.0.0.1:8554/banking/fnb001_tel2 -> Analytic Teller Overview-Banking_5-6.mp4 (random mode)
+[2025-11-17 11:29:23,321] INFO video_sync: 🔍 Looking for metadata: Walk-Up ATM-Banking_CEC_GH-20150221.160447-20150221.180137-1.json
+[2025-11-17 11:29:23,322] INFO video_sync:    Checking: H:\Coding_Projects\pos-sim-ui - Copy\pos-sim-ui - Live\data\verticals\banking\video_metadata\Walk-Up ATM-Banking_CEC_GH-20150221.160447-20150221.180137-1.json
+[2025-11-17 11:29:23,323] INFO video_sync:    Checking: H:\Coding_Projects\pos-sim-ui - Copy\pos-sim-ui - Live\videos\metadata\Walk-Up ATM-Banking_CEC_GH-20150221.160447-20150221.180137-1.json
+[2025-11-17 11:29:23,323] WARNING video_sync: ⚠️ No metadata found for Walk-Up ATM-Banking_CEC_GH-20150221.160447-20150221.180137-1.mp4, using defaults
+[2025-11-17 11:29:23,325] INFO video_sync: Started synchronized feed: rtsp://127.0.0.1:8554/banking/fnb001_atm1 -> Walk-Up ATM-Banking_CEC_GH-20150221.160447-20150221.180137-1.mp4 (random mode)
+[2025-11-17 11:29:23,326] INFO video_sync: Starting random sync loop for rtsp://127.0.0.1:8554/banking/fnb001_tel2
+[2025-11-17 11:29:23,331] INFO video_sync: Starting random sync loop for rtsp://127.0.0.1:8554/banking/fnb001_atm1
+[2025-11-17 11:29:23,541] INFO video_sync: 📦 Using cached metadata for Analytic Teller Overview-Banking_5-6.mp4
+[2025-11-17 11:29:23,542] INFO video_sync: Started synchronized feed: rtsp://127.0.0.1:8554/banking/fnb002_tel1 -> Analytic Teller Overview-Banking_5-6.mp4 (random mode)
+[2025-11-17 11:29:23,544] INFO video_sync: Starting random sync loop for rtsp://127.0.0.1:8554/banking/fnb002_tel1
+[2025-11-17 11:29:23,981] INFO video_sync: 📦 Using cached metadata for Analytic Teller Overview-Banking_5-6.mp4
+[2025-11-17 11:29:23,982] INFO video_sync: Started synchronized feed: rtsp://127.0.0.1:8554/banking/fnb002_tel2 -> Analytic Teller Overview-Banking_5-6.mp4 (random mode)
+[2025-11-17 11:29:23,983] INFO video_sync: Starting random sync loop for rtsp://127.0.0.1:8554/banking/fnb002_tel2
+[2025-11-17 11:29:24,405] INFO video_sync: 📦 Using cached metadata for Walk-Up ATM-Banking_CEC_GH-20150221.160447-20150221.180137-1.mp4
+[2025-11-17 11:29:24,405] INFO video_sync: Started synchronized feed: rtsp://127.0.0.1:8554/banking/fnb002_atm1 -> Walk-Up ATM-Banking_CEC_GH-20150221.160447-20150221.180137-1.mp4 (random mode)
+[2025-11-17 11:29:24,406] INFO video_sync: Starting random sync loop for rtsp://127.0.0.1:8554/banking/fnb002_atm1
+[2025-11-17 12:16:30,915] INFO video_sync: 🔍 Looking for metadata: Analytic Teller Overview-Banking_5-6.json
+[2025-11-17 12:16:30,916] INFO video_sync:    Checking: H:\Coding_Projects\pos-sim-ui - Copy\pos-sim-ui - Live\data\verticals\banking\video_metadata\Analytic Teller Overview-Banking_5-6.json
+[2025-11-17 12:16:30,918] INFO video_sync:    Checking: H:\Coding_Projects\pos-sim-ui - Copy\pos-sim-ui - Live\videos\metadata\Analytic Teller Overview-Banking_5-6.json
+[2025-11-17 12:16:30,919] WARNING video_sync: ⚠️ No metadata found for Analytic Teller Overview-Banking_5-6.mp4, using defaults
+[2025-11-17 12:16:30,942] INFO video_sync: Started synchronized feed: rtsp://127.0.0.1:8554/banking/fnb001_tel1 -> Analytic Teller Overview-Banking_5-6.mp4 (random mode)
+[2025-11-17 12:16:30,942] INFO video_sync: Starting random sync loop for rtsp://127.0.0.1:8554/banking/fnb001_tel1
+[2025-11-17 12:16:31,251] INFO video_sync: 📦 Using cached metadata for Analytic Teller Overview-Banking_5-6.mp4
+[2025-11-17 12:16:31,252] INFO video_sync: Started synchronized feed: rtsp://127.0.0.1:8554/banking/fnb001_tel2 -> Analytic Teller Overview-Banking_5-6.mp4 (random mode)
+[2025-11-17 12:16:31,252] INFO video_sync: Starting random sync loop for rtsp://127.0.0.1:8554/banking/fnb001_tel2
+[2025-11-17 12:16:31,635] INFO video_sync: 🔍 Looking for metadata: Walk-Up ATM-Banking_CEC_GH-20150221.160447-20150221.180137-1.json
+[2025-11-17 12:16:31,635] INFO video_sync:    Checking: H:\Coding_Projects\pos-sim-ui - Copy\pos-sim-ui - Live\data\verticals\banking\video_metadata\Walk-Up ATM-Banking_CEC_GH-20150221.160447-20150221.180137-1.json
+[2025-11-17 12:16:31,636] INFO video_sync:    Checking: H:\Coding_Projects\pos-sim-ui - Copy\pos-sim-ui - Live\videos\metadata\Walk-Up ATM-Banking_CEC_GH-20150221.160447-20150221.180137-1.json
+[2025-11-17 12:16:31,637] WARNING video_sync: ⚠️ No metadata found for Walk-Up ATM-Banking_CEC_GH-20150221.160447-20150221.180137-1.mp4, using defaults
+[2025-11-17 12:16:31,638] INFO video_sync: Started synchronized feed: rtsp://127.0.0.1:8554/banking/fnb001_atm1 -> Walk-Up ATM-Banking_CEC_GH-20150221.160447-20150221.180137-1.mp4 (random mode)
+[2025-11-17 12:16:31,638] INFO video_sync: Starting random sync loop for rtsp://127.0.0.1:8554/banking/fnb001_atm1
+[2025-11-17 12:16:31,986] INFO video_sync: 📦 Using cached metadata for Analytic Teller Overview-Banking_5-6.mp4
+[2025-11-17 12:16:31,987] INFO video_sync: Started synchronized feed: rtsp://127.0.0.1:8554/banking/fnb002_tel1 -> Analytic Teller Overview-Banking_5-6.mp4 (random mode)
+[2025-11-17 12:16:31,988] INFO video_sync: Starting random sync loop for rtsp://127.0.0.1:8554/banking/fnb002_tel1
+[2025-11-17 12:16:32,309] INFO video_sync: 📦 Using cached metadata for Analytic Teller Overview-Banking_5-6.mp4
+[2025-11-17 12:16:32,309] INFO video_sync: Started synchronized feed: rtsp://127.0.0.1:8554/banking/fnb002_tel2 -> Analytic Teller Overview-Banking_5-6.mp4 (random mode)
+[2025-11-17 12:16:32,309] INFO video_sync: Starting random sync loop for rtsp://127.0.0.1:8554/banking/fnb002_tel2
+[2025-11-17 12:16:32,655] INFO video_sync: 📦 Using cached metadata for Walk-Up ATM-Banking_CEC_GH-20150221.160447-20150221.180137-1.mp4
+[2025-11-17 12:16:32,656] INFO video_sync: Started synchronized feed: rtsp://127.0.0.1:8554/banking/fnb002_atm1 -> Walk-Up ATM-Banking_CEC_GH-20150221.160447-20150221.180137-1.mp4 (random mode)
+[2025-11-17 12:16:32,657] INFO video_sync: Starting random sync loop for rtsp://127.0.0.1:8554/banking/fnb002_atm1
+[2025-11-17 12:18:29,881] INFO video_sync: Random sync loop cancelled for rtsp://127.0.0.1:8554/banking/fnb002_tel1
+[2025-11-17 12:18:29,898] INFO video_sync: Random sync loop cancelled for rtsp://127.0.0.1:8554/banking/fnb001_tel1
+[2025-11-17 12:18:29,916] INFO video_sync: Random sync loop cancelled for rtsp://127.0.0.1:8554/banking/fnb001_atm1
+[2025-11-17 12:18:29,933] INFO video_sync: Random sync loop cancelled for rtsp://127.0.0.1:8554/banking/fnb001_tel2
+[2025-11-17 12:18:30,002] INFO video_sync: Random sync loop cancelled for rtsp://127.0.0.1:8554/banking/fnb002_atm1
+[2025-11-17 12:18:30,033] INFO video_sync: Random sync loop cancelled for rtsp://127.0.0.1:8554/banking/fnb002_tel2

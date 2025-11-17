@@ -114,7 +114,44 @@
       "transaction_type": "withdrawal",
       "withdrawal_method": "atm",
       "amount_range": "small_transaction",
-      "typical_amounts": [20, 40, 60, 80, 100, 120, 140, 160, 180, 200]
+      "typical_amounts": [20, 40, 60, 80, 100, 120, 140, 160, 180, 200],
+      "terminal_type": "ATM"
+    },
+    {
+      "sku": "DEP-ATM-001",
+      "name": "ATM Deposit",
+      "price": 150.0,
+      "category": "deposits",
+      "description": "ATM deposit transaction",
+      "transaction_type": "deposit",
+      "deposit_method": "atm",
+      "amount_range": "medium_transaction",
+      "typical_amounts": [50, 100, 150, 200, 250, 300, 400, 500],
+      "terminal_type": "ATM"
+    },
+    {
+      "sku": "TXF-ATM-001",
+      "name": "ATM Transfer",
+      "price": 300.0,
+      "category": "transfers",
+      "description": "ATM account transfer",
+      "transaction_type": "transfer",
+      "transfer_type": "atm",
+      "amount_range": "medium_transaction",
+      "typical_amounts": [100, 200, 300, 400, 500, 750, 1000],
+      "terminal_type": "ATM"
+    },
+    {
+      "sku": "ATM-INQ-001",
+      "name": "ATM Balance Inquiry",
+      "price": 0.0,
+      "category": "account_services",
+      "description": "ATM balance inquiry",
+      "transaction_type": "inquiry",
+      "service_type": "balance_inquiry",
+      "amount_range": null,
+      "typical_amounts": [0],
+      "terminal_type": "ATM"
     },
     {
       "sku": "TXF-INT-001",
@@ -240,6 +277,110 @@
       "account_type": "business_checking",
       "amount_range": "large_transaction",
       "typical_amounts": [500, 1000, 1500, 2000, 2500, 3000, 4000, 5000]
+    },
+    {
+      "sku": "WD-SHR-ORGNI-001",
+      "name": "Share Withdrawal - Cash/Check",
+      "price": 300.0,
+      "category": "withdrawals",
+      "description": "Share withdrawal with organizational non-interest account",
+      "transaction_type": "withdrawal",
+      "transaction_subtype": "Organizational Non-Interest",
+      "account_type": "share",
+      "withdrawal_method": "cash_check",
+      "amount_range": "medium_transaction",
+      "typical_amounts": [100, 200, 300, 400, 500, 750, 1000]
+    },
+    {
+      "sku": "WD-SHR-CHK-001",
+      "name": "Share Withdrawal - Cash/Check",
+      "price": 250.0,
+      "category": "withdrawals",
+      "description": "Share withdrawal via check",
+      "transaction_type": "withdrawal",
+      "transaction_subtype": "Check",
+      "account_type": "share",
+      "withdrawal_method": "check",
+      "amount_range": "medium_transaction",
+      "typical_amounts": [50, 100, 200, 250, 300, 500, 750]
+    },
+    {
+      "sku": "DEP-SHR-ORGNI-001",
+      "name": "Share Deposit - Cash/Check",
+      "price": 400.0,
+      "category": "deposits",
+      "description": "Share deposit with organizational non-interest account",
+      "transaction_type": "deposit",
+      "transaction_subtype": "Organizational Non-Interest",
+      "account_type": "share",
+      "deposit_method": "cash_check",
+      "amount_range": "medium_transaction",
+      "typical_amounts": [100, 200, 300, 400, 500, 750, 1000, 1500]
+    },
+    {
+      "sku": "DEP-SHR-CHK-001",
+      "name": "Share Deposit - Cash/Check",
+      "price": 350.0,
+      "category": "deposits",
+      "description": "Share deposit via check",
+      "transaction_type": "deposit",
+      "transaction_subtype": "Check",
+      "account_type": "share",
+      "deposit_method": "check",
+      "amount_range": "medium_transaction",
+      "typical_amounts": [100, 200, 300, 350, 500, 750, 1000]
+    },
+    {
+      "sku": "DEP-SHR-REG-001",
+      "name": "Share Deposit - Cash/Check",
+      "price": 300.0,
+      "category": "deposits",
+      "description": "Regular share deposit",
+      "transaction_type": "deposit",
+      "transaction_subtype": "Regular",
+      "account_type": "share",
+      "deposit_method": "cash_check",
+      "amount_range": "medium_transaction",
+      "typical_amounts": [50, 100, 200, 300, 400, 500, 750]
+    },
+    {
+      "sku": "TXF-SHR-INC-001",
+      "name": "Share Increase Transfer",
+      "price": 500.0,
+      "category": "transfers",
+      "description": "Share increase transfer - regular",
+      "transaction_type": "transfer",
+      "transaction_subtype": "Regular",
+      "transfer_type": "share_increase",
+      "account_type": "share",
+      "amount_range": "medium_transaction",
+      "typical_amounts": [100, 200, 300, 500, 750, 1000, 1500]
+    },
+    {
+      "sku": "PAY-LOAN-CHK-001",
+      "name": "Loan Payment Cash/Check",
+      "price": 650.0,
+      "category": "payments",
+      "description": "Loan payment via check",
+      "transaction_type": "payment",
+      "transaction_subtype": "Check",
+      "payment_type": "loan",
+      "payment_method": "check",
+      "amount_range": "large_transaction",
+      "typical_amounts": [200, 400, 500, 650, 850, 1000, 1250, 1500]
+    },
+    {
+      "sku": "PAY-VISA-PLAT-001",
+      "name": "VISA PLATINUM/NO REBATE",
+      "price": 500.0,
+      "category": "payments",
+      "description": "VISA Platinum card payment without rebate",
+      "transaction_type": "payment",
+      "payment_type": "visa_platinum",
+      "payment_method": "credit_card",
+      "card_type": "visa_platinum_no_rebate",
+      "amount_range": "medium_transaction",
+      "typical_amounts": [100, 200, 300, 500, 750, 1000, 1500, 2000]
     }
   ]
 }

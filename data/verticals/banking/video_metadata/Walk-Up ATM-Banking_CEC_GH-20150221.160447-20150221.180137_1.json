@@ -5,24 +5,102 @@
   "sync_mode": "cues",
   "transaction_cues": [
     {
-      "timestamp": 67.93453333333333,
-      "transaction_type": "purchase",
-      "terminal_id": null,
-      "items": null,
-      "payment_method": "Debit",
-      "amount_range": null,
-      "description": "Teller Window 1: complex_transaction (52.4s, 80% confidence)"
+      "timestamp": 15.0,
+      "transaction_type": "withdrawal",
+      "terminal_id": "ATM",
+      "items": [
+        {
+          "sku": "WD-ATM-001",
+          "name": "ATM Withdrawal",
+          "price": -60.0,
+          "qty": 1
+        }
+      ],
+      "payment_method": "ATM",
+      "amount_range": "small_transaction",
+      "description": "Customer ATM cash withdrawal"
     },
     {
-      "timestamp": 112.2121,
-      "transaction_type": "purchase",
-      "terminal_id": null,
-      "items": null,
-      "payment_method": "Debit",
+      "timestamp": 35.0,
+      "transaction_type": "deposit",
+      "terminal_id": "ATM",
+      "items": [
+        {
+          "sku": "DEP-ATM-001",
+          "name": "ATM Deposit",
+          "price": 200.0,
+          "qty": 1
+        }
+      ],
+      "payment_method": "ATM",
+      "amount_range": "medium_transaction",
+      "description": "Customer ATM deposit"
+    },
+    {
+      "timestamp": 55.0,
+      "transaction_type": "withdrawal",
+      "terminal_id": "ATM",
+      "items": [
+        {
+          "sku": "WD-ATM-001",
+          "name": "ATM Withdrawal",
+          "price": -100.0,
+          "qty": 1
+        }
+      ],
+      "payment_method": "ATM",
+      "amount_range": "small_transaction",
+      "description": "Customer ATM cash withdrawal"
+    },
+    {
+      "timestamp": 75.0,
+      "transaction_type": "inquiry",
+      "terminal_id": "ATM",
+      "items": [
+        {
+          "sku": "ATM-INQ-001",
+          "name": "Balance Inquiry",
+          "price": 0.0,
+          "qty": 1
+        }
+      ],
+      "payment_method": "ATM",
       "amount_range": null,
-      "description": "Teller Window 1: simple_transaction (37.9s, 80% confidence)"
+      "description": "ATM balance inquiry"
+    },
+    {
+      "timestamp": 95.0,
+      "transaction_type": "withdrawal",
+      "terminal_id": "ATM",
+      "items": [
+        {
+          "sku": "WD-ATM-001",
+          "name": "ATM Withdrawal",
+          "price": -40.0,
+          "qty": 1
+        }
+      ],
+      "payment_method": "ATM",
+      "amount_range": "small_transaction",
+      "description": "Customer ATM cash withdrawal"
+    },
+    {
+      "timestamp": 115.0,
+      "transaction_type": "transfer",
+      "terminal_id": "ATM",
+      "items": [
+        {
+          "sku": "TXF-ATM-001",
+          "name": "ATM Transfer",
+          "price": 300.0,
+          "qty": 1
+        }
+      ],
+      "payment_method": "ATM",
+      "amount_range": "medium_transaction",
+      "description": "ATM account transfer"
     }
   ],
   "random_interval": 30.0,
-  "description": "Enhanced AI analysis: 2 transactions detected"
+  "description": "Walk-up ATM transactions: withdrawals, deposits, balance inquiries, and transfers"
 }

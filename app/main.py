@@ -435,6 +435,11 @@ def users2_page(request: Request):
 def rtsp_page(request: Request):
     return render("pages/rtsp.html", page="rtsp", cfg=_effective_cfg())
 
+# RTSP Stream Settings UI
+@app.get("/rtsp-settings")
+def rtsp_settings_page(request: Request):
+    return render("rtsp_settings.html", page="rtsp-settings", cfg=_effective_cfg())
+
 # Automation Scheduler UI
 @app.get("/automation")
 def automation_page(request: Request):

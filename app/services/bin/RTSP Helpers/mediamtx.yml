@@ -14,7 +14,7 @@ readTimeout: 10s
 writeTimeout: 10s
 # Size of the queue of outgoing packets.
 # A higher value allows to increase throughput, a lower value allows to save RAM.
-writeQueueSize: 512
+writeQueueSize: 2048
 # Maximum size of outgoing UDP packets.
 # This can be decreased to avoid fragmentation on networks with a low UDP MTU.
 udpMaxPayloadSize: 1472
@@ -273,7 +273,7 @@ rtspAuthMethods: [basic]
 # Size of the UDP buffer of the RTSP server.
 # This can be increased to mitigate packet losses.
 # It defaults to the default value of the operating system.
-rtspUDPReadBufferSize: 0
+rtspUDPReadBufferSize: 8388608
 
 ###############################################
 # Global settings -> RTMP server

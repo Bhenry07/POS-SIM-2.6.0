@@ -37,3 +37,15 @@
 [2025-11-15 21:19:10,971] INFO terminal_control: Starting terminal FNB001_ATM1: video=Walk-Up ATM-Banking_CEC_GH-20150221.160447-20150221.180137-1.mp4, mode=TransactionMode.AI_SYNC
 [2025-11-15 21:19:11,532] INFO terminal_control: Starting terminal FNB002_Teller1: video=Analytic Teller Overview-Banking_5-6.mp4, mode=TransactionMode.AI_SYNC
 [2025-11-15 21:24:30,800] INFO terminal_control: Starting terminal FNB002_Teller2: video=Analytic Teller Overview-Banking_5-6.mp4, mode=TransactionMode.AI_SYNC
+[2025-11-17 11:29:22,342] INFO terminal_control: Starting terminal FNB001_Teller1: video=Analytic Teller Overview-Banking_5-6.mp4, mode=TransactionMode.AI_SYNC
+[2025-11-17 11:29:23,302] INFO terminal_control: Starting terminal FNB001_Teller2: video=Analytic Teller Overview-Banking_5-6.mp4, mode=TransactionMode.AI_SYNC
+[2025-11-17 11:29:23,312] INFO terminal_control: Starting terminal FNB001_ATM1: video=Walk-Up ATM-Banking_CEC_GH-20150221.160447-20150221.180137-1.mp4, mode=TransactionMode.AI_SYNC
+[2025-11-17 11:29:23,528] INFO terminal_control: Starting terminal FNB002_Teller1: video=Analytic Teller Overview-Banking_5-6.mp4, mode=TransactionMode.AI_SYNC
+[2025-11-17 11:29:23,972] INFO terminal_control: Starting terminal FNB002_Teller2: video=Analytic Teller Overview-Banking_5-6.mp4, mode=TransactionMode.AI_SYNC
+[2025-11-17 11:29:24,398] INFO terminal_control: Starting terminal FNB002_ATM1: video=Walk-Up ATM-Banking_CEC_GH-20150221.160447-20150221.180137-1.mp4, mode=TransactionMode.AI_SYNC
+[2025-11-17 12:16:30,911] INFO terminal_control: Starting terminal FNB001_Teller1: video=Analytic Teller Overview-Banking_5-6.mp4, mode=TransactionMode.AI_SYNC
+[2025-11-17 12:16:31,246] INFO terminal_control: Starting terminal FNB001_Teller2: video=Analytic Teller Overview-Banking_5-6.mp4, mode=TransactionMode.AI_SYNC
+[2025-11-17 12:16:31,630] INFO terminal_control: Starting terminal FNB001_ATM1: video=Walk-Up ATM-Banking_CEC_GH-20150221.160447-20150221.180137-1.mp4, mode=TransactionMode.AI_SYNC
+[2025-11-17 12:16:31,982] INFO terminal_control: Starting terminal FNB002_Teller1: video=Analytic Teller Overview-Banking_5-6.mp4, mode=TransactionMode.AI_SYNC
+[2025-11-17 12:16:32,301] INFO terminal_control: Starting terminal FNB002_Teller2: video=Analytic Teller Overview-Banking_5-6.mp4, mode=TransactionMode.AI_SYNC
+[2025-11-17 12:16:32,648] INFO terminal_control: Starting terminal FNB002_ATM1: video=Walk-Up ATM-Banking_CEC_GH-20150221.160447-20150221.180137-1.mp4, mode=TransactionMode.AI_SYNC

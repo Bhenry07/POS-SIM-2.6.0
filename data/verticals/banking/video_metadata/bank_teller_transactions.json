@@ -11,11 +11,16 @@
       "transaction_type": "deposit",
       "terminal_id": "TELLER_001",
       "items": [
-        { "sku": "DEP_CASH", "name": "Cash Deposit", "price": 500.0, "qty": 1 }
+        {
+          "sku": "DEP-CASH-001",
+          "name": "Cash Deposit",
+          "price": 500.0,
+          "qty": 1
+        }
       ],
       "payment_method": "Cash",
-      "amount_range": null,
-      "description": "Customer making cash deposit"
+      "amount_range": "medium_transaction",
+      "description": "Customer making cash deposit at teller window"
     },
     {
       "timestamp": 45.0,
@@ -23,15 +28,15 @@
       "terminal_id": "TELLER_001",
       "items": [
         {
-          "sku": "WD_CASH",
-          "name": "Cash Withdrawal",
+          "sku": "WD-CHK-001",
+          "name": "Checking Account Withdrawal",
           "price": -200.0,
           "qty": 1
         }
       ],
       "payment_method": "Account",
-      "amount_range": null,
-      "description": "Customer withdrawing cash"
+      "amount_range": "medium_transaction",
+      "description": "Customer withdrawing cash at teller window"
     },
     {
       "timestamp": 80.0,
@@ -39,31 +44,31 @@
       "terminal_id": "TELLER_001",
       "items": [
         {
-          "sku": "TRANSFER",
-          "name": "Account Transfer",
+          "sku": "TXF-INT-001",
+          "name": "Internal Transfer",
           "price": 1000.0,
           "qty": 1
         }
       ],
       "payment_method": "Account",
-      "amount_range": null,
-      "description": "Customer transferring funds between accounts"
+      "amount_range": "large_transaction",
+      "description": "Customer transferring funds between accounts at teller window"
     },
     {
       "timestamp": 120.0,
-      "transaction_type": "check_deposit",
+      "transaction_type": "deposit",
       "terminal_id": "TELLER_001",
       "items": [
         {
-          "sku": "CHECK_DEP",
+          "sku": "DEP-CHK-002",
           "name": "Check Deposit",
           "price": 750.0,
           "qty": 1
         }
       ],
       "payment_method": "Check",
-      "amount_range": null,
-      "description": "Customer depositing check"
+      "amount_range": "large_transaction",
+      "description": "Customer depositing check at teller window"
     },
     {
       "timestamp": 160.0,

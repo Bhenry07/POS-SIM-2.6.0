@@ -17,10 +17,12 @@
           "operator_id": "T001",
           "operator_name": "Maria Gonzalez",
           "terminal_type": "Teller",
-          "video_file": "131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037.mp4",
+          "video_file": "Analytic Teller Overview-Banking_5-6.mp4",
           "transaction_mode": "ai_sync",
-          "ai_metadata_file": "131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037.json",
-          "metadata_path": "131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037.json"
+          "ai_metadata_file": "Analytic_Teller_Overview-Banking_5_6.metadata.json",
+          "metadata_path": "Analytic_Teller_Overview-Banking_5_6.metadata.json",
+          "destination_host": "192.168.1.53",
+          "destination_port": 1003
         },
         {
           "terminal_id": "FNB001_Teller2",
@@ -31,10 +33,12 @@
           "operator_id": "T002",
           "operator_name": "Robert Chen",
           "terminal_type": "Teller",
-          "video_file": "Front Line-Retail_CEC_GH-20251001.190000-20251001.215900.mp4",
+          "video_file": "Analytic Teller Overview-Banking_5-6.mp4",
           "transaction_mode": "ai_sync",
-          "ai_metadata_file": "1762785891293-490040266.json",
-          "metadata_path": "1762785891293-490040266.json"
+          "ai_metadata_file": "Analytic_Teller_Overview-Banking_5_6.metadata.json",
+          "metadata_path": "Analytic_Teller_Overview-Banking_5_6.metadata.json",
+          "destination_host": "192.168.1.53",
+          "destination_port": 1003
         },
         {
           "terminal_id": "FNB001_ATM1",
@@ -102,10 +106,12 @@
           "operator_id": "ATM002",
           "operator_name": "Automated System",
           "terminal_type": "ATM",
-          "video_file": "131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037.mp4",
+          "video_file": "Walk-Up ATM-Banking_CEC_GH-20150221.160447-20150221.180137-1.mp4",
           "transaction_mode": "ai_sync",
-          "ai_metadata_file": "131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037-t.json",
-          "metadata_path": "131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037-t.json"
+          "ai_metadata_file": "Walk-Up ATM-Banking_CEC_GH-20150221.160447-20150221.180137_1.json",
+          "metadata_path": "Walk-Up ATM-Banking_CEC_GH-20150221.160447-20150221.180137_1.json",
+          "destination_host": "192.168.1.53",
+          "destination_port": 1003
         }
       ],
       "timezone": "America/New_York",
