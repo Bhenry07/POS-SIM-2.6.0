@@ -271,62 +271,162 @@ block page_styles %}
     <!-- Alert Configuration Card -->
     <div class="settings-card">
       <h3><i class="bi bi-bell"></i> Alert Configuration</h3>
-      <p style="margin-bottom: 1.5rem; color: rgba(0,0,0,0.7);">Choose which events trigger email notifications</p>
+      <p style="margin-bottom: 1.5rem; color: rgba(0, 0, 0, 0.7)">
+        Choose which events trigger email notifications
+      </p>
 
       <div class="form-group">
-        <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
-          <input type="checkbox" id="alert-stream-stopped" class="form-check" checked>
+        <label
+          style="
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+          "
+        >
+          <input
+            type="checkbox"
+            id="alert-stream-stopped"
+            class="form-check"
+            checked
+          />
           <span><i class="bi bi-camera-video-off"></i> Stream Stopped</span>
         </label>
-        <div class="form-help">Notify when an RTSP video stream stops unexpectedly</div>
+        <div class="form-help">
+          Notify when an RTSP video stream stops unexpectedly
+        </div>
       </div>
 
       <div class="form-group">
-        <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
-          <input type="checkbox" id="alert-transaction-stopped" class="form-check" checked>
+        <label
+          style="
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+          "
+        >
+          <input
+            type="checkbox"
+            id="alert-transaction-stopped"
+            class="form-check"
+            checked
+          />
           <span><i class="bi bi-receipt"></i> Transactions Stopped</span>
         </label>
-        <div class="form-help">Notify when no transactions have been generated for 5+ minutes</div>
+        <div class="form-help">
+          Notify when no transactions have been generated for 5+ minutes
+        </div>
       </div>
 
       <div class="form-group">
-        <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
-          <input type="checkbox" id="alert-feed-error" class="form-check" checked>
+        <label
+          style="
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+          "
+        >
+          <input
+            type="checkbox"
+            id="alert-feed-error"
+            class="form-check"
+            checked
+          />
           <span><i class="bi bi-exclamation-triangle"></i> Feed Errors</span>
         </label>
-        <div class="form-help">Notify when an AI_SYNC or transaction feed encounters errors</div>
+        <div class="form-help">
+          Notify when an AI_SYNC or transaction feed encounters errors
+        </div>
       </div>
 
       <div class="form-group">
-        <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
-          <input type="checkbox" id="alert-terminal-offline" class="form-check" checked>
+        <label
+          style="
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+          "
+        >
+          <input
+            type="checkbox"
+            id="alert-terminal-offline"
+            class="form-check"
+            checked
+          />
           <span><i class="bi bi-hdd-network"></i> Terminal Offline</span>
         </label>
-        <div class="form-help">Notify when a terminal goes offline or becomes unreachable</div>
+        <div class="form-help">
+          Notify when a terminal goes offline or becomes unreachable
+        </div>
       </div>
 
       <div class="form-group">
-        <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
-          <input type="checkbox" id="alert-analysis-complete" class="form-check">
-          <span><i class="bi bi-check-circle"></i> Video Analysis Complete</span>
+        <label
+          style="
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+          "
+        >
+          <input
+            type="checkbox"
+            id="alert-analysis-complete"
+            class="form-check"
+          />
+          <span
+            ><i class="bi bi-check-circle"></i> Video Analysis Complete</span
+          >
         </label>
-        <div class="form-help">Notify when video AI analysis finishes processing</div>
+        <div class="form-help">
+          Notify when video AI analysis finishes processing
+        </div>
       </div>
 
       <div class="form-group">
-        <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
-          <input type="checkbox" id="alert-high-transaction-volume" class="form-check">
+        <label
+          style="
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+          "
+        >
+          <input
+            type="checkbox"
+            id="alert-high-transaction-volume"
+            class="form-check"
+          />
           <span><i class="bi bi-graph-up"></i> High Transaction Volume</span>
         </label>
-        <div class="form-help">Notify when transaction volume exceeds normal thresholds</div>
+        <div class="form-help">
+          Notify when transaction volume exceeds normal thresholds
+        </div>
       </div>
 
       <div class="form-group">
-        <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
-          <input type="checkbox" id="alert-disk-space-low" class="form-check" checked>
+        <label
+          style="
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+          "
+        >
+          <input
+            type="checkbox"
+            id="alert-disk-space-low"
+            class="form-check"
+            checked
+          />
           <span><i class="bi bi-hdd"></i> Low Disk Space</span>
         </label>
-        <div class="form-help">Notify when system disk space falls below 10%</div>
+        <div class="form-help">
+          Notify when system disk space falls below 10%
+        </div>
       </div>
     </div>
 
@@ -346,14 +446,19 @@ block page_styles %}
       </div>
 
       <div class="form-group">
-        <label><i class="bi bi-envelope-plus"></i> Additional Recipients (comma-separated)</label>
+        <label
+          ><i class="bi bi-envelope-plus"></i> Additional Recipients
+          (comma-separated)</label
+        >
         <input
           type="text"
           id="additional-recipients"
           class="form-control"
           placeholder="user1@company.com, user2@company.com"
         />
-        <div class="form-help">Optional: Additional email addresses to receive alerts</div>
+        <div class="form-help">
+          Optional: Additional email addresses to receive alerts
+        </div>
       </div>
 
       <div class="btn-group">
@@ -397,15 +502,22 @@ block page_styles %}
           settings.smtp_test_email || "";
         document.getElementById("additional-recipients").value =
           settings.additional_recipients || "";
-        
+
         // Load alert preferences
-        document.getElementById("alert-stream-stopped").checked = settings.alert_stream_stopped !== false;
-        document.getElementById("alert-transaction-stopped").checked = settings.alert_transaction_stopped !== false;
-        document.getElementById("alert-feed-error").checked = settings.alert_feed_error !== false;
-        document.getElementById("alert-terminal-offline").checked = settings.alert_terminal_offline !== false;
-        document.getElementById("alert-analysis-complete").checked = settings.alert_analysis_complete || false;
-        document.getElementById("alert-high-transaction-volume").checked = settings.alert_high_transaction_volume || false;
-        document.getElementById("alert-disk-space-low").checked = settings.alert_disk_space_low !== false;
+        document.getElementById("alert-stream-stopped").checked =
+          settings.alert_stream_stopped !== false;
+        document.getElementById("alert-transaction-stopped").checked =
+          settings.alert_transaction_stopped !== false;
+        document.getElementById("alert-feed-error").checked =
+          settings.alert_feed_error !== false;
+        document.getElementById("alert-terminal-offline").checked =
+          settings.alert_terminal_offline !== false;
+        document.getElementById("alert-analysis-complete").checked =
+          settings.alert_analysis_complete || false;
+        document.getElementById("alert-high-transaction-volume").checked =
+          settings.alert_high_transaction_volume || false;
+        document.getElementById("alert-disk-space-low").checked =
+          settings.alert_disk_space_low !== false;
       }
     } catch (error) {
       console.error("Error loading settings:", error);
@@ -423,16 +535,26 @@ block page_styles %}
       smtp_from_email: document.getElementById("smtp-from-email").value,
       smtp_from_name: document.getElementById("smtp-from-name").value,
       smtp_test_email: document.getElementById("smtp-test-email").value,
-      additional_recipients: document.getElementById("additional-recipients").value,
-      
+      additional_recipients: document.getElementById("additional-recipients")
+        .value,
+
       // Alert preferences
-      alert_stream_stopped: document.getElementById("alert-stream-stopped").checked,
-      alert_transaction_stopped: document.getElementById("alert-transaction-stopped").checked,
+      alert_stream_stopped: document.getElementById("alert-stream-stopped")
+        .checked,
+      alert_transaction_stopped: document.getElementById(
+        "alert-transaction-stopped"
+      ).checked,
       alert_feed_error: document.getElementById("alert-feed-error").checked,
-      alert_terminal_offline: document.getElementById("alert-terminal-offline").checked,
-      alert_analysis_complete: document.getElementById("alert-analysis-complete").checked,
-      alert_high_transaction_volume: document.getElementById("alert-high-transaction-volume").checked,
-      alert_disk_space_low: document.getElementById("alert-disk-space-low").checked,
+      alert_terminal_offline: document.getElementById("alert-terminal-offline")
+        .checked,
+      alert_analysis_complete: document.getElementById(
+        "alert-analysis-complete"
+      ).checked,
+      alert_high_transaction_volume: document.getElementById(
+        "alert-high-transaction-volume"
+      ).checked,
+      alert_disk_space_low: document.getElementById("alert-disk-space-low")
+        .checked,
     };
 
     try {
