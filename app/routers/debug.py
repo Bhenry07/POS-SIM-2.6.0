@@ -2199,3 +2199,113 @@ async def test_increment_transaction() -> Dict[str, Any]:
             "status": "error", 
             "message": str(e)
         }
+
+
+# ===========================================
+# DEBUG CONFIGURATION ENDPOINTS
+# ===========================================
+
+@router.get("/config/status")
+async def get_debug_config_status() -> Dict[str, Any]:
+    """
+    Get current debug configuration status
+    Returns all debug toggles and enabled log categories
+    """
+    from app.utils.debug_config import debug_config
+    return {
+        "status": "success",
+        "config": debug_config.get_status()
+    }
+
+
+@router.post("/config/console-debug")
+async def set_console_debug(payload: Dict[str, bool]) -> Dict[str, Any]:
+    """
+    Toggle console debug output
+    Body: {"enabled": true/false}
+    """
+    from app.utils.debug_config import debug_config
+    enabled = payload.get("enabled", False)
+    debug_config.set_console_debug(enabled)
+    return {
+        "status": "success",
+        "console_debug": enabled
+    }
+
+
+@router.post("/config/file-logging")
+async def set_file_logging(payload: Dict[str, bool]) -> Dict[str, Any]:
+    """
+    Toggle file logging
+    Body: {"enabled": true/false}
+    """
+    from app.utils.debug_config import debug_config
+    enabled = payload.get("enabled", True)
+    debug_config.set_file_logging(enabled)
+    return {
+        "status": "success",
+        "file_logging": enabled
+    }
+
+
+@router.post("/config/debug-print")
+async def set_debug_print(payload: Dict[str, bool]) -> Dict[str, Any]:
+    """
+    Toggle debug print statements
+    Body: {"enabled": true/false}
+    """
+    from app.utils.debug_config import debug_config
+    enabled = payload.get("enabled", False)
+    debug_config.set_debug_print(enabled)
+    return {
+        "status": "success",
+        "debug_print": enabled
+    }
+
+
+@router.post("/config/log-category")
+async def toggle_log_category(payload: Dict[str, Any]) -> Dict[str, Any]:
+    """
+    Enable or disable a log category
+    Body: {"category": "rtsp", "enabled": true/false}
+    """
+    from app.utils.debug_config import debug_config
+    category = payload.get("category")
+    enabled = payload.get("enabled", True)
+    
+    if not category:
+        raise HTTPException(status_code=400, detail="Category is required")
+    
+    if enabled:
+        success = debug_config.enable_category(category)
+    else:
+        success = debug_config.disable_category(category)
+    
+    return {
+        "status": "success" if success else "failed",
+        "category": category,
+        "enabled": enabled,
+        "current_categories": list(debug_config.enabled_categories)
+    }
+
+
+@router.post("/config/log-categories/enable-all")
+async def enable_all_log_categories() -> Dict[str, Any]:
+    """Enable all log categories"""
+    from app.utils.debug_config import debug_config
+    debug_config.enable_all_categories()
+    return {
+        "status": "success",
+        "enabled_categories": list(debug_config.enabled_categories)
+    }
+
+
+@router.post("/config/log-categories/disable-all")
+async def disable_all_log_categories() -> Dict[str, Any]:
+    """Disable all log categories (keeps error and system)"""
+    from app.utils.debug_config import debug_config
+    debug_config.disable_all_categories()
+    return {
+        "status": "success",
+        "enabled_categories": list(debug_config.enabled_categories)
+    }

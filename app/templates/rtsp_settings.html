@@ -1,11 +1,7 @@
-{% extends "layouts/sidebar_layout.html" %}
-
-{% block title %}RTSP Stream Settings{% endblock %}
-
-{% block page_icon %}<i class="bi bi-sliders"></i>{% endblock %}
-{% block page_title %}RTSP Stream Settings{% endblock %}
-
-{% block page_styles %}
+﻿{% extends "layouts/sidebar_layout.html" %} {% block title %}RTSP Stream
+Settings{% endblock %} {% block page_icon %}<i class="bi bi-sliders"></i>{%
+endblock %} {% block page_title %}RTSP Stream Settings{% endblock %} {% block
+page_styles %}
 <style>
   .settings-container {
     max-width: 1400px;
@@ -143,6 +139,18 @@
     font-weight: 600;
   }
 
+  .badge-success {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.25rem 0.625rem;
+    background: linear-gradient(135deg, var(--persian-green), #10b981);
+    color: white;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
   .badge-warning {
     background: linear-gradient(135deg, var(--amber), #f59e0b);
     color: #1a1d23;
@@ -218,7 +226,11 @@
 
   .preset-card.active {
     border-color: var(--cyan);
-    background: linear-gradient(135deg, rgba(0, 103, 171, 0.1), rgba(0, 174, 239, 0.1));
+    background: linear-gradient(
+      135deg,
+      rgba(0, 103, 171, 0.1),
+      rgba(0, 174, 239, 0.1)
+    );
   }
 
   .preset-icon {
@@ -259,12 +271,21 @@
   }
 
   @keyframes pulse {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.5; }
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.5;
+    }
   }
 
   .stream-capacity {
-    background: linear-gradient(135deg, rgba(0, 103, 171, 0.05), rgba(0, 174, 239, 0.05));
+    background: linear-gradient(
+      135deg,
+      rgba(0, 103, 171, 0.05),
+      rgba(0, 174, 239, 0.05)
+    );
     border: 1px solid var(--border-color);
     border-radius: 12px;
     padding: 1.5rem;
@@ -306,10 +327,55 @@
     margin-top: 0.25rem;
   }
 </style>
-{% endblock %}
-
-{% block content %}
+{% endblock %} {% block content %}
 <div class="settings-container">
+  <!-- Hardware Acceleration Status -->
+  <div class="settings-card" id="hwAccelCard">
+    <div class="card-header-custom">
+      <div>
+        <h2 class="card-title">
+          <i class="bi bi-gpu-card"></i>
+          Hardware Acceleration
+        </h2>
+        <p class="card-subtitle">
+          GPU-accelerated encoding capabilities detected on your system
+        </p>
+      </div>
+      <span class="current-settings-badge" id="hwAccelBadge">
+        <span class="status-indicator"></span>
+        Detecting...
+      </span>
+    </div>
+
+    <div class="settings-grid">
+      <div class="setting-group" id="nvencStatus">
+        <div class="setting-label">
+          NVIDIA NVENC
+          <span class="badge-info" id="nvencBadge">⏳ Checking...</span>
+        </div>
+        <div class="setting-help">
+          Hardware H.264 encoding for NVIDIA GPUs (recommended for 32+ streams)
+        </div>
+      </div>
+      <div class="setting-group" id="qsvStatus">
+        <div class="setting-label">
+          Intel Quick Sync (QSV)
+          <span class="badge-info" id="qsvBadge">⏳ Checking...</span>
+        </div>
+        <div class="setting-help">
+          Hardware encoding using Intel integrated graphics
+        </div>
+      </div>
+      <div class="setting-group" id="amfStatus">
+        <div class="setting-label">
+          AMD AMF
+          <span class="badge-info" id="amfBadge">⏳ Checking...</span>
+        </div>
+        <div class="setting-help">Hardware encoding for AMD GPUs</div>
+      </div>
+    </div>
+  </div>
+
   <!-- Quick Presets -->
   <div class="settings-card">
     <div class="card-header-custom">
@@ -318,7 +384,9 @@
           <i class="bi bi-lightning-charge-fill"></i>
           Quick Presets
         </h2>
-        <p class="card-subtitle">Choose a preset configuration for your streaming needs</p>
+        <p class="card-subtitle">
+          Choose a preset configuration optimized for your hardware
+        </p>
       </div>
       <span class="current-settings-badge">
         <span class="status-indicator"></span>
@@ -327,25 +395,56 @@
     </div>
 
     <div class="preset-cards">
-      <div class="preset-card" data-preset="high-quality" onclick="applyPreset('high-quality')">
-        <div class="preset-icon">🎬</div>
-        <div class="preset-title">High Quality</div>
-        <div class="preset-desc">4 Mbps • High Profile • 4-6 streams</div>
-      </div>
-      <div class="preset-card active" data-preset="balanced" onclick="applyPreset('balanced')">
-        <div class="preset-icon">⚖️</div>
-        <div class="preset-title">Balanced</div>
-        <div class="preset-desc">2.5 Mbps • Main Profile • 8-10 streams</div>
-      </div>
-      <div class="preset-card" data-preset="performance" onclick="applyPreset('performance')">
-        <div class="preset-icon">⚡</div>
-        <div class="preset-title">Performance</div>
-        <div class="preset-desc">1.5 Mbps • Fast • 12-15 streams</div>
-      </div>
-      <div class="preset-card" data-preset="maximum" onclick="applyPreset('maximum')">
+      <div
+        class="preset-card"
+        data-preset="nvenc_32streams"
+        onclick="applyPresetAPI('nvenc_32streams')"
+      >
         <div class="preset-icon">🚀</div>
-        <div class="preset-title">Maximum Capacity</div>
-        <div class="preset-desc">1 Mbps • Ultrafast • 20+ streams</div>
+        <div class="preset-title">NVENC 32 Streams</div>
+        <div class="preset-desc">500 kbps • NVIDIA GPU • 32+ streams</div>
+        <div
+          class="preset-desc"
+          style="margin-top: 4px; font-weight: 600; color: var(--persian-green)"
+        >
+          Recommended
+        </div>
+      </div>
+      <div
+        class="preset-card"
+        data-preset="qsv_32streams"
+        onclick="applyPresetAPI('qsv_32streams')"
+      >
+        <div class="preset-icon">⚡</div>
+        <div class="preset-title">QSV 32 Streams</div>
+        <div class="preset-desc">500 kbps • Intel iGPU • 32+ streams</div>
+      </div>
+      <div
+        class="preset-card"
+        data-preset="ultra_low_32streams"
+        onclick="applyPresetAPI('ultra_low_32streams')"
+      >
+        <div class="preset-icon">💨</div>
+        <div class="preset-title">Ultra Low</div>
+        <div class="preset-desc">400 kbps • CPU Only • 32 streams</div>
+      </div>
+      <div
+        class="preset-card"
+        data-preset="balanced_24streams"
+        onclick="applyPresetAPI('balanced_24streams')"
+      >
+        <div class="preset-icon">⚖️</div>
+        <div class="preset-title">Balanced 24</div>
+        <div class="preset-desc">800 kbps • Main Profile • 16-24 streams</div>
+      </div>
+      <div
+        class="preset-card"
+        data-preset="quality_16streams"
+        onclick="applyPresetAPI('quality_16streams')"
+      >
+        <div class="preset-icon"></div>
+        <div class="preset-title">Quality 16</div>
+        <div class="preset-desc">1.5 Mbps • 720p • 8-16 streams</div>
       </div>
     </div>
   </div>
@@ -358,7 +457,9 @@
           <i class="bi bi-film"></i>
           Video Encoding
         </h2>
-        <p class="card-subtitle">Configure video compression and quality settings</p>
+        <p class="card-subtitle">
+          Configure video compression and quality settings
+        </p>
       </div>
       <span class="badge-info">
         <i class="bi bi-info-circle-fill"></i>
@@ -372,7 +473,9 @@
           Encoding Preset
           <span class="badge-info">CPU vs Quality</span>
         </div>
-        <p class="setting-help">Balance between encoding speed and video quality</p>
+        <p class="setting-help">
+          Balance between encoding speed and video quality
+        </p>
         <select class="setting-select" id="preset">
           <option value="ultrafast">Ultrafast (Lowest CPU)</option>
           <option value="superfast">Superfast</option>
@@ -390,7 +493,15 @@
           <span class="badge-info">Quality</span>
         </div>
         <p class="setting-help">Higher = better quality but more bandwidth</p>
-        <input type="number" class="setting-input" id="bitrate" value="4000" min="500" max="10000" step="100">
+        <input
+          type="number"
+          class="setting-input"
+          id="bitrate"
+          value="4000"
+          min="500"
+          max="10000"
+          step="100"
+        />
       </div>
 
       <div class="setting-group">
@@ -399,7 +510,15 @@
           <span class="badge-warning">Advanced</span>
         </div>
         <p class="setting-help">18-28 range (lower = better, 23 recommended)</p>
-        <input type="number" class="setting-input" id="crf" value="23" min="18" max="28" step="1">
+        <input
+          type="number"
+          class="setting-input"
+          id="crf"
+          value="23"
+          min="18"
+          max="28"
+          step="1"
+        />
       </div>
 
       <div class="setting-group">
@@ -436,8 +555,18 @@
           GOP Size (frames)
           <span class="badge-info">Keyframes</span>
         </div>
-        <p class="setting-help">Interval between keyframes (30-120 recommended)</p>
-        <input type="number" class="setting-input" id="gop" value="60" min="15" max="300" step="15">
+        <p class="setting-help">
+          Interval between keyframes (30-120 recommended)
+        </p>
+        <input
+          type="number"
+          class="setting-input"
+          id="gop"
+          value="60"
+          min="15"
+          max="300"
+          step="15"
+        />
       </div>
     </div>
   </div>
@@ -450,7 +579,9 @@
           <i class="bi bi-router-fill"></i>
           Network & Buffering
         </h2>
-        <p class="card-subtitle">Configure streaming buffer and network settings</p>
+        <p class="card-subtitle">
+          Configure streaming buffer and network settings
+        </p>
       </div>
     </div>
 
@@ -461,7 +592,15 @@
           <span class="badge-warning">Cap</span>
         </div>
         <p class="setting-help">Maximum allowed bitrate for rate control</p>
-        <input type="number" class="setting-input" id="maxrate" value="4500" min="500" max="10000" step="100">
+        <input
+          type="number"
+          class="setting-input"
+          id="maxrate"
+          value="4500"
+          min="500"
+          max="10000"
+          step="100"
+        />
       </div>
 
       <div class="setting-group">
@@ -469,8 +608,18 @@
           Buffer Size (kbps)
           <span class="badge-info">Smoothing</span>
         </div>
-        <p class="setting-help">Larger buffer = smoother playback (2x bitrate recommended)</p>
-        <input type="number" class="setting-input" id="bufsize" value="8000" min="1000" max="20000" step="500">
+        <p class="setting-help">
+          Larger buffer = smoother playback (2x bitrate recommended)
+        </p>
+        <input
+          type="number"
+          class="setting-input"
+          id="bufsize"
+          value="8000"
+          min="1000"
+          max="20000"
+          step="500"
+        />
       </div>
 
       <div class="setting-group">
@@ -479,7 +628,15 @@
           <span class="badge-info">Latency</span>
         </div>
         <p class="setting-help">Lower = less latency, higher = more stable</p>
-        <input type="number" class="setting-input" id="muxdelay" value="0.1" min="0.05" max="2" step="0.05">
+        <input
+          type="number"
+          class="setting-input"
+          id="muxdelay"
+          value="0.1"
+          min="0.05"
+          max="2"
+          step="0.05"
+        />
       </div>
 
       <div class="setting-group">
@@ -528,7 +685,15 @@
           <span class="badge-info">Quality</span>
         </div>
         <p class="setting-help">128 kbps is standard for good quality</p>
-        <input type="number" class="setting-input" id="audioBitrate" value="128" min="64" max="320" step="32">
+        <input
+          type="number"
+          class="setting-input"
+          id="audioBitrate"
+          value="128"
+          min="64"
+          max="320"
+          step="32"
+        />
       </div>
 
       <div class="setting-group">
@@ -584,83 +749,81 @@
     </button>
   </div>
 </div>
-{% endblock %}
-
-{% block page_scripts %}
+{% endblock %} {% block page_scripts %}
 <script>
   const PRESETS = {
-    'high-quality': {
-      preset: 'fast',
+    "high-quality": {
+      preset: "fast",
       bitrate: 4000,
       crf: 23,
-      tune: 'film',
-      profile: 'high',
+      tune: "film",
+      profile: "high",
       gop: 60,
       maxrate: 4500,
       bufsize: 8000,
       muxdelay: 0.1,
-      rtspTransport: 'tcp',
-      audioCodec: 'aac',
+      rtspTransport: "tcp",
+      audioCodec: "aac",
       audioBitrate: 128,
       sampleRate: 44100,
-      streams: '4-6',
-      cpu: '~75%',
-      bandwidth: '24 Mbps'
+      streams: "4-6",
+      cpu: "~75%",
+      bandwidth: "24 Mbps",
     },
-    'balanced': {
-      preset: 'fast',
+    balanced: {
+      preset: "fast",
       bitrate: 2500,
       crf: 23,
-      tune: 'film',
-      profile: 'main',
+      tune: "film",
+      profile: "main",
       gop: 60,
       maxrate: 2800,
       bufsize: 5000,
       muxdelay: 0.1,
-      rtspTransport: 'tcp',
-      audioCodec: 'aac',
+      rtspTransport: "tcp",
+      audioCodec: "aac",
       audioBitrate: 128,
       sampleRate: 44100,
-      streams: '8-10',
-      cpu: '~60%',
-      bandwidth: '25 Mbps'
+      streams: "8-10",
+      cpu: "~60%",
+      bandwidth: "25 Mbps",
     },
-    'performance': {
-      preset: 'veryfast',
+    performance: {
+      preset: "veryfast",
       bitrate: 1500,
       crf: 26,
-      tune: 'zerolatency',
-      profile: 'main',
+      tune: "zerolatency",
+      profile: "main",
       gop: 30,
       maxrate: 1800,
       bufsize: 3000,
       muxdelay: 0.05,
-      rtspTransport: 'tcp',
-      audioCodec: 'aac',
+      rtspTransport: "tcp",
+      audioCodec: "aac",
       audioBitrate: 96,
       sampleRate: 44100,
-      streams: '12-15',
-      cpu: '~50%',
-      bandwidth: '22.5 Mbps'
+      streams: "12-15",
+      cpu: "~50%",
+      bandwidth: "22.5 Mbps",
     },
-    'maximum': {
-      preset: 'ultrafast',
+    maximum: {
+      preset: "ultrafast",
       bitrate: 1000,
       crf: 28,
-      tune: 'zerolatency',
-      profile: 'baseline',
+      tune: "zerolatency",
+      profile: "baseline",
       gop: 30,
       maxrate: 1200,
       bufsize: 2000,
       muxdelay: 0.05,
-      rtspTransport: 'udp',
-      audioCodec: 'aac',
+      rtspTransport: "udp",
+      audioCodec: "aac",
       audioBitrate: 64,
       sampleRate: 22050,
-      streams: '20+',
-      cpu: '~45%',
-      bandwidth: '20 Mbps'
-    }
+      streams: "20+",
+      cpu: "~45%",
+      bandwidth: "20 Mbps",
+    },
   };
 
   function applyPreset(presetName) {
@@ -668,146 +831,296 @@
     if (!preset) return;
 
     // Update all inputs
-    document.getElementById('preset').value = preset.preset;
-    document.getElementById('bitrate').value = preset.bitrate;
-    document.getElementById('crf').value = preset.crf;
-    document.getElementById('tune').value = preset.tune;
-    document.getElementById('profile').value = preset.profile;
-    document.getElementById('gop').value = preset.gop;
-    document.getElementById('maxrate').value = preset.maxrate;
-    document.getElementById('bufsize').value = preset.bufsize;
-    document.getElementById('muxdelay').value = preset.muxdelay;
-    document.getElementById('rtspTransport').value = preset.rtspTransport;
-    document.getElementById('audioCodec').value = preset.audioCodec;
-    document.getElementById('audioBitrate').value = preset.audioBitrate;
-    document.getElementById('sampleRate').value = preset.sampleRate;
+    document.getElementById("preset").value = preset.preset;
+    document.getElementById("bitrate").value = preset.bitrate;
+    document.getElementById("crf").value = preset.crf;
+    document.getElementById("tune").value = preset.tune;
+    document.getElementById("profile").value = preset.profile;
+    document.getElementById("gop").value = preset.gop;
+    document.getElementById("maxrate").value = preset.maxrate;
+    document.getElementById("bufsize").value = preset.bufsize;
+    document.getElementById("muxdelay").value = preset.muxdelay;
+    document.getElementById("rtspTransport").value = preset.rtspTransport;
+    document.getElementById("audioCodec").value = preset.audioCodec;
+    document.getElementById("audioBitrate").value = preset.audioBitrate;
+    document.getElementById("sampleRate").value = preset.sampleRate;
 
     // Update capacity estimates
-    document.getElementById('estimatedStreams').textContent = preset.streams;
-    document.getElementById('cpuUsage').textContent = preset.cpu;
-    document.getElementById('bandwidth').textContent = preset.bandwidth;
+    document.getElementById("estimatedStreams").textContent = preset.streams;
+    document.getElementById("cpuUsage").textContent = preset.cpu;
+    document.getElementById("bandwidth").textContent = preset.bandwidth;
 
     // Update current preset badge
     const presetNames = {
-      'high-quality': 'High Quality',
-      'balanced': 'Balanced',
-      'performance': 'Performance',
-      'maximum': 'Maximum Capacity'
+      "high-quality": "High Quality",
+      balanced: "Balanced",
+      performance: "Performance",
+      maximum: "Maximum Capacity",
     };
-    document.getElementById('currentPreset').textContent = presetNames[presetName];
+    document.getElementById("currentPreset").textContent =
+      presetNames[presetName];
 
     // Update active preset card
-    document.querySelectorAll('.preset-card').forEach(card => {
-      card.classList.remove('active');
+    document.querySelectorAll(".preset-card").forEach((card) => {
+      card.classList.remove("active");
     });
-    document.querySelector(`[data-preset="${presetName}"]`).classList.add('active');
+    document
+      .querySelector(`[data-preset="${presetName}"]`)
+      .classList.add("active");
 
-    showToast(`Applied ${presetNames[presetName]} preset`, 'success', 'Preset Applied');
+    showToast(
+      `Applied ${presetNames[presetName]} preset`,
+      "success",
+      "Preset Applied"
+    );
   }
 
   async function saveSettings() {
     const settings = {
-      preset: document.getElementById('preset').value,
-      bitrate: parseInt(document.getElementById('bitrate').value),
-      crf: parseInt(document.getElementById('crf').value),
-      tune: document.getElementById('tune').value,
-      profile: document.getElementById('profile').value,
-      gop: parseInt(document.getElementById('gop').value),
-      maxrate: parseInt(document.getElementById('maxrate').value),
-      bufsize: parseInt(document.getElementById('bufsize').value),
-      muxdelay: parseFloat(document.getElementById('muxdelay').value),
-      rtsp_transport: document.getElementById('rtspTransport').value,
-      audio_codec: document.getElementById('audioCodec').value,
-      audio_bitrate: parseInt(document.getElementById('audioBitrate').value),
-      sample_rate: parseInt(document.getElementById('sampleRate').value)
+      preset: document.getElementById("preset").value,
+      bitrate: parseInt(document.getElementById("bitrate").value),
+      crf: parseInt(document.getElementById("crf").value),
+      tune: document.getElementById("tune").value,
+      profile: document.getElementById("profile").value,
+      gop: parseInt(document.getElementById("gop").value),
+      maxrate: parseInt(document.getElementById("maxrate").value),
+      bufsize: parseInt(document.getElementById("bufsize").value),
+      muxdelay: parseFloat(document.getElementById("muxdelay").value),
+      rtsp_transport: document.getElementById("rtspTransport").value,
+      audio_codec: document.getElementById("audioCodec").value,
+      audio_bitrate: parseInt(document.getElementById("audioBitrate").value),
+      sample_rate: parseInt(document.getElementById("sampleRate").value),
     };
 
     try {
-      const response = await fetch('/api/rtsp/settings', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(settings)
+      const response = await fetch("/api/rtsp/settings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(settings),
       });
 
       if (response.ok) {
-        showToast('Settings saved successfully! Restart streams to apply changes.', 'success', 'Settings Saved');
-        document.getElementById('currentPreset').textContent = 'Custom';
-        document.querySelectorAll('.preset-card').forEach(card => card.classList.remove('active'));
+        showToast(
+          "Settings saved successfully! Restart streams to apply changes.",
+          "success",
+          "Settings Saved"
+        );
+        document.getElementById("currentPreset").textContent = "Custom";
+        document
+          .querySelectorAll(".preset-card")
+          .forEach((card) => card.classList.remove("active"));
       } else {
-        throw new Error('Failed to save settings');
+        throw new Error("Failed to save settings");
       }
     } catch (error) {
-      showToast('Failed to save settings: ' + error.message, 'danger', 'Error');
+      showToast("Failed to save settings: " + error.message, "danger", "Error");
     }
   }
 
   async function resetDefaults() {
-    if (confirm('Reset all settings to balanced defaults?')) {
-      applyPreset('balanced');
+    if (confirm("Reset all settings to balanced defaults?")) {
+      applyPreset("balanced");
       await saveSettings();
+    }
+  }
+
+  async function loadHardwareInfo() {
+    try {
+      const response = await fetch("/api/rtsp/hardware");
+      if (response.ok) {
+        const info = await response.json();
+        const support = info.support || {};
+
+        // Update NVENC status
+        const nvencBadge = document.getElementById("nvencBadge");
+        if (support.nvenc && support.cuda) {
+          nvencBadge.textContent = "Available";
+          nvencBadge.className = "badge-success";
+        } else {
+          nvencBadge.textContent = "Not Available";
+          nvencBadge.className = "badge-info";
+        }
+
+        // Update QSV status
+        const qsvBadge = document.getElementById("qsvBadge");
+        if (support.qsv) {
+          qsvBadge.textContent = "Available";
+          qsvBadge.className = "badge-success";
+        } else {
+          qsvBadge.textContent = "Not Available";
+          qsvBadge.className = "badge-info";
+        }
+
+        // Update AMF status
+        const amfBadge = document.getElementById("amfBadge");
+        if (support.amf) {
+          amfBadge.textContent = "Available";
+          amfBadge.className = "badge-success";
+        } else {
+          amfBadge.textContent = "Not Available";
+          amfBadge.className = "badge-info";
+        }
+
+        // Update main badge
+        const hwAccelBadge = document.getElementById("hwAccelBadge");
+        if (support.nvenc || support.qsv || support.amf) {
+          hwAccelBadge.innerHTML =
+            '<span class="status-indicator"></span> Hardware Acceleration Active';
+        } else {
+          hwAccelBadge.innerHTML =
+            '<span class="status-indicator" style="background: orange;"></span> Software Encoding';
+        }
+
+        // Highlight recommended preset
+        const recommended = info.recommended_preset;
+        if (recommended) {
+          const card = document.querySelector(`[data-preset="${recommended}"]`);
+          if (
+            card &&
+            !card.querySelector('.preset-desc [style*="persian-green"]')
+          ) {
+            const badge = document.createElement("div");
+            badge.className = "preset-desc";
+            badge.style.marginTop = "4px";
+            badge.style.fontWeight = "600";
+            badge.style.color = "var(--persian-green)";
+            badge.textContent = "Recommended";
+            card.appendChild(badge);
+          }
+        }
+      }
+    } catch (error) {
+      console.error("Failed to load hardware info:", error);
+      document.getElementById("hwAccelBadge").innerHTML = "Detection Failed";
+    }
+  }
+
+  async function applyPresetAPI(presetName) {
+    try {
+      const response = await fetch(
+        `/api/rtsp/presets/apply?preset_name=${presetName}`,
+        {
+          method: "POST",
+        }
+      );
+
+      if (response.ok) {
+        const result = await response.json();
+        if (result.status === "success") {
+          showToast(
+            `Applied ${presetName} preset! Restart streams to apply changes.`,
+            "success",
+            "Preset Applied"
+          );
+
+          // Update active preset card
+          document.querySelectorAll(".preset-card").forEach((card) => {
+            card.classList.remove("active");
+          });
+          document
+            .querySelector(`[data-preset="${presetName}"]`)
+            .classList.add("active");
+
+          // Update current preset badge
+          document.getElementById("currentPreset").textContent = presetName;
+
+          // Reload settings to show current config
+          await loadCurrentSettings();
+        } else {
+          throw new Error(result.message || "Failed to apply preset");
+        }
+      } else {
+        throw new Error("Failed to apply preset");
+      }
+    } catch (error) {
+      showToast("Failed to apply preset: " + error.message, "danger", "Error");
     }
   }
 
   async function loadCurrentSettings() {
     try {
-      const response = await fetch('/api/rtsp/settings');
+      const response = await fetch("/api/rtsp/settings");
       if (response.ok) {
         const settings = await response.json();
-        
+
         // Populate form with current settings
-        if (settings.preset) document.getElementById('preset').value = settings.preset;
-        if (settings.bitrate) document.getElementById('bitrate').value = settings.bitrate;
-        if (settings.crf) document.getElementById('crf').value = settings.crf;
-        if (settings.tune) document.getElementById('tune').value = settings.tune;
-        if (settings.profile) document.getElementById('profile').value = settings.profile;
-        if (settings.gop) document.getElementById('gop').value = settings.gop;
-        if (settings.maxrate) document.getElementById('maxrate').value = settings.maxrate;
-        if (settings.bufsize) document.getElementById('bufsize').value = settings.bufsize;
-        if (settings.muxdelay) document.getElementById('muxdelay').value = settings.muxdelay;
-        if (settings.rtsp_transport) document.getElementById('rtspTransport').value = settings.rtsp_transport;
-        if (settings.audio_codec) document.getElementById('audioCodec').value = settings.audio_codec;
-        if (settings.audio_bitrate) document.getElementById('audioBitrate').value = settings.audio_bitrate;
-        if (settings.sample_rate) document.getElementById('sampleRate').value = settings.sample_rate;
+        if (settings.preset)
+          document.getElementById("preset").value = settings.preset;
+        if (settings.bitrate)
+          document.getElementById("bitrate").value = settings.bitrate;
+        if (settings.crf) document.getElementById("crf").value = settings.crf;
+        if (settings.tune)
+          document.getElementById("tune").value = settings.tune;
+        if (settings.profile)
+          document.getElementById("profile").value = settings.profile;
+        if (settings.gop) document.getElementById("gop").value = settings.gop;
+        if (settings.maxrate)
+          document.getElementById("maxrate").value = settings.maxrate;
+        if (settings.bufsize)
+          document.getElementById("bufsize").value = settings.bufsize;
+        if (settings.muxdelay)
+          document.getElementById("muxdelay").value = settings.muxdelay;
+        if (settings.rtsp_transport)
+          document.getElementById("rtspTransport").value =
+            settings.rtsp_transport;
+        if (settings.audio_codec)
+          document.getElementById("audioCodec").value = settings.audio_codec;
+        if (settings.audio_bitrate)
+          document.getElementById("audioBitrate").value =
+            settings.audio_bitrate;
+        if (settings.sample_rate)
+          document.getElementById("sampleRate").value = settings.sample_rate;
 
         updateCapacityEstimates();
       }
     } catch (error) {
-      console.error('Failed to load settings:', error);
+      console.error("Failed to load settings:", error);
     }
   }
 
   function updateCapacityEstimates() {
-    const bitrate = parseInt(document.getElementById('bitrate').value);
-    const preset = document.getElementById('preset').value;
-    
+    const bitrate = parseInt(document.getElementById("bitrate").value);
+    const preset = document.getElementById("preset").value;
+
     // Estimate streams based on bitrate and preset
     let streams, cpu, ram;
-    
+
     if (bitrate >= 3500) {
-      streams = '4-6'; cpu = '~75%'; ram = '~600 MB';
+      streams = "4-6";
+      cpu = "~75%";
+      ram = "~600 MB";
     } else if (bitrate >= 2000) {
-      streams = '8-10'; cpu = '~60%'; ram = '~800 MB';
+      streams = "8-10";
+      cpu = "~60%";
+      ram = "~800 MB";
     } else if (bitrate >= 1200) {
-      streams = '12-15'; cpu = '~50%'; ram = '~1.2 GB';
+      streams = "12-15";
+      cpu = "~50%";
+      ram = "~1.2 GB";
     } else {
-      streams = '20+'; cpu = '~45%'; ram = '~2 GB';
+      streams = "20+";
+      cpu = "~45%";
+      ram = "~2 GB";
     }
 
-    document.getElementById('estimatedStreams').textContent = streams;
-    document.getElementById('cpuUsage').textContent = cpu;
-    document.getElementById('bandwidth').textContent = ((bitrate + 128) * parseInt(streams.split('-')[0]) / 1000).toFixed(1) + ' Mbps';
-    document.getElementById('ramUsage').textContent = ram;
+    document.getElementById("estimatedStreams").textContent = streams;
+    document.getElementById("cpuUsage").textContent = cpu;
+    document.getElementById("bandwidth").textContent =
+      (((bitrate + 128) * parseInt(streams.split("-")[0])) / 1000).toFixed(1) +
+      " Mbps";
+    document.getElementById("ramUsage").textContent = ram;
   }
 
   // Add input listeners for real-time capacity updates
-  document.addEventListener('DOMContentLoaded', () => {
+  document.addEventListener("DOMContentLoaded", () => {
+    loadHardwareInfo();
     loadCurrentSettings();
-    
-    const inputs = ['bitrate', 'preset', 'maxrate'];
-    inputs.forEach(id => {
+
+    const inputs = ["bitrate", "preset", "maxrate"];
+    inputs.forEach((id) => {
       const el = document.getElementById(id);
       if (el) {
-        el.addEventListener('change', updateCapacityEstimates);
+        el.addEventListener("change", updateCapacityEstimates);
       }
     });
   });

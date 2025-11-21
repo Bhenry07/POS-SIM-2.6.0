@@ -17,7 +17,12 @@
           "operator_id": "001",
           "operator_name": "John Smith",
           "terminal_type": "Register",
-          "video_file": "Drive Through-Banking_CEC_GH-20150222.132000-20150222.143000.mp4"
+          "video_file": "Drive Through-Banking_CEC_GH-20150222.132000-20150222.143000.mp4",
+          "metadata_path": "",
+          "ai_metadata_file": "",
+          "transaction_mode": "random",
+          "destination_host": "192.168.1.72",
+          "destination_port": 1004
         },
         {
           "terminal_id": "FB001_Register2",
@@ -28,7 +33,12 @@
           "operator_id": "002",
           "operator_name": "Jane Doe",
           "terminal_type": "Register",
-          "video_file": "BK12355-POS-1-BK12355-20250911.100112-20250911.100205.mp4"
+          "video_file": "BK12355-POS-1-BK12355-20250911.100112-20250911.100205.mp4",
+          "metadata_path": "",
+          "ai_metadata_file": "",
+          "transaction_mode": "random",
+          "destination_host": "192.168.1.72",
+          "destination_port": 1004
         }
       ],
       "timezone": "America/New_York",
@@ -48,7 +58,12 @@
           "operator_id": "003",
           "operator_name": "Mike Johnson",
           "terminal_type": "Register",
-          "video_file": "BK12355-POS-1-BK12355-20250911.100112-20250911.100205.mp4"
+          "video_file": "Drive Through-Banking_CEC_GH-20150222.132000-20150222.143000.mp4",
+          "metadata_path": "",
+          "ai_metadata_file": "",
+          "transaction_mode": "random",
+          "destination_host": "192.168.1.72",
+          "destination_port": 1004
         },
         {
           "terminal_id": "FB002_Register2",
@@ -59,7 +74,12 @@
           "operator_id": "004",
           "operator_name": "Sarah Wilson",
           "terminal_type": "Register",
-          "video_file": "BK12355-POS-1-BK12355-20250911.100112-20250911.100205.mp4"
+          "video_file": "BK12355-POS-1-BK12355-20250911.100112-20250911.100205.mp4",
+          "metadata_path": "",
+          "ai_metadata_file": "",
+          "transaction_mode": "random",
+          "destination_host": "192.168.1.72",
+          "destination_port": 1004
         }
       ],
       "timezone": "America/New_York",
@@ -150,7 +170,7 @@
   "transaction_control": {
     "enabled": true,
     "destination": {
-      "host": "192.168.1.53",
+      "host": "192.168.1.72",
       "port": 1003,
       "protocol": "TCP",
       "format": "TEXT",
@@ -210,7 +230,7 @@
       }
     }
   },
-  "target_host": "192.168.1.53",
+  "target_host": "192.168.1.72",
   "target_port": 1003,
   "target_proto": "TCP",
   "message_format": "TEXT",

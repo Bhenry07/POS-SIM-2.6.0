@@ -202,7 +202,7 @@ class VideoTransactionPlayer:
         except asyncio.CancelledError:
             log.info(f"⏹️ Playback cancelled for {player_id}")
         except Exception as e:
-            log.error(f"❌ Playback error for {player_id}: {e}", exc_info=True)
+            log.error(f"[ERROR] Playback error for {player_id}: {e}", exc_info=True)
             player["status"] = "ERROR"
         finally:
             # Cleanup

@@ -1,0 +1,937 @@
+{% extends "layouts/sidebar_layout.html" %} {% block title %}System
+Administration - POS Console{% endblock %} {% block page_icon %}<i
+  class="bi bi-shield-lock"
+></i
+>{% endblock %} {% block page_title %}System Administration{% endblock %} {%
+block top_actions %}
+<button class="action-btn" onclick="loadSystemStatus()" title="Refresh Status">
+  <i class="bi bi-arrow-clockwise"></i>
+  Refresh
+</button>
+{% endblock %} {% block page_styles %}
+<style>
+  /* ===== System Admin Custom Styles ===== */
+
+  /* Stat Cards - Glassmorphism Style */
+  .stat-card {
+    background: rgba(255, 255, 255, 0.03);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 16px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    transition: all 0.3s ease;
+  }
+
+  .stat-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+    border-color: var(--cyan);
+  }
+
+  .stat-card h3 {
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 0.75rem;
+    opacity: 0.7;
+  }
+
+  .stat-value {
+    font-size: 2.5rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--cyan), var(--persian-green));
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 0.5rem;
+  }
+
+  .stat-label {
+    font-size: 0.875rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    opacity: 0.7;
+    margin-top: 0.5rem;
+  }
+
+  .stat-icon {
+    font-size: 2rem;
+    opacity: 0.8;
+    margin-bottom: 0.5rem;
+  }
+
+  /* Service Sections */
+  .service-section {
+    background: rgba(255, 255, 255, 0.03);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 16px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+    height: 100%;
+  }
+
+  .service-section h2 {
+    color: var(--bs-body-color);
+    font-weight: 700;
+    font-size: 1.5rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 2px solid var(--bs-border-color, #f3f4f6);
+  }
+
+  body.dark-theme .service-section h2 {
+    border-bottom-color: rgba(255, 255, 255, 0.1);
+  }
+
+  /* Service Status */
+  .service-status {
+    display: flex;
+    align-items: center;
+    padding: 1rem;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    margin-bottom: 1.5rem;
+  }
+
+  .status-indicator {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    margin-right: 0.75rem;
+    animation: pulse 2s infinite;
+  }
+
+  .status-running {
+    background: #10b981;
+    box-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
+  }
+
+  .status-stopped {
+    background: #ef4444;
+  }
+
+  .status-text {
+    font-weight: 600;
+    margin-left: 0.5rem;
+    color: var(--bs-body-color);
+  }
+
+  @keyframes pulse {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.5;
+    }
+  }
+
+  /* Control Buttons */
+  .btn-control {
+    padding: 0.75rem 1.5rem;
+    border-radius: 10px;
+    font-weight: 600;
+    margin: 0.25rem;
+    transition: all 0.3s ease;
+    border: none;
+  }
+
+  .btn-control:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  }
+
+  .btn-success {
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: white;
+  }
+
+  .btn-danger {
+    background: linear-gradient(135deg, #ef4444, #dc2626);
+    color: white;
+  }
+
+  .btn-warning {
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    color: white;
+  }
+
+  /* Process List */
+  .process-list {
+    max-height: 400px;
+    overflow-y: auto;
+  }
+
+  .process-item {
+    padding: 1rem;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    margin-bottom: 0.75rem;
+    transition: all 0.2s ease;
+  }
+
+  .process-item:hover {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: var(--cyan);
+  }
+
+  .process-name {
+    font-weight: 600;
+    color: var(--bs-body-color);
+  }
+
+  .process-details {
+    font-size: 0.875rem;
+    color: var(--bs-secondary-color, #6b7280);
+    margin-top: 0.25rem;
+  }
+
+  /* Health Checks */
+  .health-check {
+    display: flex;
+    align-items: center;
+    padding: 0.75rem;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    margin-bottom: 0.5rem;
+  }
+
+  .health-icon {
+    margin-right: 0.75rem;
+    font-size: 1.25rem;
+  }
+
+  .health-ok {
+    color: #10b981;
+  }
+
+  .health-error {
+    color: #ef4444;
+  }
+
+  /* Log Files */
+  .log-file {
+    padding: 0.5rem 1rem;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    margin-bottom: 0.5rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .log-file:hover {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: var(--cyan);
+  }
+
+  .log-file-name {
+    font-weight: 600;
+    color: var(--bs-body-color);
+  }
+
+  .log-file-size {
+    font-size: 0.875rem;
+    color: var(--bs-secondary-color, #6b7280);
+  }
+
+  /* Auto-refresh indicator */
+  .auto-refresh-indicator {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 0.75rem 1.25rem;
+    border-radius: 30px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    opacity: 0.7;
+    z-index: 1000;
+  }
+
+  .refresh-icon {
+    animation: rotate 2s linear infinite;
+  }
+
+  @keyframes rotate {
+    from {
+      transform: rotate(0deg);
+    }
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  /* Loading overlay */
+  .loading-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+  }
+
+  .loading-spinner {
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 2rem;
+    border-radius: 15px;
+    text-align: center;
+  }
+</style>
+{% endblock %} {% block content %}
+<!-- System Metrics Row -->
+<div class="row mb-4">
+  <!-- CPU Usage -->
+  <div class="col-md-3">
+    <div class="stat-card">
+      <h3>CPU Usage</h3>
+      <div class="d-flex align-items-center justify-content-between">
+        <div>
+          <div class="stat-value" id="cpuUsage">--%</div>
+          <div class="stat-label">Processor</div>
+        </div>
+        <i class="bi bi-cpu stat-icon"></i>
+      </div>
+    </div>
+  </div>
+
+  <!-- Memory Usage -->
+  <div class="col-md-3">
+    <div class="stat-card">
+      <h3>Memory</h3>
+      <div class="d-flex align-items-center justify-content-between">
+        <div>
+          <div class="stat-value" id="memoryUsage">--%</div>
+          <div class="stat-label" id="memoryDetails">-- GB / -- GB</div>
+        </div>
+        <i class="bi bi-memory stat-icon"></i>
+      </div>
+    </div>
+  </div>
+
+  <!-- Disk Usage -->
+  <div class="col-md-3">
+    <div class="stat-card">
+      <h3>Disk Space</h3>
+      <div class="d-flex align-items-center justify-content-between">
+        <div>
+          <div class="stat-value" id="diskUsage">--%</div>
+          <div class="stat-label" id="diskDetails">-- GB / -- GB</div>
+        </div>
+        <i class="bi bi-hdd stat-icon"></i>
+      </div>
+    </div>
+  </div>
+
+  <!-- Services Status -->
+  <div class="col-md-3">
+    <div class="stat-card">
+      <h3>Services</h3>
+      <div class="d-flex align-items-center justify-content-between">
+        <div>
+          <div class="stat-value" id="servicesRunning">--</div>
+          <div class="stat-label">Running</div>
+        </div>
+        <i class="bi bi-gear stat-icon"></i>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Service Control Row -->
+<div class="row mb-4">
+  <!-- FastAPI Service Section -->
+  <div class="col-md-6">
+    <div class="service-section">
+      <h2><i class="bi bi-server me-2"></i> FastAPI Service</h2>
+      <div class="service-status" id="fastapiStatus">
+        <span class="status-indicator status-stopped"></span>
+        <div class="flex-grow-1">
+          <strong>Status:</strong>
+          <span class="status-text">Checking...</span>
+        </div>
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        <button class="btn btn-warning btn-control" onclick="restartFastAPI()">
+          <i class="bi bi-arrow-clockwise me-2"></i>
+          Restart API
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MediaMTX Service Section -->
+  <div class="col-md-6">
+    <div class="service-section">
+      <h2><i class="bi bi-camera-video me-2"></i> MediaMTX Service</h2>
+      <div class="service-status" id="mediamtxStatus">
+        <span class="status-indicator status-stopped"></span>
+        <div class="flex-grow-1">
+          <strong>Status:</strong>
+          <span class="status-text">Checking...</span>
+        </div>
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        <button class="btn btn-success btn-control" onclick="startMediaMTX()">
+          <i class="bi bi-play-fill me-2"></i>
+          Start
+        </button>
+        <button class="btn btn-danger btn-control" onclick="stopMediaMTX()">
+          <i class="bi bi-stop-fill me-2"></i>
+          Stop
+        </button>
+        <button class="btn btn-warning btn-control" onclick="restartMediaMTX()">
+          <i class="bi bi-arrow-clockwise me-2"></i>
+          Restart
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Active Processes Section -->
+<div class="service-section">
+  <h2><i class="bi bi-list-task me-2"></i> Active Processes</h2>
+  <div class="process-list" id="processList">
+    <div class="text-center text-muted py-4">
+      <i class="bi bi-hourglass-split fs-2"></i>
+      <p class="mt-2">Loading processes...</p>
+    </div>
+  </div>
+</div>
+
+<!-- Health Checks Section -->
+<div class="service-section">
+  <h2><i class="bi bi-heart-pulse me-2"></i> System Health</h2>
+  <div id="healthChecks">
+    <div class="text-center text-muted py-4">
+      <i class="bi bi-hourglass-split fs-2"></i>
+      <p class="mt-2">Running health checks...</p>
+    </div>
+  </div>
+</div>
+
+<!-- Log Files Section -->
+<div class="service-section">
+  <h2><i class="bi bi-file-text me-2"></i> Log Files</h2>
+  <div id="logFilesList">
+    <div class="text-center text-muted py-4">
+      <i class="bi bi-hourglass-split fs-2"></i>
+      <p class="mt-2">Loading log files...</p>
+    </div>
+  </div>
+</div>
+
+<!-- Emergency Controls Section -->
+<div class="service-section border-danger">
+  <h2 class="text-danger">
+    <i class="bi bi-exclamation-triangle me-2"></i> Emergency Controls
+  </h2>
+  <p class="text-muted mb-3">
+    Use these controls with caution. They will affect all running services.
+  </p>
+  <button class="btn btn-danger btn-control" onclick="stopAllServices()">
+    <i class="bi bi-stop-circle me-2"></i>
+    Stop All Services
+  </button>
+</div>
+
+<!-- Auto-refresh Indicator -->
+<div class="auto-refresh-indicator">
+  <i class="bi bi-arrow-clockwise refresh-icon"></i>
+  <span>Auto-refreshing every 5s</span>
+</div>
+
+<!-- Loading Overlay (Initially Hidden) -->
+<div id="loadingOverlay" class="loading-overlay" style="display: none">
+  <div class="loading-spinner">
+    <div class="spinner-border text-primary mb-3" role="status">
+      <span class="visually-hidden">Loading...</span>
+    </div>
+    <div id="loadingText">Processing...</div>
+  </div>
+</div>
+{% endblock %} {% block page_scripts %}
+<script>
+  // ===== System Administration JavaScript =====
+
+  let refreshInterval;
+
+  // Load system status on page load
+  document.addEventListener("DOMContentLoaded", function () {
+    loadSystemStatus();
+    startAutoRefresh();
+  });
+
+  // Start auto-refresh every 5 seconds
+  function startAutoRefresh() {
+    refreshInterval = setInterval(() => {
+      loadSystemStatus();
+    }, 5000);
+  }
+
+  // Load all system status
+  async function loadSystemStatus() {
+    try {
+      // Load status, health, and logs in parallel
+      const [statusResponse, healthResponse, logsResponse] = await Promise.all([
+        fetch("/api/system/status"),
+        fetch("/api/system/health"),
+        fetch("/api/system/logs/list"),
+      ]);
+
+      if (statusResponse.ok) {
+        const data = await statusResponse.json();
+        updateMetrics(data);
+        updateServiceStatus(data);
+        updateProcessList(data);
+      }
+
+      if (healthResponse.ok) {
+        const healthData = await healthResponse.json();
+        updateHealthChecks(healthData);
+      }
+
+      if (logsResponse.ok) {
+        const logsData = await logsResponse.json();
+        updateLogFiles(logsData);
+      }
+    } catch (error) {
+      console.error("Error loading system status:", error);
+    }
+  }
+
+  // Update metrics cards
+  function updateMetrics(data) {
+    // CPU Usage
+    document.getElementById(
+      "cpuUsage"
+    ).textContent = `${data.system_resources.cpu_percent.toFixed(1)}%`;
+
+    // Memory Usage
+    const memUsed = (data.system_resources.memory.used / 1024 ** 3).toFixed(1);
+    const memTotal = (data.system_resources.memory.total / 1024 ** 3).toFixed(
+      1
+    );
+    document.getElementById(
+      "memoryUsage"
+    ).textContent = `${data.system_resources.memory.percent.toFixed(1)}%`;
+    document.getElementById(
+      "memoryDetails"
+    ).textContent = `${memUsed} GB / ${memTotal} GB`;
+
+    // Disk Usage
+    const diskUsed = (data.system_resources.disk.used / 1024 ** 3).toFixed(1);
+    const diskTotal = (data.system_resources.disk.total / 1024 ** 3).toFixed(1);
+    document.getElementById(
+      "diskUsage"
+    ).textContent = `${data.system_resources.disk.percent.toFixed(1)}%`;
+    document.getElementById(
+      "diskDetails"
+    ).textContent = `${diskUsed} GB / ${diskTotal} GB`;
+
+    // Services Running
+    const servicesRunning =
+      (data.services.fastapi.running ? 1 : 0) +
+      (data.services.mediamtx.running ? 1 : 0);
+    document.getElementById(
+      "servicesRunning"
+    ).textContent = `${servicesRunning} / 2`;
+  }
+
+  // Update service status indicators
+  function updateServiceStatus(data) {
+    // FastAPI Status
+    const fastapiStatus = document.getElementById("fastapiStatus");
+    const fastapiIndicator = fastapiStatus.querySelector(".status-indicator");
+    const fastapiText = fastapiStatus.querySelector(".status-text");
+
+    if (data.services.fastapi.running) {
+      fastapiIndicator.className = "status-indicator status-running";
+      fastapiText.textContent = "Running";
+      fastapiText.className = "status-text text-success";
+    } else {
+      fastapiIndicator.className = "status-indicator status-stopped";
+      fastapiText.textContent = "Stopped";
+      fastapiText.className = "status-text text-danger";
+    }
+
+    // MediaMTX Status
+    const mediamtxStatus = document.getElementById("mediamtxStatus");
+    const mediamtxIndicator = mediamtxStatus.querySelector(".status-indicator");
+    const mediamtxText = mediamtxStatus.querySelector(".status-text");
+
+    if (data.services.mediamtx.running) {
+      mediamtxIndicator.className = "status-indicator status-running";
+      mediamtxText.textContent = "Running";
+      mediamtxText.className = "status-text text-success";
+    } else {
+      mediamtxIndicator.className = "status-indicator status-stopped";
+      mediamtxText.textContent = "Stopped";
+      mediamtxText.className = "status-text text-danger";
+    }
+  }
+
+  // Update process list
+  function updateProcessList(data) {
+    const processList = document.getElementById("processList");
+
+    if (data.processes && data.processes.length > 0) {
+      const html = data.processes
+        .map(
+          (proc) => `
+                <div class="process-item">
+                    <div class="process-name">
+                        <i class="bi bi-gear-fill me-2"></i>
+                        ${proc.name}
+                    </div>
+                    <div class="process-details">
+                        PID: ${proc.pid} | CPU: ${proc.cpu_percent.toFixed(
+            1
+          )}% | Memory: ${proc.memory_mb.toFixed(1)} MB
+                    </div>
+                </div>
+            `
+        )
+        .join("");
+      processList.innerHTML = html;
+    } else {
+      processList.innerHTML =
+        '<div class="text-center text-muted py-4">No active processes found</div>';
+    }
+  }
+
+  // Update health checks display
+  function updateHealthChecks(data) {
+    const healthChecks = document.getElementById("healthChecks");
+
+    const checks = [
+      { name: "FastAPI Service", status: data.fastapi, icon: "bi-server" },
+      {
+        name: "MediaMTX Service",
+        status: data.mediamtx,
+        icon: "bi-camera-video",
+      },
+      { name: "Database", status: data.database, icon: "bi-database" },
+      {
+        name: "Logs Directory",
+        status: data.logs_directory,
+        icon: "bi-folder",
+      },
+      {
+        name: "Executable Path",
+        status: data.executable_path,
+        icon: "bi-file-earmark-code",
+      },
+    ];
+
+    const html = checks
+      .map(
+        (check) => `
+            <div class="health-check">
+                <i class="bi ${check.icon} health-icon ${
+          check.status ? "health-ok" : "health-error"
+        }"></i>
+                <div class="flex-grow-1">
+                    <strong>${check.name}</strong>
+                </div>
+                <span class="badge ${
+                  check.status ? "bg-success" : "bg-danger"
+                }">
+                    ${check.status ? "OK" : "ERROR"}
+                </span>
+            </div>
+        `
+      )
+      .join("");
+
+    healthChecks.innerHTML = html;
+  }
+
+  // Update log files display
+  function updateLogFiles(data) {
+    const logFilesList = document.getElementById("logFilesList");
+
+    if (data.logs && data.logs.length > 0) {
+      const html = data.logs
+        .slice(0, 10)
+        .map(
+          (log) => `
+                <div class="log-file" onclick="viewLogFile('${log.path}')">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <div class="log-file-name">
+                                <i class="bi bi-file-text me-2"></i>
+                                ${log.name}
+                            </div>
+                            <div class="log-file-size">
+                                Size: ${formatBytes(
+                                  log.size
+                                )} | Modified: ${new Date(
+            log.modified * 1000
+          ).toLocaleString()}
+                            </div>
+                        </div>
+                        <i class="bi bi-eye"></i>
+                    </div>
+                </div>
+            `
+        )
+        .join("");
+      logFilesList.innerHTML = html;
+    } else {
+      logFilesList.innerHTML =
+        '<div class="text-center text-muted py-4">No log files found</div>';
+    }
+  }
+
+  // Format bytes to human readable
+  function formatBytes(bytes) {
+    if (bytes === 0) return "0 Bytes";
+    const k = 1024;
+    const sizes = ["Bytes", "KB", "MB", "GB"];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return Math.round((bytes / Math.pow(k, i)) * 100) / 100 + " " + sizes[i];
+  }
+
+  // View log file (placeholder)
+  function viewLogFile(path) {
+    showToast(
+      `Log viewer not implemented yet for: ${path}`,
+      "info",
+      "Log Viewer"
+    );
+  }
+
+  // Show loading overlay
+  function showLoading(message = "Processing...") {
+    document.getElementById("loadingText").textContent = message;
+    document.getElementById("loadingOverlay").style.display = "flex";
+  }
+
+  // Hide loading overlay
+  function hideLoading() {
+    document.getElementById("loadingOverlay").style.display = "none";
+  }
+
+  // ===== Service Control Functions =====
+
+  // Restart FastAPI
+  async function restartFastAPI() {
+    if (
+      !confirm(
+        "Are you sure you want to restart the FastAPI service? This will briefly interrupt the application."
+      )
+    ) {
+      return;
+    }
+
+    showLoading("Restarting FastAPI...");
+    try {
+      const response = await fetch("/api/system/restart/api", {
+        method: "POST",
+      });
+      const data = await response.json();
+
+      if (response.ok) {
+        showToast(
+          "FastAPI restart initiated. The page will reload in 5 seconds...",
+          "success",
+          "Restart Initiated"
+        );
+        setTimeout(() => {
+          window.location.reload();
+        }, 5000);
+      } else {
+        hideLoading();
+        showToast(
+          data.detail || "Failed to restart FastAPI",
+          "danger",
+          "Restart Failed"
+        );
+      }
+    } catch (error) {
+      hideLoading();
+      showToast(
+        "Error restarting FastAPI: " + error.message,
+        "danger",
+        "Error"
+      );
+    }
+  }
+
+  // Start MediaMTX
+  async function startMediaMTX() {
+    showLoading("Starting MediaMTX...");
+    try {
+      const response = await fetch("/api/system/start/mediamtx", {
+        method: "POST",
+      });
+      const data = await response.json();
+
+      hideLoading();
+      if (response.ok) {
+        showToast(
+          data.message || "MediaMTX started successfully",
+          "success",
+          "Service Started"
+        );
+        setTimeout(() => loadSystemStatus(), 1000);
+      } else {
+        showToast(
+          data.detail || "Failed to start MediaMTX",
+          "danger",
+          "Start Failed"
+        );
+      }
+    } catch (error) {
+      hideLoading();
+      showToast("Error starting MediaMTX: " + error.message, "danger", "Error");
+    }
+  }
+
+  // Stop MediaMTX
+  async function stopMediaMTX() {
+    if (
+      !confirm(
+        "Are you sure you want to stop MediaMTX? This will terminate all active RTSP streams."
+      )
+    ) {
+      return;
+    }
+
+    showLoading("Stopping MediaMTX...");
+    try {
+      const response = await fetch("/api/system/stop/mediamtx", {
+        method: "POST",
+      });
+      const data = await response.json();
+
+      hideLoading();
+      if (response.ok) {
+        showToast(
+          data.message || "MediaMTX stopped successfully",
+          "success",
+          "Service Stopped"
+        );
+        setTimeout(() => loadSystemStatus(), 1000);
+      } else {
+        showToast(
+          data.detail || "Failed to stop MediaMTX",
+          "danger",
+          "Stop Failed"
+        );
+      }
+    } catch (error) {
+      hideLoading();
+      showToast("Error stopping MediaMTX: " + error.message, "danger", "Error");
+    }
+  }
+
+  // Restart MediaMTX
+  async function restartMediaMTX() {
+    if (
+      !confirm(
+        "Are you sure you want to restart MediaMTX? This will briefly interrupt all RTSP streams."
+      )
+    ) {
+      return;
+    }
+
+    showLoading("Restarting MediaMTX...");
+    try {
+      const response = await fetch("/api/system/restart/mediamtx", {
+        method: "POST",
+      });
+      const data = await response.json();
+
+      hideLoading();
+      if (response.ok) {
+        showToast(
+          data.message || "MediaMTX restarted successfully",
+          "success",
+          "Service Restarted"
+        );
+        setTimeout(() => loadSystemStatus(), 2000);
+      } else {
+        showToast(
+          data.detail || "Failed to restart MediaMTX",
+          "danger",
+          "Restart Failed"
+        );
+      }
+    } catch (error) {
+      hideLoading();
+      showToast(
+        "Error restarting MediaMTX: " + error.message,
+        "danger",
+        "Error"
+      );
+    }
+  }
+
+  // Stop all services
+  async function stopAllServices() {
+    if (
+      !confirm(
+        "⚠️ WARNING: This will stop ALL services including FastAPI. You will need to manually restart them. Continue?"
+      )
+    ) {
+      return;
+    }
+
+    showLoading("Stopping all services...");
+    try {
+      const response = await fetch("/api/system/stop/all", { method: "POST" });
+      const data = await response.json();
+
+      if (response.ok) {
+        showToast(
+          "All services stopped. The application will shut down.",
+          "warning",
+          "Services Stopped"
+        );
+        setTimeout(() => {
+          window.location.href = "/";
+        }, 3000);
+      } else {
+        hideLoading();
+        showToast(
+          data.detail || "Failed to stop all services",
+          "danger",
+          "Stop Failed"
+        );
+      }
+    } catch (error) {
+      hideLoading();
+      showToast("Error stopping services: " + error.message, "danger", "Error");
+    }
+  }
+
+  // Clean up on page unload
+  window.addEventListener("beforeunload", function () {
+    if (refreshInterval) {
+      clearInterval(refreshInterval);
+    }
+  });
+</script>
+{% endblock %}

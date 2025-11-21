@@ -1,0 +1,21 @@
+{
+  "hwaccel": "cuda",
+  "hwaccel_device": "0",
+  "codec": "h264_nvenc",
+  "nvenc_preset": "p4",
+  "rc_mode": "vbr",
+  "cq": 28,
+  "bitrate": 500,
+  "maxrate": 600,
+  "bufsize": 1000,
+  "resolution": "640x480",
+  "fps": 15,
+  "gop": 60,
+  "profile": "main",
+  "level": "4.0",
+  "audio_bitrate": 64,
+  "audio_codec": "aac",
+  "sample_rate": 44100,
+  "rtsp_transport": "tcp",
+  "muxdelay": 0.1
+}

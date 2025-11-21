@@ -1,5 +1,5 @@
 {
-  "target_host": "192.168.1.53",
+  "target_host": "192.168.1.72",
   "target_port": 1003,
   "protocol": "TCP",
   "message_format": "TEXT",
@@ -39,7 +39,7 @@
       "operator_name": "Jason"
     }
   ],
-  "audit_enabled": false,
+  "audit_enabled": true,
   "save_text_messages": false,
   "dev_mode": true,
   "smtp_server": "smtp.gmail.com",

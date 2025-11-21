@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Permission Helper Module
  * 
  * Provides frontend permission checks for UI elements
@@ -33,7 +33,7 @@ async function loadUserPermissions() {
                 profileName: data.profile_name
             };
             
-            console.log('✅ Permissions loaded:', {
+            console.log('Permissions loaded:', {
                 count: window.userPermissions.permissions.length,
                 isAdmin: window.userPermissions.isAdmin,
                 profile: window.userPermissions.profileName
@@ -46,12 +46,12 @@ async function loadUserPermissions() {
             
             return window.userPermissions;
         } else {
-            console.warn('⚠️ Failed to load permissions:', response.status);
+            console.warn('Failed to load permissions:', response.status);
             window.userPermissions.isLoaded = true;
             return window.userPermissions;
         }
     } catch (error) {
-        console.error('❌ Error loading permissions:', error);
+        console.error('Error loading permissions:', error);
         window.userPermissions.isLoaded = true;
         return window.userPermissions;
     }
@@ -64,7 +64,7 @@ async function loadUserPermissions() {
  */
 function hasPermission(permission) {
     if (!window.userPermissions.isLoaded) {
-        console.warn('⚠️ Permissions not loaded yet');
+        console.warn('Permissions not loaded yet');
         return false;
     }
     
@@ -175,7 +175,7 @@ function applyPermissionToButton(buttonSelector, requiredPermissions, mode = 'an
  */
 function applyAllPermissions() {
     if (!window.userPermissions.isLoaded) {
-        console.warn('⚠️ Permissions not loaded, waiting...');
+        console.warn('Permissions not loaded, waiting...');
         // Retry after permissions are loaded
         document.addEventListener('permissionsLoaded', applyAllPermissions, { once: true });
         return;
@@ -208,7 +208,7 @@ function applyAllPermissions() {
         }
     });
     
-    console.log('✅ Permission checks applied');
+    console.log('Permission checks applied');
 }
 
 /**
@@ -239,7 +239,7 @@ async function initPermissions() {
     // Apply permissions to all marked elements
     applyAllPermissions();
     
-    console.log('✅ Permission system initialized');
+    console.log('Permission system initialized');
 }
 
 // Auto-initialize when DOM is ready

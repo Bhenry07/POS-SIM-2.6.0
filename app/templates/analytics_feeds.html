@@ -1,4 +1,4 @@
-{% extends "layouts/sidebar_layout.html" %}
+﻿{% extends "layouts/sidebar_layout.html" %}
 
 {% block title %}Analytics Feeds - March Horizons{% endblock %}
 
@@ -409,7 +409,7 @@
 
 {% block content %}
 <div class="page-header">
-    <h1>🎬 Analytics Feeds</h1>
+    <h1>Analytics Feeds</h1>
     <p>Manage AI-driven video feeds with automatically generated transaction data</p>
 </div>
 
@@ -534,16 +534,16 @@ let processedVideos = [];
 
 // Load feeds on page load
 document.addEventListener('DOMContentLoaded', async () => {
-    console.log('📊 Analytics Feeds page loaded');
+    console.log('Analytics Feeds page loaded');
     try {
         await loadFeeds();
         await loadProcessedVideos();
         
         // Auto-refresh every 5 seconds
         setInterval(loadFeeds, 5000);
-        console.log('✅ Initialization complete');
+        console.log('Initialization complete');
     } catch (error) {
-        console.error('❌ Initialization error:', error);
+        console.error('Initialization error:', error);
     }
 });
 
@@ -559,12 +559,12 @@ async function loadFeeds() {
             feeds = data.feeds || [];
             renderFeeds();
             updateStats();
-            console.log(`✅ Loaded ${feeds.length} feeds`);
+            console.log(`Loaded ${feeds.length} feeds`);
         } else {
-            console.warn('⚠️ Feed loading failed:', data);
+            console.warn('Feed loading failed:', data);
         }
     } catch (error) {
-        console.error('❌ Error loading feeds:', error);
+        console.error('Error loading feeds:', error);
     }
 }
 
@@ -578,7 +578,7 @@ async function loadProcessedVideos() {
         
         if (Array.isArray(data)) {
             processedVideos = data.filter(v => v.status === 'completed');
-            console.log(`✅ Found ${processedVideos.length} completed videos`);
+            console.log(`Found ${processedVideos.length} completed videos`);
             
             const select = document.getElementById('videoSelect');
             select.innerHTML = '<option value="">Select a processed video...</option>';
@@ -590,10 +590,10 @@ async function loadProcessedVideos() {
                 select.appendChild(option);
             });
         } else {
-            console.warn('⚠️ Videos data is not an array:', data);
+            console.warn('Videos data is not an array:', data);
         }
     } catch (error) {
-        console.error('❌ Error loading processed videos:', error);
+        console.error('Error loading processed videos:', error);
     }
 }
 
@@ -676,13 +676,13 @@ function updateStats() {
 }
 
 function showCreateFeedModal() {
-    console.log('🎬 showCreateFeedModal called');
+    console.log('showCreateFeedModal called');
     const modalEl = document.getElementById('createFeedModal');
     if (modalEl) {
         console.log('📦 Modal element found');
         // Check if Bootstrap is loaded
         if (typeof bootstrap === 'undefined') {
-            console.error('❌ Bootstrap not loaded!');
+            console.error('Bootstrap not loaded!');
             // Fallback: show modal manually
             modalEl.style.display = 'block';
             modalEl.classList.add('show');
@@ -692,7 +692,7 @@ function showCreateFeedModal() {
             backdrop.className = 'modal-backdrop fade show';
             backdrop.id = 'modal-backdrop';
             document.body.appendChild(backdrop);
-            console.log('✅ Modal shown (fallback method)');
+            console.log('Modal shown (fallback method)');
         } else {
             const modal = new bootstrap.Modal(modalEl, {
                 backdrop: true,
@@ -700,10 +700,10 @@ function showCreateFeedModal() {
                 focus: true
             });
             modal.show();
-            console.log('✅ Modal shown');
+            console.log('Modal shown');
         }
     } else {
-        console.error('❌ Modal not found!');
+        console.error('Modal not found!');
     }
 }
 
@@ -732,7 +732,7 @@ function hideCreateFeedModal() {
 
 async function handleCreateFeed(event) {
     event.preventDefault();
-    console.log('🎬 Creating feed...');
+    console.log('Creating feed...');
     
     const formData = new FormData(event.target);
     const data = {
@@ -773,7 +773,7 @@ async function handleCreateFeed(event) {
             alert(`Error: ${result.error || result.message || 'Unknown error'}`);
         }
     } catch (error) {
-        console.error('❌ Error creating feed:', error);
+        console.error('Error creating feed:', error);
         alert('Failed to create feed');
     }
 }

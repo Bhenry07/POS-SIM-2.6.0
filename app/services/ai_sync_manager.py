@@ -122,7 +122,7 @@ class AISyncManager:
             # Update status to running
             self.terminal_status[terminal_id]["status"] = "running"
             
-            log.info(f"✅ AI sync started for terminal {terminal_id}")
+            log.info(f"[AI-SYNC] Started for terminal {terminal_id}")
             log.info(f"   {summary.get('total_transactions', 0)} transactions over {summary.get('video_duration', 0)}s")
             
             return {
@@ -196,7 +196,7 @@ class AISyncManager:
                     "stopped_at": datetime.now().isoformat()
                 })
             
-            log.info(f"✅ AI sync stopped for terminal {terminal_id}")
+            log.info(f"[AI-SYNC] Stopped for terminal {terminal_id}")
             
             return {
                 "success": True,

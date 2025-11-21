@@ -18,7 +18,7 @@ try:
     CV2_AVAILABLE = True
 except ImportError:
     CV2_AVAILABLE = False
-    print("⚠️  cv2 not available - video analysis features will be disabled")
+    print("[WARNING] cv2 not available - video analysis features will be disabled")
 
 try:
     import numpy as np
@@ -26,7 +26,7 @@ try:
 except ImportError:
     NUMPY_AVAILABLE = False
     np = None
-    print("⚠️  numpy not available - video analysis features will be disabled")
+    print("[WARNING] numpy not available - video analysis features will be disabled")
 
 from typing import List, Dict, Tuple, Optional
 from pathlib import Path
@@ -804,5 +804,5 @@ class VideoAnalysisEngine:
 try:
     video_analysis_engine = VideoAnalysisEngine() if (CV2_AVAILABLE and NUMPY_AVAILABLE) else None
 except Exception as e:
-    print(f"⚠️  Could not initialize video analysis engine: {e}")
+    print(f"[WARNING] Could not initialize video analysis engine: {e}")
     video_analysis_engine = None

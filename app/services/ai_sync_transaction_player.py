@@ -227,10 +227,10 @@ class AISyncTransactionPlayer:
                 success = False
             
             if success:
-                log.info(f"✅ Sent transaction {transaction.get('transaction_id')} "
+                log.info(f"[AI-SYNC] Sent transaction {transaction.get('transaction_id')} "
                         f"at timestamp {transaction.get('timestamp')}s")
             else:
-                log.warning(f"⚠️ Failed to send transaction {transaction.get('transaction_id')}")
+                log.warning(f"[AI-SYNC] Failed to send transaction {transaction.get('transaction_id')}")
                 
         except Exception as e:
             log.error(f"Error sending transaction: {e}", exc_info=True)

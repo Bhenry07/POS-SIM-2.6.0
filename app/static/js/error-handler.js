@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Enhanced Error Handling and Toast Notification System
  * Provides structured error display with recovery actions
  */
@@ -145,9 +145,9 @@ class ErrorToastManager {
 
         // Color schemes for different toast types
         const typeStyles = {
-            success: { bg: 'bg-success', icon: '✅', border: 'border-success' },
-            warning: { bg: 'bg-warning', icon: '⚠️', border: 'border-warning' },
-            error: { bg: 'bg-danger', icon: '❌', border: 'border-danger' },
+            success: { bg: 'bg-success', icon: '', border: 'border-success' },
+            warning: { bg: 'bg-warning', icon: '', border: 'border-warning' },
+            error: { bg: 'bg-danger', icon: '', border: 'border-danger' },
             danger: { bg: 'bg-danger', icon: '🚨', border: 'border-danger' },
             info: { bg: 'bg-info', icon: 'ℹ️', border: 'border-info' }
         };
@@ -312,7 +312,7 @@ window.handleApiError = async function(response) {
                 message: errorData.detail || errorData.message || 'An error occurred',
                 suggestions: ['Please try again', 'Contact support if the problem persists'],
                 recovery_actions: [
-                    { label: 'Try Again', action: 'retry', icon: '🔄' },
+                    { label: 'Try Again', action: 'retry', icon: '' },
                     { label: 'Go Home', action: 'navigate', url: '/', icon: '🏠' }
                 ]
             });
@@ -326,7 +326,7 @@ window.handleApiError = async function(response) {
             message: `An error occurred (${response.statusText})`,
             suggestions: ['Please try again', 'Check your internet connection'],
             recovery_actions: [
-                { label: 'Try Again', action: 'retry', icon: '🔄' },
+                { label: 'Try Again', action: 'retry', icon: '' },
                 { label: 'Go Home', action: 'navigate', url: '/', icon: '🏠' }
             ]
         });
@@ -353,7 +353,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 message: 'An unexpected error occurred in the application',
                 suggestions: ['Try refreshing the page', 'Contact support if the problem persists'],
                 recovery_actions: [
-                    { label: 'Refresh Page', action: 'refresh', icon: '🔄' },
+                    { label: 'Refresh Page', action: 'refresh', icon: '' },
                     { label: 'Contact Support', action: 'contact', icon: '🆘' }
                 ]
             });

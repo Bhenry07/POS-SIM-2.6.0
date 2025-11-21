@@ -16,12 +16,13 @@ from jose import jwt, JWTError
 from app.utils.database import get_db
 from app.models.auth import User, Profile, UserProfile
 from app.utils.settings import settings
+import os
 
 router = APIRouter(prefix="/api/auth", tags=["authentication"])
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
 # Configuration
-SECRET_KEY = "your-secret-key-change-this-in-production"  # TODO: Move to environment variable
+SECRET_KEY = os.getenv("SECRET_KEY", "your-secret-key-change-this-in-production")
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 480  # 8 hours
 

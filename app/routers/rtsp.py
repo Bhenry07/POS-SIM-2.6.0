@@ -83,3 +83,21 @@ def save_settings(settings: dict):
         return JSONResponse({"status": "success", "message": "Settings saved successfully"})
     except Exception as e:
         return JSONResponse({"status": "error", "message": str(e)}, status_code=500)
+
+@router.get("/presets")
+def get_presets():
+    """Get available preset configurations"""
+    presets = rtsp_manager.get_presets()
+    return JSONResponse({"presets": presets})
+
+@router.post("/presets/apply")
+def apply_preset(preset_name: str = Query(...)):
+    """Apply a preset configuration"""
+    result = rtsp_manager.apply_preset(preset_name)
+    return JSONResponse(result)
+
+@router.get("/hardware")
+def get_hardware_info():
+    """Get hardware acceleration capabilities and recommended preset"""
+    info = rtsp_manager.get_hardware_info()
+    return JSONResponse(info)

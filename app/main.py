@@ -32,6 +32,7 @@ from app.routers import transaction_parser as transaction_parser_router
 from app.routers import analytics as analytics_router
 from app.routers import enhanced_analysis as enhanced_analysis_router
 from app.routers import analytics_feeds as analytics_feeds_router
+from app.routers import system as system_router
 from app.routes import replay_routes
 
 # ---------------- Jinja ----------------
@@ -183,6 +184,7 @@ app.include_router(profiles_router.router)
 app.include_router(permissions_router.router)
 app.include_router(auth_router.router)
 app.include_router(user_settings_router.router)
+app.include_router(system_router.router)
 
 # Video synchronization router
 from app.routers import video_sync as video_sync_router
@@ -411,6 +413,11 @@ def rtsp_page(request: Request):
 @app.get("/rtsp-settings")
 def rtsp_settings_page(request: Request):
     return render("rtsp_settings.html", page="rtsp-settings", cfg=_effective_cfg())
+
+# Admin System Control Panel (Admin only)
+@app.get("/admin/system")
+def admin_system_page(request: Request):
+    return render("admin_system.html", page="admin-system", cfg=_effective_cfg())
 
 # Automation Scheduler UI
 @app.get("/automation")
@@ -736,7 +743,7 @@ def reschedule_all_tasks():
 async def on_startup():
     # Initialize database
     await init_db()
-    print("✅ Database initialized")
+    print("[STARTUP] Database initialized")
     
     # Load settings and start scheduler
     reload_settings_from_disk()
@@ -747,4 +754,4 @@ async def on_startup():
 async def on_shutdown():
     # Close database connections
     await close_db()
-    print("✅ Database connections closed")
+    print("[SHUTDOWN] Database connections closed")

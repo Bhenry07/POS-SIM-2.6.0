@@ -62,23 +62,33 @@ async def send_tcp(host: str, port: int, payload: bytes) -> Tuple[bool, int]:
         return False, 0
 
 async def send_tcp_sections(host: str, port: int, sections: List[bytes]) -> Tuple[bool, int]:
-    """Open one TCP connection and write all sections sequentially.
+    """Open one TCP connection and write all sections sequentially with small delays.
+    Per POSSimulator specification, each section (header, items, footer) should be sent
+    separately with timing to simulate real register scanning behavior.
     Returns (ok, total_bytes_sent)."""
     try:
         t0 = time.monotonic_ns()
         reader, writer = await asyncio.open_connection(host, port)
         total_sent = 0
-        for chunk in sections:
+        for i, chunk in enumerate(sections):
             writer.write(chunk)
             await writer.drain()
             total_sent += len(chunk)
+            # Add tiny delay between sections to match POSSimulator timing expectations
+            # Header and first few items send quickly, then small gaps simulate scanning
+            if i == 0:
+                # Small gap after header
+                await asyncio.sleep(0.003)
+            elif i < len(sections) - 1:
+                # Tiny gap between item lines (simulate scanning)
+                await asyncio.sleep(0.001)
         writer.close()
         try:
             await writer.wait_closed()
         except Exception:
             pass
         dur_ms = (time.monotonic_ns() - t0) / 1e6
-        log.debug(f"TCP multi-send -> {host}:{port} bytes={total_sent} dur_ms={dur_ms:.2f}")
+        log.debug(f"TCP multi-send -> {host}:{port} sections={len(sections)} bytes={total_sent} dur_ms={dur_ms:.2f}")
         return True, total_sent
     except Exception as e:
         log.error(f"TCP multi-send error to {host}:{port}: {e}", exc_info=True)
@@ -195,21 +205,14 @@ async def send_to_target(
                 await asyncio.sleep(0.03)
                 return last_ok, total_sent
             else:
-                # TCP: open a fresh connection PER SECTION, but keep the global
-                # transaction lock across the entire loop so the next transaction
-                # cannot start until this footer is sent. This preserves receiver
-                # separation while preventing interleaving between transactions.
-                total_sent = 0
-                last_ok = True
-                for i, section_bytes in enumerate(section_bytes_list):
-                    ok, sent = await send_tcp(host, port, section_bytes)
-                    log.debug(f"TCP sent section {i+1}/{len(section_bytes_list)}: {sent} bytes, success={ok}")
-                    last_ok = last_ok and ok
-                    total_sent += sent
-                    await asyncio.sleep(0.005)  # tiny pacing between sections
+                # TCP: Send all sections in a SINGLE TCP connection so POSSimulator
+                # can properly correlate header, items, and footer as one transaction.
+                # The global transaction lock ensures no interleaving between transactions.
+                ok, total_sent = await send_tcp_sections(host, port, section_bytes_list)
+                log.debug(f"TCP sent {len(section_bytes_list)} sections in one connection: {total_sent} bytes, success={ok}")
                 # Small gap after a completed transaction
                 await asyncio.sleep(0.03)
-                return last_ok, total_sent
+                return ok, total_sent
         else:
             # For JSON and other formats, use the original section-based approach
             payload_sections = _build_payload(txn, fmt, line_ts)

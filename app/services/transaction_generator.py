@@ -82,6 +82,21 @@ class TransactionGenerator:
     # Payment methods
     PAYMENT_METHODS = ["CASH", "CREDIT", "DEBIT", "MOBILE_PAY", "CHECK"]
     
+    # Transaction type probabilities (percentage)
+    REFUND_RATE = 0.10  # 10% of transactions are refunds
+    VOID_RATE = 0.05     # 5% of transactions are voids
+    DISCOUNT_RATE = 0.15 # 15% of transactions have discounts
+    
+    # Discount codes for retail/QSR
+    DISCOUNT_CODES = [
+        {"code": "SAVE10", "type": "percentage", "value": 0.10, "description": "10% OFF"},
+        {"code": "SAVE20", "type": "percentage", "value": 0.20, "description": "20% OFF"},
+        {"code": "FIXED5", "type": "fixed", "value": 5.00, "description": "$5 OFF"},
+        {"code": "BOGO", "type": "percentage", "value": 0.50, "description": "Buy One Get One 50%"},
+        {"code": "EMPLOYEE", "type": "percentage", "value": 0.25, "description": "Employee Discount"},
+        {"code": "COUPON", "type": "fixed", "value": 2.00, "description": "Coupon $2 OFF"},
+    ]
+    
     def __init__(self, vertical_type: str, terminal_id: str = "TERMINAL01"):
         """
         Initialize transaction generator.
@@ -99,7 +114,7 @@ class TransactionGenerator:
         transaction_type: Optional[str] = None,
         sub_type: str = "atm"
     ) -> Dict[str, Any]:
-        """Generate a banking transaction (ATM or Teller)."""
+        """Generate a banking transaction (ATM or Teller) with refund/void/discount support."""
         
         products = self.BANKING_PRODUCTS.get(sub_type, self.BANKING_PRODUCTS["atm"])
         
@@ -107,6 +122,12 @@ class TransactionGenerator:
             transaction_type = random.choice(list(products.keys()))
         
         config = products[transaction_type]
+        
+        # Determine transaction variant (normal, refund, void, discount)
+        variant_roll = random.random()
+        is_void = variant_roll < self.VOID_RATE
+        is_refund = not is_void and variant_roll < (self.VOID_RATE + self.REFUND_RATE)
+        is_discount = not is_void and not is_refund and variant_roll < (self.VOID_RATE + self.REFUND_RATE + self.DISCOUNT_RATE)
         
         # Generate amount
         if config["max"] == 0:
@@ -119,10 +140,71 @@ class TransactionGenerator:
             )
             amount = float(num_multiples * multiples)
         
+        # Apply transaction variant
+        original_amount = amount
+        discount_amount = 0.0
+        extStr3 = ""  # Transaction modifier indicator
+        
+        if is_void:
+            amount = 0.0
+            extStr3 = "VOID"
+            transaction_type = f"{transaction_type}_void"
+        elif is_refund:
+            amount = -abs(amount)  # Make negative
+            extStr3 = "REFUND"
+            transaction_type = f"{transaction_type}_refund"
+        elif is_discount and amount > 0:
+            # Apply fee waiver/discount for banking (typically applies to fees)
+            if "inquiry" not in transaction_type.lower():  # Don't discount free services
+                discount_amount = round(random.uniform(2.0, 5.0), 2)  # Fee discount
+                amount = max(0, amount - discount_amount)
+                extStr3 = f"DISC:{discount_amount:.2f}"
+        
         self.transaction_counter += 1
         
         # Generate account number
         account = f"{random.randint(1000000, 9999999)}"
+        
+        # Load banking catalog to get proper items
+        items = []
+        try:
+            from app.services.vertical_manager import vertical_manager
+            catalog = vertical_manager.load_vertical_catalog("banking")
+            
+            # Find matching product from catalog based on transaction_type (without suffix)
+            base_transaction_type = transaction_type.replace("_void", "").replace("_refund", "")
+            matching_products = [
+                item for item in catalog.items 
+                if item.transaction_type and item.transaction_type.lower() == base_transaction_type.lower()
+            ]
+            
+            if matching_products:
+                # Select a random matching product
+                product = random.choice(matching_products)
+                items.append({
+                    "sku": product.sku,
+                    "name": product.name,
+                    "price": amount,  # Use modified amount
+                    "qty": 1
+                })
+            else:
+                # Fallback: create a generic item
+                items.append({
+                    "sku": f"BANK-{base_transaction_type.upper()[:3]}-001",
+                    "name": base_transaction_type.upper().replace("_", " "),
+                    "price": amount,
+                    "qty": 1
+                })
+        except Exception as e:
+            # Fallback if catalog loading fails
+            base_transaction_type = transaction_type.replace("_void", "").replace("_refund", "")
+            print(f"Warning: Could not load banking catalog: {e}")
+            items.append({
+                "sku": f"BANK-{base_transaction_type.upper()[:3]}-001",
+                "name": base_transaction_type.upper().replace("_", " "),
+                "price": amount,
+                "qty": 1
+            })
         
         transaction = {
             "$type": "BankingTransaction" if sub_type == "teller" else "ATMTransaction",
@@ -132,10 +214,18 @@ class TransactionGenerator:
             "typeCode": config["code"],
             "amount": amount,
             "accountNumber": account,
+            "extStr2": account,  # Account Number
+            "extStr3": extStr3,  # Transaction modifier (VOID/REFUND/DISC)
+            "items": items,
             "timestamp": datetime.now().isoformat(),
             "internalStartUTC": int(time.time() * 1000),
             "protocolId": "POSSimulator.Banking"
         }
+        
+        # Add discount info if applicable
+        if discount_amount > 0:
+            transaction["discountAmount"] = discount_amount
+            transaction["originalAmount"] = original_amount
         
         return transaction
     
@@ -144,7 +234,13 @@ class TransactionGenerator:
         min_items: int = 1,
         max_items: int = 10
     ) -> Dict[str, Any]:
-        """Generate a retail transaction with multiple items."""
+        """Generate a retail transaction with refund/void/discount support."""
+        
+        # Determine transaction variant
+        variant_roll = random.random()
+        is_void = variant_roll < self.VOID_RATE
+        is_refund = not is_void and variant_roll < (self.VOID_RATE + self.REFUND_RATE)
+        is_discount = not is_void and not is_refund and variant_roll < (self.VOID_RATE + self.REFUND_RATE + self.DISCOUNT_RATE)
         
         num_items = random.randint(min_items, max_items)
         items = []
@@ -154,6 +250,11 @@ class TransactionGenerator:
         
         for product in selected_products:
             quantity = random.randint(1, 3)
+            
+            # For refunds, make quantities negative
+            if is_refund:
+                quantity = -abs(quantity)
+            
             item_total = product["price"] * quantity
             total_amount += item_total
             
@@ -168,9 +269,36 @@ class TransactionGenerator:
         
         self.transaction_counter += 1
         
-        # Apply random tax
-        tax = round(total_amount * 0.08, 2)  # 8% tax
-        grand_total = round(total_amount + tax, 2)
+        # Apply discount if applicable
+        discount_amount = 0.0
+        discount_code = None
+        extStr3 = ""
+        
+        if is_void:
+            # Void transaction - zero out amounts
+            total_amount = 0.0
+            tax = 0.0
+            grand_total = 0.0
+            extStr3 = "VOID"
+        else:
+            # Apply tax
+            tax = round(total_amount * 0.08, 2)  # 8% tax
+            
+            if is_discount and not is_refund:
+                # Apply discount
+                discount_info = random.choice(self.DISCOUNT_CODES)
+                discount_code = discount_info["code"]
+                
+                if discount_info["type"] == "percentage":
+                    discount_amount = round(total_amount * discount_info["value"], 2)
+                else:  # fixed
+                    discount_amount = min(discount_info["value"], total_amount)  # Can't discount more than total
+                
+                total_amount -= discount_amount
+                tax = round(total_amount * 0.08, 2)  # Recalculate tax after discount
+                extStr3 = f"DISC:{discount_code}"
+            
+            grand_total = round(total_amount + tax, 2)
         
         # Select payment method
         payment_method = random.choice(self.PAYMENT_METHODS)
@@ -185,10 +313,25 @@ class TransactionGenerator:
             "tax": tax,
             "amount": grand_total,
             "paymentMethod": payment_method,
+            "extStr3": extStr3,  # VOID/REFUND/DISC indicator
             "timestamp": datetime.now().isoformat(),
             "internalStartUTC": int(time.time() * 1000),
             "protocolId": "POSSimulator.Retail"
         }
+        
+        # Add discount details if applicable
+        if discount_amount > 0:
+            transaction["discountAmount"] = discount_amount
+            transaction["discountCode"] = discount_code
+        
+        # Mark refund transactions
+        if is_refund:
+            transaction["isRefund"] = True
+            transaction["extStr3"] = "REFUND"
+        
+        # Mark void transactions
+        if is_void:
+            transaction["isVoid"] = True
         
         return transaction
     
@@ -197,7 +340,13 @@ class TransactionGenerator:
         min_items: int = 1,
         max_items: int = 6
     ) -> Dict[str, Any]:
-        """Generate a QSR (fast food) transaction."""
+        """Generate a QSR (fast food) transaction with refund/void/discount support."""
+        
+        # Determine transaction variant
+        variant_roll = random.random()
+        is_void = variant_roll < self.VOID_RATE
+        is_refund = not is_void and variant_roll < (self.VOID_RATE + self.REFUND_RATE)
+        is_discount = not is_void and not is_refund and variant_roll < (self.VOID_RATE + self.REFUND_RATE + self.DISCOUNT_RATE)
         
         num_items = random.randint(min_items, max_items)
         items = []
@@ -230,6 +379,11 @@ class TransactionGenerator:
         
         for menu_item in selected_items:
             quantity = 1  # QSR typically single quantity
+            
+            # For refunds, make quantities negative
+            if is_refund:
+                quantity = -1
+            
             item_total = menu_item["price"] * quantity
             total_amount += item_total
             
@@ -244,9 +398,36 @@ class TransactionGenerator:
         
         self.transaction_counter += 1
         
-        # Apply tax
-        tax = round(total_amount * 0.07, 2)  # 7% tax
-        grand_total = round(total_amount + tax, 2)
+        # Apply discount if applicable
+        discount_amount = 0.0
+        discount_code = None
+        extStr3 = ""
+        
+        if is_void:
+            # Void transaction - order cancelled
+            total_amount = 0.0
+            tax = 0.0
+            grand_total = 0.0
+            extStr3 = "VOID"
+        else:
+            # Apply tax
+            tax = round(total_amount * 0.07, 2)  # 7% tax
+            
+            if is_discount and not is_refund:
+                # Apply promotional discount (combo deals, coupons)
+                discount_info = random.choice(self.DISCOUNT_CODES)
+                discount_code = discount_info["code"]
+                
+                if discount_info["type"] == "percentage":
+                    discount_amount = round(total_amount * discount_info["value"], 2)
+                else:  # fixed
+                    discount_amount = min(discount_info["value"], total_amount)
+                
+                total_amount -= discount_amount
+                tax = round(total_amount * 0.07, 2)  # Recalculate tax after discount
+                extStr3 = f"DISC:{discount_code}"
+            
+            grand_total = round(total_amount + tax, 2)
         
         # Select payment method (QSR often more card payments)
         payment_method = random.choices(
@@ -266,10 +447,27 @@ class TransactionGenerator:
             "tax": tax,
             "amount": grand_total,
             "paymentMethod": payment_method,
+            "extStr3": extStr3,  # VOID/REFUND/DISC indicator
             "timestamp": datetime.now().isoformat(),
             "internalStartUTC": int(time.time() * 1000),
             "protocolId": "POSSimulator.QSR"
         }
+        
+        # Add discount details if applicable
+        if discount_amount > 0:
+            transaction["discountAmount"] = discount_amount
+            transaction["discountCode"] = discount_code
+        
+        # Mark refund transactions (wrong order)
+        if is_refund:
+            transaction["isRefund"] = True
+            transaction["extStr3"] = "REFUND"
+            transaction["refundReason"] = "Wrong Order"
+        
+        # Mark void transactions (customer cancellation)
+        if is_void:
+            transaction["isVoid"] = True
+            transaction["voidReason"] = "Customer Cancelled"
         
         return transaction
     

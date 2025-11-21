@@ -3,9 +3,9 @@ from typing import Dict, Any, List, Optional
 def to_text_sections(txn: Dict[str, Any]) -> list:
     """
     Returns a list of strings: [header, *item_lines, footer].
-    Header: banner line (with timestamp) and all header fields.
-    Each item line: one string per product.
-    Footer: SubTotal, Tax, Total, Discount, Tender, EndTime.
+    Header: banner line and all header fields per Transaction Scheme.
+    Each item line: one string per product line.
+    Footer: SubTotal, Tax, Total, Discount, Tender, EndTime per Transaction Scheme.
     """
     now_ny = datetime.now(NY_TZ)
     internal_start_ms = int(now_ny.timestamp() * 1000)
@@ -23,11 +23,12 @@ def to_text_sections(txn: Dict[str, Any]) -> list:
         dt_ny = dt_utc.astimezone(NY_TZ)
         internal_end_ms = int(dt_ny.timestamp() * 1000)
 
-    site_id  = _first(txn, "storeId", "site_id", "siteId", "store", "Store", default="1")
-    term_id  = _first(txn, "terminalId", "terminal_id", "terminalId", "terminal", "Terminal", default="1")
-    emp_name = _first(txn, "name", "operator_name", "operatorName", "employee_name", "EmployeeName", default="Joe")
-    emp_id   = _first(txn, "id", "operator", "employee_id", "EmployeeId", default="1000")
-    txn_no   = _first(txn, "transactionNumber", "transaction_number", "Id", default="")
+    # Transaction Scheme Field Mapping (prioritize Transaction Scheme field names)
+    site_id  = _first(txn, "Store", "storeId", "site_id", "siteId", "store", default="1")
+    term_id  = _first(txn, "Terminal", "terminalId", "terminal_id", "terminal", default="1")
+    emp_name = _first(txn, "EmployeeName", "name", "operator_name", "operatorName", "employee_name", default="Joe")
+    emp_id   = _first(txn, "EmployeeId", "id", "operator", "employee_id", default="1000")
+    txn_no   = _first(txn, "Id", "transactionNumber", "transaction_number", default="")
     txn_type = _first(txn, "transactionTypeCode", "transaction_type", default="SALE")
 
     start_iso = _iso_ms_noz(_first(
@@ -50,6 +51,11 @@ def to_text_sections(txn: Dict[str, Any]) -> list:
     discount_total = _num(txn, "discount_amount", "discount_total", default=None)
     tender_label = _first(txn, "payment_label", "tender_label", "extStr1", default="Cash")
     tender_amount = _num(txn, "payment_amount", "tender_amount", default=None)
+    
+    # Extract extStr fields for customer data
+    ext_str2 = _first(txn, "extStr2", default=None)
+    ext_str3 = _first(txn, "extStr3", default=None)
+    ext_str4 = _first(txn, "extStr4", default=None)
 
     for it in (txn.get("items") or []):
         t = (it.get("type") or "").lower()
@@ -79,32 +85,70 @@ def to_text_sections(txn: Dict[str, Any]) -> list:
     if tender_amount is None:
         tender_amount = total
 
-    # Header (banner without timestamp, then header fields)
+    # Header - Transaction Scheme format
+    # Banner with transaction type
     header = f"-------------- {txn_type} ---------------\n"
-    header += f"StartTime: {start_iso}\nStore: {site_id}\nTerminal: {term_id}\nEmployeeName: {emp_name}\nEmployeeId: {emp_id}\nId: {txn_no}\n"
+    # Header fields per Transaction Scheme specification
+    header += f"StartTime: {start_iso}\n"
+    header += f"Store: {site_id}\n"
+    header += f"Terminal: {term_id}\n"
+    header += f"EmployeeName: {emp_name}\n"
+    header += f"EmployeeId: {emp_id}\n"
+    header += f"Id: {txn_no}\n"
+    # Include extStr fields if present (customer data)
+    if ext_str2:
+        header += f"extStr2: {ext_str2}\n"
+    if ext_str3:
+        header += f"extStr3: {ext_str3}\n"
+    if ext_str4:
+        header += f"extStr4: {ext_str4}\n"
 
-    # Item lines (no timestamp)
+    # Item lines - Transaction Scheme format
+    # Format per PDF spec: Each item line sent separately with blank line after
+    # Example from PDF: 
+    #   1634924336.583 * Outerwear\t 1 $10.21\n
+    #   1634924336.583 \n
+    # Each item and its blank line are separate sections to simulate scanning
     item_lines = []
     for it in items:
         name  = it.get("name", "Item")
         qty   = it.get("qty", 1)
         price = it.get("price", 0.0)
         voided = it.get("void", False)
-        # Format: * ItemName\t quantity (VOID) $price (V1 format - restored for compatibility)
+        
         if voided:
             item_lines.append(f"* {name}\t {qty} (VOID) ${price:.2f}\n")
+            item_lines.append("\n")  # Blank line as separate section
         else:
             item_lines.append(f"* {name}\t {qty} ${price:.2f}\n")
+            item_lines.append("\n")  # Blank line as separate section
+    
+    # Add discount as separate line item if present
     if discount_total is not None and discount_total > 0:
-        item_lines.append(f"* Discount\t 1 -${discount_total:.2f}\n")
+        item_lines.append(f"* Discount: ${discount_total:.2f}\n")
+        item_lines.append("\n")  # Blank line as separate section
 
-    # Footer (SubTotal, Tax, Total, Discount, Tender, EndTime)
-    # Only include Discount in footer if discount_total > 0
+    # Footer - Transaction Scheme format
+    # SubTotal, then Tax, Total, Discount (if applicable), Tender, EndTime
+    footer = f"SubTotal: ${subtotal:.2f}\n"
+    footer += f"Tax: ${tax:.2f}\n"
+    footer += f"Total: ${total:.2f}\n"
+    
+    # Include Discount line only if discount exists and is > 0
     if discount_total is not None and discount_total > 0:
-        discount_line = f"Discount: ${discount_total:.2f}\n"
-    else:
-        discount_line = ""
-    footer = f"SubTotal: ${subtotal:.2f}\n\nTax: ${tax:.2f}\nTotal: ${total:.2f}\n{discount_line}{tender_label}: ${tender_amount:.2f}\nEndTime: {end_iso}\n"
+        footer += f"Discount: ${discount_total:.2f}\n"
+    
+    footer += f"{tender_label}: ${tender_amount:.2f}\n"
+    
+    # Include extStr fields in footer if present (customer data)
+    if ext_str2:
+        footer += f"extStr2: {ext_str2}\n"
+    if ext_str3:
+        footer += f"extStr3: {ext_str3}\n"
+    if ext_str4:
+        footer += f"extStr4: {ext_str4}\n"
+    
+    footer += f"EndTime: {end_iso}\n"
 
     return [header] + item_lines + [footer]
 from typing import Dict, Any, List, Optional
@@ -215,12 +259,12 @@ def to_text(txn: Dict[str, Any], line_ts: str = "", **__) -> str:
         dt_ny = dt_utc.astimezone(NY_TZ)
         internal_end_ms = int(dt_ny.timestamp() * 1000)
 
-    # Header fields (your mapping first; POSSimulator fallbacks second)
-    site_id  = _first(txn, "storeId", "site_id", "siteId", "store", "Store", default="1")
-    term_id  = _first(txn, "terminalId", "terminal_id", "terminalId", "terminal", "Terminal", default="1")
-    emp_name = _first(txn, "name", "operator_name", "operatorName", "employee_name", "EmployeeName", default="Joe")
-    emp_id   = _first(txn, "id", "operator", "employee_id", "EmployeeId", default="1000")
-    txn_no   = _first(txn, "transactionNumber", "transaction_number", "Id", default="")
+    # Header fields - Transaction Scheme mapping (prioritize Transaction Scheme field names)
+    site_id  = _first(txn, "Store", "storeId", "site_id", "siteId", "store", default="1")
+    term_id  = _first(txn, "Terminal", "terminalId", "terminal_id", "terminal", default="1")
+    emp_name = _first(txn, "EmployeeName", "name", "operator_name", "operatorName", "employee_name", default="Joe")
+    emp_id   = _first(txn, "EmployeeId", "id", "operator", "employee_id", default="1000")
+    txn_no   = _first(txn, "Id", "transactionNumber", "transaction_number", default="")
 
     txn_type = _first(txn, "transactionTypeCode", "transaction_type", default="SALE")
 
@@ -249,6 +293,11 @@ def to_text(txn: Dict[str, Any], line_ts: str = "", **__) -> str:
     discount_total = _num(txn, "discount_amount", "discount_total", default=None)
     tender_label = _first(txn, "payment_label", "tender_label", "extStr1", default="Cash")
     tender_amount = _num(txn, "payment_amount", "tender_amount", default=None)
+    
+    # Extract extStr fields for customer data
+    ext_str2 = _first(txn, "extStr2", default=None)
+    ext_str3 = _first(txn, "extStr3", default=None)
+    ext_str4 = _first(txn, "extStr4", default=None)
 
     # Derive from items[] when not provided
     for it in (txn.get("items") or []):
@@ -293,34 +342,46 @@ def to_text(txn: Dict[str, Any], line_ts: str = "", **__) -> str:
     out.append(f"EmployeeName: {emp_name}")
     out.append(f"EmployeeId: {emp_id}")
     out.append(f"Id: {txn_no}")
+    # Include extStr fields if present (customer data)
+    if ext_str2:
+        out.append(f"extStr2: {ext_str2}")
+    if ext_str3:
+        out.append(f"extStr3: {ext_str3}")
+    if ext_str4:
+        out.append(f"extStr4: {ext_str4}")
 
     # Insert \n after header (after the blank line)
     header = "\n".join(out) + "\n"
     out = []
 
-    # Item lines (no epoch prefix)
+    # Item lines - Format per PDF spec: Each item line sent separately
+    # Example from PDF showing separate timestamps for each line:
+    #   1634924336.583 * Outerwear\t 1 $10.21\n
+    #   1634924336.583 \n
     item_lines = []
     for it in items:
         name  = it.get("name", "Item")
         qty   = it.get("qty", 1)
         price = it.get("price", 0.0)
         voided = it.get("void", False)
-        # Format: * ItemName\t quantity (VOID) $price (V1 format - restored for compatibility)
+        
         if voided:
             item_lines.append(f"* {name}\t {qty} (VOID) ${price:.2f}\n")
+            item_lines.append("\n")  # Blank line as separate entry
         else:
             item_lines.append(f"* {name}\t {qty} ${price:.2f}\n")
-    # Add a blank line after all items
-
+            item_lines.append("\n")  # Blank line as separate entry
+    
     # Discount line (if discount present and > 0)
     if discount_total and discount_total > 0:
-        item_lines.append(f"* Discount\t 1 -${discount_total:.2f}\n")
+        item_lines.append(f"* Discount: ${discount_total:.2f}\n")
+        item_lines.append("\n")  # Blank line as separate entry
 
-    # SubTotal line (no epoch prefix), followed by a blank line
+    # SubTotal line
     item_lines.append(f"SubTotal: ${subtotal:.2f}\n")
 
-    # Insert \n after the last product/discount/subtotal line
-    items_block = "\n".join(item_lines) + "\n"
+    # Items already have \n at the end, so just concatenate them
+    items_block = "".join(item_lines)
 
     # For TransactionCancelled, output TransactionCancelled and set all totals to 0
     if txn.get("transaction_cancelled") or tender_label.lower() == "cancel":
@@ -340,9 +401,18 @@ def to_text(txn: Dict[str, Any], line_ts: str = "", **__) -> str:
         f"Tax: ${tax:.2f}",
         f"Total: ${total:.2f}",
         f"Discount: ${discount_total:.2f}",
-        f"{tender_label}: ${tender_amount:.2f}",
-        f"EndTime: {end_iso}"
+        f"{tender_label}: ${tender_amount:.2f}"
     ]
+    
+    # Include extStr fields in footer if present (customer data)
+    if ext_str2:
+        summary_lines.append(f"extStr2: {ext_str2}")
+    if ext_str3:
+        summary_lines.append(f"extStr3: {ext_str3}")
+    if ext_str4:
+        summary_lines.append(f"extStr4: {ext_str4}")
+    
+    summary_lines.append(f"EndTime: {end_iso}")
 
     # Final output: header + items + summary, with \n only after header, after last product, and at the end
     return header + items_block + "\n".join(summary_lines) + "\n"

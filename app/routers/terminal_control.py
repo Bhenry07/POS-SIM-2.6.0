@@ -54,10 +54,26 @@ async def start_terminal(vertical_type: str, terminal_id: str):
         if not video_file:
             raise HTTPException(400, f"No video file configured for terminal {terminal_id}")
         
-        # Build absolute path to video file
-        video_path = Path(f"data/verticals/{vertical_type}/videos/{video_file}").resolve()
-        if not video_path.exists():
-            raise HTTPException(404, f"Video file not found: {video_file}")
+        # Build absolute path to video file - check multiple locations
+        video_path = None
+        
+        # Try vertical-specific videos directory first
+        vertical_video_path = Path(f"data/verticals/{vertical_type}/videos/{video_file}")
+        if vertical_video_path.exists():
+            video_path = vertical_video_path.resolve()
+        else:
+            # Try global videos directory
+            global_video_path = Path(f"data/videos/{video_file}")
+            if global_video_path.exists():
+                video_path = global_video_path.resolve()
+            else:
+                # Try relative to current directory
+                relative_path = Path(video_file)
+                if relative_path.exists():
+                    video_path = relative_path.resolve()
+        
+        if not video_path:
+            raise HTTPException(404, f"Video file not found: {video_file} (checked vertical videos, global videos, and relative path)")
         
         rtsp_url = terminal.rtsp_url
         
@@ -71,10 +87,14 @@ async def start_terminal(vertical_type: str, terminal_id: str):
         logger.info(f"Starting terminal {terminal_id}: video={video_file}, mode={transaction_mode}")
         
         # Step 1: Start RTSP stream with ABSOLUTE path
+        logger.info(f"Attempting to start RTSP stream: {rtsp_url} with video {video_path.absolute()}")
         rtsp_result = rtsp_manager.start_stream(str(video_path.absolute()), rtsp_url)
+        logger.info(f"RTSP start result for {terminal_id}: {rtsp_result}")
         
         if rtsp_result.get('status') not in ['started', 'already_running']:
-            raise HTTPException(400, f"Failed to start RTSP stream: {rtsp_result}")
+            error_msg = f"Failed to start RTSP stream: {rtsp_result.get('error', rtsp_result)}"
+            logger.error(f"RTSP stream failed for {terminal_id}: {error_msg}")
+            raise HTTPException(400, error_msg)
         
         # Record the exact start time
         start_timestamp = time.time()

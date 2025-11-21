@@ -3,6 +3,7 @@ import os
 from pathlib import Path
 from logging.handlers import RotatingFileHandler
 from .settings import settings
+from .debug_config import debug_config
 
 _LEVELS = {
     "DEBUG": logging.DEBUG,
@@ -92,28 +93,41 @@ class DebugStatsHandler(logging.Handler):
             # Silently ignore errors in stats collection to avoid breaking logging
             pass
 
-def get_logger(name: str, log_to_file: bool = True) -> logging.Logger:
+def get_logger(name: str, log_to_file: bool = None) -> logging.Logger:
     """
     Get or create a logger with appropriate handlers
     
     Args:
         name: Logger name (used to determine log category)
-        log_to_file: Whether to add file handler (default True)
+        log_to_file: Whether to add file handler (None = use debug_config, True/False = override)
     
     Returns:
         Configured logger instance
     """
     logger = logging.getLogger(name)
     
+    # Determine category for this logger
+    category = _get_log_category(name)
+    
+    # Check if this category is enabled
+    if not debug_config.is_category_enabled(category):
+        # Category disabled - set to WARNING to suppress most logs
+        logger.setLevel(logging.WARNING)
+        return logger
+    
     if not logger.handlers:
-        # Console handler
-        console_handler = logging.StreamHandler()
-        fmt = "[%(asctime)s] %(levelname)s %(name)s: %(message)s"
-        console_handler.setFormatter(logging.Formatter(fmt))
-        logger.addHandler(console_handler)
+        # Console handler (only if console debug enabled)
+        if debug_config.debug_console:
+            console_handler = logging.StreamHandler()
+            fmt = "[%(asctime)s] %(levelname)s %(name)s: %(message)s"
+            console_handler.setFormatter(logging.Formatter(fmt))
+            logger.addHandler(console_handler)
         
         # File handler (rotating, organized by category)
-        if log_to_file:
+        # Use debug_config if log_to_file is None, otherwise use explicit value
+        should_log_to_file = debug_config.file_logging if log_to_file is None else log_to_file
+        
+        if should_log_to_file:
             category = _get_log_category(name)
             log_dir = _ensure_log_directory(category)
             

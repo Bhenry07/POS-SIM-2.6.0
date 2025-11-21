@@ -1,4 +1,4 @@
-{% extends "layouts/sidebar_layout.html" %} {% block title %}AI Video Cue
+﻿{% extends "layouts/sidebar_layout.html" %} {% block title %}AI Video Cue
 Analysis V2 - POS Console{% endblock %} {% block page_icon %}<i
   class="bi bi-camera-video-fill"
 ></i
@@ -418,7 +418,7 @@ block top_actions %}
   
   <!-- Completion Overlay -->
   <div class="completion-overlay" id="completionOverlay">
-    <p class="completion-message">✅ Analysis Completed</p>
+    <p class="completion-message">Analysis Completed</p>
     <p class="completion-subtext">Click below to view results in Video Library</p>
     <button 
       class="completion-button"
@@ -539,7 +539,7 @@ block top_actions %}
       await pollProgress();
     } catch (error) {
       console.error("Error:", error);
-      updateStatus(`❌ ${error.message}`);
+      updateStatus(`${error.message}`);
       resetUI();
     }
   }
@@ -568,7 +568,7 @@ block top_actions %}
             clearInterval(pollInterval);
             displayCues(data.result?.metadata?.transaction_cues || []);
             updateStatus(
-              `✅ Complete! Found ${
+              `Complete! Found ${
                 data.result?.metadata?.transaction_cues?.length || 0
               } cues`
             );
@@ -584,7 +584,7 @@ block top_actions %}
       } catch (error) {
         console.error("Poll error:", error);
         clearInterval(pollInterval);
-        updateStatus(`❌ ${error.message}`);
+        updateStatus(`${error.message}`);
         resetUI();
       }
     }, 500);

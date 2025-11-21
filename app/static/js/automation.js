@@ -1,4 +1,4 @@
-// Basic JS for Automation UI (demo only)
+﻿// Basic JS for Automation UI (demo only)
 let currentEditSchedule = null;
 let currentEditTask = null;
 
@@ -93,7 +93,7 @@ async function renderTaskConfigFields(type) {
         <div class='d-flex flex-wrap gap-2' id='streamCardContainer'>
           ${configuredStreams
             .map((stream) => {
-              const statusIcon = stream.is_active ? " 🔴" : " ⚫";
+              const statusIcon = stream.is_active ? "" : "";
               const statusText = stream.is_active
                 ? ` (ACTIVE - ${stream.current_video || "Unknown Video"})`
                 : " (Available)";

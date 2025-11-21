@@ -129,13 +129,13 @@ class VideoSyncManager:
                     description=data.get('description', '')
                 )
                 
-                logger.info(f"✅ Loaded video metadata for {video_file_name}: {len(cues)} cues, {metadata.sync_mode} mode")
+                logger.info(f"[VIDEO-SYNC] Loaded video metadata for {video_file_name}: {len(cues)} cues, {metadata.sync_mode} mode")
                 
             except Exception as e:
-                logger.error(f"❌ Error loading metadata for {video_file_name}: {e}")
+                logger.error(f"[VIDEO-SYNC] Error loading metadata for {video_file_name}: {e}")
                 metadata = self._create_default_metadata(video_file_name)
         else:
-            logger.warning(f"⚠️ No metadata found for {video_file_name}, using defaults")
+            logger.warning(f"[VIDEO-SYNC] No metadata found for {video_file_name}, using defaults")
             metadata = self._create_default_metadata(video_file_name)
         
         # Cache the metadata
@@ -399,7 +399,7 @@ class VideoSyncManager:
                         self.active_syncs[rtsp_url]["transaction_count"] += 1
                         self.active_syncs[rtsp_url]["last_transaction"] = time.time()
                 
-                logger.info(f"✅ Cue transaction sent successfully: {cue.description} at {cue.timestamp}s")
+                logger.info(f"[VIDEO-SYNC] Cue transaction sent successfully: {cue.description} at {cue.timestamp}s")
                 
             except Exception as e:
                 logger.error(f"Error sending cue transaction: {e}")
@@ -436,7 +436,7 @@ class VideoSyncManager:
                             sync_info["last_transaction"] = time.time()
                             break
             
-            logger.info(f"✅ Real transaction sent: {real_data.get('customer_name')} (${real_data.get('amount')})")
+            logger.info(f"[VIDEO-SYNC] Real transaction sent: {real_data.get('customer_name')} (${real_data.get('amount')})")
             
         except Exception as e:
             logger.error(f"Error sending real transaction: {e}")

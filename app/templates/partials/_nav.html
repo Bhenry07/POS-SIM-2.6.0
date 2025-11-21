@@ -44,7 +44,8 @@
           <a
             class="nav-link {{ 'active' if page=='transaction-data-parser' else '' }}"
             href="/transaction-data-parser"
-            ><i class="bi bi-file-earmark-spreadsheet"></i> Transaction Parser</a
+            ><i class="bi bi-file-earmark-spreadsheet"></i> Transaction
+            Parser</a
           >
         </li>
 
@@ -63,6 +64,15 @@
             class="nav-link {{ 'active' if page=='ux-testing' else '' }}"
             href="/ux-testing"
             ><i class="bi bi-palette-fill"></i> UX Testing</a
+          >
+        </li>
+
+        <!-- Admin System Control (Conditionally Shown for admins) -->
+        <li class="nav-item" id="adminSystemNavItem" style="display: none">
+          <a
+            class="nav-link {{ 'active' if page=='admin-system' else '' }}"
+            href="/admin/system"
+            ><i class="bi bi-shield-lock"></i> System Admin</a
           >
         </li>
 
@@ -199,6 +209,14 @@
           const uxTestingNav = document.getElementById("uxTestingNavItem");
           if (uxTestingNav) {
             uxTestingNav.style.display = "block";
+          }
+        }
+
+        // Check for Admin System Control permission
+        if (data.permissions && data.permissions.includes("view_admin_panel")) {
+          const adminSystemNav = document.getElementById("adminSystemNavItem");
+          if (adminSystemNav) {
+            adminSystemNav.style.display = "block";
           }
         }
       } else {

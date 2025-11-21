@@ -49,6 +49,16 @@
     <i class="bi bi-gear-fill"></i>
     <span>Settings</span>
   </a>
+  <a
+    href="/admin/system"
+    class="nav-item"
+    data-page="admin-system"
+    id="adminSystemSidebarNav"
+    style="display: none"
+  >
+    <i class="bi bi-shield-lock"></i>
+    <span>System Admin</span>
+  </a>
 </div>
 
 <script>
@@ -63,5 +73,30 @@
         item.classList.add("active");
       }
     });
+
+    // Check user permissions and show admin menu if applicable
+    checkAdminPermissions();
   });
+
+  // Check if user has admin permissions
+  async function checkAdminPermissions() {
+    try {
+      const response = await fetch("/api/auth/me");
+      if (response.ok) {
+        const data = await response.json();
+        console.log("Sidebar: User permissions:", data.permissions);
+
+        // Show admin menu if user has permission
+        if (data.permissions && data.permissions.includes("view_admin_panel")) {
+          const adminNav = document.getElementById("adminSystemSidebarNav");
+          if (adminNav) {
+            adminNav.style.display = "flex";
+            console.log("Sidebar: System Admin menu shown");
+          }
+        }
+      }
+    } catch (error) {
+      console.error("Failed to check permissions:", error);
+    }
+  }
 </script>

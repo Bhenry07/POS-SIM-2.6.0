@@ -227,18 +227,21 @@ block top_actions %}
 
   .terminals-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
     gap: 1rem;
   }
 
   .terminal-card {
-    background: rgba(255, 255, 255, 0.05);
+    background: rgba(26, 29, 35, 0.95);
     border: 2px solid rgba(255, 255, 255, 0.1);
-    border-radius: 12px;
-    padding: 1.25rem;
+    border-radius: 16px;
+    padding: 1.5rem;
     transition: all 0.3s ease;
     position: relative;
     overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    min-height: 320px;
   }
 
   .terminal-card::before {
@@ -247,10 +250,18 @@ block top_actions %}
     top: 0;
     left: 0;
     right: 0;
-    height: 3px;
-    background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+    bottom: 0;
+    border-radius: 16px;
+    padding: 2px;
+    background: linear-gradient(135deg, transparent, var(--cyan), transparent);
+    -webkit-mask: linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
     opacity: 0;
     transition: opacity 0.3s ease;
+    pointer-events: none;
+    z-index: 0;
   }
 
   .terminal-card.active::before {
@@ -259,38 +270,47 @@ block top_actions %}
 
   .terminal-card:hover {
     border-color: rgba(0, 174, 239, 0.5);
-    transform: translateY(-2px);
+    transform: translateY(-4px);
+    box-shadow: 0 8px 24px rgba(0, 174, 239, 0.2);
   }
 
   .terminal-card.active {
-    background: rgba(0, 174, 239, 0.1);
+    background: rgba(26, 29, 35, 0.98);
     border-color: var(--cyan);
+    border-width: 2px;
+    box-shadow: 0 0 20px rgba(0, 174, 239, 0.3);
   }
 
   .terminal-header {
     display: flex;
     justify-content: space-between;
-    align-items: flex-start;
+    align-items: center;
     margin-bottom: 1rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    position: relative;
+    z-index: 1;
   }
 
   .terminal-id {
     font-weight: 700;
     color: white;
-    font-size: 0.875rem;
-  }
-
-  .terminal-mode-badge {
-    padding: 0.25rem 0.5rem;
-    border-radius: 6px;
-    font-size: 0.65rem;
-    font-weight: 700;
-    text-transform: uppercase;
+    font-size: 1.125rem;
     letter-spacing: 0.5px;
   }
 
-  .mode-ai-sync {
-    background: linear-gradient(135deg, #667eea, #764ba2);
+  .terminal-mode-badge {
+    padding: 0.375rem 0.75rem;
+    border-radius: 8px;
+    font-size: 0.7rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.75px;
+    white-space: nowrap;
+  }
+
+  .mode-ai_sync {
+    background: var(--cyan);
     color: white;
   }
 
@@ -302,25 +322,82 @@ block top_actions %}
   .terminal-status {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
-    margin-bottom: 1rem;
-    padding: 0.5rem;
-    background: rgba(0, 0, 0, 0.2);
-    border-radius: 6px;
-    font-size: 0.75rem;
+    gap: 0.625rem;
+    margin-bottom: 1.25rem;
+    padding: 0.75rem 1rem;
+    background: rgba(0, 0, 0, 0.3);
+    border-radius: 8px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    position: relative;
+    z-index: 1;
   }
 
   .status-dot {
-    width: 8px;
-    height: 8px;
+    width: 10px;
+    height: 10px;
     border-radius: 50%;
     background: rgba(255, 255, 255, 0.3);
+    flex-shrink: 0;
   }
 
   .status-dot.active {
     background: #10b981;
-    box-shadow: 0 0 8px #10b981;
+    box-shadow: 0 0 10px #10b981, 0 0 20px rgba(16, 185, 129, 0.5);
     animation: pulse 2s infinite;
+  }
+
+  .stream-info-section {
+    flex: 1;
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: 10px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  .stream-info-header {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.875rem;
+    color: rgba(255, 255, 255, 0.6);
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .stream-info-header i {
+    color: var(--cyan);
+  }
+
+  .stream-info-item {
+    margin-bottom: 0.75rem;
+  }
+
+  .stream-info-item:last-child {
+    margin-bottom: 0;
+  }
+
+  .stream-info-label {
+    color: rgba(255, 255, 255, 0.5);
+    font-size: 0.75rem;
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .stream-info-value {
+    color: white;
+    font-size: 0.875rem;
+    font-weight: 500;
+    word-break: break-all;
+    line-height: 1.4;
+    user-select: text;
+    cursor: text;
   }
 
   @keyframes pulse {
@@ -335,24 +412,33 @@ block top_actions %}
 
   .terminal-controls {
     display: flex;
-    gap: 0.5rem;
+    gap: 0.625rem;
+    margin-top: auto;
+    position: relative;
+    z-index: 10;
   }
 
   .terminal-btn {
     flex: 1;
     background: rgba(255, 255, 255, 0.05);
     border: 1px solid rgba(255, 255, 255, 0.2);
-    border-radius: 8px;
-    padding: 0.5rem;
+    border-radius: 10px;
+    padding: 0.875rem;
     color: white;
-    font-size: 0.875rem;
-    font-weight: 600;
+    font-size: 0.9375rem;
+    font-weight: 700;
     cursor: pointer;
     transition: all 0.2s ease;
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
+    position: relative;
+    z-index: 10;
+  }
+
+  .terminal-btn i {
+    font-size: 1.125rem;
   }
 
   .terminal-btn:hover {
@@ -361,40 +447,64 @@ block top_actions %}
   }
 
   .terminal-btn.start {
-    background: rgba(16, 185, 129, 0.2);
+    background: rgba(16, 185, 129, 0.15);
     border-color: rgba(16, 185, 129, 0.5);
     color: #10b981;
   }
 
+  .terminal-btn.settings {
+    flex: 0 0 48px;
+    min-width: 48px;
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.2);
+    padding: 0.875rem 0.5rem;
+  }
+
+  .terminal-btn.edit {
+    flex: 0 0 48px;
+    min-width: 48px;
+    background: rgba(59, 130, 246, 0.15);
+    border-color: rgba(59, 130, 246, 0.5);
+    color: #3b82f6;
+    padding: 0.875rem 0.5rem;
+  }
+
+  .terminal-btn.edit:hover {
+    background: rgba(59, 130, 246, 0.25);
+    border-color: rgba(59, 130, 246, 0.8);
+  }
+
   .terminal-btn.start:hover {
-    background: rgba(16, 185, 129, 0.3);
+    background: rgba(16, 185, 129, 0.25);
     box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
   }
 
   .terminal-btn.stop {
-    background: rgba(239, 68, 68, 0.2);
+    background: rgba(239, 68, 68, 0.15);
     border-color: rgba(239, 68, 68, 0.5);
     color: #ef4444;
   }
 
   .terminal-btn.stop:hover {
-    background: rgba(239, 68, 68, 0.3);
+    background: rgba(239, 68, 68, 0.25);
     box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
   }
 
   .terminal-btn.settings {
     flex: 0 0 auto;
-    background: rgba(255, 255, 255, 0.05);
-    border-color: rgba(255, 255, 255, 0.2);
+    width: 48px;
+    padding: 0.875rem;
+    background: rgba(0, 0, 0, 0.3);
+    border-color: rgba(255, 255, 255, 0.15);
   }
 
   .terminal-btn.settings:hover {
-    background: rgba(0, 174, 239, 0.2);
+    background: rgba(0, 0, 0, 0.4);
     border-color: var(--cyan);
     color: var(--cyan);
   }
 
-  .terminal-btn i {
+  .terminal-btn-old i {
     font-size: 1rem;
   }
 
@@ -402,10 +512,16 @@ block top_actions %}
   .terminal-btn.loading {
     opacity: 0.6;
     pointer-events: none;
+    cursor: not-allowed;
   }
 
   .terminal-btn.loading i {
     animation: spin 1s linear infinite;
+  }
+
+  .terminal-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
   }
 
   @keyframes spin {
@@ -616,6 +732,29 @@ block top_actions %}
     transform: translateY(-2px);
     box-shadow: 0 4px 12px rgba(0, 174, 239, 0.3);
   }
+
+  /* ===== NOTIFICATION ANIMATIONS ===== */
+  @keyframes slideInRight {
+    from {
+      transform: translateX(100%);
+      opacity: 0;
+    }
+    to {
+      transform: translateX(0);
+      opacity: 1;
+    }
+  }
+
+  @keyframes slideOutRight {
+    from {
+      transform: translateX(0);
+      opacity: 1;
+    }
+    to {
+      transform: translateX(100%);
+      opacity: 0;
+    }
+  }
 </style>
 {% endblock %}
 
@@ -676,6 +815,57 @@ block top_actions %}
 <script>
   let currentVertical = null;
   let allVerticals = [];
+
+  // ===== NOTIFICATION HELPER =====
+  function showNotification(message, type = "info") {
+    // Create notification element
+    const notification = document.createElement("div");
+    notification.className = `notification notification-${type}`;
+    notification.style.cssText = `
+      position: fixed;
+      top: 80px;
+      right: 20px;
+      padding: 1rem 1.5rem;
+      background: ${
+        type === "success"
+          ? "rgba(16, 185, 129, 0.9)"
+          : type === "error"
+          ? "rgba(239, 68, 68, 0.9)"
+          : type === "warning"
+          ? "rgba(245, 158, 11, 0.9)"
+          : "rgba(59, 130, 246, 0.9)"
+      };
+      color: white;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+      z-index: 10000;
+      font-weight: 600;
+      max-width: 400px;
+      animation: slideInRight 0.3s ease;
+    `;
+    notification.innerHTML = `
+      <div style="display: flex; align-items: center; gap: 0.75rem;">
+        <i class="bi ${
+          type === "success"
+            ? "bi-check-circle-fill"
+            : type === "error"
+            ? "bi-x-circle-fill"
+            : type === "warning"
+            ? "bi-exclamation-triangle-fill"
+            : "bi-info-circle-fill"
+        }"></i>
+        <span>${message}</span>
+      </div>
+    `;
+
+    document.body.appendChild(notification);
+
+    // Auto remove after 4 seconds
+    setTimeout(() => {
+      notification.style.animation = "slideOutRight 0.3s ease";
+      setTimeout(() => notification.remove(), 300);
+    }, 4000);
+  }
 
   // ===== INITIALIZATION =====
   document.addEventListener("DOMContentLoaded", async () => {
@@ -856,6 +1046,12 @@ block top_actions %}
         ${config.chain_name || verticalType}
       </h3>
       <div class="control-buttons">
+        <button class="btn-control" onclick="openConfigEditor()">
+          <i class="bi bi-gear-fill"></i> Edit Configuration
+        </button>
+        <button class="btn-control" onclick="editVerticalDestination()">
+          <i class="bi bi-globe"></i> Edit Destination
+        </button>
         <button class="btn-control" onclick="startAllTerminals()">
           <i class="bi bi-play-circle-fill"></i> Start All
         </button>
@@ -886,6 +1082,12 @@ block top_actions %}
     const terminalId = terminal.terminal_id.replace(/[^a-zA-Z0-9]/g, "");
     const transactionMode = terminal.transaction_mode || "random";
 
+    // Get RTSP info from terminal config
+    const rtspUrl =
+      terminal.rtsp_url ||
+      `rtsp://127.0.0.1:8554/banking/${terminal.terminal_id.toLowerCase()}`;
+    const port = terminal.rtsp_port || "8554";
+
     return `
     <div class="terminal-card" id="card-${terminalId}">
       <div class="terminal-header">
@@ -898,6 +1100,25 @@ block top_actions %}
       <div class="terminal-status" id="status-${terminalId}">
         <span class="status-dot" id="dot-${terminalId}"></span>
         <span class="status-text" id="text-${terminalId}">Offline</span>
+      </div>
+      
+      <div class="stream-info-section">
+        <div class="stream-info-header">
+          <i class="bi bi-broadcast"></i>
+          STREAM INFO
+        </div>
+        <div class="stream-info-item">
+          <div class="stream-info-label">Terminal:</div>
+          <div class="stream-info-value">${terminal.terminal_id}</div>
+        </div>
+        <div class="stream-info-item">
+          <div class="stream-info-label">RTSP:</div>
+          <div class="stream-info-value">${rtspUrl}</div>
+        </div>
+        <div class="stream-info-item">
+          <div class="stream-info-label">Port:</div>
+          <div class="stream-info-value">${port}</div>
+        </div>
       </div>
       
       <div class="terminal-controls">
@@ -913,9 +1134,14 @@ block top_actions %}
                 }')" style="display: none;">
           <i class="bi bi-stop-fill"></i> Stop
         </button>
+        <button class="terminal-btn edit" onclick="editTerminal('${
+          terminal.terminal_id
+        }')" title="Edit Terminal">
+          <i class="bi bi-pencil-fill"></i>
+        </button>
         <button class="terminal-btn settings" onclick="showTerminalSettings('${
           terminal.terminal_id
-        }')">
+        }')" title="Terminal Settings">
           <i class="bi bi-gear-fill"></i>
         </button>
       </div>
@@ -931,8 +1157,10 @@ block top_actions %}
     const startBtn = document.getElementById(`btn-start-${cleanId}`);
     const stopBtn = document.getElementById(`btn-stop-${cleanId}`);
 
+    // Store original content and add loading state without changing text
+    const originalContent = startBtn.innerHTML;
     startBtn.classList.add("loading");
-    startBtn.innerHTML = '<i class="bi bi-arrow-repeat"></i> Starting...';
+    startBtn.disabled = true;
 
     try {
       const response = await fetch(
@@ -948,20 +1176,39 @@ block top_actions %}
       }
 
       const result = await response.json();
-      console.log("Terminal started:", result);
+      console.log("Terminal start response:", result);
 
-      // Update UI
-      startBtn.style.display = "none";
-      stopBtn.style.display = "block";
-
-      // Update status
-      updateTerminalStatus(cleanId, true);
-    } catch (error) {
-      console.error("Error starting terminal:", error);
-      alert(`Failed to start terminal: ${error.message}`);
+      // Check if the API reported success
+      if (result.success) {
+        // API confirmed stream started successfully
+        startBtn.style.display = "none";
+        stopBtn.style.display = "block";
+        updateTerminalStatus(cleanId, true);
+        console.log(`✓ Terminal ${terminalId} started successfully`);
+        showNotification(`Started ${terminalId}`, "success");
+      } else {
+        // API reported failure
+        throw new Error(
+          result.message ||
+            "Stream failed to start - check RTSP server and ffmpeg"
+        );
+      }
 
       startBtn.classList.remove("loading");
-      startBtn.innerHTML = '<i class="bi bi-play-fill"></i> Start';
+      startBtn.disabled = false;
+    } catch (error) {
+      console.error(`✗ Error starting terminal ${terminalId}:`, error);
+      showNotification(
+        `Failed to start ${terminalId}: ${error.message}`,
+        "error"
+      );
+
+      startBtn.classList.remove("loading");
+      startBtn.disabled = false;
+
+      // Ensure buttons are in correct state
+      startBtn.style.display = "block";
+      stopBtn.style.display = "none";
     }
   }
 
@@ -974,7 +1221,7 @@ block top_actions %}
     const stopBtn = document.getElementById(`btn-stop-${cleanId}`);
 
     stopBtn.classList.add("loading");
-    stopBtn.innerHTML = '<i class="bi bi-arrow-repeat"></i> Stopping...';
+    stopBtn.disabled = true;
 
     try {
       const response = await fetch(
@@ -992,17 +1239,17 @@ block top_actions %}
       // Update UI
       stopBtn.style.display = "none";
       startBtn.style.display = "block";
-      startBtn.classList.remove("loading");
-      startBtn.innerHTML = '<i class="bi bi-play-fill"></i> Start';
+      stopBtn.classList.remove("loading");
+      stopBtn.disabled = false;
 
       // Update status
       updateTerminalStatus(cleanId, false);
     } catch (error) {
       console.error("Error stopping terminal:", error);
-      alert(`Failed to stop terminal: ${error.message}`);
+      showNotification(`Failed to stop terminal: ${error.message}`, "error");
 
       stopBtn.classList.remove("loading");
-      stopBtn.innerHTML = '<i class="bi bi-stop-fill"></i> Stop';
+      stopBtn.disabled = false;
     }
   }
 
@@ -1079,33 +1326,57 @@ block top_actions %}
     if (!currentVertical) return;
 
     const terminals = document.querySelectorAll(".terminal-card");
-    let started = 0;
-    let failed = 0;
+    const startPromises = [];
+    const terminalIds = [];
 
+    // Collect all terminals that need to be started
     for (const card of terminals) {
-      const terminalId = card.id
-        .replace("card-", "")
-        .replace(/([A-Z])/g, "-$1");
+      const terminalId = card.id.replace("card-", "");
       const cleanId = card.id.replace("card-", "");
       const startBtn = document.getElementById(`btn-start-${cleanId}`);
 
       // Only start if currently offline (start button visible)
       if (startBtn && startBtn.style.display !== "none") {
-        try {
-          await startTerminal(terminalId);
-          started++;
-        } catch (error) {
-          console.error(`Failed to start ${terminalId}:`, error);
-          failed++;
-        }
+        terminalIds.push(terminalId);
+        startPromises.push(
+          startTerminal(terminalId).catch((error) => ({
+            terminalId,
+            error: error.message,
+          }))
+        );
       }
     }
 
-    if (failed > 0) {
-      alert(`Started ${started} terminal(s). ${failed} failed.`);
-    } else {
-      alert(`Successfully started ${started} terminal(s).`);
+    if (startPromises.length === 0) {
+      showNotification("All terminals are already running", "info");
+      return;
     }
+
+    // Show starting notification
+    showNotification(`Starting ${startPromises.length} terminal(s)...`, "info");
+
+    // Start all terminals in parallel
+    const results = await Promise.all(startPromises);
+
+    // Count successes and failures
+    const failures = results.filter((r) => r && r.error);
+    const started = startPromises.length - failures.length;
+
+    if (failures.length > 0) {
+      console.error("Failed terminals:", failures);
+      showNotification(
+        `Started ${started}/${startPromises.length} terminals. ${failures.length} failed.`,
+        "warning"
+      );
+    } else {
+      showNotification(
+        `Successfully started all ${started} terminal(s)`,
+        "success"
+      );
+    }
+
+    // Refresh statuses after a moment
+    setTimeout(() => updateTerminalStatuses(), 2000);
   }
 
   // ===== STOP ALL TERMINALS =====
@@ -1117,9 +1388,7 @@ block top_actions %}
     let failed = 0;
 
     for (const card of terminals) {
-      const terminalId = card.id
-        .replace("card-", "")
-        .replace(/([A-Z])/g, "-$1");
+      const terminalId = card.id.replace("card-", "");
       const cleanId = card.id.replace("card-", "");
       const stopBtn = document.getElementById(`btn-stop-${cleanId}`);
 
@@ -1139,6 +1408,247 @@ block top_actions %}
       alert(`Stopped ${stopped} terminal(s). ${failed} failed.`);
     } else {
       alert(`Successfully stopped ${stopped} terminal(s).`);
+    }
+  }
+
+  // ===== EDIT TERMINAL =====
+  async function editTerminal(terminalId) {
+    if (!currentVertical) return;
+
+    try {
+      const response = await fetch(`/api/verticals/${currentVertical}`);
+      if (!response.ok) throw new Error("Failed to load configuration");
+
+      const configData = await response.json();
+      const terminal = configData.config.sites
+        .flatMap((s) => s.terminals)
+        .find((t) => t.terminal_id === terminalId);
+
+      if (!terminal) {
+        showNotification("Terminal not found", "error");
+        return;
+      }
+
+      // Get current RTSP settings
+      const rtspUrl =
+        terminal.rtsp_url ||
+        `rtsp://127.0.0.1:8554/banking/${terminal.terminal_id.toLowerCase()}`;
+      const rtspPort = terminal.rtsp_port || "8554";
+
+      // Create modal
+      const modal = document.createElement("div");
+      modal.className = "settings-modal";
+      modal.style.display = "flex";
+      modal.innerHTML = `
+        <div class="modal-content" style="max-width: 500px;">
+          <div class="modal-header">
+            <h3><i class="bi bi-pencil-fill"></i> Edit Terminal</h3>
+            <button class="close-btn" onclick="this.closest('.settings-modal').remove()">
+              <i class="bi bi-x-lg"></i>
+            </button>
+          </div>
+          <div class="modal-body">
+            <div class="form-group">
+              <label>Terminal ID</label>
+              <input type="text" id="edit-terminal-id" class="form-control" value="${terminal.terminal_id}" />
+            </div>
+            <div class="form-group">
+              <label>RTSP Stream URL</label>
+              <input type="text" id="edit-rtsp-url" class="form-control" value="${rtspUrl}" />
+              <small style="color: rgba(255,255,255,0.5); font-size: 0.75rem;">Example: rtsp://127.0.0.1:8554/banking/terminal1</small>
+            </div>
+            <div class="form-group">
+              <label>RTSP Port</label>
+              <input type="text" id="edit-rtsp-port" class="form-control" value="${rtspPort}" />
+              <small style="color: rgba(255,255,255,0.5); font-size: 0.75rem;">Default: 8554</small>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button class="btn-secondary" onclick="this.closest('.settings-modal').remove()">Cancel</button>
+            <button class="btn-primary" onclick="saveTerminalEdit('${terminalId}')">
+              <i class="bi bi-check-lg"></i> Save Changes
+            </button>
+          </div>
+        </div>
+      `;
+
+      document.body.appendChild(modal);
+
+      // Focus first input
+      setTimeout(
+        () => document.getElementById("edit-terminal-id").focus(),
+        100
+      );
+    } catch (error) {
+      console.error("Error editing terminal:", error);
+      showNotification(`Error: ${error.message}`, "error");
+    }
+  }
+
+  // ===== SAVE TERMINAL EDIT =====
+  async function saveTerminalEdit(terminalId) {
+    const newTerminalId = document
+      .getElementById("edit-terminal-id")
+      .value.trim();
+    const newRtspUrl = document.getElementById("edit-rtsp-url").value.trim();
+    const newRtspPort = document.getElementById("edit-rtsp-port").value.trim();
+
+    if (!newTerminalId) {
+      showNotification("Terminal ID cannot be empty", "error");
+      return;
+    }
+
+    try {
+      const updateData = {
+        terminal_id: newTerminalId,
+        rtsp_url: newRtspUrl,
+        rtsp_port: newRtspPort,
+      };
+
+      const updateResponse = await fetch(
+        `/api/verticals/${currentVertical}/terminals/${terminalId}`,
+        {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(updateData),
+        }
+      );
+
+      if (updateResponse.ok) {
+        showNotification("Terminal updated successfully", "success");
+        document.querySelector(".settings-modal").remove();
+        await loadVertical(currentVertical);
+      } else {
+        const error = await updateResponse.json();
+        showNotification(`Failed to update terminal: ${error.detail}`, "error");
+      }
+    } catch (error) {
+      console.error("Error saving terminal:", error);
+      showNotification(`Error: ${error.message}`, "error");
+    }
+  }
+
+  // ===== EDIT VERTICAL DESTINATION =====
+  async function editVerticalDestination() {
+    if (!currentVertical) return;
+
+    try {
+      const response = await fetch(`/api/verticals/${currentVertical}`);
+      if (!response.ok) throw new Error("Failed to load configuration");
+
+      const configData = await response.json();
+      const config = configData.config;
+
+      // Get current destination settings
+      const targetHost = config.target_host || "192.168.1.72";
+      const targetPort = config.target_port || 1003;
+
+      // Create modal
+      const modal = document.createElement("div");
+      modal.className = "settings-modal";
+      modal.style.display = "flex";
+      modal.innerHTML = `
+        <div class="modal-content" style="max-width: 500px;">
+          <div class="modal-header">
+            <h3><i class="bi bi-globe"></i> Edit Transaction Destination</h3>
+            <button class="close-btn" onclick="this.closest('.settings-modal').remove()">
+              <i class="bi bi-x-lg"></i>
+            </button>
+          </div>
+          <div class="modal-body">
+            <div class="form-group">
+              <label>Target IP Address</label>
+              <input type="text" id="edit-target-host" class="form-control" value="${targetHost}" />
+              <small style="color: rgba(255,255,255,0.5); font-size: 0.75rem;">IP address for transaction destination</small>
+            </div>
+            <div class="form-group">
+              <label>Target Port</label>
+              <input type="number" id="edit-target-port" class="form-control" value="${targetPort}" />
+              <small style="color: rgba(255,255,255,0.5); font-size: 0.75rem;">Port number for transaction destination</small>
+            </div>
+            <div style="margin-top: 1rem; padding: 1rem; background: rgba(0, 174, 239, 0.1); border-left: 3px solid var(--cyan); border-radius: 8px;">
+              <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+                <i class="bi bi-info-circle" style="color: var(--cyan);"></i>
+                <strong style="color: var(--cyan);">Note</strong>
+              </div>
+              <p style="margin: 0; font-size: 0.875rem; color: rgba(255,255,255,0.7);">
+                This will update the destination IP and port for all terminals in the <strong>${currentVertical}</strong> vertical.
+              </p>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button class="btn-secondary" onclick="this.closest('.settings-modal').remove()">Cancel</button>
+            <button class="btn-primary" onclick="saveVerticalDestination()">
+              <i class="bi bi-check-lg"></i> Save Changes
+            </button>
+          </div>
+        </div>
+      `;
+
+      document.body.appendChild(modal);
+
+      // Focus first input
+      setTimeout(
+        () => document.getElementById("edit-target-host").focus(),
+        100
+      );
+    } catch (error) {
+      console.error("Error editing destination:", error);
+      showNotification(`Error: ${error.message}`, "error");
+    }
+  }
+
+  // ===== SAVE VERTICAL DESTINATION =====
+  async function saveVerticalDestination() {
+    const newTargetHost = document
+      .getElementById("edit-target-host")
+      .value.trim();
+    const newTargetPort = document
+      .getElementById("edit-target-port")
+      .value.trim();
+
+    if (!newTargetHost) {
+      showNotification("Target IP address cannot be empty", "error");
+      return;
+    }
+
+    if (!newTargetPort || isNaN(newTargetPort)) {
+      showNotification("Target port must be a valid number", "error");
+      return;
+    }
+
+    try {
+      const updateData = {
+        target_host: newTargetHost,
+        target_port: parseInt(newTargetPort),
+      };
+
+      const updateResponse = await fetch(
+        `/api/verticals/${currentVertical}/destination`,
+        {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(updateData),
+        }
+      );
+
+      if (updateResponse.ok) {
+        showNotification(
+          `Destination updated to ${newTargetHost}:${newTargetPort}`,
+          "success"
+        );
+        document.querySelector(".settings-modal").remove();
+        await loadVertical(currentVertical);
+      } else {
+        const error = await updateResponse.json();
+        showNotification(
+          `Failed to update destination: ${error.detail}`,
+          "error"
+        );
+      }
+    } catch (error) {
+      console.error("Error saving destination:", error);
+      showNotification(`Error: ${error.message}`, "error");
     }
   }
 
@@ -1383,6 +1893,1164 @@ block top_actions %}
         updateTerminalStatuses();
       }
     }, 3000);
+  }
+
+  // ===== CONFIGURATION EDITOR =====
+  async function openConfigEditor() {
+    if (!currentVertical) {
+      alert("Please select a vertical first");
+      return;
+    }
+
+    try {
+      // Load current vertical configuration
+      const response = await fetch(`/api/verticals/${currentVertical}`);
+      if (!response.ok) throw new Error("Failed to load configuration");
+
+      const config = await response.json();
+
+      const modal = document.createElement("div");
+      modal.className = "settings-modal";
+      modal.id = "config-editor-modal";
+      modal.innerHTML = `
+        <div class="modal-content" style="max-width: 1200px; max-height: 90vh; overflow-y: auto;">
+          <div class="modal-header">
+            <h3><i class="bi bi-gear-fill"></i> ${currentVertical.toUpperCase()} Configuration</h3>
+            <button class="close-btn" onclick="closeConfigEditor()">\u2715</button>
+          </div>
+          <div class="modal-body" style="padding: 0;">
+            
+            <!-- Tabs Navigation -->
+            <ul class="nav nav-tabs" style="padding: 1rem 1.5rem 0 1.5rem; margin: 0; border-bottom: 1px solid rgba(255,255,255,0.1);">
+              <li class="nav-item">
+                <a class="nav-link active" data-tab="transactions" onclick="switchConfigTab(event, 'transactions')" style="cursor: pointer;">
+                  <i class="bi bi-arrow-left-right"></i> Transactions
+                </a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" data-tab="vertical" onclick="switchConfigTab(event, 'vertical')" style="cursor: pointer;">
+                  <i class="bi bi-building"></i> Vertical
+                </a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" data-tab="terminals" onclick="switchConfigTab(event, 'terminals')" style="cursor: pointer;">
+                  <i class="bi bi-display"></i> Terminals
+                </a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" data-tab="catalog" onclick="switchConfigTab(event, 'catalog')" style="cursor: pointer;">
+                  <i class="bi bi-box-seam"></i> Catalog
+                </a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" data-tab="bad-actors" onclick="switchConfigTab(event, 'bad-actors')" style="cursor: pointer;">
+                  <i class="bi bi-shield-exclamation"></i> Bad Actors
+                </a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" data-tab="advanced" onclick="switchConfigTab(event, 'advanced')" style="cursor: pointer;">
+                  <i class="bi bi-gear"></i> Advanced
+                </a>
+              </li>
+            </ul>
+            
+            <!-- Tab Content -->
+            <div style="padding: 1.5rem;">
+              
+              <!-- Transactions Tab (Active First) -->
+              <div id="tab-transactions" class="config-tab-pane" style="display: block;">
+                <h5 style="color: var(--cyan); margin-bottom: 1.5rem;"><i class="bi bi-arrow-left-right"></i> Transaction Control Settings</h5>
+                
+                <!-- Enable Transaction Control -->
+                <div class="form-group">
+                  <label>
+                    <input type="checkbox" id="config-tx-enabled" 
+                           ${config.enabled !== false ? "checked" : ""} 
+                           style="margin-right: 0.5rem;">
+                    <strong>Enable Transaction Control</strong>
+                  </label>
+                  <small style="color: rgba(255,255,255,0.6); font-size: 0.85rem; display: block; margin-top: 0.25rem;">
+                    Master switch for transaction generation
+                  </small>
+                </div>
+                
+                <hr style="border-color: rgba(255,255,255,0.1); margin: 1.5rem 0;" />
+                
+                <!-- Transaction Generation Mode -->
+                <h6 style="color: rgba(0,174,239,1); margin-bottom: 1rem;"><i class="bi bi-shuffle"></i> Transaction Generation Mode</h6>
+                <div class="row">
+                  <div class="col-md-6">
+                    <div class="form-group">
+                      <label>
+                        <input type="checkbox" id="config-tx-mode-random" 
+                               ${
+                                 (config.transaction_mode || "random") ===
+                                 "random"
+                                   ? "checked"
+                                   : ""
+                               } 
+                               style="margin-right: 0.5rem;" 
+                               onchange="if(this.checked) document.getElementById('config-tx-mode-ai').checked = false;">
+                        <strong>Random Transactions</strong>
+                      </label>
+                      <small style="color: rgba(255,255,255,0.6); font-size: 0.85rem; display: block; margin-top: 0.25rem; margin-left: 1.5rem;">
+                        Generate transactions at specified intervals regardless of video events
+                      </small>
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="form-group">
+                      <label>
+                        <input type="checkbox" id="config-tx-mode-ai" 
+                               ${
+                                 config.transaction_mode === "ai_sync"
+                                   ? "checked"
+                                   : ""
+                               } 
+                               style="margin-right: 0.5rem;"
+                               onchange="if(this.checked) document.getElementById('config-tx-mode-random').checked = false;">
+                        <strong>AI Sync (Video Matched)</strong>
+                      </label>
+                      <small style="color: rgba(255,255,255,0.6); font-size: 0.85rem; display: block; margin-top: 0.25rem; margin-left: 1.5rem;">
+                        Trigger transactions only when AI detects activity in video feed
+                      </small>
+                    </div>
+                  </div>
+                </div>
+                
+                <hr style="border-color: rgba(255,255,255,0.1); margin: 1.5rem 0;" />
+                
+                <!-- Destination Settings -->
+                <h6 style="color: rgba(0,174,239,1); margin-bottom: 1rem;"><i class="bi bi-hdd-network"></i> Destination Settings</h6>
+                
+                <div class="row">
+                  <div class="col-md-6">
+                    <div class="form-group">
+                      <label><i class="bi bi-hdd-network-fill"></i> Host / IP Address</label>
+                      <input type="text" id="config-dest-ip" class="form-control" 
+                             value="${
+                               config.destination_ip || "192.168.1.53"
+                             }" placeholder="192.168.1.53">
+                    </div>
+                  </div>
+                  <div class="col-md-3">
+                    <div class="form-group">
+                      <label><i class="bi bi-outlet"></i> Port</label>
+                      <input type="number" id="config-dest-port" class="form-control" 
+                             value="${
+                               config.destination_port || 8000
+                             }" placeholder="8000" min="1" max="65535">
+                      <small style="color: rgba(255,255,255,0.6); font-size: 0.85rem;">1-65535</small>
+                    </div>
+                  </div>
+                  <div class="col-md-3">
+                    <div class="form-group">
+                      <label><i class="bi bi-diagram-3"></i> Protocol</label>
+                      <select id="config-protocol" class="form-control">
+                        <option value="TCP" ${
+                          config.protocol === "TCP" ? "selected" : ""
+                        }>TCP</option>
+                        <option value="UDP" ${
+                          config.protocol === "UDP" ? "selected" : ""
+                        }>UDP</option>
+                        <option value="HTTP" ${
+                          config.protocol === "HTTP" ? "selected" : ""
+                        }>HTTP</option>
+                        <option value="HTTPS" ${
+                          config.protocol === "HTTPS" ? "selected" : ""
+                        }>HTTPS</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+                
+                <div class="row">
+                  <div class="col-md-4">
+                    <div class="form-group">
+                      <label><i class="bi bi-file-text"></i> Message Format</label>
+                      <select id="config-format" class="form-control">
+                        <option value="JSON" ${
+                          config.message_format === "JSON" ||
+                          !config.message_format
+                            ? "selected"
+                            : ""
+                        }>JSON</option>
+                        <option value="TEXT" ${
+                          config.message_format === "TEXT" ? "selected" : ""
+                        }>TEXT</option>
+                        <option value="XML" ${
+                          config.message_format === "XML" ? "selected" : ""
+                        }>XML</option>
+                        <option value="CSV" ${
+                          config.message_format === "CSV" ? "selected" : ""
+                        }>CSV</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="col-md-4">
+                    <div class="form-group">
+                      <label><i class="bi bi-signpost"></i> Endpoint / Path</label>
+                      <input type="text" id="config-endpoint-path" class="form-control" 
+                             value="${
+                               config.endpoint_path || "/api/transactions"
+                             }" placeholder="/api/transactions">
+                      <small style="color: rgba(255,255,255,0.6); font-size: 0.85rem;">API endpoint or file path</small>
+                    </div>
+                  </div>
+                  <div class="col-md-4">
+                    <div class="form-group">
+                      <label><i class="bi bi-clock"></i> Line Timestamp</label>
+                      <select id="config-timestamp-format" class="form-control">
+                        <option value="EPOCH" ${
+                          (config.line_timestamp || "EPOCH") === "EPOCH"
+                            ? "selected"
+                            : ""
+                        }>EPOCH (Unix timestamp)</option>
+                        <option value="ISO8601" ${
+                          config.line_timestamp === "ISO8601" ? "selected" : ""
+                        }>ISO8601 (2024-01-01T12:00:00Z)</option>
+                        <option value="CUSTOM" ${
+                          config.line_timestamp === "CUSTOM" ? "selected" : ""
+                        }>CUSTOM</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+                
+                <hr style="border-color: rgba(255,255,255,0.1); margin: 1.5rem 0;" />
+                
+                <!-- Frequency Settings -->
+                <h6 style="color: rgba(0,174,239,1); margin-bottom: 1rem;"><i class="bi bi-clock-history"></i> Frequency Settings</h6>
+                <div class="row">
+                  <div class="col-md-4">
+                    <div class="form-group">
+                      <label>Base Frequency (seconds)</label>
+                      <input type="number" id="config-frequency" class="form-control" 
+                             value="${
+                               config.default_frequency
+                                 ? config.default_frequency * 60
+                                 : 5
+                             }" 
+                             min="1" max="3600" step="1" placeholder="5">
+                      <small style="color: rgba(255,255,255,0.6); font-size: 0.85rem;">Normal transaction interval</small>
+                    </div>
+                  </div>
+                  <div class="col-md-4">
+                    <div class="form-group">
+                      <label>Peak Hour Multiplier</label>
+                      <input type="number" id="config-peak-multiplier" class="form-control" 
+                             value="${config.peak_hour_multiplier || 1.8}" 
+                             min="0.1" max="10" step="0.1" placeholder="1.8">
+                      <small style="color: rgba(255,255,255,0.6); font-size: 0.85rem;">Increase frequency during peak hours</small>
+                    </div>
+                  </div>
+                  <div class="col-md-4">
+                    <div class="form-group">
+                      <label>Randomization (%)</label>
+                      <input type="number" id="config-randomization" class="form-control" 
+                             value="${config.randomization_percent || 20}" 
+                             min="0" max="100" step="1" placeholder="20">
+                      <small style="color: rgba(255,255,255,0.6); font-size: 0.85rem;">Timing variance (0-100%)</small>
+                    </div>
+                  </div>
+                </div>
+                
+                <hr style="border-color: rgba(255,255,255,0.1); margin: 1.5rem 0;" />
+                
+                <!-- Void & Refund Settings -->
+                <h6 style="color: rgba(0,174,239,1); margin-bottom: 1rem;"><i class="bi bi-arrow-counterclockwise"></i> Void & Refund Settings</h6>
+                <div class="row">
+                  <div class="col-md-6">
+                    <div class="form-group">
+                      <label>
+                        <input type="checkbox" id="config-void-enabled" 
+                               ${
+                                 config.enable_void_transactions !== false
+                                   ? "checked"
+                                   : ""
+                               } 
+                               style="margin-right: 0.5rem;">
+                        Enable Void/Refund Generation
+                      </label>
+                      <small style="color: rgba(255,255,255,0.6); font-size: 0.85rem; display: block; margin-top: 0.25rem; margin-left: 1.5rem;">
+                        Automatically generate void and refund transactions
+                      </small>
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="form-group">
+                      <label>Void/Refund Rate (%)</label>
+                      <input type="number" id="config-void-rate" class="form-control" 
+                             value="${config.void_refund_rate || 10}" 
+                             min="0" max="50" step="1" placeholder="10">
+                      <small style="color: rgba(255,255,255,0.6); font-size: 0.85rem;">Percentage of transactions that are voids/refunds (0-50%)</small>
+                    </div>
+                  </div>
+                </div>
+                
+                <hr style="border-color: rgba(255,255,255,0.1); margin: 1.5rem 0;" />
+                
+                <!-- Data Payload Settings -->
+                <h6 style="color: rgba(0,174,239,1); margin-bottom: 1rem;"><i class="bi bi-database"></i> Data Payload Settings</h6>
+                <div class="row">
+                  <div class="col-md-6">
+                    <div class="form-group">
+                      <label>
+                        <input type="checkbox" id="config-include-customer" 
+                               ${
+                                 config.include_customer_data !== false
+                                   ? "checked"
+                                   : ""
+                               } 
+                               style="margin-right: 0.5rem;">
+                        Include Customer Data
+                      </label>
+                      <small style="color: rgba(255,255,255,0.6); font-size: 0.85rem; display: block; margin-top: 0.25rem; margin-left: 1.5rem;">
+                        Add customer ID, name, loyalty info
+                      </small>
+                    </div>
+                    
+                    <div class="form-group">
+                      <label>
+                        <input type="checkbox" id="config-include-employee" 
+                               ${
+                                 config.include_employee_data !== false
+                                   ? "checked"
+                                   : ""
+                               } 
+                               style="margin-right: 0.5rem;">
+                        Include Employee Data
+                      </label>
+                      <small style="color: rgba(255,255,255,0.6); font-size: 0.85rem; display: block; margin-top: 0.25rem; margin-left: 1.5rem;">
+                        Add cashier ID, name, shift info
+                      </small>
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="form-group">
+                      <label>
+                        <input type="checkbox" id="config-include-items" 
+                               ${
+                                 config.include_item_details !== false
+                                   ? "checked"
+                                   : ""
+                               } 
+                               style="margin-right: 0.5rem;">
+                        Include Item Details
+                      </label>
+                      <small style="color: rgba(255,255,255,0.6); font-size: 0.85rem; display: block; margin-top: 0.25rem; margin-left: 1.5rem;">
+                        Add line items with SKU, price, quantity
+                      </small>
+                    </div>
+                    
+                    <div class="form-group">
+                      <label>
+                        <input type="checkbox" id="config-include-payment" 
+                               ${
+                                 config.include_payment_method !== false
+                                   ? "checked"
+                                   : ""
+                               } 
+                               style="margin-right: 0.5rem;">
+                        Include Payment Method
+                      </label>
+                      <small style="color: rgba(255,255,255,0.6); font-size: 0.85rem; display: block; margin-top: 0.25rem; margin-left: 1.5rem;">
+                        Add payment type, card details, tender info
+                      </small>
+                    </div>
+                  </div>
+                </div>
+                
+                <div class="row">
+                  <div class="col-md-12">
+                    <div class="form-group">
+                      <label><i class="bi bi-speedometer2"></i> Stream Quality</label>
+                      <select id="config-stream-quality" class="form-control">
+                        <option value="high" ${
+                          (config.stream_quality || "high") === "high"
+                            ? "selected"
+                            : ""
+                        }>High (1080p)</option>
+                        <option value="medium" ${
+                          config.stream_quality === "medium" ? "selected" : ""
+                        }>Medium (720p)</option>
+                        <option value="low" ${
+                          config.stream_quality === "low" ? "selected" : ""
+                        }>Low (480p)</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+              <!-- Vertical Settings Tab -->
+              <div id="tab-vertical" class="config-tab-pane" style="display: none;">
+                <h5 style="color: var(--cyan); margin-bottom: 1.5rem;"><i class="bi bi-building"></i> Vertical Settings</h5>
+                
+                <div class="row">
+                  <div class="col-md-6">
+                    <div class="form-group">
+                      <label><i class="bi bi-building-fill"></i> Chain Name</label>
+                      <input type="text" id="config-chain-name" class="form-control" 
+                             value="${
+                               config.chain_name || ""
+                             }" placeholder="e.g., FirstNational Bank">
+                    </div>
+                  </div>
+                  <div class="col-md-3">
+                    <div class="form-group">
+                      <label><i class="bi bi-broadcast"></i> Base RTSP Port</label>
+                      <input type="number" id="config-rtsp-port" class="form-control" 
+                             value="${
+                               config.base_rtsp_port || 8554
+                             }" placeholder="8554">
+                    </div>
+                  </div>
+                  <div class="col-md-3">
+                    <div class="form-group">
+                      <label><i class="bi bi-currency-dollar"></i> Avg Transaction</label>
+                      <input type="number" step="0.01" id="config-avg-transaction" class="form-control" 
+                             value="${
+                               config.avg_transaction_value || 125.0
+                             }" placeholder="125.00">
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+              <!-- Terminals Tab -->
+              <div id="tab-terminals" class="config-tab-pane" style="display: none;">
+                <h5 style="color: var(--cyan); margin-bottom: 1.5rem;"><i class="bi bi-display"></i> Terminal Settings</h5>
+                
+                <div class="form-group">
+                  <label><i class="bi bi-hash"></i> Number of Terminals</label>
+                  <input type="number" id="config-terminal-count" class="form-control" 
+                         value="${
+                           config.terminals?.length || 6
+                         }" min="1" max="32" placeholder="6">
+                  <small style="color: rgba(255,255,255,0.6); font-size: 0.85rem;">Total terminals for this vertical (1-32)</small>
+                </div>
+                
+                <div class="alert" style="background: rgba(0,174,239,0.1); border: 1px solid rgba(0,174,239,0.3); color: white; margin-top: 1rem;">
+                  <i class="bi bi-info-circle"></i> Changing the terminal count will regenerate all terminals. Save to apply changes.
+                </div>
+              </div>
+              
+              <!-- Catalog Tab -->
+              <div id="tab-catalog" class="config-tab-pane" style="display: none;">
+                <h5 style="color: var(--cyan); margin-bottom: 1.5rem;"><i class="bi bi-box-seam"></i> Product Catalog</h5>
+                
+                <div class="alert" style="background: rgba(0,174,239,0.1); border: 1px solid rgba(0,174,239,0.3); color: white; margin-bottom: 1rem;">
+                  <i class="bi bi-info-circle"></i> Product catalog management is available in the full configuration editor. Use this tab to quickly verify catalog status.
+                </div>
+                
+                <div class="form-group">
+                  <label><i class="bi bi-list-ol"></i> Catalog Items</label>
+                  <div style="background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 1rem; min-height: 200px;">
+                    <div id="catalog-preview" style="color: rgba(255,255,255,0.7); text-align: center; padding: 2rem;">
+                      <i class="bi bi-box-seam" style="font-size: 3rem; opacity: 0.3;"></i>
+                      <p style="margin-top: 1rem;">Catalog items will be displayed here</p>
+                      <small>Use the full configuration editor to manage products</small>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+              <!-- Bad Actors Tab -->
+              <div id="tab-bad-actors" class="config-tab-pane" style="display: none;">
+                <h5 style="color: var(--cyan); margin-bottom: 1.5rem;"><i class="bi bi-shield-exclamation"></i> Bad Actor Settings</h5>
+                
+                <!-- Statistics Overview -->
+                <div class="row" style="margin-bottom: 1.5rem;">
+                  <div class="col-md-3">
+                    <div style="background: rgba(0,174,239,0.1); border: 1px solid rgba(0,174,239,0.3); border-radius: 8px; padding: 1rem; text-align: center;">
+                      <h4 style="color: rgba(0,174,239,1); margin: 0;">${
+                        config.bad_actors?.total_count || 0
+                      }</h4>
+                      <p style="margin: 0.25rem 0 0 0; font-size: 0.85rem; color: rgba(255,255,255,0.7);">Total Bad Actors</p>
+                    </div>
+                  </div>
+                  <div class="col-md-3">
+                    <div style="background: rgba(127,255,0,0.1); border: 1px solid rgba(127,255,0,0.3); border-radius: 8px; padding: 1rem; text-align: center;">
+                      <h4 style="color: rgba(127,255,0,1); margin: 0;">${
+                        config.bad_actors?.active_count || 0
+                      }</h4>
+                      <p style="margin: 0.25rem 0 0 0; font-size: 0.85rem; color: rgba(255,255,255,0.7);">Active</p>
+                    </div>
+                  </div>
+                  <div class="col-md-3">
+                    <div style="background: rgba(255,193,7,0.1); border: 1px solid rgba(255,193,7,0.3); border-radius: 8px; padding: 1rem; text-align: center;">
+                      <h4 style="color: rgba(255,193,7,1); margin: 0;">${
+                        config.bad_actors?.events_today || 0
+                      }</h4>
+                      <p style="margin: 0.25rem 0 0 0; font-size: 0.85rem; color: rgba(255,255,255,0.7);">Events Today</p>
+                    </div>
+                  </div>
+                  <div class="col-md-3">
+                    <div style="background: rgba(220,53,69,0.1); border: 1px solid rgba(220,53,69,0.3); border-radius: 8px; padding: 1rem; text-align: center;">
+                      <h4 style="color: rgba(220,53,69,1); margin: 0;">${
+                        config.bad_actors?.risk_level || "Low"
+                      }</h4>
+                      <p style="margin: 0.25rem 0 0 0; font-size: 0.85rem; color: rgba(255,255,255,0.7);">Risk Level</p>
+                    </div>
+                  </div>
+                </div>
+                
+                <hr style="border-color: rgba(255,255,255,0.1); margin: 1.5rem 0;" />
+                
+                <!-- Global Settings -->
+                <h6 style="color: rgba(0,174,239,1); margin-bottom: 1rem;"><i class="bi bi-gear-fill"></i> Global Settings</h6>
+                <div class="row">
+                  <div class="col-md-6">
+                    <div class="form-group">
+                      <label>
+                        <input type="checkbox" id="config-bad-actors-enabled" 
+                               ${
+                                 config.bad_actors?.enabled !== false
+                                   ? "checked"
+                                   : ""
+                               } 
+                               style="margin-right: 0.5rem;">
+                        <strong>Enable Bad Actor System</strong>
+                      </label>
+                      <small style="color: rgba(255,255,255,0.6); font-size: 0.85rem; display: block; margin-top: 0.25rem; margin-left: 1.5rem;">
+                        Master switch for bad actor scenarios
+                      </small>
+                    </div>
+                    
+                    <div class="form-group">
+                      <label>
+                        <input type="checkbox" id="config-detection-alerts" 
+                               ${
+                                 config.bad_actors?.detection_alerts_enabled !==
+                                 false
+                                   ? "checked"
+                                   : ""
+                               } 
+                               style="margin-right: 0.5rem;">
+                        <strong>Detection Alerts</strong>
+                      </label>
+                      <small style="color: rgba(255,255,255,0.6); font-size: 0.85rem; display: block; margin-top: 0.25rem; margin-left: 1.5rem;">
+                        Send alerts when bad actor behavior is detected
+                      </small>
+                    </div>
+                    
+                    <div class="form-group">
+                      <label>
+                        <input type="checkbox" id="config-audit-logging" 
+                               ${
+                                 config.bad_actors?.audit_logging_enabled !==
+                                 false
+                                   ? "checked"
+                                   : ""
+                               } 
+                               style="margin-right: 0.5rem;">
+                        <strong>Audit Logging</strong>
+                      </label>
+                      <small style="color: rgba(255,255,255,0.6); font-size: 0.85rem; display: block; margin-top: 0.25rem; margin-left: 1.5rem;">
+                        Log all bad actor activities for compliance
+                      </small>
+                    </div>
+                    
+                    <div class="form-group">
+                      <label>
+                        <input type="checkbox" id="config-auto-escalation" 
+                               ${
+                                 config.bad_actors?.auto_escalation_enabled
+                                   ? "checked"
+                                   : ""
+                               } 
+                               style="margin-right: 0.5rem;">
+                        <strong>Auto Escalation</strong>
+                      </label>
+                      <small style="color: rgba(255,255,255,0.6); font-size: 0.85rem; display: block; margin-top: 0.25rem; margin-left: 1.5rem;">
+                        Automatically escalate repeated violations
+                      </small>
+                    </div>
+                  </div>
+                  
+                  <div class="col-md-6">
+                    <h6 style="color: rgba(0,174,239,1); margin-bottom: 0.75rem;">Escalation Thresholds</h6>
+                    
+                    <div class="form-group">
+                      <label>Single Transaction ($)</label>
+                      <input type="number" id="config-single-threshold" class="form-control" 
+                             value="${
+                               config.bad_actors
+                                 ?.single_transaction_threshold || 500
+                             }" min="1" placeholder="500">
+                      <small style="color: rgba(255,255,255,0.6); font-size: 0.85rem;">Threshold for single transaction alerts</small>
+                    </div>
+                    
+                    <div class="form-group">
+                      <label>Daily Total ($)</label>
+                      <input type="number" id="config-daily-threshold" class="form-control" 
+                             value="${
+                               config.bad_actors?.daily_total_threshold || 2000
+                             }" min="1" placeholder="2000">
+                      <small style="color: rgba(255,255,255,0.6); font-size: 0.85rem;">Daily cumulative threshold</small>
+                    </div>
+                    
+                    <div class="form-group">
+                      <label>Weekly Pattern ($)</label>
+                      <input type="number" id="config-weekly-threshold" class="form-control" 
+                             value="${
+                               config.bad_actors?.weekly_pattern_threshold ||
+                               5000
+                             }" min="1" placeholder="5000">
+                      <small style="color: rgba(255,255,255,0.6); font-size: 0.85rem;">Weekly pattern detection threshold</small>
+                    </div>
+                  </div>
+                </div>
+                
+                <div class="row">
+                  <div class="col-md-6">
+                    <div class="form-group">
+                      <label><i class="bi bi-percent"></i> Bad Actor Frequency (%)</label>
+                      <input type="number" id="config-bad-actor-frequency" class="form-control" 
+                             value="${
+                               config.bad_actors?.frequency || 5
+                             }" min="0" max="100" placeholder="5">
+                      <small style="color: rgba(255,255,255,0.6); font-size: 0.85rem;">Percentage of transactions that are suspicious</small>
+                    </div>
+                  </div>
+                </div>
+                
+                <div class="alert" style="background: rgba(255,107,107,0.1); border: 1px solid rgba(255,107,107,0.3); color: white; margin-top: 1rem;">
+                  <i class="bi bi-exclamation-triangle"></i> Bad actor scenarios generate unusual patterns for fraud detection testing. Use the full configuration editor to manage individual bad actor profiles and view activity logs.
+                </div>
+              </div>
+              
+              <!-- Advanced Tab -->
+              <div id="tab-advanced" class="config-tab-pane" style="display: none;">
+                <h5 style="color: var(--cyan); margin-bottom: 1.5rem;"><i class="bi bi-gear"></i> Advanced Settings</h5>
+                
+                <!-- API & Webhook Settings -->
+                <h6 style="color: rgba(0,174,239,1); margin-bottom: 1rem;"><i class="bi bi-cloud-arrow-up"></i> API & Webhook Settings</h6>
+                <div class="row">
+                  <div class="col-md-6">
+                    <div class="form-group">
+                      <label>
+                        <input type="checkbox" id="config-webhook-enabled" 
+                               ${
+                                 config.advanced?.webhook_enabled
+                                   ? "checked"
+                                   : ""
+                               } 
+                               style="margin-right: 0.5rem;">
+                        <strong>Enable Webhooks</strong>
+                      </label>
+                    </div>
+                    
+                    <div class="form-group">
+                      <label>Webhook URL</label>
+                      <input type="url" id="config-webhook-url" class="form-control" 
+                             value="${
+                               config.advanced?.webhook_url || ""
+                             }" placeholder="https://your-server.com/webhook">
+                    </div>
+                    
+                    <div class="form-group">
+                      <label>Authentication Type</label>
+                      <select id="config-webhook-auth" class="form-control">
+                        <option value="none" ${
+                          (config.advanced?.webhook_auth || "none") === "none"
+                            ? "selected"
+                            : ""
+                        }>None</option>
+                        <option value="bearer_token" ${
+                          config.advanced?.webhook_auth === "bearer_token"
+                            ? "selected"
+                            : ""
+                        }>Bearer Token</option>
+                        <option value="api_key" ${
+                          config.advanced?.webhook_auth === "api_key"
+                            ? "selected"
+                            : ""
+                        }>API Key</option>
+                        <option value="basic_auth" ${
+                          config.advanced?.webhook_auth === "basic_auth"
+                            ? "selected"
+                            : ""
+                        }>Basic Authentication</option>
+                      </select>
+                    </div>
+                    
+                    <div class="row">
+                      <div class="col-6">
+                        <div class="form-group">
+                          <label>Retry Attempts</label>
+                          <input type="number" id="config-webhook-retries" class="form-control" 
+                                 value="${
+                                   config.advanced?.webhook_retries || 3
+                                 }" min="0" max="10" placeholder="3">
+                        </div>
+                      </div>
+                      <div class="col-6">
+                        <div class="form-group">
+                          <label>Timeout (seconds)</label>
+                          <input type="number" id="config-webhook-timeout" class="form-control" 
+                                 value="${
+                                   config.advanced?.webhook_timeout || 30
+                                 }" min="5" max="300" placeholder="30">
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <div class="col-md-6">
+                    <div class="form-group">
+                      <label>Webhook Events</label>
+                      <div style="background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 1rem; max-height: 250px; overflow-y: auto;">
+                        <div class="form-group" style="margin-bottom: 0.5rem;">
+                          <label>
+                            <input type="checkbox" id="config-event-tx-start" 
+                                   ${
+                                     config.advanced?.webhook_events
+                                       ?.transaction_start !== false
+                                       ? "checked"
+                                       : ""
+                                   } 
+                                   style="margin-right: 0.5rem;">
+                            Transaction Start
+                          </label>
+                        </div>
+                        <div class="form-group" style="margin-bottom: 0.5rem;">
+                          <label>
+                            <input type="checkbox" id="config-event-tx-complete" 
+                                   ${
+                                     config.advanced?.webhook_events
+                                       ?.transaction_complete !== false
+                                       ? "checked"
+                                       : ""
+                                   } 
+                                   style="margin-right: 0.5rem;">
+                            Transaction Complete
+                          </label>
+                        </div>
+                        <div class="form-group" style="margin-bottom: 0.5rem;">
+                          <label>
+                            <input type="checkbox" id="config-event-terminal-status" 
+                                   ${
+                                     config.advanced?.webhook_events
+                                       ?.terminal_status
+                                       ? "checked"
+                                       : ""
+                                   } 
+                                   style="margin-right: 0.5rem;">
+                            Terminal Status Change
+                          </label>
+                        </div>
+                        <div class="form-group" style="margin-bottom: 0.5rem;">
+                          <label>
+                            <input type="checkbox" id="config-event-system-error" 
+                                   ${
+                                     config.advanced?.webhook_events
+                                       ?.system_error
+                                       ? "checked"
+                                       : ""
+                                   } 
+                                   style="margin-right: 0.5rem;">
+                            System Error
+                          </label>
+                        </div>
+                        <div class="form-group" style="margin-bottom: 0;">
+                          <label>
+                            <input type="checkbox" id="config-event-config-change" 
+                                   ${
+                                     config.advanced?.webhook_events
+                                       ?.config_change
+                                       ? "checked"
+                                       : ""
+                                   } 
+                                   style="margin-right: 0.5rem;">
+                            Configuration Change
+                          </label>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                
+                <hr style="border-color: rgba(255,255,255,0.1); margin: 1.5rem 0;" />
+                
+                <!-- Data Export Settings -->
+                <h6 style="color: rgba(0,174,239,1); margin-bottom: 1rem;"><i class="bi bi-download"></i> Data Export Settings</h6>
+                <div class="row">
+                  <div class="col-md-6">
+                    <div class="form-group">
+                      <label>
+                        <input type="checkbox" id="config-export-enabled" 
+                               ${
+                                 config.advanced?.auto_export_enabled
+                                   ? "checked"
+                                   : ""
+                               } 
+                               style="margin-right: 0.5rem;">
+                        <strong>Enable Auto Export</strong>
+                      </label>
+                    </div>
+                    
+                    <div class="form-group">
+                      <label>Export Format</label>
+                      <select id="config-export-format" class="form-control">
+                        <option value="json" ${
+                          (config.advanced?.export_format || "json") === "json"
+                            ? "selected"
+                            : ""
+                        }>JSON</option>
+                        <option value="csv" ${
+                          config.advanced?.export_format === "csv"
+                            ? "selected"
+                            : ""
+                        }>CSV</option>
+                        <option value="xml" ${
+                          config.advanced?.export_format === "xml"
+                            ? "selected"
+                            : ""
+                        }>XML</option>
+                      </select>
+                    </div>
+                    
+                    <div class="form-group">
+                      <label>Export Schedule</label>
+                      <select id="config-export-schedule" class="form-control">
+                        <option value="hourly" ${
+                          (config.advanced?.export_schedule || "daily") ===
+                          "hourly"
+                            ? "selected"
+                            : ""
+                        }>Hourly</option>
+                        <option value="daily" ${
+                          (config.advanced?.export_schedule || "daily") ===
+                          "daily"
+                            ? "selected"
+                            : ""
+                        }>Daily</option>
+                        <option value="weekly" ${
+                          config.advanced?.export_schedule === "weekly"
+                            ? "selected"
+                            : ""
+                        }>Weekly</option>
+                      </select>
+                    </div>
+                    
+                    <div class="form-group">
+                      <label>Export Path</label>
+                      <input type="text" id="config-export-path" class="form-control" 
+                             value="${
+                               config.advanced?.export_path || "/exports/"
+                             }" placeholder="/exports/">
+                    </div>
+                  </div>
+                  
+                  <div class="col-md-6">
+                    <div class="form-group">
+                      <label>
+                        <input type="checkbox" id="config-custom-fields-enabled" 
+                               ${
+                                 config.advanced?.custom_fields_enabled
+                                   ? "checked"
+                                   : ""
+                               } 
+                               style="margin-right: 0.5rem;">
+                        <strong>Enable Custom Fields</strong>
+                      </label>
+                      <small style="color: rgba(255,255,255,0.6); font-size: 0.85rem; display: block; margin-top: 0.25rem; margin-left: 1.5rem;">
+                        Add custom fields to transaction data
+                      </small>
+                    </div>
+                    
+                    <div class="alert" style="background: rgba(0,174,239,0.1); border: 1px solid rgba(0,174,239,0.3); color: white; margin-top: 1rem;">
+                      <i class="bi bi-info-circle"></i> Use the full configuration editor to manage custom fields and advanced export settings.
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+            </div>
+          </div>
+          <div class="modal-footer" style="display: flex; justify-content: space-between;">
+            <button class="btn-secondary" onclick="testVerticalConnection()" style="background: linear-gradient(135deg, #667eea, #764ba2);">
+              <i class="bi bi-wifi"></i> Test Connection
+            </button>
+            <div>
+              <button class="btn-secondary" onclick="closeConfigEditor()">Cancel</button>
+              <button class="btn-primary" onclick="saveConfigChanges()">Save All Changes</button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      // Add custom styles for tabs
+      const style = document.createElement("style");
+      style.textContent = `
+        .nav-tabs {
+          background: transparent;
+          border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .nav-tabs .nav-link {
+          color: rgba(255, 255, 255, 0.6);
+          border: none;
+          border-bottom: 2px solid transparent;
+          background: transparent;
+          padding: 0.75rem 1.25rem;
+          transition: all 0.2s ease;
+        }
+        .nav-tabs .nav-link:hover {
+          color: var(--cyan);
+          border-bottom-color: rgba(0, 174, 239, 0.5);
+        }
+        .nav-tabs .nav-link.active {
+          color: var(--cyan);
+          border-bottom-color: var(--cyan);
+          background: transparent;
+        }
+        .config-tab-pane {
+          animation: fadeIn 0.3s ease;
+        }
+        @keyframes fadeIn {
+          from { opacity: 0; transform: translateY(10px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+      `;
+      modal.appendChild(style);
+
+      document.body.appendChild(modal);
+
+      // Close on backdrop click
+      modal.addEventListener("click", (e) => {
+        if (e.target === modal) closeConfigEditor();
+      });
+    } catch (error) {
+      console.error("Error opening config editor:", error);
+      alert("Failed to load configuration: " + error.message);
+    }
+  }
+
+  function switchConfigTab(event, tabName) {
+    event.preventDefault();
+
+    // Hide all tabs
+    document.querySelectorAll(".config-tab-pane").forEach((pane) => {
+      pane.style.display = "none";
+    });
+
+    // Remove active class from all nav links
+    document.querySelectorAll(".nav-tabs .nav-link").forEach((link) => {
+      link.classList.remove("active");
+    });
+
+    // Show selected tab
+    document.getElementById(`tab-${tabName}`).style.display = "block";
+
+    // Add active class to clicked link
+    event.target.classList.add("active");
+  }
+
+  function closeConfigEditor() {
+    const modal = document.getElementById("config-editor-modal");
+    if (modal) modal.remove();
+  }
+
+  async function saveConfigChanges() {
+    if (!currentVertical) return;
+
+    try {
+      // Determine transaction mode from checkboxes
+      const txModeRandom = document.getElementById(
+        "config-tx-mode-random"
+      )?.checked;
+      const txModeAI = document.getElementById("config-tx-mode-ai")?.checked;
+      const transactionMode = txModeAI ? "ai_sync" : "random";
+
+      const configData = {
+        // Vertical Settings
+        chain_name: document.getElementById("config-chain-name").value,
+        base_rtsp_port: parseInt(
+          document.getElementById("config-rtsp-port").value
+        ),
+        avg_transaction_value: parseFloat(
+          document.getElementById("config-avg-transaction").value
+        ),
+
+        // Transaction Control
+        enabled: document.getElementById("config-tx-enabled").checked,
+        transaction_mode: transactionMode,
+
+        // Destination Settings
+        destination_ip: document.getElementById("config-dest-ip").value,
+        destination_port: parseInt(
+          document.getElementById("config-dest-port").value
+        ),
+        protocol: document.getElementById("config-protocol").value,
+        message_format: document.getElementById("config-format").value,
+        endpoint_path: document.getElementById("config-endpoint-path").value,
+        line_timestamp: document.getElementById("config-timestamp-format")
+          .value,
+
+        // Frequency Settings
+        default_frequency:
+          parseFloat(document.getElementById("config-frequency").value) / 60, // Convert seconds to minutes
+        peak_hour_multiplier: parseFloat(
+          document.getElementById("config-peak-multiplier").value
+        ),
+        randomization_percent: parseInt(
+          document.getElementById("config-randomization").value
+        ),
+
+        // Void & Refund Settings
+        enable_void_transactions: document.getElementById("config-void-enabled")
+          .checked,
+        void_refund_rate: parseInt(
+          document.getElementById("config-void-rate").value
+        ),
+
+        // Data Payload Settings
+        include_customer_data: document.getElementById(
+          "config-include-customer"
+        ).checked,
+        include_employee_data: document.getElementById(
+          "config-include-employee"
+        ).checked,
+        include_item_details: document.getElementById("config-include-items")
+          .checked,
+        include_payment_method: document.getElementById(
+          "config-include-payment"
+        ).checked,
+
+        // Stream Quality
+        stream_quality: document.getElementById("config-stream-quality").value,
+
+        // Terminal Settings
+        terminal_count: parseInt(
+          document.getElementById("config-terminal-count").value
+        ),
+
+        // Bad Actors Settings
+        bad_actors: {
+          enabled: document.getElementById("config-bad-actors-enabled").checked,
+          detection_alerts_enabled: document.getElementById(
+            "config-detection-alerts"
+          ).checked,
+          audit_logging_enabled: document.getElementById("config-audit-logging")
+            .checked,
+          auto_escalation_enabled: document.getElementById(
+            "config-auto-escalation"
+          ).checked,
+          single_transaction_threshold: parseInt(
+            document.getElementById("config-single-threshold").value
+          ),
+          daily_total_threshold: parseInt(
+            document.getElementById("config-daily-threshold").value
+          ),
+          weekly_pattern_threshold: parseInt(
+            document.getElementById("config-weekly-threshold").value
+          ),
+          frequency: parseInt(
+            document.getElementById("config-bad-actor-frequency").value
+          ),
+        },
+
+        // Advanced Settings
+        advanced: {
+          // Webhook Settings
+          webhook_enabled: document.getElementById("config-webhook-enabled")
+            .checked,
+          webhook_url: document.getElementById("config-webhook-url").value,
+          webhook_auth: document.getElementById("config-webhook-auth").value,
+          webhook_retries: parseInt(
+            document.getElementById("config-webhook-retries").value
+          ),
+          webhook_timeout: parseInt(
+            document.getElementById("config-webhook-timeout").value
+          ),
+          webhook_events: {
+            transaction_start: document.getElementById("config-event-tx-start")
+              .checked,
+            transaction_complete: document.getElementById(
+              "config-event-tx-complete"
+            ).checked,
+            terminal_status: document.getElementById(
+              "config-event-terminal-status"
+            ).checked,
+            system_error: document.getElementById("config-event-system-error")
+              .checked,
+            config_change: document.getElementById("config-event-config-change")
+              .checked,
+          },
+
+          // Export Settings
+          auto_export_enabled: document.getElementById("config-export-enabled")
+            .checked,
+          export_format: document.getElementById("config-export-format").value,
+          export_schedule: document.getElementById("config-export-schedule")
+            .value,
+          export_path: document.getElementById("config-export-path").value,
+
+          // Custom Fields
+          custom_fields_enabled: document.getElementById(
+            "config-custom-fields-enabled"
+          ).checked,
+        },
+      };
+
+      const response = await fetch(`/api/verticals/${currentVertical}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(configData),
+      });
+
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.detail || "Failed to save configuration");
+      }
+
+      alert("\u2705 Configuration saved successfully!");
+      closeConfigEditor();
+
+      // Reload the vertical to reflect changes
+      await loadVertical(currentVertical);
+    } catch (error) {
+      console.error("Error saving config:", error);
+      alert("\u274c Failed to save configuration: " + error.message);
+    }
+  }
+
+  async function testVerticalConnection() {
+    try {
+      const ip = document.getElementById("config-dest-ip").value;
+      const port = document.getElementById("config-dest-port").value;
+      const protocol = document.getElementById("config-protocol").value;
+
+      const response = await fetch(
+        "/api/verticals/test-transaction-connection",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            destination_ip: ip,
+            destination_port: parseInt(port),
+            protocol: protocol,
+          }),
+        }
+      );
+
+      if (response.ok) {
+        alert(
+          `\u2705 Connection test successful!\n\nConnected to ${ip}:${port} via ${protocol}`
+        );
+      } else {
+        const error = await response.json();
+        alert(
+          "\u26a0\ufe0f Connection test failed: " +
+            (error.detail || "Unknown error")
+        );
+      }
+    } catch (error) {
+      console.error("Connection test error:", error);
+      alert("\u274c Connection test failed: " + error.message);
+    }
   }
 
   // ===== SMTP SETTINGS =====

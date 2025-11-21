@@ -11,9 +11,12 @@ from jose import jwt, JWTError
 
 from app.utils.database import get_db
 from app.models.auth import User, Profile, UserProfile, ProfilePermission, Permission
+from app.utils.settings import settings
+import os
 
 
-SECRET_KEY = "your-secret-key-change-this-in-production"  # TODO: Move to environment variable
+# Get SECRET_KEY from environment with fallback for development
+SECRET_KEY = os.getenv("SECRET_KEY", "your-secret-key-change-this-in-production")
 ALGORITHM = "HS256"
 
 
@@ -35,7 +38,21 @@ async def get_current_user(
     """
     Dependency to get the current authenticated user
     Raises HTTP 401 if not authenticated
+    Dev mode bypass: If dev_mode is enabled, returns a mock admin user
     """
+    # Dev mode bypass - return mock admin user
+    if settings.dev_mode:
+        # Create a mock user object for dev mode
+        mock_user = User(
+            id=999999,
+            username="dev_admin",
+            email="dev@localhost",
+            is_active=True,
+            is_locked=False,
+            is_admin=True
+        )
+        return mock_user
+    
     # Get token from cookie
     token = request.cookies.get("access_token")
     
@@ -89,7 +106,13 @@ async def get_user_permissions(
     """
     Get all permission names for a user based on their profile
     Returns list of permission names (e.g., ['view_users', 'edit_catalog'])
+    Dev mode: Returns all permissions
     """
+    # Dev mode bypass - grant all permissions
+    if settings.dev_mode or user_id == 999999:  # 999999 is dev_admin mock ID
+        all_perms_result = await db.execute(select(Permission.name))
+        return [perm for perm in all_perms_result.scalars().all()]
+    
     # Check if user is admin
     profile_result = await db.execute(
         select(Profile)
@@ -150,6 +173,10 @@ class PermissionChecker:
         user: User = Depends(get_current_user),
         db: AsyncSession = Depends(get_db)
     ):
+        # Dev mode bypass - always allow
+        if settings.dev_mode or user.id == 999999:
+            return user
+        
         permissions = await get_user_permissions(user.id, db)
         
         if self.required_permission not in permissions:

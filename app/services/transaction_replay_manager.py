@@ -62,7 +62,7 @@ class TransactionReplaySession:
             print(f"🔴 Replay cancelled: {self.id}")
             raise
         except Exception as e:
-            print(f"❌ Replay error: {e}")
+            print(f"[ERROR] Replay error: {e}")
             self.is_running = False
             
     async def _replay_once(self):
@@ -127,7 +127,7 @@ class TransactionReplaySession:
         vertical = self.config.get('vertical', 'retail')
         
         if not terminals:
-            print(f"⚠️ No terminals configured for replay")
+            print(f"[WARNING] No terminals configured for replay")
             return
         
         # Build transaction data
@@ -207,7 +207,7 @@ class TransactionReplayManager:
                 **analysis
             }
             
-            print(f"✅ Uploaded and analyzed: {original_filename}")
+            print(f"[SUCCESS] Uploaded and analyzed: {original_filename}")
             print(f"   Format: {analysis['format']}")
             print(f"   Transactions: {analysis['transaction_count']}")
             print(f"   Fields: {len(analysis['detected_fields'])}")
@@ -218,7 +218,7 @@ class TransactionReplayManager:
             }
             
         except Exception as e:
-            print(f"❌ Upload error: {e}")
+            print(f"[ERROR] Upload error: {e}")
             return {
                 'success': False,
                 'error': str(e)
@@ -259,7 +259,7 @@ class TransactionReplayManager:
             return {'success': True}
             
         except Exception as e:
-            print(f"❌ Config save error: {e}")
+            print(f"[ERROR] Config save error: {e}")
             return {'success': False, 'error': str(e)}
     
     async def start_replay(self, set_id: str) -> Dict[str, Any]:
@@ -306,7 +306,7 @@ class TransactionReplayManager:
             }
             
         except Exception as e:
-            print(f"❌ Start replay error: {e}")
+            print(f"[ERROR] Start replay error: {e}")
             return {'success': False, 'error': str(e)}
     
     async def stop_replay(self, session_id: str) -> Dict[str, Any]:
@@ -322,7 +322,7 @@ class TransactionReplayManager:
             return {'success': True}
             
         except Exception as e:
-            print(f"❌ Stop replay error: {e}")
+            print(f"[ERROR] Stop replay error: {e}")
             return {'success': False, 'error': str(e)}
     
     def get_session_status(self, session_id: str) -> Dict[str, Any]:
@@ -357,7 +357,7 @@ class TransactionReplayManager:
             return {'success': True}
             
         except Exception as e:
-            print(f"❌ Delete error: {e}")
+            print(f"[ERROR] Delete error: {e}")
             return {'success': False, 'error': str(e)}
 
 

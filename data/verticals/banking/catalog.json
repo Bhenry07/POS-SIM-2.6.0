@@ -221,7 +221,7 @@
     },
     {
       "sku": "SRV-CASHCK-001",
-      "name": "Cashier's Check",
+      "name": "Cashiers Check",
       "price": 1200.0,
       "category": "account_services",
       "description": "Purchase cashier's check",
@@ -280,7 +280,7 @@
     },
     {
       "sku": "WD-SHR-ORGNI-001",
-      "name": "Share Withdrawal - Cash/Check",
+      "name": "Share Withdrawal CashCheck",
       "price": 300.0,
       "category": "withdrawals",
       "description": "Share withdrawal with organizational non-interest account",
@@ -293,7 +293,7 @@
     },
     {
       "sku": "WD-SHR-CHK-001",
-      "name": "Share Withdrawal - Cash/Check",
+      "name": "Share Withdrawal Check",
       "price": 250.0,
       "category": "withdrawals",
       "description": "Share withdrawal via check",
@@ -306,7 +306,7 @@
     },
     {
       "sku": "DEP-SHR-ORGNI-001",
-      "name": "Share Deposit - Cash/Check",
+      "name": "Share Deposit CashCheck",
       "price": 400.0,
       "category": "deposits",
       "description": "Share deposit with organizational non-interest account",
@@ -319,7 +319,7 @@
     },
     {
       "sku": "DEP-SHR-CHK-001",
-      "name": "Share Deposit - Cash/Check",
+      "name": "Share Deposit Check",
       "price": 350.0,
       "category": "deposits",
       "description": "Share deposit via check",
@@ -332,7 +332,7 @@
     },
     {
       "sku": "DEP-SHR-REG-001",
-      "name": "Share Deposit - Cash/Check",
+      "name": "Share Deposit Regular",
       "price": 300.0,
       "category": "deposits",
       "description": "Regular share deposit",
@@ -358,7 +358,7 @@
     },
     {
       "sku": "PAY-LOAN-CHK-001",
-      "name": "Loan Payment Cash/Check",
+      "name": "Loan Payment CashCheck",
       "price": 650.0,
       "category": "payments",
       "description": "Loan payment via check",
@@ -371,7 +371,7 @@
     },
     {
       "sku": "PAY-VISA-PLAT-001",
-      "name": "VISA PLATINUM/NO REBATE",
+      "name": "VISA PLATINUM",
       "price": 500.0,
       "category": "payments",
       "description": "VISA Platinum card payment without rebate",

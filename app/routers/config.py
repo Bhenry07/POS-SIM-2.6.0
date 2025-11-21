@@ -229,7 +229,7 @@ async def test_smtp_connection(test_request: SmtpTestRequest):
         body = f"""
         <html>
           <body style="font-family: Arial, sans-serif; padding: 20px;">
-            <h2 style="color: #00AEEF;">✅ SMTP Connection Test Successful</h2>
+            <h2 style="color: #00AEEF;">SMTP Connection Test Successful</h2>
             <p>This is a test email from the POS Simulator system.</p>
             <p><strong>Configuration Details:</strong></p>
             <ul>

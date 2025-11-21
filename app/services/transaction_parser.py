@@ -61,7 +61,7 @@ class TransactionParser:
             'sample_transactions': self.transactions[:3] if self.transactions else []
         }
         
-        print(f"   ✅ Analysis complete: {result['transaction_count']} transactions, format={result['format']}")
+        print(f"   [SUCCESS] Analysis complete: {result['transaction_count']} transactions, format={result['format']}")
         
         return result
     

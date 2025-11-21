@@ -973,7 +973,7 @@ async def start_terminal_complete(vertical_type: str, terminal_id: str):
                 results["stream_started"] = True
                 results["stream_url"] = f"rtsp://localhost:{rtsp_port}/{rtsp_url}"
                 results["video_file"] = video_file
-                logger.info(f"✅ Started RTSP stream for {terminal_id}")
+                logger.info(f"[RTSP] Started stream for {terminal_id}")
         except Exception as e:
             logger.error(f"Failed to start RTSP stream: {e}")
             results["errors"].append(f"Stream error: {str(e)}")
@@ -1027,7 +1027,7 @@ async def start_terminal_complete(vertical_type: str, terminal_id: str):
                                 "mode": "ai_sync",
                                 "metadata_file": metadata_file
                             }
-                            logger.info(f"✅ Started AI Sync transactions for {terminal_id}")
+                            logger.info(f"[AI-SYNC] Started transactions for {terminal_id}")
                         else:
                             results["errors"].append(f"AI Sync error: {result.get('error')}")
                     else:
@@ -1074,7 +1074,7 @@ async def start_terminal_complete(vertical_type: str, terminal_id: str):
                 
                 results["transactions_started"] = True
                 results["frequency_seconds"] = frequency
-                logger.info(f"✅ Started Random transactions for {terminal_id}")
+                logger.info(f"[RANDOM] Started transactions for {terminal_id}")
         
         except Exception as e:
             logger.error(f"Failed to start transactions: {e}")
@@ -1083,16 +1083,16 @@ async def start_terminal_complete(vertical_type: str, terminal_id: str):
         # Determine overall success
         if results["stream_started"] and results["transactions_started"]:
             results["status"] = "success"
-            results["message"] = f"✅ Terminal {terminal_id} is now streaming video and sending transactions"
+            results["message"] = f"[SUCCESS] Terminal {terminal_id} is now streaming video and sending transactions"
         elif results["stream_started"]:
             results["status"] = "partial"
-            results["message"] = f"⚠️ Terminal {terminal_id} is streaming but transactions failed to start"
+            results["message"] = f"[WARNING] Terminal {terminal_id} is streaming but transactions failed to start"
         elif results["transactions_started"]:
             results["status"] = "partial"
-            results["message"] = f"⚠️ Terminal {terminal_id} transactions started but stream failed"
+            results["message"] = f"[WARNING] Terminal {terminal_id} transactions started but stream failed"
         else:
             results["status"] = "failed"
-            results["message"] = f"❌ Failed to start terminal {terminal_id}"
+            results["message"] = f"[ERROR] Failed to start terminal {terminal_id}"
         
         return results
         
@@ -1133,7 +1133,7 @@ async def stop_terminal_complete(vertical_type: str, terminal_id: str):
                             await rtsp_manager.stop_stream(rtsp_url)
                             results["stream_stopped"] = True
                             break
-            logger.info(f"✅ Stopped RTSP stream for {terminal_id}")
+            logger.info(f"[RTSP] Stopped stream for {terminal_id}")
         except Exception as e:
             logger.error(f"Failed to stop RTSP stream: {e}")
             results["errors"].append(f"Stream stop error: {str(e)}")
@@ -1157,7 +1157,7 @@ async def stop_terminal_complete(vertical_type: str, terminal_id: str):
                         results["transactions_stopped"] = True
                 
                 terminal_automation_status[vertical_type][terminal_id]["status"] = "stopped"
-                logger.info(f"✅ Stopped transactions for {terminal_id}")
+                logger.info(f"[TERMINAL] Stopped transactions for {terminal_id}")
         except Exception as e:
             logger.error(f"Failed to stop transactions: {e}")
             results["errors"].append(f"Transaction stop error: {str(e)}")

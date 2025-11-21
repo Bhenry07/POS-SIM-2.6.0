@@ -21,7 +21,7 @@
           "transaction_mode": "ai_sync",
           "ai_metadata_file": "Analytic_Teller_Overview-Banking_5_6.metadata.json",
           "metadata_path": "Analytic_Teller_Overview-Banking_5_6.metadata.json",
-          "destination_host": "192.168.1.53",
+          "destination_host": "192.168.1.72",
           "destination_port": 1003
         },
         {
@@ -33,10 +33,10 @@
           "operator_id": "T002",
           "operator_name": "Robert Chen",
           "terminal_type": "Teller",
-          "video_file": "Analytic Teller Overview-Banking_5-6.mp4",
+          "video_file": "131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037.mp4",
           "transaction_mode": "ai_sync",
-          "ai_metadata_file": "Analytic_Teller_Overview-Banking_5_6.metadata.json",
-          "metadata_path": "Analytic_Teller_Overview-Banking_5_6.metadata.json",
+          "ai_metadata_file": "Analytic_Teller_Overview-Banking_5_6-teller-2.metadata.json",
+          "metadata_path": "Analytic_Teller_Overview-Banking_5_6-teller-2.metadata.json",
           "destination_host": "192.168.1.53",
           "destination_port": 1003
         },
@@ -47,12 +47,12 @@
           "rtsp_url": "rtsp://127.0.0.1:8554/banking/fnb001_atm1",
           "rtsp_port": 8554,
           "operator_id": "ATM001",
-          "operator_name": "Automated System",
+          "operator_name": "ATM 1",
           "terminal_type": "ATM",
           "video_file": "Walk-Up ATM-Banking_CEC_GH-20150221.160447-20150221.180137-1.mp4",
           "transaction_mode": "ai_sync",
-          "ai_metadata_file": "Walk-Up ATM-Banking_CEC_GH-20150221.160447-20150221.180137_1.json",
-          "metadata_path": "Walk-Up ATM-Banking_CEC_GH-20150221.160447-20150221.180137_1.json",
+          "ai_metadata_file": "Analytic_Teller_Overview-Banking_5_6-teller-3.metadata.json",
+          "metadata_path": "Analytic_Teller_Overview-Banking_5_6-teller-3.metadata.json",
           "destination_host": "192.168.1.53",
           "destination_port": 1003
         }
@@ -76,9 +76,9 @@
           "terminal_type": "Teller",
           "video_file": "Analytic Teller Overview-Banking_5-6.mp4",
           "transaction_mode": "ai_sync",
-          "ai_metadata_file": "Analytic_Teller_Overview-Banking_5_6.metadata.json",
-          "metadata_path": "Analytic_Teller_Overview-Banking_5_6.metadata.json",
-          "destination_host": "192.168.1.53",
+          "ai_metadata_file": "Analytic_Teller_Overview-Banking_5_6-teller-4.metadata.json",
+          "metadata_path": "Analytic_Teller_Overview-Banking_5_6-teller-4.metadata.json",
+          "destination_host": "192.168.1.72",
           "destination_port": 1003
         },
         {
@@ -92,9 +92,9 @@
           "terminal_type": "Teller",
           "video_file": "Analytic Teller Overview-Banking_5-6.mp4",
           "transaction_mode": "ai_sync",
-          "ai_metadata_file": "Analytic_Teller_Overview-Banking_5_6.metadata.json",
-          "metadata_path": "Analytic_Teller_Overview-Banking_5_6.metadata.json",
-          "destination_host": "192.168.1.53",
+          "ai_metadata_file": "Analytic_Teller_Overview-Banking_5_6-teller-5.metadata.json",
+          "metadata_path": "Analytic_Teller_Overview-Banking_5_6-teller-5.metadata.json",
+          "destination_host": "192.168.1.72",
           "destination_port": 1003
         },
         {
@@ -104,12 +104,12 @@
           "rtsp_url": "rtsp://127.0.0.1:8554/banking/fnb002_atm1",
           "rtsp_port": 8554,
           "operator_id": "ATM002",
-          "operator_name": "Automated System",
+          "operator_name": "ATM 2",
           "terminal_type": "ATM",
           "video_file": "Walk-Up ATM-Banking_CEC_GH-20150221.160447-20150221.180137-1.mp4",
           "transaction_mode": "ai_sync",
-          "ai_metadata_file": "Walk-Up ATM-Banking_CEC_GH-20150221.160447-20150221.180137_1.json",
-          "metadata_path": "Walk-Up ATM-Banking_CEC_GH-20150221.160447-20150221.180137_1.json",
+          "ai_metadata_file": "Analytic_Teller_Overview-Banking_5_6.metadata.json",
+          "metadata_path": "Analytic_Teller_Overview-Banking_5_6.metadata.json",
           "destination_host": "192.168.1.53",
           "destination_port": 1003
         }
@@ -124,12 +124,7 @@
     "transfers": 0.2,
     "balance_inquiries": 0.15
   },
-  "payment_methods": [
-    "cash",
-    "check",
-    "debit_card",
-    "credit_card"
-  ],
+  "payment_methods": ["cash", "check", "debit_card", "credit_card"],
   "item_categories": [
     "account_fees",
     "transfer_fees",
@@ -142,18 +137,9 @@
   ],
   "average_transaction_value": 850,
   "peak_hours": [
-    [
-      9,
-      11
-    ],
-    [
-      12,
-      14
-    ],
-    [
-      16,
-      17
-    ]
+    [9, 11],
+    [12, 14],
+    [16, 17]
   ],
   "customer_flow_multiplier": 0.8,
   "supports_returns": false,
@@ -167,16 +153,7 @@
     "fallback_video": "UE5 TEST CAM-mn-at2438a220-20250824.142748-20250824.143407.mp4",
     "min_items_per_transaction": 1,
     "max_items_per_transaction": 2,
-    "peak_hours": [
-      9,
-      10,
-      11,
-      12,
-      13,
-      14,
-      16,
-      17
-    ],
+    "peak_hours": [9, 10, 11, 12, 13, 14, 16, 17],
     "peak_frequency_multiplier": 1
   },
   "transaction_control": {
@@ -209,7 +186,7 @@
     },
     "terminal_control": {
       "FNB001_Teller1": {
-        "enabled": false,
+        "enabled": true,
         "frequency_override": null,
         "schedule": {
           "start_time": "09:00",

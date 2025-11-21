@@ -261,6 +261,12 @@ async def send_random_transaction(terminals: List[str], min_items=1, max_items=5
         txn["customer_name"] = customer["name"]
         txn["account_number"] = customer["masked_account"]
         txn["customer_id"] = customer["customer_id"]
+        # Generate card number based on account number
+        card_number = f"****{customer['masked_account'][-4:]}"
+        # Map to extStr fields for POSSimulator
+        txn["extStr2"] = customer["masked_account"]  # Account Number
+        txn["extStr3"] = card_number  # Card Number
+        txn["extStr4"] = str(customer["customer_id"])  # Customer ID
         print(f"Added customer info to transaction: {customer['name']} - {customer['masked_account']}")
     
     # Use terminal-specific or vertical-level settings for destination

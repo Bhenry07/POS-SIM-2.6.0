@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Dashboard Main JavaScript
  * Handles dashboard data loading, real-time updates, and global controls
  */
@@ -75,7 +75,7 @@ async function loadDashboardData() {
         </div>
       `;
     }
-    showToast("Failed to load dashboard data", "danger", "❌ Error");
+    showToast("Failed to load dashboard data", "danger", "Error");
   }
 }
 
@@ -175,11 +175,26 @@ async function updateDashboardStats() {
   }
 
   const healthElement = document.getElementById("statSystemHealth");
+  if (!healthElement) {
+    console.warn("Health element not found in DOM");
+    return;
+  }
+
   healthElement.textContent = `${healthPercentage}%`;
 
   // Update health icon color
   const healthCard = healthElement.closest(".stat-card");
+  if (!healthCard) {
+    console.warn("Health card not found in DOM");
+    return;
+  }
+
   const healthIcon = healthCard.querySelector(".stat-icon-wrapper");
+  if (!healthIcon) {
+    console.warn("Health icon not found in DOM");
+    return;
+  }
+
   if (healthPercentage === 100) {
     healthIcon.style.background =
       "linear-gradient(135deg, var(--persian-green), #16a085)";
@@ -337,7 +352,7 @@ async function startVerticalTransactions(verticalType) {
       showToast(
         `Failed to Start: ${verticalType.toUpperCase()} transaction feed is already running`,
         "warning",
-        "⚠️ Already Running"
+        "Already Running"
       );
       return;
     }
@@ -360,7 +375,7 @@ async function startVerticalTransactions(verticalType) {
       showToast(
         `Started transactions for ${verticalType.toUpperCase()}`,
         "success",
-        "✅ Transaction Feed"
+        "Transaction Feed"
       );
       // Update status immediately
       await updateVerticalStatuses();
@@ -369,16 +384,12 @@ async function startVerticalTransactions(verticalType) {
       showToast(
         `Failed to start ${verticalType} transactions: ${errorText}`,
         "danger",
-        "❌ Error"
+        "Error"
       );
     }
   } catch (error) {
     console.error(`Error starting transactions for ${verticalType}:`, error);
-    showToast(
-      `Error starting ${verticalType} transactions`,
-      "danger",
-      "❌ Error"
-    );
+    showToast(`Error starting ${verticalType} transactions`, "danger", "Error");
   } finally {
     // Reset button state
     startButton.disabled = false;
@@ -407,7 +418,7 @@ async function stopVerticalTransactions(verticalType) {
       showToast(
         `Stopped transactions for ${verticalType.toUpperCase()}`,
         "success",
-        "⏹️ Transaction Feed"
+        "Transaction Feed"
       );
       // Update status immediately
       await updateVerticalStatuses();
@@ -416,16 +427,12 @@ async function stopVerticalTransactions(verticalType) {
       showToast(
         `Failed to stop ${verticalType} transactions: ${errorText}`,
         "danger",
-        "❌ Error"
+        "Error"
       );
     }
   } catch (error) {
     console.error(`Error stopping transactions for ${verticalType}:`, error);
-    showToast(
-      `Error stopping ${verticalType} transactions`,
-      "danger",
-      "❌ Error"
-    );
+    showToast(`Error stopping ${verticalType} transactions`, "danger", "Error");
   } finally {
     // Reset button state
     stopButton.disabled = false;
@@ -500,7 +507,7 @@ async function startAllVerticalServices(verticalType) {
       showToast(
         `Failed to Start: ${verticalType.toUpperCase()} streams are already running`,
         "warning",
-        "⚠️ Already Running"
+        "Already Running"
       );
       return;
     }
@@ -552,7 +559,7 @@ async function startAllVerticalServices(verticalType) {
       showToast(
         `Started all services for ${verticalType.toUpperCase()}`,
         "success",
-        "✅ All Services Started"
+        "All Services Started"
       );
     } else {
       const errors = [];
@@ -564,7 +571,7 @@ async function startAllVerticalServices(verticalType) {
           " and "
         )} for ${verticalType.toUpperCase()}`,
         "warning",
-        "⚠️ Partial Start"
+        "Partial Start"
       );
     }
 
@@ -575,7 +582,7 @@ async function startAllVerticalServices(verticalType) {
     showToast(
       `Error starting all services for ${verticalType.toUpperCase()}`,
       "danger",
-      "❌ Error"
+      "Error"
     );
   } finally {
     // Reset button state
@@ -622,7 +629,7 @@ async function stopAllVerticalServices(verticalType) {
       showToast(
         `Stopped all services for ${verticalType.toUpperCase()}`,
         "success",
-        "⏹️ All Services Stopped"
+        "All Services Stopped"
       );
     } else {
       const errors = [];
@@ -633,7 +640,7 @@ async function stopAllVerticalServices(verticalType) {
           " and "
         )} for ${verticalType.toUpperCase()}`,
         "warning",
-        "⚠️ Partial Stop"
+        "Partial Stop"
       );
     }
 
@@ -644,7 +651,7 @@ async function stopAllVerticalServices(verticalType) {
     showToast(
       `Error stopping all services for ${verticalType.toUpperCase()}`,
       "danger",
-      "❌ Error"
+      "Error"
     );
   } finally {
     // Reset button state
@@ -670,6 +677,12 @@ async function updateVerticalStatuses() {
       const cardElement = document.getElementById(
         `vertical-card-${vertical.vertical_type}`
       );
+
+      // If elements don't exist, skip this vertical (user might have navigated away)
+      if (!statusElement) {
+        continue;
+      }
+
       const isOnline = streamData.is_active && streamData.active_streams > 0;
 
       if (isOnline) {
@@ -752,6 +765,11 @@ function updateUptimeDisplay(verticalType) {
  * Update control button states based on current status
  */
 async function updateControlButtonStates() {
+  // Check if we're still on the dashboard page
+  if (!document.getElementById("btnStartAllStreams")) {
+    return;
+  }
+
   let streamsOnline = 0;
   let streamsOffline = 0;
   let transactionsOnline = 0;
@@ -802,26 +820,38 @@ async function updateControlButtonStates() {
   }
 
   // Update button text and state
-  document.getElementById(
-    "streamsOfflineCount"
-  ).textContent = `(${streamsOffline} offline)`;
-  document.getElementById(
-    "streamsOnlineCount"
-  ).textContent = `(${streamsOnline} running)`;
-  document.getElementById(
+  const streamsOfflineEl = document.getElementById("streamsOfflineCount");
+  const streamsOnlineEl = document.getElementById("streamsOnlineCount");
+  const transactionsOfflineEl = document.getElementById(
     "transactionsOfflineCount"
-  ).textContent = `(${transactionsOffline} offline)`;
-  document.getElementById(
+  );
+  const transactionsOnlineEl = document.getElementById(
     "transactionsOnlineCount"
-  ).textContent = `(${transactionsOnline} running)`;
+  );
+
+  if (streamsOfflineEl)
+    streamsOfflineEl.textContent = `(${streamsOffline} offline)`;
+  if (streamsOnlineEl)
+    streamsOnlineEl.textContent = `(${streamsOnline} running)`;
+  if (transactionsOfflineEl)
+    transactionsOfflineEl.textContent = `(${transactionsOffline} offline)`;
+  if (transactionsOnlineEl)
+    transactionsOnlineEl.textContent = `(${transactionsOnline} running)`;
 
   // Disable buttons if no targets
-  document.getElementById("btnStartAllStreams").disabled = streamsOffline === 0;
-  document.getElementById("btnStopAllStreams").disabled = streamsOnline === 0;
-  document.getElementById("btnStartAllTransactions").disabled =
-    transactionsOffline === 0;
-  document.getElementById("btnStopAllTransactions").disabled =
-    transactionsOnline === 0;
+  const btnStartStreams = document.getElementById("btnStartAllStreams");
+  const btnStopStreams = document.getElementById("btnStopAllStreams");
+  const btnStartTransactions = document.getElementById(
+    "btnStartAllTransactions"
+  );
+  const btnStopTransactions = document.getElementById("btnStopAllTransactions");
+
+  if (btnStartStreams) btnStartStreams.disabled = streamsOffline === 0;
+  if (btnStopStreams) btnStopStreams.disabled = streamsOnline === 0;
+  if (btnStartTransactions)
+    btnStartTransactions.disabled = transactionsOffline === 0;
+  if (btnStopTransactions)
+    btnStopTransactions.disabled = transactionsOnline === 0;
 }
 
 /**
@@ -834,7 +864,7 @@ async function startAllStreams() {
     LoadingManager.showCompletionToast(
       "No verticals configured",
       "warning",
-      "🎥 RTSP Streams"
+      "RTSP Streams"
     );
     return;
   }
@@ -863,7 +893,7 @@ async function startAllStreams() {
     LoadingManager.showCompletionToast(
       `Failed to Start: ${alreadyRunningCount} RTSP stream(s) are already running`,
       "warning",
-      "⚠️ Streams Already Running"
+      "Streams Already Running"
     );
     return;
   }
@@ -892,7 +922,7 @@ async function startAllStreams() {
     LoadingManager.showCompletionToast(
       "Operation cancelled by user",
       "warning",
-      "🎥 RTSP Streams"
+      "RTSP Streams"
     );
   };
 
@@ -961,7 +991,7 @@ async function startAllStreams() {
     LoadingManager.showCompletionToast(
       message,
       errorCount === 0 ? "success" : "warning",
-      "🎥 RTSP Streams"
+      "RTSP Streams"
     );
 
     // Refresh data and update button states
@@ -980,7 +1010,7 @@ async function stopAllStreams() {
     LoadingManager.showCompletionToast(
       "No verticals configured",
       "warning",
-      "🎥 RTSP Streams"
+      "RTSP Streams"
     );
     return;
   }
@@ -1009,7 +1039,7 @@ async function stopAllStreams() {
     LoadingManager.showCompletionToast(
       "Operation cancelled by user",
       "warning",
-      "🎥 RTSP Streams"
+      "RTSP Streams"
     );
   };
 
@@ -1078,7 +1108,7 @@ async function stopAllStreams() {
     LoadingManager.showCompletionToast(
       message,
       errorCount === 0 ? "success" : "warning",
-      "🎥 RTSP Streams"
+      "RTSP Streams"
     );
 
     // Refresh data and update button states
@@ -1097,7 +1127,7 @@ async function startAllTransactions() {
     LoadingManager.showCompletionToast(
       "No verticals configured",
       "warning",
-      "📊 Transaction Feeds"
+      "Transaction Feeds"
     );
     return;
   }
@@ -1158,7 +1188,7 @@ async function startAllTransactions() {
     LoadingManager.showCompletionToast(
       "Operation cancelled by user",
       "warning",
-      "📊 Transaction Feeds"
+      "Transaction Feeds"
     );
   };
 
@@ -1227,7 +1257,7 @@ async function startAllTransactions() {
     LoadingManager.showCompletionToast(
       message,
       errorCount === 0 ? "success" : "warning",
-      "📊 Transaction Feeds"
+      "Transaction Feeds"
     );
 
     // Refresh data and update button states
@@ -1274,7 +1304,7 @@ async function stopAllTransactions() {
   showToast(
     `Stopped ${successCount} transaction feed(s). ${errorCount} error(s).`,
     errorCount === 0 ? "success" : "warning",
-    "📊 Transaction Feeds"
+    "Transaction Feeds"
   );
 
   // Reset button first
@@ -1441,19 +1471,15 @@ async function startTerminal(verticalType, terminalId) {
     );
 
     if (response.ok) {
-      showToast(`Started terminal ${terminalId}`, "success", "✅ Success");
+      showToast(`Started terminal ${terminalId}`, "success", "Success");
       await refreshTerminalStatus();
     } else {
       const error = await response.json();
-      showToast(
-        error.detail || "Failed to start terminal",
-        "danger",
-        "❌ Error"
-      );
+      showToast(error.detail || "Failed to start terminal", "danger", "Error");
     }
   } catch (error) {
     console.error("Error starting terminal:", error);
-    showToast("Failed to start terminal", "danger", "❌ Error");
+    showToast("Failed to start terminal", "danger", "Error");
   }
 }
 
@@ -1471,19 +1497,15 @@ async function stopTerminal(verticalType, terminalId) {
     );
 
     if (response.ok) {
-      showToast(`Stopped terminal ${terminalId}`, "success", "✅ Success");
+      showToast(`Stopped terminal ${terminalId}`, "success", "Success");
       await refreshTerminalStatus();
     } else {
       const error = await response.json();
-      showToast(
-        error.detail || "Failed to stop terminal",
-        "danger",
-        "❌ Error"
-      );
+      showToast(error.detail || "Failed to stop terminal", "danger", "Error");
     }
   } catch (error) {
     console.error("Error stopping terminal:", error);
-    showToast("Failed to stop terminal", "danger", "❌ Error");
+    showToast("Failed to stop terminal", "danger", "Error");
   }
 }
 
@@ -1807,13 +1829,13 @@ async function updateTerminalFrequency(verticalType, terminalId, frequency) {
     );
 
     if (response.ok) {
-      showToast(`Updated frequency for ${terminalId}`, "success", "✅ Success");
+      showToast(`Updated frequency for ${terminalId}`, "success", "Success");
     } else {
-      showToast("Failed to update frequency", "danger", "❌ Error");
+      showToast("Failed to update frequency", "danger", "Error");
     }
   } catch (error) {
     console.error("Error updating frequency:", error);
-    showToast("Failed to update frequency", "danger", "❌ Error");
+    showToast("Failed to update frequency", "danger", "Error");
   }
 }
 
@@ -1852,6 +1874,12 @@ function formatTimeAgo(timestamp) {
 function startRealTimeUpdates() {
   console.log("Starting real-time updates (5s interval)");
   updateInterval = setInterval(async () => {
+    // Check if we're still on the dashboard page
+    if (!document.getElementById("statSystemHealth")) {
+      console.log("Not on dashboard page, skipping update");
+      return;
+    }
+
     console.log(
       "Real-time update triggered at",
       new Date().toLocaleTimeString()
