@@ -10,11 +10,11 @@ import time
 from app.services.rtsp_streamer import rtsp_manager
 from app.services.video_sync_manager import video_sync_manager
 from app.services.vertical_manager import vertical_manager
-from app.utils.logger import get_logger
+from app.utils.enhanced_logger import get_enhanced_logger
 from pathlib import Path
 
 router = APIRouter()
-logger = get_logger("terminal_control")
+logger = get_enhanced_logger("terminal_control")
 
 @router.post("/api/terminals/{vertical_type}/{terminal_id}/start")
 async def start_terminal(vertical_type: str, terminal_id: str):

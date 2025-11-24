@@ -31,6 +31,7 @@ APScheduler>=3.10.4
 
 # System Monitoring
 psutil>=5.9.8
+watchdog>=6.0.0
 
 # Computer Vision (Optional - for analytics features)
 opencv-python>=4.12.0.88

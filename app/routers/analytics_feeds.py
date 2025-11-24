@@ -8,10 +8,10 @@ from typing import Dict, Any, List, Optional
 from pydantic import BaseModel, Field
 
 from app.utils.database import get_db
-from app.utils.logger import get_logger
+from app.utils.enhanced_logger import get_enhanced_logger
 from app.services.analytics_feed_orchestrator import analytics_feed_orchestrator
 
-log = get_logger("analytics_feeds_api")
+log = get_enhanced_logger("analytics_feeds_api")
 
 router = APIRouter(prefix="/api/analytics-feeds", tags=["analytics-feeds"], redirect_slashes=False)
 

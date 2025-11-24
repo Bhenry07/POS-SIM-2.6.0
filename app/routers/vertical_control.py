@@ -13,10 +13,10 @@ from pathlib import Path
 from app.services.vertical_manager import vertical_manager
 from app.services.rtsp_streamer import rtsp_manager
 from app.services.vertical_feed_manager import vertical_feed_manager
-from app.utils.logger import get_logger
+from app.utils.enhanced_logger import get_enhanced_logger
 
 router = APIRouter()
-logger = get_logger("vertical_control")
+logger = get_enhanced_logger("vertical_control")
 
 # Store for active vertical sessions
 active_verticals: Dict[str, Dict] = {}

@@ -13,7 +13,7 @@ from pydantic import BaseModel
 import asyncio
 
 from app.utils.database import get_db
-from app.utils.logger import get_logger
+from app.utils.enhanced_logger import get_enhanced_logger
 from app.models.analytics import (
     VideoFile,
     DetectionZone,
@@ -32,7 +32,7 @@ from app.services.analytics import (
 )
 
 router = APIRouter()
-log = get_logger("analytics_api")
+log = get_enhanced_logger("analytics_api")
 
 
 # Background task wrapper to handle async DB session

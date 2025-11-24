@@ -259,6 +259,273 @@ top_actions %}
   </div>
 </div>
 
+<!-- Logging Configuration Card (shown on configuration section) -->
+<div class="content-card section-configuration">
+  <div class="card-header">
+    <h3 class="card-title">
+      <i class="bi bi-journal-text"></i> Logging Configuration
+      <span
+        id="logApiStatus"
+        class="api-status-badge"
+        style="
+          margin-left: 0.5rem;
+          font-size: 0.75rem;
+          padding: 0.25rem 0.5rem;
+          border-radius: 4px;
+          background: #6c757d;
+          color: white;
+        "
+      >
+        <i class="bi bi-circle-fill" style="font-size: 0.5rem"></i> Checking...
+      </span>
+    </h3>
+    <button class="action-btn" onclick="refreshLogConfig()">
+      <i class="bi bi-arrow-clockwise"></i>
+      Refresh
+    </button>
+  </div>
+
+  <div class="config-grid">
+    <!-- Log Level Selection -->
+    <div class="config-section">
+      <div class="config-section-title">
+        <i class="bi bi-sliders"></i> Log Level
+      </div>
+
+      <div class="log-level-selector">
+        <div class="log-level-option">
+          <input
+            type="radio"
+            id="logLevelBasic"
+            name="logLevel"
+            value="basic"
+            onchange="setLogLevel('basic')"
+          />
+          <label for="logLevelBasic" class="log-level-label">
+            <div class="log-level-name">
+              <i class="bi bi-info-circle"></i> Basic
+            </div>
+            <div class="log-level-desc">
+              INFO, WARNING, ERROR, CRITICAL only
+            </div>
+          </label>
+        </div>
+
+        <div class="log-level-option">
+          <input
+            type="radio"
+            id="logLevelEnhanced"
+            name="logLevel"
+            value="enhanced"
+            onchange="setLogLevel('enhanced')"
+          />
+          <label for="logLevelEnhanced" class="log-level-label">
+            <div class="log-level-name"><i class="bi bi-bug"></i> Enhanced</div>
+            <div class="log-level-desc">
+              Includes DEBUG + all verbose output
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <div class="log-stats-summary" id="logStatsSummary">
+        <div class="log-stat-item">
+          <span class="log-stat-label">Total Log Files:</span>
+          <span class="log-stat-value" id="totalLogFiles">--</span>
+        </div>
+        <div class="log-stat-item">
+          <span class="log-stat-label">Total Size:</span>
+          <span class="log-stat-value" id="totalLogSize">--</span>
+        </div>
+        <div class="log-stat-item">
+          <span class="log-stat-label">Rotation:</span>
+          <span class="log-stat-value">500MB per file</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Log Categories -->
+    <div class="config-section">
+      <div class="config-section-title">
+        <i class="bi bi-grid-3x3-gap"></i> Log Categories
+      </div>
+
+      <div class="toggle-item">
+        <div class="toggle-item-info">
+          <div class="toggle-item-label">
+            <i class="bi bi-robot"></i> AI Logs
+          </div>
+          <div class="toggle-item-desc">
+            AI detection, video sync, model operations
+          </div>
+        </div>
+        <label class="toggle-switch">
+          <input
+            type="checkbox"
+            id="logCategoryAI"
+            onchange="toggleLogCategory('ai', this.checked)"
+          />
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+
+      <div class="toggle-item">
+        <div class="toggle-item-info">
+          <div class="toggle-item-label">
+            <i class="bi bi-receipt"></i> Transaction Logs
+          </div>
+          <div class="toggle-item-desc">
+            Transaction generation and processing
+          </div>
+        </div>
+        <label class="toggle-switch">
+          <input
+            type="checkbox"
+            id="logCategoryTransaction"
+            onchange="toggleLogCategory('transaction', this.checked)"
+          />
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+
+      <div class="toggle-item">
+        <div class="toggle-item-info">
+          <div class="toggle-item-label">
+            <i class="bi bi-camera-video"></i> Video Logs
+          </div>
+          <div class="toggle-item-desc">
+            Video processing, FFmpeg operations
+          </div>
+        </div>
+        <label class="toggle-switch">
+          <input
+            type="checkbox"
+            id="logCategoryVideo"
+            onchange="toggleLogCategory('video', this.checked)"
+          />
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+
+      <div class="toggle-item">
+        <div class="toggle-item-info">
+          <div class="toggle-item-label">
+            <i class="bi bi-graph-up"></i> Analytics Logs
+          </div>
+          <div class="toggle-item-desc">Analytics feeds and processing</div>
+        </div>
+        <label class="toggle-switch">
+          <input
+            type="checkbox"
+            id="logCategoryAnalytics"
+            onchange="toggleLogCategory('analytics', this.checked)"
+          />
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+
+      <div class="toggle-item">
+        <div class="toggle-item-info">
+          <div class="toggle-item-label">
+            <i class="bi bi-broadcast"></i> RTSP Logs
+          </div>
+          <div class="toggle-item-desc">
+            RTSP streaming, MediaMTX operations
+          </div>
+        </div>
+        <label class="toggle-switch">
+          <input
+            type="checkbox"
+            id="logCategoryRTSP"
+            onchange="toggleLogCategory('rtsp', this.checked)"
+          />
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+
+      <div class="toggle-item">
+        <div class="toggle-item-info">
+          <div class="toggle-item-label">
+            <i class="bi bi-bug"></i> Debug Logs
+          </div>
+          <div class="toggle-item-desc">Debug stats and development logs</div>
+        </div>
+        <label class="toggle-switch">
+          <input
+            type="checkbox"
+            id="logCategoryDebug"
+            onchange="toggleLogCategory('debug', this.checked)"
+          />
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+
+      <div class="toggle-item">
+        <div class="toggle-item-info">
+          <div class="toggle-item-label">
+            <i class="bi bi-exclamation-triangle"></i> Error Logs
+          </div>
+          <div class="toggle-item-desc">Error handling and exceptions</div>
+        </div>
+        <label class="toggle-switch">
+          <input
+            type="checkbox"
+            id="logCategoryError"
+            onchange="toggleLogCategory('error', this.checked)"
+          />
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+
+      <div class="toggle-item">
+        <div class="toggle-item-info">
+          <div class="toggle-item-label">
+            <i class="bi bi-gear"></i> System Logs
+          </div>
+          <div class="toggle-item-desc">System operations and services</div>
+        </div>
+        <label class="toggle-switch">
+          <input
+            type="checkbox"
+            id="logCategorySystem"
+            onchange="toggleLogCategory('system', this.checked)"
+          />
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+
+      <div class="toggle-item">
+        <div class="toggle-item-info">
+          <div class="toggle-item-label">
+            <i class="bi bi-router"></i> API Logs
+          </div>
+          <div class="toggle-item-desc">API endpoints and HTTP requests</div>
+        </div>
+        <label class="toggle-switch">
+          <input
+            type="checkbox"
+            id="logCategoryAPI"
+            onchange="toggleLogCategory('api', this.checked)"
+          />
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- Log Management Actions -->
+  <div class="log-management-actions">
+    <button class="action-btn" onclick="viewLogStatistics()">
+      <i class="bi bi-bar-chart"></i>
+      View Statistics
+    </button>
+    <button class="action-btn" onclick="cleanupOldLogs()">
+      <i class="bi bi-trash"></i>
+      Cleanup Old Logs (30+ days)
+    </button>
+  </div>
+</div>
+
 <!-- Live Debug Output Card (shown on configuration section) -->
 <div class="content-card section-configuration">
   <div class="card-header">
@@ -2833,6 +3100,154 @@ DEBUG-PROBE</textarea
     transform: translateX(24px);
   }
 
+  /* Log Level Selector */
+  .log-level-selector {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .log-level-option {
+    position: relative;
+  }
+
+  .log-level-option input[type="radio"] {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+
+  .log-level-label {
+    display: block;
+    padding: 1rem 1.25rem;
+    background: #f9fafb;
+    border: 2px solid #e5e7eb;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  body.dark-theme .log-level-label {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.1);
+  }
+
+  .log-level-label:hover {
+    background: #f3f4f6;
+    border-color: var(--masitee-blue);
+  }
+
+  body.dark-theme .log-level-label:hover {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: var(--cyan);
+  }
+
+  .log-level-option input[type="radio"]:checked + .log-level-label {
+    background: linear-gradient(
+      135deg,
+      rgba(0, 103, 171, 0.1) 0%,
+      rgba(0, 174, 239, 0.1) 100%
+    );
+    border-color: var(--masitee-blue);
+  }
+
+  body.dark-theme
+    .log-level-option
+    input[type="radio"]:checked
+    + .log-level-label {
+    background: linear-gradient(
+      135deg,
+      rgba(0, 174, 239, 0.15) 0%,
+      rgba(31, 153, 135, 0.15) 100%
+    );
+    border-color: var(--cyan);
+  }
+
+  .log-level-name {
+    font-weight: 600;
+    color: #1f2937;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.25rem;
+    font-size: 1rem;
+  }
+
+  body.dark-theme .log-level-name {
+    color: rgba(255, 255, 255, 0.95);
+  }
+
+  .log-level-name i {
+    color: var(--masitee-blue);
+  }
+
+  body.dark-theme .log-level-name i {
+    color: var(--cyan);
+  }
+
+  .log-level-desc {
+    font-size: 0.875rem;
+    color: #6b7280;
+  }
+
+  body.dark-theme .log-level-desc {
+    color: rgba(255, 255, 255, 0.6);
+  }
+
+  /* Log Stats Summary */
+  .log-stats-summary {
+    background: #f9fafb;
+    border-radius: 8px;
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  body.dark-theme .log-stats-summary {
+    background: rgba(255, 255, 255, 0.05);
+  }
+
+  .log-stat-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .log-stat-label {
+    font-size: 0.875rem;
+    color: #6b7280;
+  }
+
+  body.dark-theme .log-stat-label {
+    color: rgba(255, 255, 255, 0.6);
+  }
+
+  .log-stat-value {
+    font-weight: 600;
+    color: #1f2937;
+  }
+
+  body.dark-theme .log-stat-value {
+    color: rgba(255, 255, 255, 0.87);
+  }
+
+  /* Log Management Actions */
+  .log-management-actions {
+    margin-top: 1.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid #e5e7eb;
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  body.dark-theme .log-management-actions {
+    border-top-color: rgba(255, 255, 255, 0.1);
+  }
+
   /* Debug Output */
   .debug-output {
     background: #1e1e1e;
@@ -4324,6 +4739,9 @@ DEBUG-PROBE</textarea
     if (checkbox) {
       checkbox.checked = saved;
     }
+
+    // Load log configuration
+    refreshLogConfig();
   });
 
   // Toggle audit logging
@@ -4460,6 +4878,295 @@ DEBUG-PROBE</textarea
 
     addDebugLine("success", "Debug logs exported successfully");
   }
+
+  // ========== LOG CONFIGURATION FUNCTIONS ==========
+
+  // Map category names to checkbox IDs
+  function getCategoryCheckboxId(category) {
+    const idMap = {
+      ai: "logCategoryAI",
+      transaction: "logCategoryTransaction",
+      video: "logCategoryVideo",
+      analytics: "logCategoryAnalytics",
+      rtsp: "logCategoryRTSP",
+      debug: "logCategoryDebug",
+      error: "logCategoryError",
+      system: "logCategorySystem",
+      api: "logCategoryAPI",
+    };
+    return idMap[category] || null;
+  }
+
+  // Update API status badge
+  function updateApiStatus(connected, message = "") {
+    const badge = document.getElementById("logApiStatus");
+    if (!badge) return;
+
+    if (connected) {
+      badge.innerHTML =
+        '<i class="bi bi-circle-fill" style="font-size: 0.5rem;"></i> Connected';
+      badge.style.background = "#28a745";
+    } else {
+      badge.innerHTML =
+        '<i class="bi bi-circle-fill" style="font-size: 0.5rem;"></i> Disconnected';
+      badge.style.background = "#dc3545";
+      badge.title = message || "API not available - restart server";
+    }
+  }
+
+  // Refresh log configuration from server
+  async function refreshLogConfig() {
+    try {
+      const response = await fetch("/api/log-config/config");
+      if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(`HTTP ${response.status}: ${errorText}`);
+      }
+
+      const config = await response.json();
+      console.log("Log configuration loaded:", config);
+
+      // Update API status
+      updateApiStatus(true);
+
+      // Set log level radio button
+      if (config.log_level === "basic") {
+        document.getElementById("logLevelBasic").checked = true;
+      } else {
+        document.getElementById("logLevelEnhanced").checked = true;
+      }
+
+      // Set category toggles
+      Object.entries(config.categories || {}).forEach(([category, enabled]) => {
+        const checkboxId = getCategoryCheckboxId(category);
+        if (checkboxId) {
+          const checkbox = document.getElementById(checkboxId);
+          if (checkbox) {
+            checkbox.checked = enabled;
+            console.log(`Set ${category} (${checkboxId}) to ${enabled}`);
+          } else {
+            console.warn(`Checkbox not found: ${checkboxId}`);
+          }
+        } else {
+          console.warn(`No ID mapping for category: ${category}`);
+        }
+      });
+
+      // Update statistics
+      await updateLogStatistics();
+
+      addDebugLine("success", "Log configuration refreshed");
+    } catch (error) {
+      console.error("Log config refresh error:", error);
+
+      // Update API status
+      updateApiStatus(false, error.message);
+
+      // Only show debug line if debug output exists
+      if (document.querySelector(".debug-output")) {
+        if (error.message.includes("404")) {
+          addDebugLine(
+            "error",
+            "⚠️ Log API not available - Please RESTART the server"
+          );
+        } else {
+          addDebugLine(
+            "error",
+            `Failed to refresh log config: ${error.message}`
+          );
+        }
+      }
+
+      // Show warning if 404 (endpoint not found - server needs restart)
+      if (error.message.includes("404")) {
+        console.warn(
+          "⚠️ Log configuration API endpoint not found. Please restart the server to load the new router."
+        );
+      }
+    }
+  }
+
+  // Set global log level
+  async function setLogLevel(level) {
+    try {
+      addDebugLine("info", `Setting log level to ${level}...`);
+
+      const response = await fetch("/api/log-config/level", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ level }),
+      });
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(`HTTP ${response.status}: ${errorText}`);
+      }
+
+      const result = await response.json();
+      addDebugLine("success", `Log level set to ${level}`);
+
+      // Update statistics after level change
+      await updateLogStatistics();
+    } catch (error) {
+      addDebugLine("error", `Failed to set log level: ${error.message}`);
+      console.error("Set log level error:", error);
+
+      // Show alert if server is unreachable
+      if (
+        error.message.includes("Failed to fetch") ||
+        error.message.includes("NetworkError")
+      ) {
+        alert(
+          "Cannot connect to server. Please ensure the application is running."
+        );
+      }
+    }
+  }
+
+  // Toggle log category
+  async function toggleLogCategory(category, enabled) {
+    const checkboxId = getCategoryCheckboxId(category);
+    const checkbox = checkboxId ? document.getElementById(checkboxId) : null;
+
+    try {
+      addDebugLine(
+        "info",
+        `${enabled ? "Enabling" : "Disabling"} ${category} logs...`
+      );
+
+      const response = await fetch("/api/log-config/category/toggle", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ category, enabled }),
+      });
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(`HTTP ${response.status}: ${errorText}`);
+      }
+
+      const result = await response.json();
+      addDebugLine(
+        "success",
+        `${category} logs ${enabled ? "enabled" : "disabled"}`
+      );
+
+      // Update statistics after category toggle
+      await updateLogStatistics();
+    } catch (error) {
+      // Revert checkbox on error
+      if (checkbox) {
+        checkbox.checked = !enabled;
+      }
+
+      addDebugLine(
+        "error",
+        `Failed to toggle ${category} logs: ${error.message}`
+      );
+      console.error("Toggle log category error:", error);
+
+      // Show alert if server is unreachable
+      if (
+        error.message.includes("Failed to fetch") ||
+        error.message.includes("NetworkError")
+      ) {
+        alert(
+          "Cannot connect to server. Please ensure the application is running."
+        );
+      }
+    }
+  }
+
+  // Update log statistics display
+  async function updateLogStatistics() {
+    try {
+      const response = await fetch("/api/log-config/stats");
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+      const stats = await response.json();
+
+      // Calculate totals
+      let totalFiles = 0;
+      let totalSizeMB = 0;
+
+      Object.values(stats).forEach((category) => {
+        totalFiles += category.count || 0;
+        totalSizeMB += category.size_mb || 0;
+      });
+
+      // Update summary display
+      document.getElementById("totalLogFiles").textContent = totalFiles;
+      document.getElementById("totalLogSize").textContent =
+        totalSizeMB >= 1024
+          ? `${(totalSizeMB / 1024).toFixed(2)} GB`
+          : `${totalSizeMB.toFixed(2)} MB`;
+    } catch (error) {
+      console.error("Update log statistics error:", error);
+      document.getElementById("totalLogFiles").textContent = "--";
+      document.getElementById("totalLogSize").textContent = "--";
+    }
+  }
+
+  // View detailed log statistics
+  async function viewLogStatistics() {
+    try {
+      addDebugLine("info", "Loading detailed log statistics...");
+
+      const response = await fetch("/api/log-config/stats");
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+      const stats = await response.json();
+
+      let message = "Log Statistics:\n\n";
+      Object.entries(stats).forEach(([category, data]) => {
+        message += `${category.toUpperCase()}:\n`;
+        message += `  Files: ${data.count}\n`;
+        message += `  Size: ${data.size_mb.toFixed(2)} MB\n\n`;
+      });
+
+      // Display in alert (or you could create a modal)
+      alert(message);
+      addDebugLine("success", "Log statistics displayed");
+    } catch (error) {
+      addDebugLine("error", `Failed to load log statistics: ${error.message}`);
+      console.error("View log statistics error:", error);
+    }
+  }
+
+  // Cleanup old logs
+  async function cleanupOldLogs(retentionDays = 30) {
+    try {
+      addDebugLine(
+        "info",
+        `Cleaning up logs older than ${retentionDays} days...`
+      );
+
+      const response = await fetch("/api/log-config/cleanup", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ retention_days: retentionDays }),
+      });
+
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+      const result = await response.json();
+
+      addDebugLine(
+        "success",
+        `Cleanup complete: ${
+          result.deleted_count
+        } files (${result.deleted_size_mb.toFixed(2)} MB) deleted`
+      );
+
+      // Update statistics after cleanup
+      await updateLogStatistics();
+    } catch (error) {
+      addDebugLine("error", `Failed to cleanup logs: ${error.message}`);
+      console.error("Cleanup old logs error:", error);
+    }
+  }
+
+  // ========== END LOG CONFIGURATION FUNCTIONS ==========
 
   // Switch between debug sections
   function switchDebugSection(sectionName) {

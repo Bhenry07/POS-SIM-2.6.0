@@ -19,9 +19,9 @@ except ImportError:
     YOLO_AVAILABLE = False
     print("⚠️  Ultralytics YOLO not available - enhanced detection disabled")
 
-from app.utils.logger import get_logger
+from app.utils.enhanced_logger import get_enhanced_logger
 
-log = get_logger("enhanced_transaction_detector")
+log = get_enhanced_logger("enhanced_transaction_detector")
 
 @dataclass
 class PersonDetection:

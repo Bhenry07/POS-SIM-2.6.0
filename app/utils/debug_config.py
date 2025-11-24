@@ -88,7 +88,39 @@ class DebugConfig:
     def set_debug_print(self, enabled: bool):
         """Toggle debug print statements"""
         self.debug_print_enabled = enabled
+    
+    def update_settings(self, settings: Dict):
+        """
+        Update debug settings from dictionary
+        
+        Args:
+            settings: Dictionary of settings to update
+        """
+        if "log_level" in settings:
+            self.log_level = settings["log_level"]
+        
+        if "debug_console" in settings:
+            self.debug_console = settings["debug_console"]
+        
+        if "file_logging" in settings:
+            self.file_logging = settings["file_logging"]
+        
+        if "debug_print_enabled" in settings:
+            self.debug_print_enabled = settings["debug_print_enabled"]
+        
+        # Handle category toggles
+        for key, value in settings.items():
+            if key.startswith("log_category_"):
+                category = key.replace("log_category_", "")
+                if value:
+                    self.enable_category(category)
+                else:
+                    self.disable_category(category)
 
 
 # Global instance
 debug_config = DebugConfig()
+
+# Initialize log_level if not already set
+if not hasattr(debug_config, "log_level"):
+    debug_config.log_level = os.getenv("LOG_LEVEL", "basic").lower()

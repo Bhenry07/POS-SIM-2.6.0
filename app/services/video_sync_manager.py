@@ -15,11 +15,11 @@ from threading import Lock
 from dataclasses import dataclass, asdict
 from datetime import datetime, timedelta
 
-from app.utils.logger import get_logger
+from app.utils.enhanced_logger import get_enhanced_logger
 from app.services.rtsp_streamer import rtsp_manager
 from app.services.automation.random_transaction import send_random_transaction
 
-logger = get_logger("video_sync")
+logger = get_enhanced_logger("video_sync")
 
 @dataclass
 class TransactionCue:

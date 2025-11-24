@@ -16,9 +16,9 @@ from pathlib import Path
 
 from app.services.video_staging_manager import video_staging_manager
 from app.services.video_analysis_engine import video_analysis_engine
-from app.utils.logger import get_logger
+from app.utils.enhanced_logger import get_enhanced_logger
 
-logger = get_logger("video_library_api")
+logger = get_enhanced_logger("video_library_api")
 
 router = APIRouter(prefix="/api/video-library", tags=["video-library"])
 

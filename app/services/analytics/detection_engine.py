@@ -10,9 +10,9 @@ from pathlib import Path
 import time
 from dataclasses import dataclass
 
-from app.utils.logger import get_logger
+from app.utils.enhanced_logger import get_enhanced_logger
 
-log = get_logger("detection_engine")
+log = get_enhanced_logger("detection_engine")
 
 
 @dataclass

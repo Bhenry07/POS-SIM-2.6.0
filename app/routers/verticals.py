@@ -4,7 +4,7 @@ from fastapi.templating import Jinja2Templates
 from typing import Dict, Any, List
 from app.services.vertical_manager import vertical_manager
 from app.services.vm_protection import vm_protection
-from app.utils.logger import get_logger
+from app.utils.enhanced_logger import get_enhanced_logger
 from app.utils.auth import PermissionChecker, get_current_user
 from app.models.auth import User
 from app.utils.structured_exceptions import (
@@ -19,7 +19,7 @@ import os
 import json
 
 router = APIRouter(prefix="/api/verticals", tags=["verticals"])
-logger = get_logger("verticals_api")
+logger = get_enhanced_logger("verticals_api")
 
 # Add template handling for catalog editor
 templates = Jinja2Templates(directory="app/templates")

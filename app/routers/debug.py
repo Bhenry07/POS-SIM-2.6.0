@@ -1,7 +1,7 @@
 from fastapi import APIRouter, HTTPException, Query
 from typing import Dict, Any, Optional, List
 from ..utils.settings import settings
-from ..utils.logger import get_logger
+from ..utils.enhanced_logger import get_enhanced_logger
 import socket
 import time
 import asyncio
@@ -32,7 +32,7 @@ def set_audit_enabled(payload: Dict[str, Any]):
     CONFIG_PATH.write_text(json.dumps(current, indent=2), encoding="utf-8")
     reload_settings_from_disk()
     return {"audit_enabled": val}
-log = get_logger("debug")
+log = get_enhanced_logger("debug")
 
 
 @router.get("/ping")

@@ -14,9 +14,9 @@ import asyncio
 from app.services.video_analysis_engine import video_analysis_engine
 from app.services.video_sync_manager import video_sync_manager, VideoMetadata
 from app.services.video_staging_manager import VideoStagingManager
-from app.utils.logger import get_logger
+from app.utils.enhanced_logger import get_enhanced_logger
 
-logger = get_logger("video_analysis_api")
+logger = get_enhanced_logger("video_analysis_api")
 video_staging = VideoStagingManager()
 
 router = APIRouter(prefix="/api/video-analysis", tags=["video-analysis"])

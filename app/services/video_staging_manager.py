@@ -13,9 +13,9 @@ import shutil
 import json
 from typing import List, Dict, Optional
 from datetime import datetime
-from app.utils.logger import get_logger
+from app.utils.enhanced_logger import get_enhanced_logger
 
-logger = get_logger("video_staging")
+logger = get_enhanced_logger("video_staging")
 
 
 class VideoStagingManager:

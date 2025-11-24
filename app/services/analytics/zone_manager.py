@@ -8,10 +8,10 @@ from pathlib import Path
 import json
 
 from app.models.analytics import DetectionZone, DetectionType, VideoFile
-from app.utils.logger import get_logger
+from app.utils.enhanced_logger import get_enhanced_logger
 from app.utils.database import get_db
 
-log = get_logger("zone_manager")
+log = get_enhanced_logger("zone_manager")
 
 
 class ZoneManager:

@@ -36,9 +36,9 @@ from datetime import timedelta
 import logging
 
 from app.services.video_sync_manager import VideoMetadata, TransactionCue
-from app.utils.logger import get_logger
+from app.utils.enhanced_logger import get_enhanced_logger
 
-logger = get_logger("video_analysis")
+logger = get_enhanced_logger("video_analysis")
 
 @dataclass
 class DetectedActivity:

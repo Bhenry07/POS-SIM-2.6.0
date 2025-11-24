@@ -9,10 +9,10 @@ from pathlib import Path
 from typing import Dict, Optional, Any, List
 from datetime import datetime
 
-from app.utils.logger import get_logger
+from app.utils.enhanced_logger import get_enhanced_logger
 from app.services.ai_sync_transaction_player import AISyncTransactionPlayer
 
-log = get_logger("ai_sync_manager")
+log = get_enhanced_logger("ai_sync_manager")
 
 
 class AISyncManager:

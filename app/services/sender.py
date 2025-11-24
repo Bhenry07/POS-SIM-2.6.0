@@ -6,10 +6,18 @@ from typing import Dict, Any, Tuple, List
 from pathlib import Path
 
 from .formatters import to_text, to_text_sections
-from ..utils.logger import get_logger
+from ..utils.enhanced_logger import get_enhanced_logger
 from ..utils.settings import settings, get_base_dir  # ensure settings is available
 
-log = get_logger("sender")
+log = get_enhanced_logger("sender")
+
+# Import health monitor
+try:
+    from .health_monitor import health_monitor
+    _health_monitor_available = True
+except ImportError:
+    _health_monitor_available = False
+    log.warning("Health monitor not available")
 
 OUTBOX_DIR = get_base_dir() / "data" / "outbox"
 
@@ -203,6 +211,11 @@ async def send_to_target(
                     await asyncio.sleep(0.005)  # tiny pacing
                 # Gentle gap after a completed transaction to let receiver flush
                 await asyncio.sleep(0.03)
+                
+                # Update health monitor heartbeat if transaction sent successfully
+                if last_ok and _health_monitor_available:
+                    health_monitor.update_transaction_heartbeat()
+                
                 return last_ok, total_sent
             else:
                 # TCP: Send all sections in a SINGLE TCP connection so POSSimulator
@@ -212,6 +225,11 @@ async def send_to_target(
                 log.debug(f"TCP sent {len(section_bytes_list)} sections in one connection: {total_sent} bytes, success={ok}")
                 # Small gap after a completed transaction
                 await asyncio.sleep(0.03)
+                
+                # Update health monitor heartbeat if transaction sent successfully
+                if ok and _health_monitor_available:
+                    health_monitor.update_transaction_heartbeat()
+                
                 return ok, total_sent
         else:
             # For JSON and other formats, use the original section-based approach
@@ -229,4 +247,9 @@ async def send_to_target(
                     ok, sent = await send_tcp(host, port, section_bytes)
                 last_ok = last_ok and ok
                 total_sent += sent
+            
+            # Update health monitor heartbeat if transaction sent successfully
+            if last_ok and _health_monitor_available:
+                health_monitor.update_transaction_heartbeat()
+            
             return last_ok, total_sent

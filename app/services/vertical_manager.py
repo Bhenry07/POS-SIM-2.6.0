@@ -4,9 +4,9 @@ from pathlib import Path
 from typing import Dict, List, Optional
 from app.models.verticals import VerticalConfig, VerticalCatalog, VerticalType, TerminalConfig
 from app.utils.settings import get_base_dir, settings
-from app.utils.logger import get_logger
+from app.utils.enhanced_logger import get_enhanced_logger
 
-logger = get_logger("verticals")
+logger = get_enhanced_logger("verticals")
 
 class VerticalManager:
     """Manages multi-vertical configurations and operations"""

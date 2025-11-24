@@ -15,9 +15,9 @@ from app.services.analytics.enhanced_transaction_detector import (
     create_default_zones
 )
 from app.services.video_sync_manager import VideoMetadata, TransactionCue, video_sync_manager
-from app.utils.logger import get_logger
+from app.utils.enhanced_logger import get_enhanced_logger
 
-log = get_logger("enhanced_video_analysis")
+log = get_enhanced_logger("enhanced_video_analysis")
 
 class EnhancedVideoAnalysisIntegration:
     """

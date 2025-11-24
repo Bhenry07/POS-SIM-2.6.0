@@ -11,9 +11,9 @@ import datetime
 from pathlib import Path
 
 from app.services.analytics.enhanced_video_analysis_integration import enhanced_video_analysis
-from app.utils.logger import get_logger
+from app.utils.enhanced_logger import get_enhanced_logger
 
-log = get_logger("enhanced_analysis_api")
+log = get_enhanced_logger("enhanced_analysis_api")
 
 router = APIRouter(prefix="/api/enhanced-analysis", tags=["enhanced-analysis"])
 

@@ -10,9 +10,9 @@ from datetime import datetime, timedelta
 from typing import Dict, Any, List, Optional
 from decimal import Decimal
 
-from ..utils.logger import get_logger
+from ..utils.enhanced_logger import get_enhanced_logger
 
-log = get_logger("transaction_generator")
+log = get_enhanced_logger("transaction_generator")
 
 
 class TransactionGenerator:

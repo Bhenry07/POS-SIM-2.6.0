@@ -8,10 +8,10 @@ from typing import Optional, Dict, Any, List
 from pathlib import Path
 
 from ..services.video_transaction_player import get_player
-from ..utils.logger import get_logger
+from ..utils.enhanced_logger import get_enhanced_logger
 from ..utils.settings import get_base_dir
 
-log = get_logger("video_player_api")
+log = get_enhanced_logger("video_player_api")
 router = APIRouter(prefix="/api/video-player", tags=["Video Player"])
 
 

@@ -18,9 +18,9 @@ from app.models.analytics import (
 )
 from app.services.transaction_generator import TransactionGenerator
 from app.services.formatters import to_text_sections
-from app.utils.logger import get_logger
+from app.utils.enhanced_logger import get_enhanced_logger
 
-log = get_logger("transaction_detector")
+log = get_enhanced_logger("transaction_detector")
 
 
 class PersonTrack:

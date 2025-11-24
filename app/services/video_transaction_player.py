@@ -13,9 +13,9 @@ from datetime import datetime
 from .transaction_generator import TransactionGenerator
 from .sender import send_tcp, send_udp, _build_payload
 from .rtsp_streamer import RTSPStreamManager, rtsp_manager
-from ..utils.logger import get_logger
+from ..utils.enhanced_logger import get_enhanced_logger
 
-log = get_logger("video_transaction_player")
+log = get_enhanced_logger("video_transaction_player")
 
 
 class VideoTransactionPlayer:

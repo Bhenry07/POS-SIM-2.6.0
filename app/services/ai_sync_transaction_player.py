@@ -10,11 +10,11 @@ from typing import Dict, List, Optional, Any
 from datetime import datetime
 import time
 
-from app.utils.logger import get_logger
+from app.utils.enhanced_logger import get_enhanced_logger
 from app.services.sender import send_tcp, send_tcp_sections
 from app.services.formatters import format_transaction_v2
 
-log = get_logger("ai_sync_transaction_player")
+log = get_enhanced_logger("ai_sync_transaction_player")
 
 
 class AISyncTransactionPlayer:

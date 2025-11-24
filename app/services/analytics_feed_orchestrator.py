@@ -16,10 +16,10 @@ from app.models.analytics import VideoFile, TransactionEvent, DetectionZone
 from app.services.rtsp_streamer import rtsp_manager
 from app.services.sender import send_tcp, send_tcp_sections
 from app.services.video_sync_manager import video_sync_manager
-from app.utils.logger import get_logger
-from app.utils.settings import get_base_dir
+from app.utils.enhanced_logger import get_enhanced_logger
+from app.utils.settings import settings, get_base_dir
 
-log = get_logger("analytics_feed_orchestrator")
+log = get_enhanced_logger("analytics_feed_orchestrator")
 
 
 class AnalyticsFeedOrchestrator:

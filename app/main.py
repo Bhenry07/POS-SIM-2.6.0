@@ -33,6 +33,8 @@ from app.routers import analytics as analytics_router
 from app.routers import enhanced_analysis as enhanced_analysis_router
 from app.routers import analytics_feeds as analytics_feeds_router
 from app.routers import system as system_router
+from app.routers import health as health_router
+from app.routers import log_config as log_config_router
 from app.routes import replay_routes
 
 # ---------------- Jinja ----------------
@@ -185,6 +187,8 @@ app.include_router(permissions_router.router)
 app.include_router(auth_router.router)
 app.include_router(user_settings_router.router)
 app.include_router(system_router.router)
+app.include_router(health_router.router)
+app.include_router(log_config_router.router)
 
 # Video synchronization router
 from app.routers import video_sync as video_sync_router
@@ -749,9 +753,41 @@ async def on_startup():
     reload_settings_from_disk()
     scheduler.start()
     schedule_automation_tasks()
+    
+    # Start health monitoring
+    try:
+        from app.services.health_monitor import health_monitor
+        await health_monitor.start_monitoring()
+        print("[STARTUP] Health monitoring started")
+    except Exception as e:
+        print(f"[STARTUP] Failed to start health monitor: {e}")
+    
+    # Start file system watchdog
+    try:
+        from app.services.file_watchdog import start_file_watchdog
+        await start_file_watchdog()
+        print("[STARTUP] File watchdog started")
+    except Exception as e:
+        print(f"[STARTUP] Failed to start file watchdog: {e}")
 
 @app.on_event("shutdown")
 async def on_shutdown():
+    # Stop file watchdog
+    try:
+        from app.services.file_watchdog import stop_file_watchdog
+        await stop_file_watchdog()
+        print("[SHUTDOWN] File watchdog stopped")
+    except Exception as e:
+        print(f"[SHUTDOWN] Failed to stop file watchdog: {e}")
+    
+    # Stop health monitoring
+    try:
+        from app.services.health_monitor import health_monitor
+        await health_monitor.stop_monitoring()
+        print("[SHUTDOWN] Health monitoring stopped")
+    except Exception as e:
+        print(f"[SHUTDOWN] Failed to stop health monitor: {e}")
+    
     # Close database connections
     await close_db()
     print("[SHUTDOWN] Database connections closed")

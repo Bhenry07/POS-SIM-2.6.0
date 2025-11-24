@@ -11,13 +11,13 @@ from datetime import datetime
 import cv2
 
 from app.models.analytics import VideoFile, ProcessingStatus, AnalyticsJob
-from app.utils.logger import get_logger
+from app.utils.enhanced_logger import get_enhanced_logger
 from app.utils.database import get_db
 from .detection_engine import detection_engine
 from .zone_manager import zone_manager
 from .transaction_detector import transaction_detector
 
-log = get_logger("batch_processor")
+log = get_enhanced_logger("batch_processor")
 
 
 class BatchProcessor:
