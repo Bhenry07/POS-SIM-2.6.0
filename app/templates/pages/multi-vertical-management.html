@@ -1186,6 +1186,9 @@ block top_actions %}
         updateTerminalStatus(cleanId, true);
         console.log(`✓ Terminal ${terminalId} started successfully`);
         showNotification(`Started ${terminalId}`, "success");
+
+        // Trigger immediate status poll to ensure UI is synchronized
+        setTimeout(() => updateTerminalStatuses(), 500);
       } else {
         // API reported failure
         throw new Error(
@@ -1244,6 +1247,9 @@ block top_actions %}
 
       // Update status
       updateTerminalStatus(cleanId, false);
+
+      // Trigger immediate status poll to ensure UI is synchronized
+      setTimeout(() => updateTerminalStatuses(), 500);
     } catch (error) {
       console.error("Error stopping terminal:", error);
       showNotification(`Failed to stop terminal: ${error.message}`, "error");
@@ -1285,9 +1291,19 @@ block top_actions %}
       const response = await fetch(
         `/api/verticals/${currentVertical}/streams/status`
       );
-      if (!response.ok) return;
+      if (!response.ok) {
+        console.error("Status API error:", response.status);
+        return;
+      }
 
       const data = await response.json();
+      console.log(
+        "Status update received:",
+        data.active_streams,
+        "active of",
+        data.total_terminals,
+        "terminals"
+      );
 
       // Update each terminal based on its streaming status
       if (data.terminal_status && Array.isArray(data.terminal_status)) {
@@ -1299,20 +1315,43 @@ block top_actions %}
           const startBtn = document.getElementById(`btn-start-${terminalId}`);
           const stopBtn = document.getElementById(`btn-stop-${terminalId}`);
 
+          if (!card) {
+            console.warn(
+              `Card not found for terminal: ${terminalId} (original: ${terminal.terminal_id})`
+            );
+            return;
+          }
+
           if (terminal.is_streaming) {
             // Terminal is active
-            card?.classList.add("active");
-            dot?.classList.add("active");
-            if (text) text.textContent = "Active";
-            if (startBtn) startBtn.style.display = "none";
-            if (stopBtn) stopBtn.style.display = "block";
+            card.classList.add("active");
+            if (dot) {
+              dot.classList.add("active");
+            }
+            if (text) {
+              text.textContent = "Active";
+            }
+            if (startBtn) {
+              startBtn.style.display = "none";
+            }
+            if (stopBtn) {
+              stopBtn.style.display = "block";
+            }
           } else {
             // Terminal is offline
-            card?.classList.remove("active");
-            dot?.classList.remove("active");
-            if (text) text.textContent = "Offline";
-            if (startBtn) startBtn.style.display = "block";
-            if (stopBtn) stopBtn.style.display = "none";
+            card.classList.remove("active");
+            if (dot) {
+              dot.classList.remove("active");
+            }
+            if (text) {
+              text.textContent = "Offline";
+            }
+            if (startBtn) {
+              startBtn.style.display = "block";
+            }
+            if (stopBtn) {
+              stopBtn.style.display = "none";
+            }
           }
         });
       }

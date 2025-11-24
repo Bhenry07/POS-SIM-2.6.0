@@ -1,0 +1,769 @@
+{% extends "layouts/sidebar_layout.html" %} {% block title %}Services - POS
+Console{% endblock %} {% block page_styles %}
+<style>
+  .services-container {
+    padding: 1.5rem;
+  }
+
+  /* Page Header */
+  .page-header {
+    margin-bottom: 2rem;
+  }
+
+  .page-title {
+    font-weight: 700;
+    color: var(--cello-navy);
+    font-size: 2rem;
+    margin-bottom: 0.5rem;
+  }
+
+  body.dark-theme .page-title {
+    color: rgba(255, 255, 255, 0.95);
+  }
+
+  .page-subtitle {
+    color: var(--masitee-blue);
+    font-size: 1rem;
+  }
+
+  body.dark-theme .page-subtitle {
+    color: rgba(255, 255, 255, 0.6);
+  }
+
+  /* Service Cards */
+  .service-card {
+    background: white;
+    border-radius: 16px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+
+  body.dark-theme .service-card {
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+  }
+
+  .service-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  }
+
+  body.dark-theme .service-card:hover {
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+  }
+
+  .service-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+    padding-bottom: 1rem;
+    border-bottom: 2px solid rgba(0, 103, 171, 0.1);
+  }
+
+  body.dark-theme .service-header {
+    border-bottom-color: rgba(255, 255, 255, 0.1);
+  }
+
+  .service-title {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .service-title h3 {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--cello-navy);
+  }
+
+  body.dark-theme .service-title h3 {
+    color: rgba(255, 255, 255, 0.95);
+  }
+
+  .service-type {
+    font-size: 0.75rem;
+    padding: 0.25rem 0.75rem;
+    border-radius: 12px;
+    background: rgba(0, 174, 239, 0.1);
+    color: var(--cyan);
+    font-weight: 600;
+    border: 1px solid rgba(0, 174, 239, 0.2);
+  }
+
+  body.dark-theme .service-type {
+    background: rgba(0, 174, 239, 0.15);
+    border-color: rgba(0, 174, 239, 0.3);
+  }
+
+  /* Status Badges */
+  .status-badge {
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    font-weight: 600;
+    font-size: 0.875rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .status-pulse {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .status-running {
+    background: rgba(16, 185, 129, 0.15);
+    color: #10b981;
+    border: 1px solid rgba(16, 185, 129, 0.3);
+  }
+
+  .status-running .status-pulse {
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  .status-stopped {
+    background: rgba(239, 68, 68, 0.15);
+    color: #ef4444;
+    border: 1px solid rgba(239, 68, 68, 0.3);
+  }
+
+  .status-starting {
+    background: rgba(245, 158, 11, 0.15);
+    color: #f59e0b;
+    border: 1px solid rgba(245, 158, 11, 0.3);
+  }
+
+  .status-starting .status-pulse {
+    animation: pulse 1s ease-in-out infinite;
+  }
+
+  .status-error {
+    background: rgba(239, 68, 68, 0.15);
+    color: #ef4444;
+    border: 1px solid rgba(239, 68, 68, 0.3);
+  }
+
+  @keyframes pulse {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.3;
+    }
+  }
+
+  /* Service Stats */
+  .service-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 1rem;
+    margin: 1rem 0;
+  }
+
+  .stat-item {
+    padding: 0.75rem;
+    background: rgba(0, 103, 171, 0.05);
+    border-radius: 12px;
+    transition: background 0.2s;
+  }
+
+  body.dark-theme .stat-item {
+    background: rgba(255, 255, 255, 0.03);
+  }
+
+  .stat-item:hover {
+    background: rgba(0, 103, 171, 0.1);
+  }
+
+  body.dark-theme .stat-item:hover {
+    background: rgba(255, 255, 255, 0.05);
+  }
+
+  .stat-label {
+    font-size: 0.75rem;
+    color: var(--masitee-blue);
+    margin-bottom: 0.25rem;
+    font-weight: 500;
+  }
+
+  body.dark-theme .stat-label {
+    color: rgba(255, 255, 255, 0.5);
+  }
+
+  .stat-value {
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: var(--cello-navy);
+  }
+
+  body.dark-theme .stat-value {
+    color: rgba(255, 255, 255, 0.9);
+  }
+
+  /* Service Actions */
+  .service-actions {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    padding: 0.625rem 1.25rem;
+    border-radius: 8px;
+    border: none;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: all 0.2s;
+    font-size: 0.875rem;
+  }
+
+  .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .btn-success {
+    background: linear-gradient(135deg, var(--persian-green), #16a085);
+    color: white;
+  }
+
+  .btn-success:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(22, 160, 133, 0.3);
+  }
+
+  .btn-danger {
+    background: linear-gradient(135deg, var(--red-orange), #e74c3c);
+    color: white;
+  }
+
+  .btn-danger:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(231, 76, 60, 0.3);
+  }
+
+  .btn-warning {
+    background: linear-gradient(135deg, var(--amber), #f39c12);
+    color: white;
+  }
+
+  .btn-warning:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(243, 156, 18, 0.3);
+  }
+
+  /* Event Counts */
+  .event-counts {
+    margin-top: 1rem;
+  }
+
+  .event-counts-title {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--cello-navy);
+    margin-bottom: 0.75rem;
+  }
+
+  body.dark-theme .event-counts-title {
+    color: rgba(255, 255, 255, 0.8);
+  }
+
+  .event-counts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 0.75rem;
+  }
+
+  .event-item {
+    padding: 0.75rem;
+    background: rgba(0, 103, 171, 0.05);
+    border-radius: 8px;
+    font-size: 0.875rem;
+    color: var(--cello-navy);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  body.dark-theme .event-item {
+    background: rgba(255, 255, 255, 0.03);
+    color: rgba(255, 255, 255, 0.8);
+  }
+
+  .event-item strong {
+    color: var(--cyan);
+    font-weight: 700;
+  }
+
+  /* Refresh Info */
+  .refresh-info {
+    text-align: center;
+    color: var(--masitee-blue);
+    font-size: 0.875rem;
+    margin-top: 2rem;
+    padding: 1rem;
+    background: rgba(0, 103, 171, 0.05);
+    border-radius: 12px;
+  }
+
+  body.dark-theme .refresh-info {
+    color: rgba(255, 255, 255, 0.5);
+    background: rgba(255, 255, 255, 0.03);
+  }
+
+  .refresh-info i {
+    animation: spin 2s linear infinite;
+  }
+
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+</style>
+{% endblock %} {% block content %}
+<div class="services-container">
+  <!-- Page Header -->
+  <div class="page-header">
+    <h1 class="page-title">
+      <i class="bi bi-hdd-network"></i>
+      Service Management
+    </h1>
+    <p class="page-subtitle">
+      Monitor and control all application services from this centralized
+      dashboard
+    </p>
+  </div>
+
+  <!-- Web Server (Current Process) -->
+  <div class="service-card" id="web-server-card">
+    <div class="service-header">
+      <div class="service-title">
+        <h3><i class="bi bi-globe2"></i> Web Server (FastAPI)</h3>
+        <span class="service-type">Current Process</span>
+      </div>
+      <span class="status-badge status-running" id="web-server-status"
+        >Running</span
+      >
+    </div>
+
+    <div class="service-stats" id="web-server-stats">
+      <div class="stat-item">
+        <div class="stat-label">PID</div>
+        <div class="stat-value" id="web-server-pid">-</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-label">CPU Usage</div>
+        <div class="stat-value" id="web-server-cpu">0%</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-label">Memory</div>
+        <div class="stat-value" id="web-server-memory">0 MB</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-label">Uptime</div>
+        <div class="stat-value" id="web-server-uptime">-</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-label">Port</div>
+        <div class="stat-value">8090</div>
+      </div>
+    </div>
+
+    <div class="service-actions">
+      <p style="text-align: center; color: var(--masitee-blue); font-size: 0.875rem; margin: 0;">
+        This is the current web server process. Use stop_all.ps1 to stop it.
+      </p>
+    </div>
+  </div>
+
+  <!-- MediaMTX RTSP Server -->
+  <div class="service-card" id="mediamtx-card">
+    <div class="service-header">
+      <div class="service-title">
+        <h3><i class="bi bi-broadcast-pin"></i> MediaMTX RTSP Server</h3>
+        <span class="service-type">External Process</span>
+      </div>
+      <span class="status-badge status-stopped" id="mediamtx-status"
+        >Stopped</span
+      >
+    </div>
+
+    <div class="service-stats" id="mediamtx-stats">
+      <div class="stat-item">
+        <div class="stat-label">PID</div>
+        <div class="stat-value" id="mediamtx-pid">-</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-label">CPU Usage</div>
+        <div class="stat-value" id="mediamtx-cpu">0%</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-label">Memory</div>
+        <div class="stat-value" id="mediamtx-memory">0 MB</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-label">Uptime</div>
+        <div class="stat-value" id="mediamtx-uptime">Not running</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-label">Port</div>
+        <div class="stat-value">8554</div>
+      </div>
+    </div>
+
+    <div class="service-actions">
+      <button
+        class="btn btn-success"
+        onclick="startMediaMTX()"
+        id="mediamtx-start"
+      >
+        ▶️ Start
+      </button>
+      <button
+        class="btn btn-danger"
+        onclick="stopMediaMTX()"
+        id="mediamtx-stop"
+        disabled
+      >
+        ⏹️ Stop
+      </button>
+      <button
+        class="btn btn-warning"
+        onclick="restartMediaMTX()"
+        id="mediamtx-restart"
+        disabled
+      >
+        🔄 Restart
+      </button>
+    </div>
+  </div>
+
+  <!-- Health Monitor -->
+  <div class="service-card" id="health-monitor-card">
+    <div class="service-header">
+      <div class="service-title">
+        <h3><i class="bi bi-heart-pulse"></i> Health Monitor</h3>
+        <span class="service-type">Internal Service</span>
+      </div>
+      <span class="status-badge status-stopped" id="health-status"
+        >Unknown</span
+      >
+    </div>
+
+    <div class="service-actions">
+      <button class="btn btn-warning" onclick="restartHealthMonitor()">
+        🔄 Restart
+      </button>
+    </div>
+  </div>
+
+  <!-- File Watchdog -->
+  <div class="service-card" id="file-watchdog-card">
+    <div class="service-header">
+      <div class="service-title">
+        <h3><i class="bi bi-folder2-open"></i> File Watchdog</h3>
+        <span class="service-type">Internal Service</span>
+      </div>
+      <span class="status-badge status-stopped" id="watchdog-status"
+        >Unknown</span
+      >
+    </div>
+
+    <div class="service-stats" id="watchdog-stats" style="display: none">
+      <div class="stat-item">
+        <div class="stat-label">Directories Watched</div>
+        <div class="stat-value" id="watchdog-dirs">0</div>
+      </div>
+    </div>
+
+    <div class="event-counts" id="watchdog-events" style="display: none">
+      <div class="stat-label">Event Counts:</div>
+      <div class="event-counts-grid" id="watchdog-events-grid"></div>
+    </div>
+
+    <div class="service-actions">
+      <button class="btn btn-warning" onclick="restartFileWatchdog()">
+        🔄 Restart
+      </button>
+    </div>
+  </div>
+
+  <div class="refresh-info">Status updates automatically every 5 seconds</div>
+</div>
+{% endblock %} {% block page_scripts %}
+<script>
+  // Auto-refresh interval
+  let refreshInterval;
+
+  // Fetch all services status
+  async function refreshAllServices() {
+    try {
+      const response = await fetch("/api/services/status");
+      const data = await response.json();
+
+      if (data.success) {
+        updateWebServerUI(data.services.web_server);
+        updateMediaMTXUI(data.services.mediamtx);
+        updateHealthMonitorUI(data.services.health_monitor);
+        updateFileWatchdogUI(data.services.file_watchdog);
+      }
+    } catch (error) {
+      console.error("Error refreshing services:", error);
+    }
+  }
+
+  // Update Web Server UI
+  function updateWebServerUI(service) {
+    document.getElementById("web-server-pid").textContent = service.pid || "-";
+    document.getElementById("web-server-cpu").textContent = service.cpu_percent + "%";
+    document.getElementById("web-server-memory").textContent = service.memory_mb + " MB";
+    document.getElementById("web-server-uptime").textContent = service.uptime || "-";
+  }
+
+  // Update MediaMTX UI
+  function updateMediaMTXUI(service) {
+    const statusBadge = document.getElementById("mediamtx-status");
+    const startBtn = document.getElementById("mediamtx-start");
+    const stopBtn = document.getElementById("mediamtx-stop");
+    const restartBtn = document.getElementById("mediamtx-restart");
+
+    // Update status badge
+    const statusText =
+      service.status.charAt(0).toUpperCase() + service.status.slice(1);
+    statusBadge.className = "status-badge status-" + service.status;
+    statusBadge.innerHTML = `<span class="status-pulse"></span>${statusText}`;
+
+    // Update stats
+    document.getElementById("mediamtx-pid").textContent = service.pid || "-";
+    document.getElementById("mediamtx-cpu").textContent =
+      service.cpu_percent + "%";
+    document.getElementById("mediamtx-memory").textContent =
+      service.memory_mb + " MB";
+    document.getElementById("mediamtx-uptime").textContent = service.uptime;
+
+    // Update buttons
+    const isRunning = service.status === "running";
+    startBtn.disabled = isRunning;
+    stopBtn.disabled = !isRunning;
+    restartBtn.disabled = !isRunning;
+  }
+
+  // Update Health Monitor UI
+  function updateHealthMonitorUI(service) {
+    const statusBadge = document.getElementById("health-status");
+    const statusText =
+      service.status.charAt(0).toUpperCase() + service.status.slice(1);
+    statusBadge.className = "status-badge status-" + service.status;
+    statusBadge.innerHTML = `<span class="status-pulse"></span>${statusText}`;
+  }
+
+  // Update File Watchdog UI
+  function updateFileWatchdogUI(service) {
+    const statusBadge = document.getElementById("watchdog-status");
+    const statusText =
+      service.status.charAt(0).toUpperCase() + service.status.slice(1);
+    statusBadge.className = "status-badge status-" + service.status;
+    statusBadge.innerHTML = `<span class="status-pulse"></span>${statusText}`;
+
+    // Show/hide stats
+    const statsDiv = document.getElementById("watchdog-stats");
+    const eventsDiv = document.getElementById("watchdog-events");
+
+    if (service.running) {
+      statsDiv.style.display = "block";
+      document.getElementById("watchdog-dirs").textContent =
+        service.directories_watched || 0;
+
+      // Show event counts if available
+      if (
+        service.event_counts &&
+        Object.keys(service.event_counts).length > 0
+      ) {
+        eventsDiv.style.display = "block";
+        const grid = document.getElementById("watchdog-events-grid");
+        grid.innerHTML = "";
+
+        for (const [dir, count] of Object.entries(service.event_counts)) {
+          const item = document.createElement("div");
+          item.className = "event-item";
+          item.innerHTML = `<strong>${dir}:</strong> ${count} events`;
+          grid.appendChild(item);
+        }
+      } else {
+        eventsDiv.style.display = "none";
+      }
+    } else {
+      statsDiv.style.display = "none";
+      eventsDiv.style.display = "none";
+    }
+  }
+
+  // Service actions
+  async function startMediaMTX() {
+    try {
+      const response = await fetch("/api/services/mediamtx/start", {
+        method: "POST",
+      });
+      const data = await response.json();
+
+      if (data.success) {
+        showToast(
+          "MediaMTX started successfully",
+          "success",
+          "Service Started"
+        );
+        refreshAllServices();
+      } else {
+        showToast(
+          "Failed to start MediaMTX: " + data.message,
+          "danger",
+          "Start Failed"
+        );
+      }
+    } catch (error) {
+      showToast("Error: " + error.message, "danger", "Error");
+    }
+  }
+
+  async function stopMediaMTX() {
+    if (!confirm("Stop MediaMTX RTSP Server?")) return;
+
+    try {
+      const response = await fetch("/api/services/mediamtx/stop", {
+        method: "POST",
+      });
+      const data = await response.json();
+
+      if (data.success) {
+        showToast(
+          "MediaMTX stopped successfully",
+          "success",
+          "Service Stopped"
+        );
+        refreshAllServices();
+      } else {
+        showToast(
+          "Failed to stop MediaMTX: " + data.message,
+          "danger",
+          "Stop Failed"
+        );
+      }
+    } catch (error) {
+      showToast("Error: " + error.message, "danger", "Error");
+    }
+  }
+
+  async function restartMediaMTX() {
+    if (!confirm("Restart MediaMTX RTSP Server?")) return;
+
+    try {
+      const response = await fetch("/api/services/mediamtx/restart", {
+        method: "POST",
+      });
+      const data = await response.json();
+
+      if (data.success) {
+        showToast(
+          "MediaMTX restarted successfully",
+          "success",
+          "Service Restarted"
+        );
+        refreshAllServices();
+      } else {
+        showToast(
+          "Failed to restart MediaMTX: " + data.message,
+          "danger",
+          "Restart Failed"
+        );
+      }
+    } catch (error) {
+      showToast("Error: " + error.message, "danger", "Error");
+    }
+  }
+
+  async function restartHealthMonitor() {
+    if (!confirm("Restart Health Monitor service?")) return;
+
+    try {
+      const response = await fetch("/api/services/health-monitor/restart", {
+        method: "POST",
+      });
+      const data = await response.json();
+
+      if (data.success) {
+        showToast(
+          "Health Monitor restarted successfully",
+          "success",
+          "Service Restarted"
+        );
+        refreshAllServices();
+      } else {
+        showToast(
+          "Failed to restart Health Monitor: " + data.message,
+          "danger",
+          "Restart Failed"
+        );
+      }
+    } catch (error) {
+      showToast("Error: " + error.message, "danger", "Error");
+    }
+  }
+
+  async function restartFileWatchdog() {
+    if (!confirm("Restart File Watchdog service?")) return;
+
+    try {
+      const response = await fetch("/api/services/file-watchdog/restart", {
+        method: "POST",
+      });
+      const data = await response.json();
+
+      if (data.success) {
+        showToast(
+          "File Watchdog restarted successfully",
+          "success",
+          "Service Restarted"
+        );
+        refreshAllServices();
+      } else {
+        showToast(
+          "Failed to restart File Watchdog: " + data.message,
+          "danger",
+          "Restart Failed"
+        );
+      }
+    } catch (error) {
+      alert("❌ Error: " + error.message);
+    }
+  }
+
+  // Initialize
+  document.addEventListener("DOMContentLoaded", () => {
+    // Initial refresh
+    refreshAllServices();
+
+    // Set up auto-refresh every 5 seconds
+    refreshInterval = setInterval(refreshAllServices, 5000);
+  });
+
+  // Cleanup on page unload
+  window.addEventListener("beforeunload", () => {
+    if (refreshInterval) {
+      clearInterval(refreshInterval);
+    }
+  });
+</script>
+{% endblock %}
