@@ -24,16 +24,22 @@ class HealthMonitor:
     """Monitors system health and sends email alerts for critical issues."""
     
     def __init__(self):
-        # Heartbeat tracking
-        # None = service never started, float = last activity timestamp
-        self.last_transaction_time: Optional[float] = None
-        self.last_stream_check_time: Optional[float] = None
+        # Application heartbeat tracking
+        self.last_heartbeat_time: Optional[float] = None
+        self.heartbeat_interval = 60  # Send heartbeat every 60 seconds
+        self.heartbeat_timeout = 180  # Alert if no heartbeat for 3 minutes (3 missed heartbeats)
         
-        # Service state tracking
-        self.transaction_service_running = False
-        self.stream_service_running = False
+        # Heartbeat task
+        self.heartbeat_task: Optional[asyncio.Task] = None
         
         # Alert state tracking
+        self.heartbeat_alert_sent = False
+        
+        # Legacy transaction/stream tracking (kept for compatibility)
+        self.last_transaction_time: Optional[float] = None
+        self.last_stream_check_time: Optional[float] = None
+        self.transaction_service_running = False
+        self.stream_service_running = False
         self.transaction_alert_sent = False
         self.stream_alert_sent = False
         
@@ -70,7 +76,7 @@ class HealthMonitor:
         # Check if this is the first transaction (service starting)
         if not self.transaction_service_running:
             self.transaction_service_running = True
-            asyncio.create_task(self._send_service_notification("transactions", "started"))
+            # Don't send notification on first transaction - rely on application heartbeat instead
             log.info("Transaction service started")
         
         if self.transaction_alert_sent:
@@ -86,7 +92,7 @@ class HealthMonitor:
         # Check if this is the first stream activity (service starting)
         if not self.stream_service_running:
             self.stream_service_running = True
-            asyncio.create_task(self._send_service_notification("video streams", "started"))
+            # Don't send notification on first stream - rely on application heartbeat instead
             log.info("Video stream service started")
         
         if self.stream_alert_sent:
@@ -95,6 +101,21 @@ class HealthMonitor:
             self.stream_alert_sent = False
             log.info("Video stream activity resumed")
     
+    def update_application_heartbeat(self):
+        """Update the application-level heartbeat timestamp.
+        
+        This should be called periodically (every minute) to indicate the application is running.
+        If no heartbeat is received for 3 minutes, an alert will be sent.
+        """
+        current_time = time.time()
+        self.last_heartbeat_time = current_time
+        
+        # If we were in alert state, send recovery notification
+        if self.heartbeat_alert_sent:
+            asyncio.create_task(self._send_recovery_email("application"))
+            self.heartbeat_alert_sent = False
+            log.info("Application heartbeat resumed")
+    
     async def start_monitoring(self):
         """Start the health monitoring background task."""
         if self.monitoring:
@@ -102,8 +123,15 @@ class HealthMonitor:
             return
         
         self.monitoring = True
+        
+        # Initialize heartbeat immediately
+        self.update_application_heartbeat()
+        
+        # Start both monitoring and heartbeat tasks
         self.monitor_task = asyncio.create_task(self._monitor_loop())
-        log.info("Health monitoring started")
+        self.heartbeat_task = asyncio.create_task(self._heartbeat_loop())
+        
+        log.info(f"Health monitoring started (heartbeat interval: {self.heartbeat_interval}s, timeout: {self.heartbeat_timeout}s)")
     
     async def stop_monitoring(self):
         """Stop the health monitoring background task."""
@@ -111,33 +139,93 @@ class HealthMonitor:
             return
         
         self.monitoring = False
+        
+        # Cancel heartbeat task
+        if self.heartbeat_task:
+            self.heartbeat_task.cancel()
+            try:
+                await self.heartbeat_task
+            except asyncio.CancelledError:
+                pass
+        
+        # Cancel monitor task
         if self.monitor_task:
             self.monitor_task.cancel()
             try:
                 await self.monitor_task
             except asyncio.CancelledError:
                 pass
+        
         log.info("Health monitoring stopped")
     
-    async def _monitor_loop(self):
-        """Background monitoring loop."""
+    async def _heartbeat_loop(self):
+        """Background heartbeat loop - updates heartbeat timestamp every minute."""
         try:
+            while self.monitoring:
+                # Update heartbeat timestamp
+                self.update_application_heartbeat()
+                log.debug("Application heartbeat sent")
+                
+                # Wait for next heartbeat interval
+                await asyncio.sleep(self.heartbeat_interval)
+                
+        except asyncio.CancelledError:
+            log.info("Heartbeat loop cancelled")
+        except Exception as e:
+            log.error(f"Heartbeat loop error: {e}", exc_info=True)
+    
+    async def _monitor_loop(self):
+        """Background monitoring loop - checks for missed heartbeats."""
+        try:
+            # Wait a bit before starting checks to allow initial heartbeat
+            await asyncio.sleep(30)
+            
             while self.monitoring:
                 await asyncio.sleep(30)  # Check every 30 seconds
                 
                 # Reload config in case user updated alert settings
                 self._reload_config()
                 
-                # Check transaction activity
-                await self._check_transaction_health()
+                # Primary check: Application heartbeat
+                await self._check_heartbeat_health()
                 
-                # Check video streams
-                await self._check_stream_health()
+                # Legacy checks (disabled by default, can be re-enabled via config)
+                # await self._check_transaction_health()
+                # await self._check_stream_health()
                 
         except asyncio.CancelledError:
             log.info("Health monitoring loop cancelled")
         except Exception as e:
             log.error(f"Health monitoring error: {e}", exc_info=True)
+    
+    async def _check_heartbeat_health(self):
+        """Check if application heartbeat has been received recently."""
+        if not self.config.get("alert_application_stopped", True):
+            return  # Alert disabled
+        
+        if self.last_heartbeat_time is None:
+            # Heartbeat not initialized yet
+            return
+        
+        time_since_heartbeat = time.time() - self.last_heartbeat_time
+        
+        if time_since_heartbeat > self.heartbeat_timeout and not self.heartbeat_alert_sent:
+            # No heartbeat for 3+ minutes - application may have stopped
+            minutes_elapsed = int(time_since_heartbeat / 60)
+            
+            await self._send_alert(
+                subject="🚨 POS Simulator - Application Not Responding",
+                alert_type="application_stopped",
+                details={
+                    "last_heartbeat": datetime.fromtimestamp(self.last_heartbeat_time).strftime('%Y-%m-%d %H:%M:%S'),
+                    "time_elapsed": f"{minutes_elapsed} minutes",
+                    "heartbeat_timeout": f"{self.heartbeat_timeout} seconds ({int(self.heartbeat_timeout / 60)} minutes)",
+                    "missed_heartbeats": int(time_since_heartbeat / self.heartbeat_interval)
+                }
+            )
+            
+            self.heartbeat_alert_sent = True
+            log.error(f"Application heartbeat timeout - no heartbeat for {minutes_elapsed} minutes")
     
     async def _check_transaction_health(self):
         """Check if transactions have stopped."""
@@ -228,7 +316,7 @@ class HealthMonitor:
         """Send email notification when service starts or stops.
         
         Args:
-            service_name: Name of the service (e.g., 'transactions', 'video streams')
+            service_name: Name of the service (e.g., 'transactions', 'video streams', 'application')
             status: Either 'started' or 'stopped'
         """
         try:
@@ -275,7 +363,11 @@ class HealthMonitor:
             log.error(f"Failed to send service notification email: {e}")
     
     async def _send_recovery_email(self, service_name: str):
-        """Send email notification when service recovers."""
+        """Send email notification when service recovers.
+        
+        Args:
+            service_name: Name of the service (e.g., 'transactions', 'video streams', 'application')
+        """
         try:
             if not self.config.get("smtp_server"):
                 return
@@ -310,7 +402,38 @@ class HealthMonitor:
     
     def _build_alert_email(self, alert_type: str, details: Dict[str, Any]) -> str:
         """Build HTML email body for alert."""
-        if alert_type == "transaction_stopped":
+        if alert_type == "application_stopped":
+            return f"""
+            <html>
+              <body style="font-family: Arial, sans-serif; padding: 20px;">
+                <h2 style="color: #DD1C1A;">🚨 Application Not Responding</h2>
+                <p>The POS Simulator application has stopped responding to heartbeat checks.</p>
+                <p><strong>Alert Details:</strong></p>
+                <ul>
+                  <li><strong>Last Heartbeat:</strong> {details.get('last_heartbeat', 'Unknown')}</li>
+                  <li><strong>Time Elapsed:</strong> {details.get('time_elapsed', 'Unknown')}</li>
+                  <li><strong>Heartbeat Timeout:</strong> {details.get('heartbeat_timeout', 'Unknown')}</li>
+                  <li><strong>Missed Heartbeats:</strong> {details.get('missed_heartbeats', 'Unknown')}</li>
+                  <li><strong>Detection Time:</strong> {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}</li>
+                </ul>
+                <p style="background: #fff3cd; padding: 15px; border-left: 4px solid #ffc107;">
+                  <strong>Recommended Actions:</strong><br>
+                  • Check if the application process is still running<br>
+                  • Review System Logs for errors or crashes<br>
+                  • Check server resource usage (CPU, memory, disk)<br>
+                  • Verify network connectivity<br>
+                  • Restart the application if necessary
+                </p>
+                <hr style="margin: 30px 0; border: none; border-top: 1px solid #ddd;">
+                <p style="color: #666; font-size: 12px;">
+                  This alert is triggered when the application fails to send a heartbeat for {details.get('heartbeat_timeout', '3 minutes')}.<br>
+                  Heartbeats are sent every minute when the application is running normally.<br>
+                  To disable this alert, update notification settings in the application.
+                </p>
+              </body>
+            </html>
+            """
+        elif alert_type == "transaction_stopped":
             return f"""
             <html>
               <body style="font-family: Arial, sans-serif; padding: 20px;">

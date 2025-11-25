@@ -111,8 +111,10 @@ async def structured_error_handler(request: Request, exc: StructuredHTTPExceptio
     Returns appropriate JSON or HTML response based on request type.
     """
     
-    # Log the error with full context
-    logger.error(
+    # Log the error with appropriate level based on status code
+    # 401/403 are expected auth failures, not errors
+    log_func = logger.info if exc.status_code in [401, 403] else logger.error
+    log_func(
         f"Structured error {exc.error_code}: {exc.user_message}",
         extra={
             "error_code": exc.error_code,

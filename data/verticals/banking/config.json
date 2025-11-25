@@ -33,11 +33,11 @@
           "operator_id": "T002",
           "operator_name": "Robert Chen",
           "terminal_type": "Teller",
-          "video_file": "131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037.mp4",
+          "video_file": "Analytic Teller Overview-Banking_5-6.mp4",
           "transaction_mode": "ai_sync",
           "ai_metadata_file": "Analytic_Teller_Overview-Banking_5_6-teller-2.metadata.json",
           "metadata_path": "Analytic_Teller_Overview-Banking_5_6-teller-2.metadata.json",
-          "destination_host": "192.168.1.53",
+          "destination_host": "192.168.1.72",
           "destination_port": 1003
         },
         {
@@ -51,9 +51,9 @@
           "terminal_type": "ATM",
           "video_file": "Walk-Up ATM-Banking_CEC_GH-20150221.160447-20150221.180137-1.mp4",
           "transaction_mode": "ai_sync",
-          "ai_metadata_file": "Analytic_Teller_Overview-Banking_5_6-teller-3.metadata.json",
-          "metadata_path": "Analytic_Teller_Overview-Banking_5_6-teller-3.metadata.json",
-          "destination_host": "192.168.1.53",
+          "ai_metadata_file": "ATM-metadata.json",
+          "metadata_path": "ATM-metadata.json",
+          "destination_host": "192.168.1.72",
           "destination_port": 1003
         }
       ],
@@ -109,9 +109,7 @@
           "video_file": "Walk-Up ATM-Banking_CEC_GH-20150221.160447-20150221.180137-1.mp4",
           "transaction_mode": "ai_sync",
           "ai_metadata_file": "Analytic_Teller_Overview-Banking_5_6.metadata.json",
-          "metadata_path": "Analytic_Teller_Overview-Banking_5_6.metadata.json",
-          "destination_host": "192.168.1.53",
-          "destination_port": 1003
+          "metadata_path": "Analytic_Teller_Overview-Banking_5_6.metadata.json"
         }
       ],
       "timezone": "America/New_York",
@@ -124,7 +122,12 @@
     "transfers": 0.2,
     "balance_inquiries": 0.15
   },
-  "payment_methods": ["cash", "check", "debit_card", "credit_card"],
+  "payment_methods": [
+    "cash",
+    "check",
+    "debit_card",
+    "credit_card"
+  ],
   "item_categories": [
     "account_fees",
     "transfer_fees",
@@ -137,9 +140,18 @@
   ],
   "average_transaction_value": 850,
   "peak_hours": [
-    [9, 11],
-    [12, 14],
-    [16, 17]
+    [
+      9,
+      11
+    ],
+    [
+      12,
+      14
+    ],
+    [
+      16,
+      17
+    ]
   ],
   "customer_flow_multiplier": 0.8,
   "supports_returns": false,
@@ -153,13 +165,22 @@
     "fallback_video": "UE5 TEST CAM-mn-at2438a220-20250824.142748-20250824.143407.mp4",
     "min_items_per_transaction": 1,
     "max_items_per_transaction": 2,
-    "peak_hours": [9, 10, 11, 12, 13, 14, 16, 17],
+    "peak_hours": [
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      16,
+      17
+    ],
     "peak_frequency_multiplier": 1
   },
   "transaction_control": {
     "enabled": true,
     "destination": {
-      "host": "192.168.1.53",
+      "host": "192.168.1.72",
       "port": 1003,
       "protocol": "TCP",
       "format": "TEXT",
@@ -250,7 +271,7 @@
       }
     }
   },
-  "target_host": "192.168.1.53",
+  "target_host": "192.168.1.72",
   "target_port": 1003,
   "target_proto": "TCP",
   "message_format": "TEXT",

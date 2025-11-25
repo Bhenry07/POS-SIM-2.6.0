@@ -1,0 +1,1104 @@
+{% extends "layouts/sidebar_layout.html" %} {% block title %}System Reports -
+Health & Analytics{% endblock %} {% block extra_head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+  .reports-container {
+    padding: 2rem;
+    max-width: 100%;
+    animation: fadeIn 0.5s ease;
+  }
+
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .page-header {
+    margin-bottom: 2.5rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .page-header h1 {
+    font-size: 2rem;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.95);
+    margin-bottom: 0.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .page-header h1 i {
+    color: var(--cyan);
+    font-size: 2rem;
+  }
+
+  .page-header p {
+    color: rgba(255, 255, 255, 0.6);
+    font-size: 0.95rem;
+    margin: 0;
+  }
+
+  .health-score-card {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+    text-align: center;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    transition: all 0.2s ease;
+  }
+
+  .health-score-card:hover {
+    border-color: rgba(0, 174, 239, 0.3);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+  }
+
+  .health-score-header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.9);
+  }
+
+  .health-score-header i {
+    color: var(--cyan);
+    font-size: 1.3rem;
+  }
+
+  .health-score-value {
+    font-size: 4rem;
+    font-weight: 800;
+    margin: 0.5rem 0;
+    line-height: 1;
+  }
+
+  .health-status {
+    font-size: 1.25rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-top: 0.5rem;
+    padding: 0.5rem 1.5rem;
+    border-radius: 25px;
+    display: inline-block;
+  }
+
+  .health-meta {
+    margin-top: 1rem;
+    font-size: 0.875rem;
+    color: rgba(255, 255, 255, 0.6);
+  }
+
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+  }
+
+  .metric-card {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    padding: 1.5rem;
+    transition: all 0.2s ease;
+  }
+
+  .metric-card:hover {
+    border-color: rgba(0, 174, 239, 0.3);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+    transform: translateY(-2px);
+  }
+
+  .metric-label {
+    font-size: 0.85rem;
+    color: rgba(255, 255, 255, 0.7);
+    margin-bottom: 0.75rem;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .metric-label i {
+    font-size: 1.1rem;
+    opacity: 0.8;
+  }
+
+  .metric-value {
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin-bottom: 0.25rem;
+    line-height: 1;
+  }
+
+  .metric-change {
+    font-size: 0.875rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .chart-container {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    position: relative;
+  }
+
+  .chart-container canvas {
+    max-height: 350px;
+    width: 100% !important;
+    height: auto !important;
+  }
+
+  .chart-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: rgba(255, 255, 255, 0.9);
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .chart-title i {
+    color: var(--cyan);
+    font-size: 1.2rem;
+  }
+
+  .issues-table {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 2rem;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  }
+
+  .issues-table-header {
+    padding: 1.25rem 1.5rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 600;
+    font-size: 1.1rem;
+    color: rgba(255, 255, 255, 0.9);
+  }
+
+  .issues-table-header i {
+    color: var(--cyan);
+  }
+
+  .issues-table table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .issues-table th {
+    background: rgba(255, 255, 255, 0.05);
+    padding: 1rem 1.25rem;
+    text-align: left;
+    font-weight: 600;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    color: rgba(255, 255, 255, 0.7);
+  }
+
+  .issues-table td {
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    vertical-align: middle;
+    font-size: 0.9rem;
+  }
+
+  .issues-table tbody tr:hover {
+    background: rgba(255, 255, 255, 0.03);
+  }
+
+  .issue-badge {
+    display: inline-block;
+    padding: 0.4rem 1rem;
+    border-radius: 25px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    transition: all 0.2s ease;
+  }
+
+  .issue-badge:hover {
+    transform: scale(1.05);
+  }
+
+  .issue-error {
+    background: linear-gradient(
+      135deg,
+      rgba(221, 28, 26, 0.3),
+      rgba(221, 28, 26, 0.2)
+    );
+    color: #ff5252;
+    border: 1px solid rgba(221, 28, 26, 0.6);
+  }
+
+  .issue-warning {
+    background: linear-gradient(
+      135deg,
+      rgba(255, 196, 12, 0.3),
+      rgba(255, 196, 12, 0.2)
+    );
+    color: #ffd54f;
+    border: 1px solid rgba(255, 196, 12, 0.6);
+  }
+
+  .issue-info {
+    background: linear-gradient(
+      135deg,
+      rgba(0, 174, 239, 0.3),
+      rgba(0, 174, 239, 0.2)
+    );
+    color: #4fc3f7;
+    border: 1px solid rgba(0, 174, 239, 0.6);
+  }
+
+  .recommendations-card {
+    background: linear-gradient(
+      135deg,
+      rgba(255, 196, 12, 0.15),
+      rgba(255, 152, 0, 0.12)
+    );
+    backdrop-filter: blur(10px);
+    border: 2px solid rgba(255, 196, 12, 0.5);
+    border-radius: 16px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+    box-shadow: 0 8px 32px rgba(255, 196, 12, 0.2);
+    animation: slideIn 0.5s ease;
+  }
+
+  @keyframes slideIn {
+    from {
+      transform: translateX(-20px);
+      opacity: 0;
+    }
+    to {
+      transform: translateX(0);
+      opacity: 1;
+    }
+  }
+
+  .recommendations-title {
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin-bottom: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: rgba(255, 255, 255, 0.95);
+  }
+
+  .recommendations-title i {
+    color: var(--amber);
+    font-size: 1.6rem;
+    animation: glow 2s ease-in-out infinite;
+  }
+
+  @keyframes glow {
+    0%,
+    100% {
+      filter: drop-shadow(0 0 5px var(--amber));
+    }
+    50% {
+      filter: drop-shadow(0 0 15px var(--amber));
+    }
+  }
+
+  .recommendation-item {
+    padding: 1rem 1.25rem;
+    margin-bottom: 0.75rem;
+    background: rgba(0, 0, 0, 0.3);
+    border: 1px solid rgba(255, 196, 12, 0.3);
+    border-radius: 12px;
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    transition: all 0.2s ease;
+  }
+
+  .recommendation-item:hover {
+    background: rgba(0, 0, 0, 0.4);
+    border-color: rgba(255, 196, 12, 0.5);
+    transform: translateX(8px);
+  }
+
+  .recommendation-item i {
+    color: var(--amber);
+    margin-top: 0.25rem;
+    font-size: 1.2rem;
+  }
+
+  .controls-bar {
+    display: flex;
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.05);
+    padding: 1.25rem;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .control-group {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .control-group label {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.9);
+  }
+
+  .control-group select {
+    background: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(5px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 10px;
+    padding: 0.65rem 1.25rem;
+    color: white;
+    cursor: pointer;
+    font-weight: 500;
+    transition: all 0.2s ease;
+  }
+
+  .control-group select:hover {
+    background: rgba(255, 255, 255, 0.2);
+    border-color: var(--cyan);
+  }
+
+  .control-group select:focus {
+    outline: none;
+    border-color: var(--cyan);
+    box-shadow: 0 0 0 3px rgba(0, 174, 239, 0.2);
+  }
+
+  .btn-refresh {
+    background: var(--cyan);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 0.65rem 1.5rem;
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: all 0.2s ease;
+  }
+
+  .btn-refresh:hover {
+    background: var(--persian-green);
+    transform: translateY(-1px);
+  }
+
+  .btn-refresh:active {
+    transform: translateY(0);
+  }
+
+  .loading-spinner {
+    display: none;
+    text-align: center;
+    padding: 3rem;
+  }
+
+  .loading-spinner.active {
+    display: block;
+  }
+
+  .spinner {
+    border: 4px solid rgba(255, 255, 255, 0.1);
+    border-top: 4px solid var(--cyan);
+    border-radius: 50%;
+    width: 50px;
+    height: 50px;
+    animation: spin 1s linear infinite;
+    margin: 0 auto;
+  }
+
+  @keyframes spin {
+    0% {
+      transform: rotate(0deg);
+    }
+    100% {
+      transform: rotate(360deg);
+    }
+  }
+
+  .category-badge {
+    display: inline-block;
+    padding: 0.35rem 0.9rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    background: linear-gradient(
+      135deg,
+      rgba(0, 174, 239, 0.3),
+      rgba(0, 174, 239, 0.2)
+    );
+    color: #4fc3f7;
+    border: 1px solid rgba(0, 174, 239, 0.5);
+    letter-spacing: 0.3px;
+    box-shadow: 0 2px 8px rgba(0, 174, 239, 0.2);
+  }
+
+  .timestamp {
+    font-size: 0.875rem;
+    color: rgba(255, 255, 255, 0.7);
+    font-family: "JetBrains Mono", "Courier New", monospace;
+    font-weight: 500;
+  }
+
+  .issue-line {
+    font-size: 0.875rem;
+    font-family: "Courier New", monospace;
+    background: rgba(0, 0, 0, 0.3);
+    padding: 0.5rem;
+    border-radius: 4px;
+    margin-top: 0.5rem;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+</style>
+{% endblock %} {% block content %}
+<div class="reports-container">
+  <!-- Page Header -->
+  <div class="page-header">
+    <h1>
+      <i class="bi bi-file-earmark-bar-graph-fill"></i>
+      System Reports
+    </h1>
+    <p>Real-time system health monitoring and log analysis</p>
+  </div>
+
+  <!-- Loading Spinner -->
+  <div class="loading-spinner" id="loadingSpinner">
+    <div class="spinner"></div>
+    <p>Analyzing logs...</p>
+  </div>
+
+  <!-- Main Content -->
+  <div id="mainContent">
+    <!-- Controls -->
+    <div class="controls-bar">
+      <div class="control-group">
+        <label>Time Range:</label>
+        <select id="timeRange">
+          <option value="1">Last Hour</option>
+          <option value="6">Last 6 Hours</option>
+          <option value="24" selected>Last 24 Hours</option>
+          <option value="72">Last 3 Days</option>
+          <option value="168">Last Week</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label>Category:</label>
+        <select id="categoryFilter">
+          <option value="">All Categories</option>
+        </select>
+      </div>
+
+      <button class="btn-refresh" onclick="refreshReports()">
+        <i class="bi bi-arrow-clockwise"></i>
+        Refresh Data
+      </button>
+
+      <div style="margin-left: auto">
+        <span
+          id="lastUpdate"
+          style="font-size: 0.875rem; color: rgba(255, 255, 255, 0.6)"
+        ></span>
+      </div>
+    </div>
+
+    <!-- Health Score Card -->
+    <div class="health-score-card" id="healthScoreCard">
+      <div class="health-score-header">
+        <i class="bi bi-heart-pulse-fill"></i>
+        <span>System Health Score</span>
+      </div>
+      <div class="health-score-value" id="healthScore">--</div>
+      <div class="health-status" id="healthStatus">Loading...</div>
+      <div class="health-meta">
+        Based on
+        <span id="healthTimeRange" style="font-weight: 600">24</span> hour
+        analysis
+      </div>
+    </div>
+
+    <!-- Metrics Grid -->
+    <div class="metrics-grid">
+      <div class="metric-card">
+        <div class="metric-label">
+          <i class="bi bi-exclamation-triangle"></i> Total Errors
+        </div>
+        <div
+          class="metric-value"
+          style="color: var(--red-orange)"
+          id="totalErrors"
+        >
+          0
+        </div>
+        <div class="metric-change" id="errorChange"></div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-label">
+          <i class="bi bi-exclamation-circle"></i> Total Warnings
+        </div>
+        <div
+          class="metric-value"
+          style="color: var(--amber)"
+          id="totalWarnings"
+        >
+          0
+        </div>
+        <div class="metric-change" id="warningChange"></div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-label">
+          <i class="bi bi-file-earmark-text"></i> Files Analyzed
+        </div>
+        <div class="metric-value" style="color: var(--cyan)" id="filesAnalyzed">
+          0
+        </div>
+        <div class="metric-change" id="filesChange"></div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-label">
+          <i class="bi bi-clock-history"></i> Analysis Time
+        </div>
+        <div
+          class="metric-value"
+          style="color: var(--persian-green)"
+          id="analysisTime"
+        >
+          --
+        </div>
+        <div
+          class="metric-change"
+          style="color: rgba(255, 255, 255, 0.5); font-size: 0.8rem"
+        >
+          Analysis duration
+        </div>
+      </div>
+    </div>
+
+    <!-- Recommendations -->
+    <div
+      class="recommendations-card"
+      id="recommendationsCard"
+      style="display: none"
+    >
+      <div class="recommendations-title">
+        <i class="bi bi-lightbulb"></i>
+        Recommendations
+      </div>
+      <div id="recommendationsList"></div>
+    </div>
+
+    <!-- Charts Row -->
+    <div
+      style="
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.5rem;
+        margin-bottom: 1.5rem;
+      "
+    >
+      <div class="chart-container">
+        <div class="chart-title">
+          <i class="bi bi-bar-chart-line"></i>
+          Issues by Category
+        </div>
+        <canvas id="issuesByCategoryChart"></canvas>
+      </div>
+
+      <div class="chart-container">
+        <div class="chart-title">
+          <i class="bi bi-graph-up"></i>
+          Issues Timeline
+        </div>
+        <canvas id="timelineChart"></canvas>
+      </div>
+    </div>
+
+    <!-- Issue Breakdown Chart -->
+    <div class="chart-container">
+      <div class="chart-title">
+        <i class="bi bi-pie-chart"></i>
+        Issue Type Distribution
+      </div>
+      <canvas id="issueTypeChart"></canvas>
+    </div>
+
+    <!-- Issues Table -->
+    <div class="issues-table">
+      <div class="issues-table-header">
+        <i class="bi bi-exclamation-circle-fill"></i>
+        <span>Recent Issues</span>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 120px">Type</th>
+            <th style="width: 150px">Category</th>
+            <th style="width: 180px">Timestamp</th>
+            <th>Details</th>
+            <th style="width: 150px">Log File</th>
+          </tr>
+        </thead>
+        <tbody id="issuesTableBody">
+          <tr>
+            <td colspan="5" style="text-align: center; padding: 2rem">
+              Loading issues...
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+  let charts = {};
+  let currentData = null;
+
+  // Initialize on page load
+  document.addEventListener("DOMContentLoaded", async () => {
+    try {
+      // Load categories and initial data
+      await Promise.all([loadCategories(), refreshReports()]);
+
+      // Auto-refresh every 5 minutes
+      setInterval(refreshReports, 5 * 60 * 1000);
+
+      // Add event listeners for filters
+      document
+        .getElementById("timeRange")
+        .addEventListener("change", refreshReports);
+      document
+        .getElementById("categoryFilter")
+        .addEventListener("change", refreshReports);
+    } catch (error) {
+      console.error("Failed to initialize reports page:", error);
+      document.getElementById("loadingSpinner").classList.remove("active");
+      document.getElementById("mainContent").style.opacity = "1";
+      alert("Failed to load reports. Please refresh the page.");
+    }
+  });
+  async function loadCategories() {
+    try {
+      console.log("Loading categories...");
+      const response = await fetch("/api/reports/categories");
+
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+      }
+
+      const data = await response.json();
+      console.log("Categories loaded:", data);
+
+      const select = document.getElementById("categoryFilter");
+      data.categories.forEach((cat) => {
+        const option = document.createElement("option");
+        option.value = cat.name;
+        option.textContent = `${cat.name} (${cat.file_count} files)`;
+        select.appendChild(option);
+      });
+    } catch (error) {
+      console.error("Failed to load categories:", error);
+      throw error;
+    }
+  }
+
+  async function refreshReports() {
+    const timeRange = document.getElementById("timeRange").value;
+    const category = document.getElementById("categoryFilter").value;
+
+    document.getElementById("loadingSpinner").classList.add("active");
+    document.getElementById("mainContent").style.opacity = "0.5";
+
+    const startTime = Date.now();
+
+    try {
+      console.log(
+        `Fetching reports data: timeRange=${timeRange}, category=${category}`
+      );
+
+      // Load data in parallel with timeout
+      const fetchWithTimeout = (url, timeout = 10000) => {
+        return Promise.race([
+          fetch(url),
+          new Promise((_, reject) =>
+            setTimeout(() => reject(new Error("Request timeout")), timeout)
+          ),
+        ]);
+      };
+
+      const [summaryData, healthData, timelineData] = await Promise.all([
+        fetchWithTimeout(
+          `/api/reports/summary?hours=${timeRange}${
+            category ? "&category=" + category : ""
+          }`
+        ).then(async (r) => {
+          if (!r.ok) throw new Error(`Summary API failed: ${r.status}`);
+          return r.json();
+        }),
+        fetchWithTimeout(`/api/reports/health-score?hours=${timeRange}`).then(
+          async (r) => {
+            if (!r.ok) throw new Error(`Health API failed: ${r.status}`);
+            return r.json();
+          }
+        ),
+        fetchWithTimeout(`/api/reports/timeline?hours=${timeRange}`).then(
+          async (r) => {
+            if (!r.ok) throw new Error(`Timeline API failed: ${r.status}`);
+            return r.json();
+          }
+        ),
+      ]);
+
+      console.log("Data loaded successfully:", {
+        summaryData,
+        healthData,
+        timelineData,
+      });
+
+      const analysisTime = ((Date.now() - startTime) / 1000).toFixed(2);
+
+      currentData = {
+        summary: summaryData,
+        health: healthData,
+        timeline: timelineData,
+      };
+
+      // Update UI
+      updateHealthScore(healthData);
+      updateMetrics(summaryData, analysisTime);
+      updateRecommendations(healthData.recommendations);
+      updateCharts(summaryData, timelineData);
+      updateIssuesTable(summaryData);
+
+      document.getElementById(
+        "lastUpdate"
+      ).textContent = `Last updated: ${new Date().toLocaleTimeString()}`;
+      document.getElementById("healthTimeRange").textContent = timeRange;
+    } catch (error) {
+      console.error("Failed to refresh reports:", error);
+      alert("Failed to load report data. Please try again.");
+    } finally {
+      document.getElementById("loadingSpinner").classList.remove("active");
+      document.getElementById("mainContent").style.opacity = "1";
+    }
+  }
+
+  function updateHealthScore(healthData) {
+    const scoreElement = document.getElementById("healthScore");
+    const statusElement = document.getElementById("healthStatus");
+    const cardElement = document.getElementById("healthScoreCard");
+
+    scoreElement.textContent = healthData.health_score;
+    statusElement.textContent = healthData.status;
+
+    // Update colors based on status
+    cardElement.style.borderColor = healthData.color;
+    scoreElement.style.background = `linear-gradient(135deg, ${healthData.color}, var(--cyan))`;
+    scoreElement.style.webkitBackgroundClip = "text";
+    scoreElement.style.webkitTextFillColor = "transparent";
+  }
+
+  function updateMetrics(summaryData, analysisTime) {
+    document.getElementById("totalErrors").textContent =
+      summaryData.summary.total_errors;
+    document.getElementById("totalWarnings").textContent =
+      summaryData.summary.total_warnings;
+    document.getElementById("filesAnalyzed").textContent =
+      summaryData.summary.files_analyzed;
+    document.getElementById("analysisTime").textContent = `${analysisTime}s`;
+  }
+
+  function updateRecommendations(recommendations) {
+    const container = document.getElementById("recommendationsCard");
+    const list = document.getElementById("recommendationsList");
+
+    if (recommendations && recommendations.length > 0) {
+      container.style.display = "block";
+      list.innerHTML = recommendations
+        .map(
+          (rec) => `
+        <div class="recommendation-item">
+          <i class="bi bi-arrow-right-circle"></i>
+          <div>${rec}</div>
+        </div>
+      `
+        )
+        .join("");
+    } else {
+      container.style.display = "none";
+    }
+  }
+
+  function updateCharts(summaryData, timelineData) {
+    try {
+      console.log("Updating charts with data:", summaryData, timelineData);
+
+      // Check if Chart.js is loaded
+      if (typeof Chart === "undefined") {
+        console.error("Chart.js not loaded!");
+        return;
+      }
+
+      // Issues by Category Chart
+      const categories = Object.keys(summaryData.issue_breakdown);
+      const categoryCounts = categories.map((cat) => {
+        return Object.values(summaryData.issue_breakdown[cat]).reduce(
+          (a, b) => a + b,
+          0
+        );
+      });
+
+      if (charts.categoryChart) charts.categoryChart.destroy();
+      charts.categoryChart = new Chart(
+        document.getElementById("issuesByCategoryChart"),
+        {
+          type: "bar",
+          data: {
+            labels: categories,
+            datasets: [
+              {
+                label: "Issues",
+                data: categoryCounts,
+                backgroundColor: "rgba(0, 174, 239, 0.6)",
+                borderColor: "rgba(0, 174, 239, 1)",
+                borderWidth: 2,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            aspectRatio: 2,
+            plugins: {
+              legend: { display: false },
+            },
+            scales: {
+              y: {
+                beginAtZero: true,
+                ticks: { color: "rgba(255, 255, 255, 0.7)" },
+                grid: { color: "rgba(255, 255, 255, 0.1)" },
+              },
+              x: {
+                ticks: { color: "rgba(255, 255, 255, 0.7)" },
+                grid: { display: false },
+              },
+            },
+          },
+        }
+      );
+
+      // Timeline Chart
+      if (charts.timelineChart) charts.timelineChart.destroy();
+      charts.timelineChart = new Chart(
+        document.getElementById("timelineChart"),
+        {
+          type: "line",
+          data: {
+            labels: timelineData.timeline.map((t) =>
+              new Date(t.start).toLocaleTimeString()
+            ),
+            datasets: [
+              {
+                label: "Errors",
+                data: timelineData.timeline.map((t) => t.errors),
+                borderColor: "#DD1C1A",
+                backgroundColor: "rgba(221, 28, 26, 0.1)",
+                tension: 0.4,
+                fill: true,
+              },
+              {
+                label: "Warnings",
+                data: timelineData.timeline.map((t) => t.warnings),
+                borderColor: "#FFC40C",
+                backgroundColor: "rgba(255, 196, 12, 0.1)",
+                tension: 0.4,
+                fill: true,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            aspectRatio: 2,
+            plugins: {
+              legend: { labels: { color: "rgba(255, 255, 255, 0.8)" } },
+            },
+            scales: {
+              y: {
+                beginAtZero: true,
+                ticks: { color: "rgba(255, 255, 255, 0.7)" },
+                grid: { color: "rgba(255, 255, 255, 0.1)" },
+              },
+              x: {
+                ticks: { color: "rgba(255, 255, 255, 0.7)", maxRotation: 45 },
+                grid: { display: false },
+              },
+            },
+          },
+        }
+      );
+
+      // Issue Type Pie Chart
+      const allTypes = [];
+      const allCounts = [];
+      Object.entries(summaryData.issue_breakdown).forEach(
+        ([category, types]) => {
+          Object.entries(types).forEach(([type, count]) => {
+            allTypes.push(type);
+            allCounts.push(count);
+          });
+        }
+      );
+
+      if (charts.typeChart) charts.typeChart.destroy();
+      charts.typeChart = new Chart(document.getElementById("issueTypeChart"), {
+        type: "doughnut",
+        data: {
+          labels: allTypes,
+          datasets: [
+            {
+              data: allCounts,
+              backgroundColor: [
+                "#DD1C1A",
+                "#FFC40C",
+                "#00AEEF",
+                "#1F9987",
+                "#0067AB",
+                "#283762",
+                "#FF9800",
+                "#9C27B0",
+              ],
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: true,
+          aspectRatio: 2.5,
+          plugins: {
+            legend: {
+              position: "right",
+              labels: { color: "rgba(255, 255, 255, 0.8)" },
+            },
+          },
+        },
+      });
+    } catch (error) {
+      console.error("Failed to update charts:", error);
+    }
+  }
+
+  function updateIssuesTable(summaryData) {
+    const tbody = document.getElementById("issuesTableBody");
+
+    // Collect all issues from all files
+    const allIssues = [];
+    summaryData.files.forEach((file) => {
+      Object.entries(file.issues || {}).forEach(([category, issues]) => {
+        issues.forEach((issue) => {
+          allIssues.push({
+            ...issue,
+            file: file.file,
+            log_category: file.category,
+            issue_category: category,
+          });
+        });
+      });
+    });
+
+    // Sort by most recent
+    allIssues.sort((a, b) =>
+      (b.timestamp || "").localeCompare(a.timestamp || "")
+    );
+
+    // Take top 50
+    const topIssues = allIssues.slice(0, 50);
+
+    if (topIssues.length === 0) {
+      tbody.innerHTML =
+        '<tr><td colspan="5" style="text-align: center; padding: 2rem; color: var(--persian-green);">✅ No issues found - system healthy!</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = topIssues
+      .map((issue) => {
+        const badgeClass =
+          issue.issue_category === "errors"
+            ? "issue-error"
+            : issue.issue_category === "warnings"
+            ? "issue-warning"
+            : "issue-info";
+
+        return `
+        <tr>
+          <td><span class="issue-badge ${badgeClass}">${issue.type}</span></td>
+          <td><span class="category-badge">${issue.log_category}</span></td>
+          <td><span class="timestamp">${issue.timestamp || "N/A"}</span></td>
+          <td>
+            <div style="max-width: 600px; overflow: hidden; text-overflow: ellipsis;">
+              ${escapeHtml(issue.line)}
+            </div>
+          </td>
+          <td><code style="font-size: 0.75rem;">${issue.file}</code></td>
+        </tr>
+      `;
+      })
+      .join("");
+  }
+
+  function escapeHtml(text) {
+    const div = document.createElement("div");
+    div.textContent = text;
+    return div.innerHTML;
+  }
+</script>
+{% endblock %}

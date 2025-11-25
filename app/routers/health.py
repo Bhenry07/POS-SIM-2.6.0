@@ -12,15 +12,30 @@ async def get_health_status() -> Dict[str, Any]:
     """Get current health monitoring status"""
     try:
         from app.services.health_monitor import health_monitor
+        import time
+        
+        # Calculate time since last heartbeat
+        time_since_heartbeat = None
+        if health_monitor.last_heartbeat_time:
+            time_since_heartbeat = int(time.time() - health_monitor.last_heartbeat_time)
         
         return {
             "monitoring_active": health_monitor.monitoring,
-            "last_transaction_time": health_monitor.last_transaction_time,
-            "last_stream_check_time": health_monitor.last_stream_check_time,
-            "transaction_alert_sent": health_monitor.transaction_alert_sent,
-            "stream_alert_sent": health_monitor.stream_alert_sent,
-            "transaction_timeout_seconds": health_monitor.transaction_timeout,
-            "stream_check_interval_seconds": health_monitor.stream_check_interval
+            "heartbeat": {
+                "last_heartbeat_time": health_monitor.last_heartbeat_time,
+                "time_since_heartbeat_seconds": time_since_heartbeat,
+                "heartbeat_interval_seconds": health_monitor.heartbeat_interval,
+                "heartbeat_timeout_seconds": health_monitor.heartbeat_timeout,
+                "heartbeat_alert_sent": health_monitor.heartbeat_alert_sent,
+            },
+            "legacy": {
+                "last_transaction_time": health_monitor.last_transaction_time,
+                "last_stream_check_time": health_monitor.last_stream_check_time,
+                "transaction_alert_sent": health_monitor.transaction_alert_sent,
+                "stream_alert_sent": health_monitor.stream_alert_sent,
+                "transaction_timeout_seconds": health_monitor.transaction_timeout,
+                "stream_check_interval_seconds": health_monitor.stream_check_interval
+            }
         }
     except Exception as e:
         raise HTTPException(500, f"Failed to get health status: {e}")

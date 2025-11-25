@@ -92,12 +92,29 @@
     "drinks_only": 0.1,
     "dessert_add_on": 0.05
   },
-  "payment_methods": ["cash", "credit_card", "debit_card", "mobile_pay"],
-  "item_categories": ["burgers", "sides", "drinks", "desserts", "combos"],
+  "payment_methods": [
+    "cash",
+    "credit_card",
+    "debit_card",
+    "mobile_pay"
+  ],
+  "item_categories": [
+    "burgers",
+    "sides",
+    "drinks",
+    "desserts",
+    "combos"
+  ],
   "average_transaction_value": 12.5,
   "peak_hours": [
-    [11, 13],
-    [17, 19]
+    [
+      11,
+      13
+    ],
+    [
+      17,
+      19
+    ]
   ],
   "customer_flow_multiplier": 1.2,
   "supports_returns": true,
@@ -111,7 +128,14 @@
     "fallback_video": "131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037.mp4",
     "min_items_per_transaction": 2,
     "max_items_per_transaction": 8,
-    "peak_hours": [11, 12, 13, 17, 18, 19],
+    "peak_hours": [
+      11,
+      12,
+      13,
+      17,
+      18,
+      19
+    ],
     "peak_frequency_multiplier": 1
   },
   "void_refund_rate": 10,
