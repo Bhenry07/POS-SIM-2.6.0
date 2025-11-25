@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>RTSP Streaming Architecture</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+    <script>mermaid.initialize({ startOnLoad: true, theme: 'default' });</script>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        h1 { color: #1a73e8; }
+        .mermaid { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+    </style>
+</head>
+<body>
+    <h1>RTSP Streaming Architecture</h1>
+    <div class="mermaid">
+graph TB
+    subgraph "Video Sources"
+        V1[MP4 Video Files]
+        V2[Video Library]
+    end
+    
+    subgraph "Encoding Layer"
+        FF[FFmpeg Encoder]
+        HW{Hardware<br/>Acceleration}
+        HW -->|NVIDIA| NVENC[NVENC]
+        HW -->|Intel| QSV[QuickSync]
+        HW -->|AMD| AMF[AMF]
+        HW -->|None| SW[Software]
+    end
+    
+    subgraph "Streaming Server"
+        MTX[MediaMTX<br/>RTSP Server]
+        Port[Port 8554]
+    end
+    
+    subgraph "Clients"
+        Web[Web Browser<br/>HLS Player]
+        VLC[VLC Player<br/>RTSP Client]
+        Custom[Custom Client]
+    end
+    
+    V1 --> FF
+    V2 --> FF
+    FF --> HW
+    NVENC --> MTX
+    QSV --> MTX
+    AMF --> MTX
+    SW --> MTX
+    MTX --> Port
+    Port --> Web
+    Port --> VLC
+    Port --> Custom
+    
+    style MTX fill:#4facfe
+    style FF fill:#00f2fe
+    style Web fill:#43e97b
+    </div>
+</body>
+</html>

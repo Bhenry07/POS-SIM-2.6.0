@@ -223,8 +223,10 @@ async def get_vertical_stream_status(vertical_type: str):
         if not vertical_config:
             raise HTTPException(404, f"Vertical {vertical_type} not found")
         
-        # Get current running streams
-        active_streams = rtsp_manager.list_streams()
+        # Get current running streams - run in executor to avoid blocking
+        import asyncio
+        loop = asyncio.get_event_loop()
+        active_streams = await loop.run_in_executor(None, rtsp_manager.list_streams)
         active_urls = {stream['url'] for stream in active_streams}
         
         # Check status of each terminal

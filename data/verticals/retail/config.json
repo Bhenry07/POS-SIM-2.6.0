@@ -147,14 +147,8 @@
   ],
   "average_transaction_value": 89.99,
   "peak_hours": [
-    [
-      12,
-      14
-    ],
-    [
-      17,
-      20
-    ]
+    [12, 14],
+    [17, 20]
   ],
   "customer_flow_multiplier": 1,
   "supports_returns": true,
@@ -163,24 +157,12 @@
   "employee_discount_percent": 15,
   "supports_loyalty": true,
   "automation_settings": {
-    "transaction_frequency_seconds": 300,
+    "transaction_frequency_seconds": 600,
     "video_file": "131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037.mp4",
     "fallback_video": "BK12355-POS-1-BK12355-20250911.100112-20250911.100205.mp4",
     "min_items_per_transaction": 1,
     "max_items_per_transaction": 4,
-    "peak_hours": [
-      10,
-      11,
-      12,
-      13,
-      14,
-      15,
-      16,
-      17,
-      18,
-      19,
-      20
-    ],
+    "peak_hours": [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20],
     "peak_frequency_multiplier": 1
   },
   "retail_transaction_types": {
@@ -205,23 +187,10 @@
       "enabled": true,
       "maximum_payment_methods": 4,
       "supported_combinations": [
-        [
-          "cash",
-          "credit_card"
-        ],
-        [
-          "gift_card",
-          "credit_card"
-        ],
-        [
-          "store_credit",
-          "cash"
-        ],
-        [
-          "gift_card",
-          "cash",
-          "credit_card"
-        ]
+        ["cash", "credit_card"],
+        ["gift_card", "credit_card"],
+        ["store_credit", "cash"],
+        ["gift_card", "cash", "credit_card"]
       ],
       "minimum_per_payment": 1
     },
@@ -323,22 +292,12 @@
         "description": "Employee applying excessive discounts to personal purchases",
         "behavior_patterns": {
           "frequency": "daily",
-          "triggers": [
-            "shift_start",
-            "break_time",
-            "shift_end"
-          ],
+          "triggers": ["shift_start", "break_time", "shift_end"],
           "transaction_modifications": {
             "apply_unauthorized_discounts": {
               "enabled": true,
-              "discount_range": [
-                50,
-                90
-              ],
-              "target_items": [
-                "high_value",
-                "electronics"
-              ]
+              "discount_range": [50, 90],
+              "target_items": ["high_value", "electronics"]
             },
             "void_transactions": {
               "enabled": false,
@@ -346,35 +305,18 @@
             },
             "cash_handling": {
               "enabled": false,
-              "shortage_amounts": [
-                10,
-                50
-              ]
+              "shortage_amounts": [10, 50]
             }
           }
         },
         "detection_difficulty": "medium",
-        "assigned_terminals": [
-          "FL001_Register1"
-        ],
-        "assigned_employees": [
-          "101"
-        ],
+        "assigned_terminals": ["FL001_Register1"],
+        "assigned_employees": ["101"],
         "schedule": {
-          "days_of_week": [
-            "monday",
-            "wednesday",
-            "friday"
-          ],
+          "days_of_week": ["monday", "wednesday", "friday"],
           "time_ranges": [
-            [
-              "14:00",
-              "16:00"
-            ],
-            [
-              "18:00",
-              "20:00"
-            ]
+            ["14:00", "16:00"],
+            ["18:00", "20:00"]
           ]
         }
       },
@@ -386,21 +328,13 @@
         "description": "Customer attempting fraudulent returns with fake receipts",
         "behavior_patterns": {
           "frequency": "weekly",
-          "triggers": [
-            "peak_hours"
-          ],
+          "triggers": ["peak_hours"],
           "transaction_modifications": {
             "fraudulent_returns": {
               "enabled": true,
-              "return_amounts": [
-                100,
-                500
-              ],
+              "return_amounts": [100, 500],
               "fake_receipt_probability": 0.8,
-              "target_items": [
-                "clothing",
-                "accessories"
-              ]
+              "target_items": ["clothing", "accessories"]
             },
             "payment_disputes": {
               "enabled": true,
@@ -409,21 +343,10 @@
           }
         },
         "detection_difficulty": "hard",
-        "assigned_terminals": [
-          "FL002_Register1",
-          "FL003_Register1"
-        ],
+        "assigned_terminals": ["FL002_Register1", "FL003_Register1"],
         "schedule": {
-          "days_of_week": [
-            "saturday",
-            "sunday"
-          ],
-          "time_ranges": [
-            [
-              "12:00",
-              "18:00"
-            ]
-          ]
+          "days_of_week": ["saturday", "sunday"],
+          "time_ranges": [["12:00", "18:00"]]
         }
       }
     ],

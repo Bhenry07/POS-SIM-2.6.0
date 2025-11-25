@@ -35,6 +35,7 @@ from app.routers import analytics_feeds as analytics_feeds_router
 from app.routers import system as system_router
 from app.routers import health as health_router
 from app.routers import log_config as log_config_router
+from app.routers import service_control as service_control_router
 from app.routes import replay_routes
 
 # ---------------- Jinja ----------------
@@ -165,6 +166,11 @@ data_path = os.path.join(get_app_base_path(), "data")
 if os.path.exists(data_path):
     app.mount("/data", StaticFiles(directory=data_path), name="data")
 
+# Mount docs directory for wiki pages
+docs_path = os.path.join(get_app_base_path(), "docs")
+if os.path.exists(docs_path):
+    app.mount("/docs", StaticFiles(directory=docs_path, html=True), name="docs")
+
 # ✅ include the routers so /api/* endpoints exist
 app.include_router(cfg_router.router)
 app.include_router(catalog_router.router)
@@ -189,6 +195,7 @@ app.include_router(user_settings_router.router)
 app.include_router(system_router.router)
 app.include_router(health_router.router)
 app.include_router(log_config_router.router)
+app.include_router(service_control_router.router)
 
 # Video synchronization router
 from app.routers import video_sync as video_sync_router
@@ -392,6 +399,10 @@ def history_page(request: Request):
 @app.get("/debug")
 def debug_page(request: Request):
     return render("pages/debug.html", page="debug", cfg=_effective_cfg())
+
+@app.get("/services")
+def services_page(request: Request):
+    return render("pages/services.html", page="services", cfg=_effective_cfg())
 
 # ✅ add dashboard page (your template exists in the repo)
 @app.get("/dashboard")

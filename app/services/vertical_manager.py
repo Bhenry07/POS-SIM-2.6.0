@@ -239,42 +239,63 @@ class VerticalManager:
     def update_vertical_config(self, vertical_type: str, config_data: Dict) -> bool:
         """Update configuration for a vertical"""
         try:
+            config_path = self.verticals_dir / vertical_type / "config.json"
+            
+            # CRITICAL: Load existing config first to preserve all fields
+            existing_config = {}
+            if config_path.exists():
+                with open(config_path, 'r', encoding='utf-8') as f:
+                    existing_config = json.load(f)
+            
+            # Merge incoming changes into existing config (preserves sites, terminals, catalogs)
+            def deep_merge(base: Dict, updates: Dict) -> Dict:
+                """Deep merge updates into base, preserving nested structures"""
+                merged = base.copy()
+                for key, value in updates.items():
+                    if key in merged and isinstance(merged[key], dict) and isinstance(value, dict):
+                        merged[key] = deep_merge(merged[key], value)
+                    else:
+                        merged[key] = value
+                return merged
+            
+            merged_config = deep_merge(existing_config, config_data)
+            
             # Normalize connection fields between top-level and transaction_control.destination
-            tc = config_data.get("transaction_control", {})
+            tc = merged_config.get("transaction_control", {})
             dest = tc.get("destination", {}) if tc else {}
             
             # Sync all connection fields bidirectionally
             # Priority: transaction_control.destination is the source of truth
             if dest:
                 # If transaction_control.destination exists, sync FROM it TO root level
-                config_data["target_host"] = dest.get("host", config_data.get("target_host", "127.0.0.1"))
-                config_data["target_port"] = dest.get("port", config_data.get("target_port", 1003))
-                config_data["target_proto"] = dest.get("protocol", config_data.get("target_proto", "TCP"))
-                config_data["message_format"] = dest.get("format", config_data.get("message_format", "TEXT"))
+                merged_config["target_host"] = dest.get("host", merged_config.get("target_host", "127.0.0.1"))
+                merged_config["target_port"] = dest.get("port", merged_config.get("target_port", 1003))
+                merged_config["target_proto"] = dest.get("protocol", merged_config.get("target_proto", "TCP"))
+                merged_config["message_format"] = dest.get("format", merged_config.get("message_format", "TEXT"))
             else:
                 # If no destination, create it from root level
                 if not tc:
                     tc = {}
                 dest = {
-                    "host": config_data.get("target_host", "127.0.0.1"),
-                    "port": config_data.get("target_port", 1003),
-                    "protocol": config_data.get("target_proto", "TCP"),
-                    "format": config_data.get("message_format", "TEXT"),
+                    "host": merged_config.get("target_host", "127.0.0.1"),
+                    "port": merged_config.get("target_port", 1003),
+                    "protocol": merged_config.get("target_proto", "TCP"),
+                    "format": merged_config.get("message_format", "TEXT"),
                     "endpoint": "/api/transactions"
                 }
                 tc["destination"] = dest
             
             # Sync enabled
             if "enabled" in tc:
-                config_data["transaction_control"]["enabled"] = tc["enabled"]
-            elif "transaction_control" in config_data and "enabled" in config_data["transaction_control"]:
-                tc["enabled"] = config_data["transaction_control"]["enabled"]
+                merged_config["transaction_control"]["enabled"] = tc["enabled"]
+            elif "transaction_control" in merged_config and "enabled" in merged_config["transaction_control"]:
+                tc["enabled"] = merged_config["transaction_control"]["enabled"]
             
-            config_data["transaction_control"] = tc
+            merged_config["transaction_control"] = tc
 
-            config_path = self.verticals_dir / vertical_type / "config.json"
+            # Write merged config back to file
             with open(config_path, 'w', encoding='utf-8') as f:
-                json.dump(config_data, f, indent=2)
+                json.dump(merged_config, f, indent=2)
 
             # Clear cache
             self._config_cache.pop(vertical_type, None)

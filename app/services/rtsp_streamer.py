@@ -59,128 +59,122 @@ class RTSPStreamManager:
         return [f for f in os.listdir(VIDEO_DIR) if os.path.isfile(os.path.join(VIDEO_DIR, f))]
 
     def list_streams(self) -> List[Dict]:
+        # Get a copy of streams with lock held briefly
         with self.lock:
-            # Create a copy of items to avoid modification during iteration
             streams_items = list(self.streams.items())
-            streams = []
-            dead_streams = []
-            
-            # First pass: check all streams
-            for url, info in streams_items:
-                running = info['process'].poll() is None
-                if not running:
-                    dead_streams.append(url)
-                else:
-                    streams.append({
-                        'url': url,
-                        'video': info['video'],
-                        'running': True
-                    })
-            
-            # Second pass: clean up dead streams
-            for url in dead_streams:
-                if url in self.streams:
-                    del self.streams[url]
+        
+        # Check process status outside the lock
+        streams = []
+        dead_streams = []
+        
+        for url, info in streams_items:
+            running = info['process'].poll() is None
+            if not running:
+                dead_streams.append(url)
+            else:
+                streams.append({
+                    'url': url,
+                    'video': info['video'],
+                    'running': True
+                })
+        
+        # Clean up dead streams (lock only during deletion)
+        if dead_streams:
+            with self.lock:
+                for url in dead_streams:
+                    if url in self.streams:
+                        del self.streams[url]
                     
-            return streams
+        return streams
 
     def start_stream(self, video: str, url: str) -> Dict:
+        print(f"\n[START_STREAM] Called for URL: {url}")
+        
+        # Check if already running (quick check with lock)
         with self.lock:
-            print(f"\n[START_STREAM] Called for URL: {url}")
             print(f"[START_STREAM] Current stream count: {len(self.streams)}")
-            
             if url in self.streams and self.streams[url]['process'].poll() is None:
                 print(f"[START_STREAM] {url} already running")
                 return {'status': 'already_running', 'url': url}
-            
-            # Kill any orphaned ffmpeg processes publishing to this URL
-            self._kill_orphaned_streams(url)
-            
-            # Validate video path
-            video_path = video
-            if not os.path.isabs(video_path):
-                video_path = os.path.join(VIDEO_DIR, video)
-            if not os.path.isfile(video_path):
-                return {'status': 'video_not_found', 'video': video}
-            
-            # Use provided URL as-is - can be localhost or machine IP
-            publish_url = url
-            
-            # Use simple copy mode like old version - no re-encoding
-            ffmpeg_cmd = [
-                str(FFMPEG_PATH),
-                '-re',
-                '-stream_loop', '-1',
-                '-i', str(video_path),
-                '-c', 'copy',  # Stream copy - no re-encoding
-                '-f', 'rtsp',
-                '-rtsp_transport', 'tcp',
-                publish_url
-            ]
-            
-            # Debug: Print the command
-            print(f"\n{'='*80}")
-            print(f"Starting RTSP stream: {url}")
-            print(f"Video: {video_path}")
-            print(f"Command: {' '.join(ffmpeg_cmd)}")
-            print(f"{'='*80}\n")
-            
-            # Start ffmpeg process WITHOUT PIPES to avoid Windows handle limits
-            from pathlib import Path
-            log_dir = Path("Logs/RTSP Logs")
-            log_dir.mkdir(parents=True, exist_ok=True)
-            
-            # Create unique log file for this stream
-            stream_name = url.split('/')[-1]
-            stream_log = log_dir / f"{stream_name}.log"
-            
-            try:
-                # Use CREATE_NO_WINDOW flag on Windows and redirect output to files
-                import sys
-                if sys.platform == 'win32':
-                    import subprocess
-                    CREATE_NO_WINDOW = 0x08000000
-                    with open(stream_log, 'w', encoding='utf-8') as log_f:
-                        proc = subprocess.Popen(
-                            ffmpeg_cmd,
-                            stdout=log_f,
-                            stderr=subprocess.STDOUT,  # Redirect stderr to stdout
-                            text=True,
-                            creationflags=CREATE_NO_WINDOW
-                        )
-                else:
-                    with open(stream_log, 'w', encoding='utf-8') as log_f:
-                        proc = subprocess.Popen(
-                            ffmpeg_cmd,
-                            stdout=log_f,
-                            stderr=subprocess.STDOUT,
-                            text=True
-                        )
-                print(f"Started ffmpeg for {url}, logging to {stream_log}")
-            except Exception as e:
-                print(f"ERROR: Failed to start ffmpeg process: {e}")
-                import traceback
-                traceback.print_exc()
-                return {'status': 'failed_to_start', 'error': str(e), 'video': video}
-            
-            # Quick check if ffmpeg crashes immediately
-            import time
-            time.sleep(0.1)
-            if proc.poll() is not None:
-                print(f"\n{'!'*80}")
-                print(f"FFMPEG CRASHED IMMEDIATELY!")
-                print(f"URL: {url}")
-                print(f"Video: {video_path}")
-                print(f"Exit code: {proc.returncode}")
-                print(f"{'!'*80}\n")
-                return {'status': 'failed', 'error': f'ffmpeg crashed immediately', 'video': video, 'exit_code': proc.returncode}
-            
+        
+        # Kill any orphaned ffmpeg processes publishing to this URL (outside lock)
+        self._kill_orphaned_streams(url)
+        
+        # Validate video path (outside lock)
+        video_path = video
+        if not os.path.isabs(video_path):
+            video_path = os.path.join(VIDEO_DIR, video)
+        if not os.path.isfile(video_path):
+            return {'status': 'video_not_found', 'video': video}
+        
+        # Use provided URL as-is - can be localhost or machine IP
+        publish_url = url
+        
+        # Use simple copy mode like old version - no re-encoding
+        ffmpeg_cmd = [
+            str(FFMPEG_PATH),
+            '-re',
+            '-stream_loop', '-1',
+            '-i', str(video_path),
+            '-c', 'copy',  # Stream copy - no re-encoding
+            '-f', 'rtsp',
+            '-rtsp_transport', 'tcp',
+            publish_url
+        ]
+        
+        # Debug: Print the command (outside lock)
+        print(f"\n{'='*80}")
+        print(f"Starting RTSP stream: {url}")
+        print(f"Video: {video_path}")
+        print(f"Command: {' '.join(ffmpeg_cmd)}")
+        print(f"{'='*80}\n")
+        
+        # Start ffmpeg process WITHOUT PIPES to avoid Windows handle limits (outside lock)
+        from pathlib import Path
+        log_dir = Path("Logs/RTSP Logs")
+        log_dir.mkdir(parents=True, exist_ok=True)
+        
+        # Create unique log file for this stream
+        stream_name = url.split('/')[-1]
+        stream_log = log_dir / f"{stream_name}.log"
+        
+        try:
+            # Use CREATE_NO_WINDOW flag on Windows and redirect output to files
+            import sys
+            if sys.platform == 'win32':
+                import subprocess
+                CREATE_NO_WINDOW = 0x08000000
+                with open(stream_log, 'w', encoding='utf-8') as log_f:
+                    proc = subprocess.Popen(
+                        ffmpeg_cmd,
+                        stdout=log_f,
+                        stderr=subprocess.STDOUT,  # Redirect stderr to stdout
+                        text=True,
+                        creationflags=CREATE_NO_WINDOW
+                    )
+            else:
+                with open(stream_log, 'w', encoding='utf-8') as log_f:
+                    proc = subprocess.Popen(
+                        ffmpeg_cmd,
+                        stdout=log_f,
+                        stderr=subprocess.STDOUT,
+                        text=True
+                    )
+            print(f"Started ffmpeg for {url}, logging to {stream_log}")
+        except Exception as e:
+            print(f"ERROR: Failed to start ffmpeg process: {e}")
+            import traceback
+            traceback.print_exc()
+            return {'status': 'failed_to_start', 'error': str(e), 'video': video}
+        
+        # Only hold lock when updating the streams dictionary
+        with self.lock:
             self.streams[url] = {'process': proc, 'video': video, 'ffmpeg_cmd': ffmpeg_cmd}
             stream_count = len(self.streams)
-            
-            print(f"✓ Stream started successfully: {url}")
-            print(f"[START_STREAM] Total active streams: {stream_count}")
-            return {'status': 'started', 'url': url, 'video': video}
+        
+        print(f"✓ Stream started successfully: {url}")
+        print(f"[START_STREAM] Total active streams: {stream_count}")
+        return {'status': 'started', 'url': url, 'video': video}
     
     def _kill_orphaned_streams(self, url: str):
         """Kill any ffmpeg processes that might be streaming to this URL but aren't tracked"""

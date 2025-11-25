@@ -1,35 +1,51 @@
 {% extends "layouts/sidebar_layout.html" %} {% block title %}Dashboard - POS
 Console{% endblock %} {% block page_styles %}
 <style>
-  /* Dashboard-specific styles - All components reused, minimal new CSS */
-
   .dashboard-container {
-    padding: 2rem;
+    padding: 1.5rem;
+    max-width: 1800px;
   }
 
-  /* Stats row - Reusing existing stat card structure */
-  .stats-row {
+  /* Page Header */
+  .dashboard-header {
+    margin-bottom: 2rem;
+  }
+
+  .dashboard-title {
+    font-weight: 700;
+    color: var(--cello-navy);
+    font-size: 2rem;
+    margin-bottom: 0.5rem;
+  }
+
+  body.dark-theme .dashboard-title {
+    color: rgba(255, 255, 255, 0.95);
+  }
+
+  .dashboard-subtitle {
+    color: var(--masitee-blue);
+    font-size: 1rem;
+  }
+
+  body.dark-theme .dashboard-subtitle {
+    color: rgba(255, 255, 255, 0.6);
+  }
+
+  /* Stats Grid - Top Section */
+  .stats-grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
     gap: 1.5rem;
     margin-bottom: 2rem;
   }
 
-  /* Stat Card Base Styles */
   .stat-card {
     background: white;
-    border-radius: 12px;
+    border-radius: 16px;
     padding: 1.5rem;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-    display: flex;
-    align-items: center;
-    gap: 1rem;
     transition: all 0.3s ease;
-  }
-
-  .stat-card:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    border-left: 4px solid transparent;
   }
 
   body.dark-theme .stat-card {
@@ -39,588 +55,264 @@ Console{% endblock %} {% block page_styles %}
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
   }
 
-  .stat-icon-wrapper {
-    width: 56px;
-    height: 56px;
-    border-radius: 12px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.5rem;
-    color: white;
-    flex-shrink: 0;
+  .stat-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
   }
 
-  .stat-details {
-    flex: 1;
+  body.dark-theme .stat-card:hover {
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
   }
 
-  .stat-label {
-    font-size: 0.875rem;
-    color: #6b7280;
-    font-weight: 500;
-    margin-bottom: 0.25rem;
+  .stat-card.verticals {
+    border-left-color: var(--cyan);
+  }
+  .stat-card.streams {
+    border-left-color: var(--persian-green);
+  }
+  .stat-card.transactions {
+    border-left-color: var(--masitee-blue);
+  }
+  .stat-card.health {
+    border-left-color: var(--amber);
   }
 
-  body.dark-theme .stat-label {
-    color: rgba(255, 255, 255, 0.6);
-  }
-
-  .stat-value {
-    font-size: 2rem;
-    font-weight: 700;
-    color: var(--cello-navy);
-  }
-
-  body.dark-theme .stat-value {
-    color: rgba(255, 255, 255, 0.87);
-  }
-
-  @media (max-width: 1200px) {
-    .stats-row {
-      grid-template-columns: repeat(2, 1fr);
-    }
-  }
-
-  @media (max-width: 768px) {
-    .stats-row {
-      grid-template-columns: 1fr;
-    }
-  }
-
-  /* Light mode overrides for any remaining white text */
-  body:not(.dark-theme) [style*="color: #ffffff"],
-  body:not(.dark-theme) [style*="color: rgba(255, 255, 255"] {
-    color: var(--cello-navy) !important;
-  }
-
-  body:not(.dark-theme) [style*="color: rgba(255,255,255"] {
-    color: var(--cello-navy) !important;
-  }
-
-  /* Global Control Section */
-  .global-controls-card {
-    background: rgba(255, 255, 255, 0.03);
-    backdrop-filter: blur(20px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 16px;
-    padding: 2rem;
-    margin-bottom: 2rem;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
-  }
-
-  body:not(.dark-theme) .global-controls-card {
-    background: white;
-    border: 1px solid rgba(0, 103, 171, 0.15);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-  }
-
-  .global-controls-card h5 {
-    color: #ffffff;
-    font-weight: 700;
-    margin-bottom: 1.5rem;
-    padding-bottom: 0.75rem;
-    border-bottom: 2px solid rgba(0, 174, 239, 0.3);
-  }
-
-  body:not(.dark-theme) .global-controls-card h5 {
-    color: var(--cello-navy);
-  }
-
-  body:not(.dark-theme) .global-controls-card h5 {
-    color: var(--cello-navy);
-    border-bottom-color: rgba(0, 103, 171, 0.3);
-  }
-
-  .control-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 1rem;
-  }
-
-  @media (max-width: 768px) {
-    .control-grid {
-      grid-template-columns: 1fr;
-    }
-  }
-
-  .control-btn {
-    padding: 1rem 1.5rem;
-    border-radius: 12px;
-    font-size: 1rem;
-    font-weight: 600;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    transition: all 0.3s ease;
-    border: 2px solid transparent;
-  }
-
-  .control-btn i {
-    font-size: 1.25rem;
-  }
-
-  .control-btn .status-count {
-    margin-left: auto;
-    font-size: 0.875rem;
-    opacity: 0.8;
-  }
-
-  .control-btn:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
-
-  /* Vertical Cards Grid - Reusing vertical-list-item structure */
-  .verticals-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
-    gap: 1.5rem;
-  }
-
-  .vertical-dashboard-card {
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-left: 4px solid var(--red-orange);
-    border-radius: 12px;
-    padding: 1.5rem;
-    transition: all 0.3s ease;
-  }
-
-  body:not(.dark-theme) .vertical-dashboard-card {
-    background: white;
-    border: 1px solid rgba(0, 103, 171, 0.15);
-    border-left: 4px solid var(--red-orange);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-  }
-
-  .vertical-dashboard-card:hover {
-    border-color: rgba(0, 174, 239, 0.3);
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
-    transform: translateY(-2px);
-  }
-
-  body:not(.dark-theme) .vertical-dashboard-card:hover {
-    border-color: rgba(0, 103, 171, 0.3);
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
-  }
-
-  .vertical-header {
+  .stat-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
     margin-bottom: 1rem;
   }
 
-  .vertical-name {
-    color: #ffffff;
-    font-weight: 700;
-    font-size: 1.1rem;
-  }
-
-  body:not(.dark-theme) .vertical-name {
-    color: var(--cello-navy);
-  }
-
-  body:not(.dark-theme) .vertical-name {
-    color: var(--cello-navy);
-  }
-
-  .vertical-type {
-    color: rgba(255, 255, 255, 0.6);
-    font-size: 0.875rem;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-  }
-
-  body:not(.dark-theme) .vertical-type {
-    color: var(--masitee-blue);
-    opacity: 0.7;
-  }
-
-  /* Uptime Stats Section */
-  .uptime-stats {
-    background: rgba(255, 255, 255, 0.05);
-    border-radius: 8px;
-    padding: 1rem;
-    margin: 1rem 0;
-  }
-
-  body:not(.dark-theme) .uptime-stats {
-    background: #f8f9fa;
-    border: 1px solid rgba(0, 103, 171, 0.1);
-  }
-
-  .uptime-stat-item {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 0.5rem 0;
-  }
-
-  .uptime-stat-item:not(:last-child) {
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-  }
-
-  body:not(.dark-theme) .uptime-stat-item:not(:last-child) {
-    border-bottom-color: rgba(0, 103, 171, 0.1);
-  }
-
-  .uptime-label {
-    color: rgba(255, 255, 255, 0.7);
-    font-size: 0.875rem;
+  .stat-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
     display: flex;
     align-items: center;
-    gap: 0.5rem;
-  }
-
-  body:not(.dark-theme) .uptime-label {
-    color: var(--masitee-blue);
-  }
-
-  .uptime-value {
-    color: #ffffff;
-    font-weight: 600;
-    font-size: 0.875rem;
-  }
-
-  body:not(.dark-theme) .uptime-value {
-    color: var(--cello-navy);
-  }
-
-  body:not(.dark-theme) .uptime-value {
-    color: var(--cello-navy);
-  }
-
-  /* Vertical Meta Info */
-  .vertical-meta {
-    color: rgba(255, 255, 255, 0.6);
-    font-size: 0.875rem;
-    margin: 0.75rem 0;
-  }
-
-  body:not(.dark-theme) .vertical-meta {
-    color: var(--masitee-blue);
-    opacity: 0.7;
-  }
-
-  /* Vertical Actions */
-  .vertical-actions {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-    margin-top: 1rem;
-  }
-
-  .vertical-controls-row {
-    display: flex;
-    gap: 0.5rem;
-  }
-
-  .vertical-controls-row .btn {
-    flex: 1;
-    font-size: 0.875rem;
-    padding: 0.5rem;
-    font-weight: 600;
-  }
-
-  .vertical-config-row {
-    display: flex;
     justify-content: center;
-  }
-
-  .vertical-config-row .btn {
-    flex: 1;
-    font-size: 0.875rem;
-    padding: 0.5rem;
-    font-weight: 500;
-  }
-
-  /* Animation for spinning icons */
-  .spin {
-    animation: spin 1s linear infinite;
-  }
-
-  @keyframes spin {
-    from {
-      transform: rotate(0deg);
-    }
-    to {
-      transform: rotate(360deg);
-    }
-  }
-
-  /* Clickable stat card styling */
-  .clickable-stat-card {
-    cursor: pointer;
-    transition: all 0.3s ease;
-  }
-
-  .clickable-stat-card:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
-  }
-
-  body:not(.dark-theme) .clickable-stat-card:hover {
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
-  }
-
-  /* Warnings & Errors Modal Styling */
-  .warnings-errors-modal .modal-dialog {
-    max-width: 900px;
-  }
-
-  .warning-error-item {
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 8px;
-    padding: 1rem;
-    margin-bottom: 0.75rem;
-    transition: all 0.2s ease;
-  }
-
-  body:not(.dark-theme) .warning-error-item {
-    background: white;
-    border-color: rgba(0, 103, 171, 0.1);
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
-  }
-
-  .warning-error-item:hover {
-    background: rgba(255, 255, 255, 0.08);
-    border-color: rgba(255, 255, 255, 0.2);
-  }
-
-  body:not(.dark-theme) .warning-error-item:hover {
-    background: #f8f9fa;
-  }
-
-  .warning-error-item.error {
-    border-left: 4px solid var(--red-orange);
-  }
-
-  .warning-error-item.warning {
-    border-left: 4px solid var(--amber);
-  }
-
-  .warning-error-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 0.5rem;
-  }
-
-  .warning-error-title {
-    font-weight: 600;
-    color: #ffffff;
-    margin: 0;
-  }
-
-  body:not(.dark-theme) .warning-error-title {
-    color: var(--cello-navy);
-  }
-
-  .warning-error-timestamp {
-    font-size: 0.875rem;
-    color: rgba(255, 255, 255, 0.6);
-  }
-
-  body:not(.dark-theme) .warning-error-timestamp {
-    color: var(--masitee-blue);
-    opacity: 0.7;
-  }
-
-  .warning-error-message {
-    color: rgba(255, 255, 255, 0.8);
-    font-size: 0.9375rem;
-    margin-bottom: 0.5rem;
-  }
-
-  body:not(.dark-theme) .warning-error-message {
-    color: var(--cello-navy);
-  }
-
-  .warning-error-source {
-    font-size: 0.8125rem;
-    color: rgba(255, 255, 255, 0.5);
-    font-family: "Courier New", monospace;
-  }
-
-  body:not(.dark-theme) .warning-error-source {
-    color: var(--masitee-blue);
-    opacity: 0.6;
-  }
-
-  .no-warnings-errors {
-    text-align: center;
-    padding: 3rem;
-    color: rgba(255, 255, 255, 0.6);
-  }
-
-  body:not(.dark-theme) .no-warnings-errors {
-    color: var(--masitee-blue);
-    opacity: 0.7;
-  }
-
-  /* Warnings & Errors Modal - Dark Mode (Default) */
-  .warnings-errors-modal .modal-content {
-    background: rgba(20, 20, 30, 0.95);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    backdrop-filter: blur(20px);
-  }
-
-  .warnings-errors-modal .modal-header {
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-    background: rgba(255, 255, 255, 0.02);
-  }
-
-  .warnings-errors-modal .modal-title {
-    color: #ffffff;
-    font-weight: 700;
-  }
-
-  .warnings-errors-modal .btn-close {
-    filter: invert(1);
-  }
-
-  .warnings-errors-modal .modal-body {
-    background: rgba(20, 20, 30, 0.95);
-  }
-
-  .warnings-errors-modal .form-select {
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    color: #ffffff;
-  }
-
-  .warnings-errors-modal .form-select:focus {
-    background: rgba(255, 255, 255, 0.08);
-    border-color: var(--cyan);
-    box-shadow: 0 0 0 0.25rem rgba(0, 174, 239, 0.25);
-    color: #ffffff;
-  }
-
-  .warnings-errors-modal .form-select option {
-    background: #1a1a2e;
-    color: #ffffff;
-  }
-
-  .warnings-errors-modal .modal-footer {
-    border-top: 1px solid rgba(255, 255, 255, 0.1);
-    background: rgba(255, 255, 255, 0.02);
-  }
-
-  /* Warnings & Errors Modal - Light Mode */
-  body:not(.dark-theme) .warnings-errors-modal .modal-content {
-    background: white;
-    border: 1px solid rgba(0, 103, 171, 0.15);
-  }
-
-  body:not(.dark-theme) .warnings-errors-modal .modal-header {
-    border-bottom-color: rgba(0, 103, 171, 0.15);
-    background: #f8f9fa;
-  }
-
-  body:not(.dark-theme) .warnings-errors-modal .modal-title {
-    color: var(--cello-navy);
-  }
-
-  body:not(.dark-theme) .warnings-errors-modal .btn-close {
-    filter: none;
-  }
-
-  body:not(.dark-theme) .warnings-errors-modal .modal-body {
-    background: white;
-  }
-
-  body:not(.dark-theme) .warnings-errors-modal .form-select {
-    background: white;
-    border: 1px solid rgba(0, 103, 171, 0.2);
-    color: var(--cello-navy);
-  }
-
-  body:not(.dark-theme) .warnings-errors-modal .form-select:focus {
-    background: white;
-    border-color: var(--cyan);
-    box-shadow: 0 0 0 0.25rem rgba(0, 174, 239, 0.15);
-    color: var(--cello-navy);
-  }
-
-  body:not(.dark-theme) .warnings-errors-modal .form-select option {
-    background: white;
-    color: var(--cello-navy);
-  }
-
-  body:not(.dark-theme) .warnings-errors-modal .modal-footer {
-    border-top-color: rgba(0, 103, 171, 0.15);
-    background: #f8f9fa;
-  }
-
-  /* Modal Button Styling */
-  .warnings-errors-modal .btn {
-    font-weight: 600;
-  }
-
-  .warnings-errors-modal .btn-outline-primary {
-    color: var(--cyan);
-    border-color: var(--cyan);
-  }
-
-  .warnings-errors-modal .btn-outline-primary:hover {
-    background: var(--cyan);
-    border-color: var(--cyan);
-    color: #1a1a2e;
-  }
-
-  .warnings-errors-modal .btn-outline-secondary {
-    color: rgba(255, 255, 255, 0.7);
-    border-color: rgba(255, 255, 255, 0.3);
-  }
-
-  .warnings-errors-modal .btn-outline-secondary:hover {
-    background: rgba(255, 255, 255, 0.1);
-    border-color: rgba(255, 255, 255, 0.5);
-    color: #ffffff;
-  }
-
-  body:not(.dark-theme) .warnings-errors-modal .btn-outline-primary {
-    color: var(--cyan);
-    border-color: var(--cyan);
-  }
-
-  body:not(.dark-theme) .warnings-errors-modal .btn-outline-primary:hover {
-    background: var(--cyan);
-    border-color: var(--cyan);
+    font-size: 1.5rem;
     color: white;
   }
 
-  body:not(.dark-theme) .warnings-errors-modal .btn-outline-secondary {
-    color: var(--masitee-blue);
-    border-color: rgba(0, 103, 171, 0.3);
+  .stat-card.verticals .stat-icon {
+    background: linear-gradient(135deg, var(--cyan), var(--masitee-blue));
+  }
+  .stat-card.streams .stat-icon {
+    background: linear-gradient(135deg, var(--persian-green), #16a085);
+  }
+  .stat-card.transactions .stat-icon {
+    background: linear-gradient(135deg, var(--masitee-blue), var(--cyan));
+  }
+  .stat-card.health .stat-icon {
+    background: linear-gradient(135deg, var(--amber), #f39c12);
   }
 
-  body:not(.dark-theme) .warnings-errors-modal .btn-outline-secondary:hover {
-    background: rgba(0, 103, 171, 0.1);
-    border-color: var(--masitee-blue);
+  .stat-value {
+    font-size: 2.5rem;
+    font-weight: 700;
     color: var(--cello-navy);
+    line-height: 1;
+    margin-bottom: 0.5rem;
   }
 
-  /* Server Status Indicator */
-  .server-status-indicator {
+  body.dark-theme .stat-value {
+    color: rgba(255, 255, 255, 0.95);
+  }
+
+  .stat-label {
+    font-size: 0.95rem;
+    color: var(--masitee-blue);
+    font-weight: 500;
+  }
+
+  body.dark-theme .stat-label {
+    color: rgba(255, 255, 255, 0.6);
+  }
+
+  .stat-change {
+    font-size: 0.875rem;
     display: flex;
     align-items: center;
-    gap: 0.35rem;
-    padding: 0.25rem 0.5rem;
+    gap: 0.25rem;
+    margin-top: 0.5rem;
+  }
+
+  .stat-change.positive {
+    color: var(--persian-green);
+  }
+  .stat-change.negative {
+    color: var(--red-orange);
+  }
+  .stat-change.neutral {
+    color: var(--masitee-blue);
+  }
+
+  /* Main Content Grid */
+  .dashboard-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+
+  @media (max-width: 1200px) {
+    .dashboard-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* Card Base Styles */
+  .dashboard-card {
+    background: white;
+    border-radius: 16px;
+    padding: 1.5rem;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  }
+
+  body.dark-theme .dashboard-card {
     background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+  }
+
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 2px solid rgba(0, 103, 171, 0.1);
+  }
+
+  body.dark-theme .card-header {
+    border-bottom-color: rgba(255, 255, 255, 0.1);
+  }
+
+  .card-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--cello-navy);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  body.dark-theme .card-title {
+    color: rgba(255, 255, 255, 0.95);
+  }
+
+  /* Services Status */
+  .service-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .service-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem;
+    background: rgba(0, 103, 171, 0.05);
     border-radius: 12px;
-    font-size: 0.75rem;
+    transition: all 0.2s ease;
   }
 
-  body:not(.dark-theme) .server-status-indicator {
+  body.dark-theme .service-item {
+    background: rgba(255, 255, 255, 0.03);
+  }
+
+  .service-item:hover {
     background: rgba(0, 103, 171, 0.1);
+    transform: translateX(4px);
   }
 
-  .server-status-indicator i {
+  body.dark-theme .service-item:hover {
+    background: rgba(255, 255, 255, 0.05);
+  }
+
+  .service-info {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .service-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    background: linear-gradient(135deg, var(--cyan), var(--masitee-blue));
+    color: white;
+  }
+
+  .service-details {
+    flex: 1;
+  }
+
+  .service-name {
+    font-weight: 600;
+    color: var(--cello-navy);
+    margin-bottom: 0.25rem;
+  }
+
+  body.dark-theme .service-name {
+    color: rgba(255, 255, 255, 0.9);
+  }
+
+  .service-description {
+    font-size: 0.875rem;
+    color: var(--masitee-blue);
+  }
+
+  body.dark-theme .service-description {
+    color: rgba(255, 255, 255, 0.5);
+  }
+
+  .service-status {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .status-badge {
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .status-badge.running {
+    background: rgba(16, 185, 129, 0.15);
+    color: #10b981;
+    border: 1px solid rgba(16, 185, 129, 0.3);
+  }
+
+  .status-badge.stopped {
+    background: rgba(239, 68, 68, 0.15);
+    color: #ef4444;
+    border: 1px solid rgba(239, 68, 68, 0.3);
+  }
+
+  .status-badge.warning {
+    background: rgba(245, 158, 11, 0.15);
+    color: #f59e0b;
+    border: 1px solid rgba(245, 158, 11, 0.3);
+  }
+
+  .status-pulse {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: currentColor;
     animation: pulse 2s ease-in-out infinite;
   }
 
@@ -630,560 +322,812 @@ Console{% endblock %} {% block page_styles %}
       opacity: 1;
     }
     50% {
-      opacity: 0.5;
+      opacity: 0.3;
     }
   }
 
-  .last-transaction-time {
-    background: rgba(255, 255, 255, 0.03);
-    backdrop-filter: blur(20px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 16px;
-    overflow: hidden;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
-  }
-
-  body:not(.dark-theme) .terminal-control-card {
-    background: white;
-    border: 1px solid rgba(0, 103, 171, 0.15);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-  }
-
-  .terminal-control-header {
+  /* Recent Activity */
+  .activity-list {
     display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 1.5rem 2rem;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    flex-direction: column;
     gap: 1rem;
   }
 
-  body:not(.dark-theme) .terminal-control-header {
-    border-bottom-color: rgba(0, 103, 171, 0.1);
-  }
-
-  .terminal-control-header h5 {
-    color: #ffffff;
-    font-weight: 700;
-    margin: 0;
-    font-size: 1.25rem;
-  }
-
-  body:not(.dark-theme) .terminal-control-header h5 {
-    color: var(--cello-navy);
-  }
-
-  .terminal-control-subtitle {
-    color: rgba(255, 255, 255, 0.6);
-    font-size: 0.875rem;
-    margin: 0.25rem 0 0 0;
-  }
-
-  body:not(.dark-theme) .terminal-control-subtitle {
-    color: var(--masitee-blue);
-    opacity: 0.7;
-  }
-
-  .terminal-control-actions {
+  .activity-item {
     display: flex;
-    gap: 0.5rem;
-    flex-wrap: wrap;
-  }
-
-  .terminal-table-container {
-    overflow-x: auto;
-  }
-
-  .terminal-table {
-    width: 100%;
-    border-collapse: collapse;
-  }
-
-  .terminal-table thead th {
-    background: rgba(255, 255, 255, 0.05);
-    color: rgba(255, 255, 255, 0.87);
+    gap: 1rem;
     padding: 1rem;
-    text-align: left;
-    font-weight: 600;
-    font-size: 0.875rem;
-    border-bottom: 2px solid rgba(255, 255, 255, 0.1);
-    position: sticky;
-    top: 0;
-    z-index: 10;
-  }
-
-  body:not(.dark-theme) .terminal-table thead th {
-    background: #f8f9fa;
-    color: var(--cello-navy);
-    border-bottom-color: rgba(0, 103, 171, 0.15);
-  }
-
-  .terminal-table tbody tr {
-    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-    transition: background-color 0.2s ease;
-  }
-
-  body:not(.dark-theme) .terminal-table tbody tr {
-    border-bottom-color: rgba(0, 103, 171, 0.08);
-  }
-
-  .terminal-table tbody tr:hover {
-    background: rgba(255, 255, 255, 0.03);
-  }
-
-  body:not(.dark-theme) .terminal-table tbody tr:hover {
-    background: rgba(0, 103, 171, 0.05);
-  }
-
-  .terminal-table tbody td {
-    padding: 0.875rem 1rem;
-    color: rgba(255, 255, 255, 0.87);
-  }
-
-  body:not(.dark-theme) .terminal-table tbody td {
-    color: var(--cello-navy);
-  }
-
-  .terminal-name {
-    font-weight: 600;
-  }
-
-  .terminal-id {
-    color: rgba(255, 255, 255, 0.5);
-    font-size: 0.8125rem;
-    display: block;
-    margin-top: 0.125rem;
-  }
-
-  body:not(.dark-theme) .terminal-id {
-    color: var(--masitee-blue);
-    opacity: 0.6;
-  }
-
-  .terminal-branch {
-    color: rgba(255, 255, 255, 0.4);
-    font-size: 0.75rem;
-    display: flex;
-    align-items: center;
-    gap: 0.25rem;
-    margin-top: 0.125rem;
-  }
-
-  body:not(.dark-theme) .terminal-branch {
-    color: var(--masitee-blue);
-    opacity: 0.5;
-  }
-
-  .status-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.375rem 0.75rem;
+    background: rgba(0, 103, 171, 0.03);
     border-radius: 12px;
-    font-size: 0.8125rem;
-    font-weight: 600;
-    white-space: nowrap;
+    border-left: 3px solid transparent;
+    transition: all 0.2s ease;
   }
 
-  .status-badge.running {
-    background: rgba(16, 185, 129, 0.15);
-    color: #10b981;
-    border: 1px solid rgba(16, 185, 129, 0.3);
-  }
-
-  .status-badge.running i {
-    animation: pulse 2s ease-in-out infinite;
-  }
-
-  .status-badge.stopped {
-    background: rgba(239, 68, 68, 0.15);
-    color: #ef4444;
-    border: 1px solid rgba(239, 68, 68, 0.3);
-  }
-
-  .status-badge.enabled {
-    background: rgba(59, 130, 246, 0.15);
-    color: #3b82f6;
-    border: 1px solid rgba(59, 130, 246, 0.3);
-  }
-
-  .frequency-input-group {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-  }
-
-  .frequency-input {
-    width: 80px;
-    padding: 0.375rem 0.5rem;
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    background: rgba(255, 255, 255, 0.05);
-    color: #ffffff;
-    border-radius: 6px;
-    font-size: 0.875rem;
-    text-align: center;
-  }
-
-  body:not(.dark-theme) .frequency-input {
-    color: var(--cello-navy);
-  }
-
-  body:not(.dark-theme) .frequency-input {
-    background: white;
-    border-color: rgba(0, 103, 171, 0.2);
-    color: var(--cello-navy);
-  }
-
-  .frequency-input:focus {
-    outline: none;
-    border-color: var(--cyan);
-    box-shadow: 0 0 0 3px rgba(0, 174, 239, 0.1);
-  }
-
-  .frequency-label {
-    font-size: 0.75rem;
-    color: rgba(255, 255, 255, 0.5);
-  }
-
-  body:not(.dark-theme) .frequency-label {
-    color: var(--masitee-blue);
-    opacity: 0.6;
-  }
-
-  .terminal-control-footer {
-    padding: 1rem 2rem;
-    border-top: 1px solid rgba(255, 255, 255, 0.1);
+  body.dark-theme .activity-item {
     background: rgba(255, 255, 255, 0.02);
   }
 
-  body:not(.dark-theme) .terminal-control-footer {
-    background: #f8f9fa;
-    border-top-color: rgba(0, 103, 171, 0.1);
+  .activity-item:hover {
+    background: rgba(0, 103, 171, 0.08);
   }
 
-  .terminal-control-note {
-    color: rgba(255, 255, 255, 0.6);
-    font-size: 0.8125rem;
+  body.dark-theme .activity-item:hover {
+    background: rgba(255, 255, 255, 0.04);
+  }
+
+  .activity-item.info {
+    border-left-color: var(--cyan);
+  }
+  .activity-item.success {
+    border-left-color: var(--persian-green);
+  }
+  .activity-item.warning {
+    border-left-color: var(--amber);
+  }
+  .activity-item.error {
+    border-left-color: var(--red-orange);
+  }
+
+  .activity-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    justify-content: center;
+    font-size: 1rem;
+    color: white;
+    flex-shrink: 0;
   }
 
-  body:not(.dark-theme) .terminal-control-note {
+  .activity-item.info .activity-icon {
+    background: var(--cyan);
+  }
+  .activity-item.success .activity-icon {
+    background: var(--persian-green);
+  }
+  .activity-item.warning .activity-icon {
+    background: var(--amber);
+  }
+  .activity-item.error .activity-icon {
+    background: var(--red-orange);
+  }
+
+  .activity-content {
+    flex: 1;
+  }
+
+  .activity-title {
+    font-weight: 600;
+    color: var(--cello-navy);
+    margin-bottom: 0.25rem;
+  }
+
+  body.dark-theme .activity-title {
+    color: rgba(255, 255, 255, 0.9);
+  }
+
+  .activity-description {
+    font-size: 0.875rem;
+    color: var(--masitee-blue);
+  }
+
+  body.dark-theme .activity-description {
+    color: rgba(255, 255, 255, 0.5);
+  }
+
+  .activity-time {
+    font-size: 0.75rem;
     color: var(--masitee-blue);
     opacity: 0.7;
   }
 
-  .last-transaction-time {
-    font-size: 0.8125rem;
-    color: rgba(255, 255, 255, 0.7);
+  body.dark-theme .activity-time {
+    color: rgba(255, 255, 255, 0.4);
   }
 
-  body:not(.dark-theme) .last-transaction-time {
+  /* Quick Actions */
+  .quick-actions {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+  }
+
+  .action-btn {
+    padding: 1rem;
+    border-radius: 12px;
+    border: 2px solid rgba(0, 103, 171, 0.2);
+    background: white;
+    color: var(--cello-navy);
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    transition: all 0.3s ease;
+    cursor: pointer;
+  }
+
+  body.dark-theme .action-btn {
+    background: rgba(255, 255, 255, 0.03);
+    border-color: rgba(255, 255, 255, 0.1);
+    color: rgba(255, 255, 255, 0.9);
+  }
+
+  .action-btn:hover {
+    background: var(--cyan);
+    border-color: var(--cyan);
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 174, 239, 0.3);
+  }
+
+  .action-btn i {
+    font-size: 1.5rem;
+  }
+
+  /* System Alerts */
+  .alerts-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .alert-item {
+    padding: 1rem;
+    border-radius: 12px;
+    display: flex;
+    align-items: start;
+    gap: 1rem;
+    border-left: 3px solid;
+  }
+
+  .alert-item.critical {
+    background: rgba(239, 68, 68, 0.1);
+    border-left-color: #ef4444;
+  }
+
+  .alert-item.warning {
+    background: rgba(245, 158, 11, 0.1);
+    border-left-color: #f59e0b;
+  }
+
+  .alert-item.info {
+    background: rgba(59, 130, 246, 0.1);
+    border-left-color: #3b82f6;
+  }
+
+  .alert-icon-wrapper {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    flex-shrink: 0;
+  }
+
+  .alert-item.critical .alert-icon-wrapper {
+    background: #ef4444;
+  }
+  .alert-item.warning .alert-icon-wrapper {
+    background: #f59e0b;
+  }
+  .alert-item.info .alert-icon-wrapper {
+    background: #3b82f6;
+  }
+
+  .alert-content {
+    flex: 1;
+  }
+
+  .alert-title {
+    font-weight: 600;
+    color: var(--cello-navy);
+    margin-bottom: 0.25rem;
+  }
+
+  body.dark-theme .alert-title {
+    color: rgba(255, 255, 255, 0.9);
+  }
+
+  .alert-message {
+    font-size: 0.875rem;
     color: var(--masitee-blue);
   }
 
+  body.dark-theme .alert-message {
+    color: rgba(255, 255, 255, 0.6);
+  }
+
+  .alert-timestamp {
+    font-size: 0.75rem;
+    color: var(--masitee-blue);
+    opacity: 0.7;
+    margin-top: 0.25rem;
+  }
+
+  body.dark-theme .alert-timestamp {
+    color: rgba(255, 255, 255, 0.4);
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: var(--masitee-blue);
+  }
+
+  body.dark-theme .empty-state {
+    color: rgba(255, 255, 255, 0.4);
+  }
+
+  .empty-state i {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+    opacity: 0.5;
+  }
+
+  /* Loading Spinner */
+  .loading-spinner {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 2rem;
+  }
+
+  .spinner {
+    width: 48px;
+    height: 48px;
+    border: 4px solid rgba(0, 103, 171, 0.1);
+    border-top-color: var(--cyan);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+  }
+
+  body.dark-theme .spinner {
+    border-color: rgba(255, 255, 255, 0.1);
+    border-top-color: var(--cyan);
+  }
+
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  /* Bottom Grid - System Info */
+  .bottom-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+  }
+
+  /* Resource Usage Chart Placeholder */
+  .chart-container {
+    height: 200px;
+    background: rgba(0, 103, 171, 0.05);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--masitee-blue);
+    font-size: 0.875rem;
+  }
+
+  body.dark-theme .chart-container {
+    background: rgba(255, 255, 255, 0.03);
+    color: rgba(255, 255, 255, 0.4);
+  }
+
+  /* Responsive */
   @media (max-width: 768px) {
-    .terminal-control-header {
-      flex-direction: column;
-      align-items: flex-start;
+    .stats-grid {
+      grid-template-columns: 1fr;
     }
 
-    .terminal-control-actions {
-      width: 100%;
-    }
-
-    .terminal-control-actions .btn {
-      flex: 1;
-      min-width: 0;
+    .quick-actions {
+      grid-template-columns: 1fr;
     }
   }
 </style>
 {% endblock %} {% block content %}
 <div class="dashboard-container">
   <!-- Page Header -->
-  <div class="mb-4 d-flex justify-content-between align-items-center">
-    <div>
-      <h2
-        class="text-primary-theme"
-        style="font-weight: 700; margin-bottom: 0.5rem"
-      >
-        <i class="bi bi-speedometer2"></i> Dashboard
-      </h2>
-      <p class="text-secondary-theme" style="margin: 0">
-        System overview and quick controls for all verticals
-      </p>
+  <div class="dashboard-header">
+    <h1 class="dashboard-title">
+      <i class="bi bi-speedometer2"></i>
+      Dashboard
+    </h1>
+    <p class="dashboard-subtitle">
+      Welcome back! Here's what's happening with your system today.
+    </p>
+  </div>
+
+  <!-- Top Stats Grid -->
+  <div class="stats-grid">
+    <div class="stat-card verticals">
+      <div class="stat-header">
+        <div class="stat-icon">
+          <i class="bi bi-grid-3x3-gap-fill"></i>
+        </div>
+      </div>
+      <div class="stat-value" id="totalVerticals">0</div>
+      <div class="stat-label">Active Verticals</div>
+      <div class="stat-change neutral" id="verticalsChange">
+        <i class="bi bi-dash"></i>
+        <span>No change</span>
+      </div>
     </div>
-    <div class="d-flex gap-2">
-      <a
-        href="/vertical-creation-wizard"
-        class="btn btn-primary"
-        title="Guided vertical creation"
-        style="display: none"
-      >
-        <i class="bi bi-magic"></i> Creation Wizard
-      </a>
-      <a
-        href="/multi-vertical-management"
-        class="btn btn-outline-secondary"
-        title="Advanced vertical management"
-      >
-        <i class="bi bi-sliders"></i> Advanced
-      </a>
+
+    <div class="stat-card streams">
+      <div class="stat-header">
+        <div class="stat-icon">
+          <i class="bi bi-broadcast"></i>
+        </div>
+      </div>
+      <div class="stat-value" id="activeStreams">0</div>
+      <div class="stat-label">RTSP Streams Running</div>
+      <div class="stat-change positive" id="streamsChange">
+        <i class="bi bi-arrow-up"></i>
+        <span>+0 from yesterday</span>
+      </div>
+    </div>
+
+    <div class="stat-card transactions">
+      <div class="stat-header">
+        <div class="stat-icon">
+          <i class="bi bi-arrow-left-right"></i>
+        </div>
+      </div>
+      <div class="stat-value" id="totalTransactions">0</div>
+      <div class="stat-label">Transactions Today</div>
+      <div class="stat-change positive" id="transactionsChange">
+        <i class="bi bi-arrow-up"></i>
+        <span>+0 from yesterday</span>
+      </div>
+    </div>
+
+    <div class="stat-card health">
+      <div class="stat-header">
+        <div class="stat-icon">
+          <i class="bi bi-heart-pulse-fill"></i>
+        </div>
+      </div>
+      <div class="stat-value" id="systemHealth">100%</div>
+      <div class="stat-label">System Health</div>
+      <div class="stat-change positive" id="healthChange">
+        <i class="bi bi-check-circle"></i>
+        <span>All systems operational</span>
+      </div>
     </div>
   </div>
 
-  <!-- Stats Row - Reused from users.html pattern -->
-  <div class="stats-row">
-    <div class="stat-card">
-      <div
-        class="stat-icon-wrapper"
-        style="
-          background: linear-gradient(135deg, var(--cyan), var(--masitee-blue));
-        "
-      >
-        <i class="bi bi-grid-3x3-gap-fill"></i>
+  <!-- Main Dashboard Grid -->
+  <div class="dashboard-grid">
+    <!-- Left Column - Services Status -->
+    <div class="dashboard-card">
+      <div class="card-header">
+        <h3 class="card-title">
+          <i class="bi bi-hdd-network"></i>
+          Services Status
+        </h3>
+        <a href="/services" class="btn btn-sm btn-outline-primary">
+          <i class="bi bi-gear"></i> Manage
+        </a>
       </div>
-      <div class="stat-details">
-        <div class="stat-label">Total Verticals</div>
-        <div class="stat-value" id="statTotalVerticals">0</div>
-      </div>
-    </div>
-
-    <div class="stat-card">
-      <div
-        class="stat-icon-wrapper"
-        style="
-          background: linear-gradient(135deg, var(--persian-green), #16a085);
-        "
-      >
-        <i class="bi bi-broadcast"></i>
-      </div>
-      <div class="stat-details">
-        <div class="stat-label">Active Streams</div>
-        <div class="stat-value" id="statActiveStreams">0</div>
-      </div>
-    </div>
-
-    <div class="stat-card">
-      <div
-        class="stat-icon-wrapper"
-        style="
-          background: linear-gradient(135deg, var(--masitee-blue), var(--cyan));
-        "
-      >
-        <i class="bi bi-arrow-left-right"></i>
-      </div>
-      <div class="stat-details">
-        <div class="stat-label">Running Transactions</div>
-        <div class="stat-value" id="statRunningTransactions">0</div>
-      </div>
-    </div>
-
-    <div class="stat-card">
-      <div
-        class="stat-icon-wrapper"
-        style="background: linear-gradient(135deg, var(--amber), #f39c12)"
-      >
-        <i class="bi bi-heart-pulse-fill"></i>
-      </div>
-      <div class="stat-details">
-        <div class="stat-label">System Health</div>
-        <div class="stat-value" id="statSystemHealth">100%</div>
-      </div>
-    </div>
-
-    <!-- Warnings & Errors Card -->
-    <div
-      class="stat-card clickable-stat-card"
-      onclick="openWarningsErrorsModal()"
-    >
-      <div
-        class="stat-icon-wrapper"
-        id="warningsErrorsIcon"
-        style="background: linear-gradient(135deg, var(--red-orange), #e74c3c)"
-      >
-        <i class="bi bi-exclamation-triangle-fill"></i>
-      </div>
-      <div class="stat-details">
-        <div class="stat-label">Warnings & Errors</div>
-        <div class="stat-value">
-          <span id="statWarnings">0</span>W / <span id="statErrors">0</span>E
+      <div class="service-list" id="servicesList">
+        <div class="loading-spinner">
+          <div class="spinner"></div>
         </div>
       </div>
     </div>
-  </div>
 
-  <!-- Global Controls Section -->
-  <div class="global-controls-card">
-    <h5><i class="bi bi-sliders"></i> System Controls</h5>
-    <div class="control-grid">
-      <!-- RTSP Stream Controls -->
-      <button
-        class="control-btn btn btn-success"
-        id="btnStartAllStreams"
-        onclick="startAllStreams()"
-        data-permission="start_stop_streams"
-      >
-        <i class="bi bi-play-circle-fill"></i>
-        <span>Start All RTSP</span>
-        <span class="status-count" id="streamsOfflineCount">(0 offline)</span>
-      </button>
-
-      <button
-        class="control-btn btn btn-danger"
-        id="btnStopAllStreams"
-        onclick="confirmStopAllStreams()"
-        data-permission="start_stop_streams"
-      >
-        <i class="bi bi-stop-circle-fill"></i>
-        <span>Stop All RTSP</span>
-        <span class="status-count" id="streamsOnlineCount">(0 running)</span>
-      </button>
-
-      <!-- Transaction Feed Controls -->
-      <button
-        class="control-btn btn btn-success"
-        id="btnStartAllTransactions"
-        onclick="startAllTransactions()"
-        data-permission="send_transaction"
-      >
-        <i class="bi bi-broadcast"></i>
-        <span>Start All Transactions</span>
-        <span class="status-count" id="transactionsOfflineCount"
-          >(0 offline)</span
-        >
-      </button>
-
-      <button
-        class="control-btn btn btn-danger"
-        id="btnStopAllTransactions"
-        onclick="confirmStopAllTransactions()"
-        data-permission="send_transaction"
-      >
-        <i class="bi bi-stop-fill"></i>
-        <span>Stop All Transactions</span>
-        <span class="status-count" id="transactionsOnlineCount"
-          >(0 running)</span
-        >
-      </button>
-    </div>
-  </div>
-
-  <!-- Verticals Grid -->
-  <div class="mb-3">
-    <h5 class="text-primary-theme" style="font-weight: 700">
-      <i class="bi bi-collection"></i> Configured Verticals
-    </h5>
-  </div>
-  <div class="verticals-grid" id="verticalsGrid">
-    <!-- Verticals will be loaded here dynamically -->
-    <div
-      class="text-center"
-      style="
-        grid-column: 1 / -1;
-        padding: 3rem;
-        color: rgba(255, 255, 255, 0.5);
-      "
-    >
-      <div class="spinner-border" role="status">
-        <span class="visually-hidden">Loading...</span>
-      </div>
-      <p class="mt-2">Loading verticals...</p>
-    </div>
-  </div>
-</div>
-
-<!-- Warnings & Errors Modal -->
-<div
-  class="modal fade warnings-errors-modal"
-  id="warningsErrorsModal"
-  tabindex="-1"
->
-  <div class="modal-dialog modal-lg">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title">
-          <i class="bi bi-exclamation-triangle-fill text-warning me-2"></i>
-          System Warnings & Errors
-        </h5>
+    <!-- Right Column - System Alerts -->
+    <div class="dashboard-card">
+      <div class="card-header">
+        <h3 class="card-title">
+          <i class="bi bi-bell"></i>
+          System Alerts
+        </h3>
         <button
-          type="button"
-          class="btn-close"
-          data-bs-dismiss="modal"
-        ></button>
-      </div>
-      <div class="modal-body">
-        <!-- Filter Controls -->
-        <div class="row mb-3">
-          <div class="col-md-6">
-            <select class="form-select" id="filterLevel">
-              <option value="all">All Levels</option>
-              <option value="error">Errors Only</option>
-              <option value="warning">Warnings Only</option>
-            </select>
-          </div>
-          <div class="col-md-6">
-            <select class="form-select" id="filterSource">
-              <option value="all">All Sources</option>
-              <option value="transactions">Transactions</option>
-              <option value="rtsp">RTSP Streams</option>
-              <option value="auth">Authentication</option>
-              <option value="database">Database</option>
-              <option value="network">Network</option>
-            </select>
-          </div>
-        </div>
-
-        <!-- Warnings & Errors List -->
-        <div id="warningsErrorsList" class="warnings-errors-list">
-          <!-- Content will be populated by JavaScript -->
-        </div>
-
-        <!-- No Data State -->
-        <div
-          id="noWarningsErrors"
-          class="no-warnings-errors"
-          style="display: none"
+          class="btn btn-sm btn-outline-secondary"
+          onclick="clearAllAlerts()"
         >
-          <i
-            class="bi bi-check-circle-fill text-success"
-            style="font-size: 3rem"
-          ></i>
-          <h5 class="mt-3">No Warnings or Errors</h5>
-          <p>All systems are running smoothly!</p>
-        </div>
-      </div>
-      <div class="modal-footer">
-        <button
-          type="button"
-          class="btn btn-outline-primary"
-          onclick="exportWarningsErrors()"
-        >
-          <i class="bi bi-download"></i> Export
+          <i class="bi bi-x-circle"></i> Clear
         </button>
+      </div>
+      <div class="alerts-list" id="alertsList">
+        <div class="empty-state">
+          <i class="bi bi-check-circle"></i>
+          <p>No active alerts</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Activity & Quick Actions Grid -->
+  <div class="dashboard-grid">
+    <!-- Recent Activity -->
+    <div class="dashboard-card">
+      <div class="card-header">
+        <h3 class="card-title">
+          <i class="bi bi-clock-history"></i>
+          Recent Activity
+        </h3>
         <button
-          type="button"
-          class="btn btn-outline-secondary"
-          onclick="clearAllWarningsErrors()"
-        >
-          <i class="bi bi-trash"></i> Clear All
-        </button>
-        <button
-          type="button"
-          class="btn btn-primary"
-          onclick="refreshWarningsErrors()"
+          class="btn btn-sm btn-outline-secondary"
+          onclick="refreshActivity()"
         >
           <i class="bi bi-arrow-clockwise"></i> Refresh
         </button>
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
-          Close
-        </button>
+      </div>
+      <div class="activity-list" id="activityList">
+        <div class="loading-spinner">
+          <div class="spinner"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="dashboard-card">
+      <div class="card-header">
+        <h3 class="card-title">
+          <i class="bi bi-lightning"></i>
+          Quick Actions
+        </h3>
+      </div>
+      <div class="quick-actions">
+        <a href="/rtsp-streams" class="action-btn">
+          <i class="bi bi-camera-video"></i>
+          <span>RTSP Streams</span>
+        </a>
+        <a href="/verticals" class="action-btn">
+          <i class="bi bi-grid-3x3"></i>
+          <span>Verticals</span>
+        </a>
+        <a href="/video-library" class="action-btn">
+          <i class="bi bi-collection-play"></i>
+          <span>Video Library</span>
+        </a>
+        <a href="/analytics" class="action-btn">
+          <i class="bi bi-graph-up"></i>
+          <span>Analytics</span>
+        </a>
+        <a href="/services" class="action-btn">
+          <i class="bi bi-gear-fill"></i>
+          <span>Services</span>
+        </a>
+        <a href="/debug" class="action-btn">
+          <i class="bi bi-bug"></i>
+          <span>Debug Tools</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Grid - System Information -->
+  <div class="bottom-grid">
+    <!-- System Resources -->
+    <div class="dashboard-card">
+      <div class="card-header">
+        <h3 class="card-title">
+          <i class="bi bi-cpu"></i>
+          System Resources
+        </h3>
+      </div>
+      <div class="chart-container">
+        <span
+          ><i class="bi bi-info-circle"></i> Resource monitoring chart
+          placeholder</span
+        >
+      </div>
+    </div>
+
+    <!-- Log Statistics -->
+    <div class="dashboard-card">
+      <div class="card-header">
+        <h3 class="card-title">
+          <i class="bi bi-file-text"></i>
+          Log Statistics
+        </h3>
+        <a href="/debug" class="btn btn-sm btn-outline-primary">
+          <i class="bi bi-gear"></i> Configure
+        </a>
+      </div>
+      <div id="logStats">
+        <div class="loading-spinner">
+          <div class="spinner"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- File Watchdog -->
+    <div class="dashboard-card">
+      <div class="card-header">
+        <h3 class="card-title">
+          <i class="bi bi-folder2-open"></i>
+          File Watchdog
+        </h3>
+      </div>
+      <div id="watchdogStats">
+        <div class="loading-spinner">
+          <div class="spinner"></div>
+        </div>
       </div>
     </div>
   </div>
 </div>
-
 {% endblock %} {% block page_scripts %}
-<script src="/static/js/dashboard.js"></script>
+<script>
+  let refreshInterval;
+
+  // Initialize dashboard
+  document.addEventListener("DOMContentLoaded", function () {
+    loadDashboardData();
+    refreshInterval = setInterval(loadDashboardData, 10000); // Refresh every 10 seconds
+  });
+
+  // Cleanup on page unload
+  window.addEventListener("beforeunload", function () {
+    if (refreshInterval) clearInterval(refreshInterval);
+  });
+
+  // Load all dashboard data
+  async function loadDashboardData() {
+    await Promise.all([
+      loadStats(),
+      loadServices(),
+      loadAlerts(),
+      loadActivity(),
+      loadLogStats(),
+      loadWatchdogStats(),
+    ]);
+  }
+
+  // Load top stats
+  async function loadStats() {
+    try {
+      // Get verticals count
+      const verticalsRes = await fetch("/api/verticals");
+      const verticals = await verticalsRes.json();
+      document.getElementById("totalVerticals").textContent = verticals.length;
+
+      // Count active streams
+      let activeStreams = 0;
+      verticals.forEach((v) => {
+        if (v.streams) {
+          activeStreams += v.streams.filter(
+            (s) => s.status === "running"
+          ).length;
+        }
+      });
+      document.getElementById("activeStreams").textContent = activeStreams;
+
+      // TODO: Get transaction count from API
+      // For now showing placeholder
+      document.getElementById("totalTransactions").textContent = "0";
+    } catch (error) {
+      console.error("Error loading stats:", error);
+    }
+  }
+
+  // Load services status
+  async function loadServices() {
+    try {
+      const response = await fetch("/api/services/status");
+      const data = await response.json();
+
+      const servicesList = document.getElementById("servicesList");
+
+      if (data.success && data.services) {
+        const services = [
+          {
+            name: "MediaMTX",
+            description: "RTSP Streaming Server",
+            icon: "bi-broadcast-pin",
+            status: data.services.mediamtx.status,
+            link: "/services",
+          },
+          {
+            name: "Health Monitor",
+            description: "System Health Monitoring",
+            icon: "bi-heart-pulse",
+            status: data.services.health_monitor.status,
+            link: "/services",
+          },
+          {
+            name: "File Watchdog",
+            description: "File System Monitoring",
+            icon: "bi-folder2-open",
+            status: data.services.file_watchdog.status,
+            link: "/services",
+          },
+        ];
+
+        servicesList.innerHTML = services
+          .map(
+            (service) => `
+          <div class="service-item">
+            <div class="service-info">
+              <div class="service-icon">
+                <i class="${service.icon}"></i>
+              </div>
+              <div class="service-details">
+                <div class="service-name">${service.name}</div>
+                <div class="service-description">${service.description}</div>
+              </div>
+            </div>
+            <div class="service-status">
+              <span class="status-badge ${service.status.toLowerCase()}">
+                <span class="status-pulse"></span>
+                ${service.status}
+              </span>
+            </div>
+          </div>
+        `
+          )
+          .join("");
+      }
+    } catch (error) {
+      console.error("Error loading services:", error);
+      document.getElementById("servicesList").innerHTML = `
+        <div class="empty-state">
+          <i class="bi bi-exclamation-triangle"></i>
+          <p>Failed to load services status</p>
+        </div>
+      `;
+    }
+  }
+
+  // Load system alerts
+  async function loadAlerts() {
+    // TODO: Implement actual alerts API
+    // For now showing placeholder
+    const alertsList = document.getElementById("alertsList");
+    alertsList.innerHTML = `
+      <div class="empty-state">
+        <i class="bi bi-check-circle"></i>
+        <p>No active alerts</p>
+      </div>
+    `;
+  }
+
+  // Load recent activity
+  async function loadActivity() {
+    // TODO: Implement actual activity feed API
+    const activityList = document.getElementById("activityList");
+
+    // Placeholder activities
+    const activities = [
+      {
+        type: "info",
+        icon: "bi-info-circle",
+        title: "System Started",
+        description: "Dashboard loaded successfully",
+        time: "Just now",
+      },
+    ];
+
+    activityList.innerHTML = activities
+      .map(
+        (activity) => `
+      <div class="activity-item ${activity.type}">
+        <div class="activity-icon">
+          <i class="${activity.icon}"></i>
+        </div>
+        <div class="activity-content">
+          <div class="activity-title">${activity.title}</div>
+          <div class="activity-description">${activity.description}</div>
+          <div class="activity-time">${activity.time}</div>
+        </div>
+      </div>
+    `
+      )
+      .join("");
+  }
+
+  // Load log statistics
+  async function loadLogStats() {
+    try {
+      const response = await fetch("/api/log-config/statistics");
+      const stats = await response.json();
+
+      const logStats = document.getElementById("logStats");
+
+      if (stats && stats.categories) {
+        const totalLogs = Object.values(stats.categories).reduce(
+          (sum, cat) => sum + cat.count,
+          0
+        );
+
+        logStats.innerHTML = `
+          <div class="service-list">
+            <div class="service-item">
+              <div class="service-info">
+                <div class="service-details">
+                  <div class="service-name">Total Log Entries</div>
+                  <div class="service-description">Across all categories</div>
+                </div>
+              </div>
+              <div class="stat-value" style="font-size: 1.5rem;">${totalLogs.toLocaleString()}</div>
+            </div>
+          </div>
+        `;
+      }
+    } catch (error) {
+      console.error("Error loading log stats:", error);
+      document.getElementById("logStats").innerHTML = `
+        <div class="empty-state">
+          <i class="bi bi-exclamation-triangle"></i>
+          <p>Failed to load log statistics</p>
+        </div>
+      `;
+    }
+  }
+
+  // Load watchdog statistics
+  async function loadWatchdogStats() {
+    try {
+      const response = await fetch("/api/services/file-watchdog/status");
+      const data = await response.json();
+
+      const watchdogStats = document.getElementById("watchdogStats");
+
+      if (data.status && data.status.status === "RUNNING") {
+        const totalEvents = Object.values(
+          data.status.event_counts || {}
+        ).reduce((sum, count) => sum + count, 0);
+
+        watchdogStats.innerHTML = `
+          <div class="service-list">
+            <div class="service-item">
+              <div class="service-info">
+                <div class="service-details">
+                  <div class="service-name">Total Events</div>
+                  <div class="service-description">${
+                    data.status.directories_watched || 0
+                  } directories monitored</div>
+                </div>
+              </div>
+              <div class="stat-value" style="font-size: 1.5rem;">${totalEvents.toLocaleString()}</div>
+            </div>
+          </div>
+        `;
+      } else {
+        watchdogStats.innerHTML = `
+          <div class="empty-state">
+            <i class="bi bi-pause-circle"></i>
+            <p>Watchdog is not running</p>
+          </div>
+        `;
+      }
+    } catch (error) {
+      console.error("Error loading watchdog stats:", error);
+      document.getElementById("watchdogStats").innerHTML = `
+        <div class="empty-state">
+          <i class="bi bi-exclamation-triangle"></i>
+          <p>Failed to load watchdog status</p>
+        </div>
+      `;
+    }
+  }
+
+  // Clear all alerts
+  function clearAllAlerts() {
+    // TODO: Implement clear alerts
+    showToast("All alerts cleared", "success");
+  }
+
+  // Refresh activity feed
+  function refreshActivity() {
+    loadActivity();
+    showToast("Activity feed refreshed", "info");
+  }
+
+  // Toast notification helper
+  function showToast(message, type = "info") {
+    // Use existing toast mechanism if available
+    console.log(`[${type}] ${message}`);
+  }
+</script>
 {% endblock %}

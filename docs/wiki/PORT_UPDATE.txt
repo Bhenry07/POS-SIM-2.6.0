@@ -1,0 +1,53 @@
+╔══════════════════════════════════════════════════════════════╗
+║           PORT CONFIGURATION - UPDATE COMPLETE               ║
+╚══════════════════════════════════════════════════════════════╝
+
+✅ All references updated from port 8000 → 8090
+
+📁 FILES UPDATED:
+════════════════════════════════════════════════════════════════
+
+✓ capture_screenshots.py      - Screenshot automation script
+✓ complete_wiki.py             - Wiki completion automation
+✓ AI_AUTOMATION_GUIDE.md       - AI automation guide
+✓ AI_QUICKSTART.txt            - Quick start instructions
+✓ api.html                     - API documentation page
+✓ deployment.html              - Deployment guide
+✓ requirements.html            - System requirements page
+✓ troubleshooting.html         - Troubleshooting guide
+✓ generate_diagrams.py         - Diagram generator
+✓ network_topology.mmd         - Network diagram source
+✓ network_topology.html        - Network diagram viewer
+
+🌐 NEW APPLICATION URL:
+════════════════════════════════════════════════════════════════
+
+Web Interface:    http://localhost:8090
+API Docs:         http://localhost:8090/docs
+Alternative Docs: http://localhost:8090/redoc
+OpenAPI Schema:   http://localhost:8090/openapi.json
+
+📊 PORT SUMMARY:
+════════════════════════════════════════════════════════════════
+
+Port 8090  - Web Application (HTTP)
+Port 8554  - RTSP Video Streaming
+Port 8888  - API Server
+Port 1003  - External POS System (configurable)
+
+🚀 READY TO USE:
+════════════════════════════════════════════════════════════════
+
+All automation scripts are now configured for port 8090.
+
+Run the wiki completion automation:
+   cd docs\wiki
+   python complete_wiki.py
+
+The script will automatically:
+✓ Check if app is running on localhost:8090
+✓ Generate diagrams with correct port references
+✓ Capture screenshots from http://localhost:8090
+✓ Guide you through the completion process
+
+════════════════════════════════════════════════════════════════

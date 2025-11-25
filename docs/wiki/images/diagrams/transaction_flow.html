@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Transaction Data Flow</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+    <script>mermaid.initialize({ startOnLoad: true, theme: 'default' });</script>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        h1 { color: #1a73e8; }
+        .mermaid { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+    </style>
+</head>
+<body>
+    <h1>Transaction Data Flow</h1>
+    <div class="mermaid">
+graph LR
+    A[User Config] -->|TPS Rate| B[APScheduler]
+    B -->|Interval Job| C[Transaction Service]
+    C -->|Fetch Items| D[Product Catalog]
+    D -->|Random Selection| E[Transaction Builder]
+    E -->|Format| F{Output Format}
+    F -->|TEXT| G[Text Formatter]
+    F -->|JSON| H[JSON Formatter]
+    F -->|XML| I[XML Formatter]
+    G --> J[Network Service]
+    H --> J
+    I --> J
+    J -->|TCP/UDP| K[External System]
+    J -->|Log| L[(Database)]
+    
+    style A fill:#e3f2fd
+    style C fill:#bbdefb
+    style J fill:#90caf9
+    style K fill:#64b5f6
+    </div>
+</body>
+</html>

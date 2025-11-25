@@ -1,0 +1,37 @@
+graph TB
+    subgraph "Presentation Layer"
+        UI[Web UI<br/>Jinja2 + Bootstrap 5]
+        JS[JavaScript<br/>AJAX/Fetch API]
+    end
+    
+    subgraph "Application Layer"
+        API[FastAPI REST API]
+        Auth[JWT Authentication]
+        Service[Business Logic Services]
+        BG[Background Tasks<br/>APScheduler]
+    end
+    
+    subgraph "Data Layer"
+        DB[(SQLite/PostgreSQL<br/>Database)]
+        Files[File Storage<br/>Videos, Configs]
+    end
+    
+    subgraph "External Services"
+        RTSP[MediaMTX<br/>RTSP Server]
+        FFmpeg[FFmpeg<br/>Video Encoding]
+    end
+    
+    UI --> API
+    JS --> API
+    API --> Auth
+    API --> Service
+    Service --> DB
+    Service --> Files
+    Service --> BG
+    API --> RTSP
+    RTSP --> FFmpeg
+    
+    style UI fill:#667eea
+    style API fill:#764ba2
+    style DB fill:#f093fb
+    style RTSP fill:#4facfe

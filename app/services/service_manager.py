@@ -97,6 +97,17 @@ class ServiceManager:
             log.error(f"Error finding MediaMTX process: {e}")
         return None
     
+    def _check_port_listening(self, port: int) -> bool:
+        """Check if a port is listening"""
+        import socket
+        try:
+            with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+                sock.settimeout(1)
+                result = sock.connect_ex(('127.0.0.1', port))
+                return result == 0
+        except Exception:
+            return False
+    
     async def start_mediamtx(self) -> Dict[str, Any]:
         """Start MediaMTX RTSP server"""
         try:
@@ -144,8 +155,9 @@ class ServiceManager:
             
             self.mediamtx_pid = self.mediamtx_process.pid
             
-            # Wait a moment for startup
-            await asyncio.sleep(2)
+            # Wait for MediaMTX to fully initialize and start listening
+            # MediaMTX needs time to parse config and bind to ports
+            await asyncio.sleep(3)
             
             # Verify it's running
             if self._find_mediamtx_process():
@@ -229,6 +241,9 @@ class ServiceManager:
                 uptime_seconds = time.time() - create_time
                 uptime_str = self._format_uptime(uptime_seconds)
                 
+                # Check if port 8554 is actually listening
+                port_listening = self._check_port_listening(8554)
+                
                 self.services_status["mediamtx"]["status"] = ServiceStatus.RUNNING
                 self.services_status["mediamtx"]["pid"] = proc.pid
                 
@@ -239,7 +254,8 @@ class ServiceManager:
                     "memory_mb": round(memory_mb, 1),
                     "uptime": uptime_str,
                     "uptime_seconds": int(uptime_seconds),
-                    "port": 8554
+                    "port": 8554,
+                    "port_listening": port_listening
                 }
             except (psutil.NoSuchProcess, psutil.AccessDenied) as e:
                 log.warning(f"Error getting MediaMTX stats: {e}")

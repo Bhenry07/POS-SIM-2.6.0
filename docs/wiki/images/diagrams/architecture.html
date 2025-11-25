@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>System Architecture</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+    <script>mermaid.initialize({ startOnLoad: true, theme: 'default' });</script>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        h1 { color: #1a73e8; }
+        .mermaid { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+    </style>
+</head>
+<body>
+    <h1>System Architecture</h1>
+    <div class="mermaid">
+graph TB
+    subgraph "Presentation Layer"
+        UI[Web UI<br/>Jinja2 + Bootstrap 5]
+        JS[JavaScript<br/>AJAX/Fetch API]
+    end
+    
+    subgraph "Application Layer"
+        API[FastAPI REST API]
+        Auth[JWT Authentication]
+        Service[Business Logic Services]
+        BG[Background Tasks<br/>APScheduler]
+    end
+    
+    subgraph "Data Layer"
+        DB[(SQLite/PostgreSQL<br/>Database)]
+        Files[File Storage<br/>Videos, Configs]
+    end
+    
+    subgraph "External Services"
+        RTSP[MediaMTX<br/>RTSP Server]
+        FFmpeg[FFmpeg<br/>Video Encoding]
+    end
+    
+    UI --> API
+    JS --> API
+    API --> Auth
+    API --> Service
+    Service --> DB
+    Service --> Files
+    Service --> BG
+    API --> RTSP
+    RTSP --> FFmpeg
+    
+    style UI fill:#667eea
+    style API fill:#764ba2
+    style DB fill:#f093fb
+    style RTSP fill:#4facfe
+    </div>
+</body>
+</html>

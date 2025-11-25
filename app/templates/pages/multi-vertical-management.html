@@ -1,9 +1,14 @@
-{% extends "layouts/sidebar_layout.html" %} {% block title %}Multi-Vertical
-Management - POS Console{% endblock %} {% block page_icon %}<i
-  class="bi bi-building"
-></i
->{% endblock %} {% block page_title %}Multi-Vertical Management{% endblock %} {%
-block top_actions %}
+{% extends "layouts/sidebar_layout.html" %} {% block extra_head %}
+<meta
+  http-equiv="Cache-Control"
+  content="no-cache, no-store, must-revalidate"
+/>
+<meta http-equiv="Pragma" content="no-cache" />
+<meta http-equiv="Expires" content="0" />
+{% endblock %} {% block title %}Multi-Vertical Management - POS Console{%
+endblock %} {% block page_icon %}<i class="bi bi-building"></i>{% endblock %} {%
+block page_title %}Multi-Vertical Management{% endblock %} {% block top_actions
+%}
 <button class="action-btn" onclick="openSmtpSettings()">
   <i class="bi bi-envelope-at"></i> SMTP Settings
 </button>
@@ -1149,9 +1154,44 @@ block top_actions %}
   `;
   }
 
+  // ===== CHECK MEDIAMTX STATUS =====
+  async function checkMediaMTXStatus() {
+    try {
+      const response = await fetch("/api/services/mediamtx/status");
+      const data = await response.json();
+
+      // Check if process is running AND port 8554 is listening
+      const isRunning = data.service && data.service.status === "running";
+      const portListening =
+        data.service && data.service.port_listening === true;
+
+      if (isRunning && !portListening) {
+        console.warn(
+          "MediaMTX process running but port 8554 not listening yet"
+        );
+        return false;
+      }
+
+      return isRunning && portListening;
+    } catch (error) {
+      console.error("Error checking MediaMTX status:", error);
+      return false;
+    }
+  }
+
   // ===== START TERMINAL =====
   async function startTerminal(terminalId) {
     if (!currentVertical) return;
+
+    // Check if MediaMTX is running first
+    const mediaMTXRunning = await checkMediaMTXStatus();
+    if (!mediaMTXRunning) {
+      showNotification(
+        "MediaMTX RTSP Server is not running. Please start it from the Services page first.",
+        "error"
+      );
+      return;
+    }
 
     const cleanId = terminalId.replace(/[^a-zA-Z0-9]/g, "");
     const startBtn = document.getElementById(`btn-start-${cleanId}`);
@@ -1218,6 +1258,16 @@ block top_actions %}
   // ===== STOP TERMINAL =====
   async function stopTerminal(terminalId) {
     if (!currentVertical) return;
+
+    // Check if MediaMTX is running first
+    const mediaMTXRunning = await checkMediaMTXStatus();
+    if (!mediaMTXRunning) {
+      showNotification(
+        "MediaMTX RTSP Server is not running. Cannot stop terminal streams.",
+        "error"
+      );
+      return;
+    }
 
     const cleanId = terminalId.replace(/[^a-zA-Z0-9]/g, "");
     const startBtn = document.getElementById(`btn-start-${cleanId}`);
@@ -1362,7 +1412,20 @@ block top_actions %}
 
   // ===== START ALL TERMINALS =====
   async function startAllTerminals() {
+    console.log("startAllTerminals called, currentVertical:", currentVertical);
     if (!currentVertical) return;
+
+    // Check if MediaMTX is running first
+    console.log("Checking MediaMTX status...");
+    const mediaMTXRunning = await checkMediaMTXStatus();
+    console.log("MediaMTX running:", mediaMTXRunning);
+    if (!mediaMTXRunning) {
+      showNotification(
+        "MediaMTX RTSP Server is not running. Please start it from the Services page first.",
+        "error"
+      );
+      return;
+    }
 
     const terminals = document.querySelectorAll(".terminal-card");
     const startPromises = [];

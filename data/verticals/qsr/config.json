@@ -1,6 +1,6 @@
 {
   "vertical_type": "qsr",
-  "chain_name": "FastBurger",
+  "chain_name": "",
   "base_rtsp_port": 8554,
   "sites": [
     {
@@ -92,29 +92,12 @@
     "drinks_only": 0.1,
     "dessert_add_on": 0.05
   },
-  "payment_methods": [
-    "cash",
-    "credit_card",
-    "debit_card",
-    "mobile_pay"
-  ],
-  "item_categories": [
-    "burgers",
-    "sides",
-    "drinks",
-    "desserts",
-    "combos"
-  ],
+  "payment_methods": ["cash", "credit_card", "debit_card", "mobile_pay"],
+  "item_categories": ["burgers", "sides", "drinks", "desserts", "combos"],
   "average_transaction_value": 12.5,
   "peak_hours": [
-    [
-      11,
-      13
-    ],
-    [
-      17,
-      19
-    ]
+    [11, 13],
+    [17, 19]
   ],
   "customer_flow_multiplier": 1.2,
   "supports_returns": true,
@@ -123,22 +106,15 @@
   "employee_discount_percent": 20,
   "supports_loyalty": true,
   "automation_settings": {
-    "transaction_frequency_seconds": 360,
+    "transaction_frequency_seconds": 600,
     "video_file": "WEN0267-POS 1 & 2-WEN0267-20250911.080818-20250911.080911.mp4",
     "fallback_video": "131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037.mp4",
     "min_items_per_transaction": 2,
     "max_items_per_transaction": 8,
-    "peak_hours": [
-      11,
-      12,
-      13,
-      17,
-      18,
-      19
-    ],
+    "peak_hours": [11, 12, 13, 17, 18, 19],
     "peak_frequency_multiplier": 1
   },
-  "void_refund_rate": 0,
+  "void_refund_rate": 10,
   "qsr_transaction_types": {
     "dine_in": {
       "enabled": true,
@@ -236,7 +212,7 @@
   "message_format": "TEXT",
   "line_timestamp": "EPOCH",
   "bad_actors": {
-    "enabled": false,
+    "enabled": true,
     "profiles": [],
     "global_settings": {
       "detection_alerts": true,
@@ -247,6 +223,49 @@
         "daily_total": 2000,
         "weekly_pattern": 5000
       }
-    }
+    },
+    "detection_alerts_enabled": true,
+    "audit_logging_enabled": true,
+    "auto_escalation_enabled": false,
+    "single_transaction_threshold": 500,
+    "daily_total_threshold": 2000,
+    "weekly_pattern_threshold": 5000,
+    "frequency": 5
+  },
+  "avg_transaction_value": 125,
+  "enabled": true,
+  "transaction_mode": "random",
+  "destination_ip": "192.168.1.53",
+  "destination_port": 8000,
+  "protocol": "TCP",
+  "endpoint_path": "/api/transactions",
+  "default_frequency": 0.08333333333333333,
+  "peak_hour_multiplier": 1.8,
+  "randomization_percent": 20,
+  "enable_void_transactions": true,
+  "include_customer_data": true,
+  "include_employee_data": true,
+  "include_item_details": true,
+  "include_payment_method": true,
+  "stream_quality": "high",
+  "terminal_count": 6,
+  "advanced": {
+    "webhook_enabled": false,
+    "webhook_url": "",
+    "webhook_auth": "none",
+    "webhook_retries": 3,
+    "webhook_timeout": 30,
+    "webhook_events": {
+      "transaction_start": true,
+      "transaction_complete": true,
+      "terminal_status": false,
+      "system_error": false,
+      "config_change": false
+    },
+    "auto_export_enabled": false,
+    "export_format": "json",
+    "export_schedule": "daily",
+    "export_path": "/exports/",
+    "custom_fields_enabled": false
   }
 }

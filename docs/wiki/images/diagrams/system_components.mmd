@@ -1,0 +1,41 @@
+graph TB
+    subgraph "POS-Sim-UI Application"
+        Main[Main Application<br/>FastAPI]
+        
+        subgraph "Core Modules"
+            Trans[Transaction Module]
+            Video[Video Module]
+            Auth[Auth Module]
+            Analytics[Analytics Module]
+        end
+        
+        subgraph "Services"
+            TransSvc[Transaction Service]
+            VideoSvc[Video Service]
+            AuthSvc[Auth Service]
+            AnalyticsSvc[Analytics Service]
+        end
+        
+        subgraph "Data Access"
+            ORM[SQLAlchemy ORM]
+            FileIO[File I/O]
+        end
+    end
+    
+    Main --> Trans
+    Main --> Video
+    Main --> Auth
+    Main --> Analytics
+    
+    Trans --> TransSvc
+    Video --> VideoSvc
+    Auth --> AuthSvc
+    Analytics --> AnalyticsSvc
+    
+    TransSvc --> ORM
+    VideoSvc --> FileIO
+    AuthSvc --> ORM
+    AnalyticsSvc --> ORM
+    
+    style Main fill:#667eea
+    style ORM fill:#764ba2

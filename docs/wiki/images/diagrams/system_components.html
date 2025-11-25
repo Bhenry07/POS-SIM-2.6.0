@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>System Components</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+    <script>mermaid.initialize({ startOnLoad: true, theme: 'default' });</script>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        h1 { color: #1a73e8; }
+        .mermaid { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+    </style>
+</head>
+<body>
+    <h1>System Components</h1>
+    <div class="mermaid">
+graph TB
+    subgraph "POS-Sim-UI Application"
+        Main[Main Application<br/>FastAPI]
+        
+        subgraph "Core Modules"
+            Trans[Transaction Module]
+            Video[Video Module]
+            Auth[Auth Module]
+            Analytics[Analytics Module]
+        end
+        
+        subgraph "Services"
+            TransSvc[Transaction Service]
+            VideoSvc[Video Service]
+            AuthSvc[Auth Service]
+            AnalyticsSvc[Analytics Service]
+        end
+        
+        subgraph "Data Access"
+            ORM[SQLAlchemy ORM]
+            FileIO[File I/O]
+        end
+    end
+    
+    Main --> Trans
+    Main --> Video
+    Main --> Auth
+    Main --> Analytics
+    
+    Trans --> TransSvc
+    Video --> VideoSvc
+    Auth --> AuthSvc
+    Analytics --> AnalyticsSvc
+    
+    TransSvc --> ORM
+    VideoSvc --> FileIO
+    AuthSvc --> ORM
+    AnalyticsSvc --> ORM
+    
+    style Main fill:#667eea
+    style ORM fill:#764ba2
+    </div>
+</body>
+</html>

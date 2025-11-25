@@ -1,0 +1,37 @@
+graph TB
+    subgraph "Client Network"
+        C1[Browser Client 1]
+        C2[Browser Client 2]
+        C3[VLC Client]
+    end
+    
+    subgraph "Application Server"
+        Web[Web Server<br/>Port 8090]
+        RTSP[RTSP Server<br/>Port 8554]
+        API[API Server<br/>Port 8888]
+    end
+    
+    subgraph "Data Storage"
+        DB[(Database)]
+        Videos[Video Storage]
+        Logs[Log Files]
+    end
+    
+    subgraph "External Systems"
+        Target[Target POS System<br/>Port 1003]
+    end
+    
+    C1 -->|HTTP| Web
+    C2 -->|HTTP| Web
+    C3 -->|RTSP| RTSP
+    
+    Web --> DB
+    Web --> Videos
+    Web --> Logs
+    RTSP --> Videos
+    
+    Web -->|Transactions| Target
+    
+    style Web fill:#4facfe
+    style RTSP fill:#00f2fe
+    style DB fill:#43e97b

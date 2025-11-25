@@ -1,0 +1,23 @@
+sequenceDiagram
+    participant User
+    participant Browser
+    participant API
+    participant Auth
+    participant DB
+    
+    User->>Browser: Enter credentials
+    Browser->>API: POST /api/auth/login
+    API->>Auth: Validate credentials
+    Auth->>DB: Query user
+    DB-->>Auth: User data
+    Auth->>Auth: Verify password (bcrypt)
+    Auth-->>API: Generate JWT token
+    API-->>Browser: Set httpOnly cookie
+    Browser-->>User: Redirect to dashboard
+    
+    User->>Browser: Access protected page
+    Browser->>API: Request with JWT cookie
+    API->>Auth: Validate token
+    Auth-->>API: User context
+    API-->>Browser: Authorized content
+    Browser-->>User: Display page

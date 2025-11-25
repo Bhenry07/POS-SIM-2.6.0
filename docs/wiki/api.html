@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Reference - POS-Sim-UI Wiki</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <nav class="sidebar">
+            <div class="logo">
+                <h1>🏪 POS-Sim-UI</h1>
+                <p class="version">Version 2.0.0</p>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="index.html">🏠 Overview</a></li>
+                <li><a href="technology.html">💻 Technology Stack</a></li>
+                <li><a href="requirements.html">⚙️ System Requirements</a></li>
+                <li><a href="architecture.html">🏗️ Architecture</a></li>
+                <li><a href="features.html">✨ Features</a></li>
+                <li><a href="deployment.html">🚀 Deployment</a></li>
+                <li><a href="authentication.html">🔐 Authentication</a></li>
+                <li><a href="verticals.html">🏢 Multi-Vertical Support</a></li>
+                <li><a href="rtsp.html">📹 RTSP Streaming</a></li>
+                <li><a href="api.html" class="active">📡 API Reference</a></li>
+                <li><a href="troubleshooting.html">🔧 Troubleshooting</a></li>
+            </ul>
+        </nav>
+
+        <main class="content">
+            <header>
+                <h1>📡 API Reference</h1>
+                <p class="subtitle">REST API Endpoints and Usage</p>
+            </header>
+
+            <section class="intro-section">
+                <p>
+                    POS-Sim-UI provides a comprehensive REST API for programmatic access to all features. 
+                    The API follows RESTful conventions and is fully documented with OpenAPI/Swagger.
+                </p>
+            </section>
+
+            <section>
+                <h2>📋 Quick Access</h2>
+                <div class="api-links">
+                    <div class="api-link-card">
+                        <h3>Interactive API Docs</h3>
+                        <p>Swagger UI with live testing</p>
+                        <a href="http://localhost:8090/docs" target="_blank">http://localhost:8090/docs</a>
+                    </div>
+
+                    <div class="api-link-card">
+                        <h3>Alternative Docs</h3>
+                        <p>ReDoc formatted documentation</p>
+                        <a href="http://localhost:8090/redoc" target="_blank">http://localhost:8090/redoc</a>
+                    </div>
+
+                    <div class="api-link-card">
+                        <h3>OpenAPI Schema</h3>
+                        <p>JSON specification file</p>
+                        <a href="http://localhost:8090/openapi.json" target="_blank">http://localhost:8090/openapi.json</a>
+                    </div>
+                </div>
+            </section>
+
+            <section>
+                <h2>📋 Overview</h2>
+                <div class="note">
+                    <strong>Note:</strong> This page is currently under development. 
+                    For complete API documentation, visit the interactive docs at <code>/docs</code>
+                </div>
+                <p>Key API categories to be documented:</p>
+                <ul>
+                    <li><strong>/api/auth/*</strong> - Authentication and user management</li>
+                    <li><strong>/api/transactions/*</strong> - Transaction generation and history</li>
+                    <li><strong>/api/rtsp/*</strong> - Video streaming control</li>
+                    <li><strong>/api/verticals/*</strong> - Vertical configuration</li>
+                    <li><strong>/api/analytics/*</strong> - Analytics and reporting</li>
+                    <li><strong>/api/system/*</strong> - System health and monitoring</li>
+                    <li><strong>/api/config/*</strong> - Configuration management</li>
+                </ul>
+            </section>
+
+            <section>
+                <h2>🔐 Authentication</h2>
+                <p>
+                    The API uses JWT token authentication. Include the token in requests via httpOnly cookies 
+                    (automatically handled by browsers) or Authorization header for programmatic access.
+                </p>
+                <div class="code-block">
+                    <pre><code># Example: Login and get token
+curl -X POST http://localhost:8090/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email": "admin@example.com", "password": "admin123"}'
+
+# Example: Authenticated request
+curl http://localhost:8090/api/transactions/history \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"</code></pre>
+                </div>
+            </section>
+
+            <div class="screenshot-placeholder">
+                <div class="placeholder-box">
+                    <p>📷 Swagger API Documentation Interface</p>
+                    <small>Add screenshot of Swagger UI showing API endpoints</small>
+                </div>
+            </div>
+
+            <footer>
+                <p>Last Updated: November 2025 | <a href="index.html">Back to Home</a></p>
+            </footer>
+        </main>
+    </div>
+
+    <style>
+        .api-links {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .api-link-card {
+            background-color: white;
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            padding: 25px;
+            text-align: center;
+            box-shadow: var(--shadow);
+            transition: transform 0.3s ease;
+        }
+
+        .api-link-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary-color);
+        }
+
+        .api-link-card h3 {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+
+        .api-link-card a {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 10px 20px;
+            background-color: var(--primary-color);
+            color: white;
+            border-radius: 6px;
+            text-decoration: none;
+        }
+
+        .code-block {
+            background-color: #f5f5f5;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            overflow-x: auto;
+        }
+
+        .code-block pre {
+            margin: 0;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+    </style>
+</body>
+</html>

@@ -1,0 +1,19 @@
+graph LR
+    A[User Config] -->|TPS Rate| B[APScheduler]
+    B -->|Interval Job| C[Transaction Service]
+    C -->|Fetch Items| D[Product Catalog]
+    D -->|Random Selection| E[Transaction Builder]
+    E -->|Format| F{Output Format}
+    F -->|TEXT| G[Text Formatter]
+    F -->|JSON| H[JSON Formatter]
+    F -->|XML| I[XML Formatter]
+    G --> J[Network Service]
+    H --> J
+    I --> J
+    J -->|TCP/UDP| K[External System]
+    J -->|Log| L[(Database)]
+    
+    style A fill:#e3f2fd
+    style C fill:#bbdefb
+    style J fill:#90caf9
+    style K fill:#64b5f6

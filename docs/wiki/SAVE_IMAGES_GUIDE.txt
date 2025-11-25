@@ -1,0 +1,197 @@
+╔══════════════════════════════════════════════════════════════╗
+║              HOW TO SAVE ALL IMAGES - STEP BY STEP          ║
+╚══════════════════════════════════════════════════════════════╝
+
+I've generated all the diagrams for you! Now you just need to save them.
+
+═══════════════════════════════════════════════════════════════
+
+PART 1: SAVE DIAGRAMS (6 diagrams - 2 minutes)
+═══════════════════════════════════════════════════════════════
+
+✅ Status: DIAGRAMS ALREADY OPENED IN YOUR BROWSER
+
+For each browser tab showing a diagram:
+
+1. Right-click on the diagram
+2. Select "Save Image As..." (or "Copy Image")
+3. Save to the SAME directory as PNG format
+
+Example:
+  - architecture.html → Save as architecture.png
+  - auth_flow.html → Save as auth_flow.png
+  - transaction_flow.html → Save as transaction_flow.png
+  - rtsp_architecture.html → Save as rtsp_architecture.png
+  - system_components.html → Save as system_components.png
+  - network_topology.html → Save as network_topology.png
+
+All should be saved in:
+H:\Coding_Projects\pos-sim-ui - Copy\pos-sim-ui - Live\docs\wiki\images\diagrams\
+
+═══════════════════════════════════════════════════════════════
+
+PART 2: CAPTURE SCREENSHOTS (8 screenshots - 5 minutes)
+═══════════════════════════════════════════════════════════════
+
+🔴 Your app must be running on http://localhost:8090
+
+METHOD A: AUTOMATED (Recommended if you have Chrome/Edge)
+-----------------------------------------------------------
+cd docs\wiki
+python capture_screenshots.py
+# Choose option 1 or 2
+
+This will automatically capture all 8 screenshots!
+
+
+METHOD B: MANUAL (If automated doesn't work)
+-----------------------------------------------------------
+For each page:
+
+1. Open the URL in your browser
+2. Press: Windows + Shift + S (Snipping Tool)
+3. Select the area to capture
+4. Paste into Paint or save directly
+5. Save to: docs\wiki\images\
+
+Screenshots needed:
+
+□ login.png
+   URL: http://localhost:8090/login
+   Save as: docs\wiki\images\login.png
+
+□ dashboard.png
+   URL: http://localhost:8090/dashboard
+   Save as: docs\wiki\images\dashboard.png
+
+□ transactions.png
+   URL: http://localhost:8090/transactions
+   Save as: docs\wiki\images\transactions.png
+
+□ streams.png
+   URL: http://localhost:8090/rtsp
+   Save as: docs\wiki\images\streams.png
+
+□ analytics.png
+   URL: http://localhost:8090/analytics
+   Save as: docs\wiki\images\analytics.png
+
+□ settings.png
+   URL: http://localhost:8090/settings
+   Save as: docs\wiki\images\settings.png
+
+□ verticals.png
+   URL: http://localhost:8090/verticals
+   Save as: docs\wiki\images\verticals.png
+
+□ api-docs.png
+   URL: http://localhost:8090/docs
+   Save as: docs\wiki\images\api-docs.png
+
+═══════════════════════════════════════════════════════════════
+
+PART 3: UPDATE WIKI HTML FILES (10 minutes)
+═══════════════════════════════════════════════════════════════
+
+Once you have all images saved, you need to replace placeholder
+boxes in the HTML files with actual image tags.
+
+FIND THIS:
+----------
+<div class="screenshot-placeholder">
+    <div class="placeholder-box">
+        <p>📷 Dashboard Screenshot</p>
+        <small>Add main dashboard screenshot here</small>
+    </div>
+</div>
+
+REPLACE WITH THIS:
+------------------
+<img src="images/dashboard.png" 
+     alt="Dashboard" 
+     style="max-width: 100%; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);">
+
+
+FILES TO UPDATE:
+----------------
+□ index.html - Add dashboard screenshot
+□ technology.html - Add UI components screenshot (optional)
+□ requirements.html - Add system monitor screenshot (optional)
+□ architecture.html - Add ALL 6 diagrams
+□ features.html - Add feature screenshots
+□ authentication.html - Add login screenshot
+□ deployment.html - Add deployment diagram (optional)
+
+═══════════════════════════════════════════════════════════════
+
+QUICK CHECKLIST:
+═══════════════════════════════════════════════════════════════
+
+DIAGRAMS (in images/diagrams/):
+□ architecture.png
+□ auth_flow.png
+□ transaction_flow.png
+□ rtsp_architecture.png
+□ system_components.png
+□ network_topology.png
+
+SCREENSHOTS (in images/):
+□ login.png
+□ dashboard.png
+□ transactions.png
+□ streams.png
+□ analytics.png
+□ settings.png
+□ verticals.png
+□ api-docs.png
+
+HTML FILES UPDATED:
+□ architecture.html (add all 6 diagrams)
+□ index.html (add dashboard)
+□ authentication.html (add login)
+□ features.html (add feature screenshots)
+□ Other pages as needed
+
+═══════════════════════════════════════════════════════════════
+
+TROUBLESHOOTING:
+═══════════════════════════════════════════════════════════════
+
+Can't run automation script?
+  → Use manual method (Windows + Shift + S)
+  → Takes about 5-10 minutes
+
+Can't see diagrams in browser?
+  → Check: images/diagrams/*.html files exist
+  → Try opening them directly from File Explorer
+
+App not running on 8090?
+  → Start your application first
+  → Verify with: http://localhost:8090
+
+Need help?
+  → See: AI_AUTOMATION_GUIDE.md
+  → See: README.md
+
+═══════════════════════════════════════════════════════════════
+
+ESTIMATED TIME:
+═══════════════════════════════════════════════════════════════
+
+✅ Diagrams: 2 minutes (save from browser)
+⏱ Screenshots: 5 minutes (automated) or 10 minutes (manual)
+⏱ Update HTML: 10-15 minutes
+
+Total: 15-30 minutes to complete everything!
+
+═══════════════════════════════════════════════════════════════
+
+NEED AUTOMATED HELP?
+
+Run this command:
+   cd docs\wiki
+   python complete_wiki.py
+
+This interactive script will guide you through everything!
+
+═══════════════════════════════════════════════════════════════

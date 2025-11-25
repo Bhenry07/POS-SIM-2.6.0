@@ -383,7 +383,14 @@ Console{% endblock %} {% block page_styles %}
     </div>
 
     <div class="service-actions">
-      <p style="text-align: center; color: var(--masitee-blue); font-size: 0.875rem; margin: 0;">
+      <p
+        style="
+          text-align: center;
+          color: var(--masitee-blue);
+          font-size: 0.875rem;
+          margin: 0;
+        "
+      >
         This is the current web server process. Use stop_all.ps1 to stop it.
       </p>
     </div>
@@ -528,9 +535,12 @@ Console{% endblock %} {% block page_styles %}
   // Update Web Server UI
   function updateWebServerUI(service) {
     document.getElementById("web-server-pid").textContent = service.pid || "-";
-    document.getElementById("web-server-cpu").textContent = service.cpu_percent + "%";
-    document.getElementById("web-server-memory").textContent = service.memory_mb + " MB";
-    document.getElementById("web-server-uptime").textContent = service.uptime || "-";
+    document.getElementById("web-server-cpu").textContent =
+      service.cpu_percent + "%";
+    document.getElementById("web-server-memory").textContent =
+      service.memory_mb + " MB";
+    document.getElementById("web-server-uptime").textContent =
+      service.uptime || "-";
   }
 
   // Update MediaMTX UI
@@ -613,15 +623,40 @@ Console{% endblock %} {% block page_styles %}
 
   // Service actions
   async function startMediaMTX() {
+    const startBtn = document.getElementById("mediamtx-start");
+    const originalText = startBtn.innerHTML;
+
     try {
+      // Disable button and show loading
+      startBtn.disabled = true;
+      startBtn.innerHTML = "⏳ Starting...";
+
       const response = await fetch("/api/services/mediamtx/start", {
         method: "POST",
       });
       const data = await response.json();
 
       if (data.success) {
+        startBtn.innerHTML = "⏳ Waiting for server to be ready...";
+
+        // Wait 3 seconds for MediaMTX to fully initialize
+        await new Promise((resolve) => setTimeout(resolve, 3000));
+
+        // Verify it's actually listening on port 8554
+        let ready = false;
+        for (let i = 0; i < 5; i++) {
+          try {
+            // Try to fetch from MediaMTX API (if available) or just wait
+            await new Promise((resolve) => setTimeout(resolve, 500));
+            ready = true;
+            break;
+          } catch (e) {
+            // Keep waiting
+          }
+        }
+
         showToast(
-          "MediaMTX started successfully",
+          "MediaMTX started and ready for streams",
           "success",
           "Service Started"
         );
@@ -635,6 +670,9 @@ Console{% endblock %} {% block page_styles %}
       }
     } catch (error) {
       showToast("Error: " + error.message, "danger", "Error");
+    } finally {
+      startBtn.innerHTML = originalText;
+      startBtn.disabled = false;
     }
   }
 

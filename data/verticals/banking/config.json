@@ -148,7 +148,7 @@
   "employee_discount_percent": 0,
   "supports_loyalty": false,
   "automation_settings": {
-    "transaction_frequency_seconds": 420,
+    "transaction_frequency_seconds": 600,
     "video_file": "Break Room-Banking_CEC_GH-20150222.085422-20150222.090307.mp4",
     "fallback_video": "UE5 TEST CAM-mn-at2438a220-20250824.142748-20250824.143407.mp4",
     "min_items_per_transaction": 1,

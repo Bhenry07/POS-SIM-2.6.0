@@ -1,3 +1,13 @@
+# ============================================================================
+# NOTE: This script starts BOTH the web server AND MediaMTX automatically
+#
+# For web-only startup (recommended workflow):
+# - Use start_web.ps1 to launch only the FastAPI server
+# - Control MediaMTX and other services via http://localhost:8090/services
+#
+# This script is kept for backward compatibility and automated deployments
+# ============================================================================
+
 # Check execution policy
 param([switch]$Bypass)
 
