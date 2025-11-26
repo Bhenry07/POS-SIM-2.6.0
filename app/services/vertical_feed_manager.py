@@ -168,7 +168,8 @@ class VerticalFeedManager:
                         video_path=term_video,
                         terminals=[terminal["terminal_id"]],  # Each stream handles its own terminal
                         vertical_type=vertical_type,
-                        sync_offset_seconds=sync_offset
+                        sync_offset_seconds=sync_offset,
+                        terminal_transaction_mode=terminal.get("transaction_mode")  # Respect terminal config
                     )
                     
                     sync_result["terminal_id"] = terminal_id
@@ -320,7 +321,9 @@ class VerticalFeedManager:
                 logger.info(f"Stream {stream['url']}: {result}")
             
             # Calculate transaction frequency (convert to seconds)
-            frequency_seconds = automation_settings.get("transaction_frequency_seconds", 30)
+            # Get frequency from config, default to 300s (5 minutes) if not specified
+            # Your config has 600s (10 minutes) = 6 transactions/hour per terminal
+            frequency_seconds = automation_settings.get("transaction_frequency_seconds", 300)
             min_items = automation_settings.get("min_items_per_transaction", 1)
             max_items = automation_settings.get("max_items_per_transaction", 5)
             
@@ -483,15 +486,31 @@ class VerticalFeedManager:
                         vertical_type=vertical_type
                     )
                     
-                    # Update transaction count
+                    # Update transaction count and reset failure counter
                     with self.lock:
                         if vertical_type in self.active_feeds:
                             self.active_feeds[vertical_type]["transaction_count"] += 1
+                            self.active_feeds[vertical_type]["consecutive_failures"] = 0
                     
-                    logger.debug(f"Sent transaction {feed_info['transaction_count']} for {vertical_type}")
+                    # Log milestone transactions to confirm system is working
+                    txn_count = feed_info["transaction_count"]
+                    if txn_count % 100 == 0:
+                        logger.info(f"Milestone: {vertical_type} has sent {txn_count} transactions successfully")
+                    else:
+                        logger.debug(f"Sent transaction {txn_count} for {vertical_type}")
                     
                 except Exception as e:
-                    logger.error(f"Error sending transaction for {vertical_type}: {e}")
+                    logger.error(f"Error sending transaction for {vertical_type}: {e}", exc_info=True)
+                    # If transactions repeatedly fail, log critical error
+                    with self.lock:
+                        if vertical_type in self.active_feeds:
+                            fail_count = self.active_feeds[vertical_type].get("consecutive_failures", 0) + 1
+                            self.active_feeds[vertical_type]["consecutive_failures"] = fail_count
+                            if fail_count >= 5:
+                                logger.critical(
+                                    f"CRITICAL: {vertical_type} has failed {fail_count} consecutive transactions! "
+                                    f"Transaction generation may have stopped silently."
+                                )
                 
                 # Wait for next transaction
                 await asyncio.sleep(feed_info["frequency_seconds"])

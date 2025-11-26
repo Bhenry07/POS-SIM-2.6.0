@@ -17,8 +17,9 @@ class VMProtectionMonitor:
         self.transaction_history: List[Dict] = []
         self.last_transaction_times: Dict[str, float] = {}
         self.alerts_sent: List[Dict] = []
-        self.max_transactions_per_minute = 2  # Safe limit
-        self.min_interval_seconds = 30  # Minimum time between transactions
+        self.throttle_count: Dict[str, int] = {}  # Track throttle events per vertical
+        self.max_transactions_per_minute = 600  # Increased safe limit (10 TPS)
+        self.min_interval_seconds = 0.1  # Minimum 100ms between transactions (10 TPS max)
         
     def record_transaction(self, vertical_type: str, destination: str):
         """Record a transaction being sent"""
@@ -84,7 +85,15 @@ class VMProtectionMonitor:
         time_since_last = time.time() - self.last_transaction_times[vertical_type]
         
         if time_since_last < self.min_interval_seconds:
-            logger.warning(f"THROTTLING {vertical_type}: Only {time_since_last:.1f}s since last transaction (min: {self.min_interval_seconds}s)")
+            # Track throttle events
+            self.throttle_count[vertical_type] = self.throttle_count.get(vertical_type, 0) + 1
+            
+            # Log only every 10th throttle to avoid log spam
+            if self.throttle_count[vertical_type] % 10 == 1:
+                logger.warning(
+                    f"THROTTLING {vertical_type}: {time_since_last*1000:.1f}ms since last transaction "
+                    f"(min: {self.min_interval_seconds*1000:.0f}ms) - throttled {self.throttle_count[vertical_type]} times"
+                )
             return True
             
         return False

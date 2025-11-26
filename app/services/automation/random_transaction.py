@@ -35,16 +35,20 @@ def select_random_customer(customers: list) -> Optional[Dict]:
     return None
 
 # This function generates and sends a random transaction
+import logging
+
+logger = logging.getLogger(__name__)
+
 async def send_random_transaction(terminals: List[str], min_items=1, max_items=5, products: list = None, vertical_type: str = None):
     # VM Protection - Check if we should throttle this vertical
     if vertical_type:
         try:
             from app.services.vm_protection import vm_protection
             if vm_protection.should_throttle_vertical(vertical_type):
-                print(f"THROTTLED: Skipping {vertical_type} transaction to protect Command Media Archiver VM")
+                logger.debug(f"THROTTLED: Skipping {vertical_type} transaction (rate limiting active)")
                 return
         except Exception as e:
-            print(f"VM protection check failed: {e}")
+            logger.error(f"VM protection check failed: {e}", exc_info=True)
     
     # Use vertical-specific catalog if vertical_type is provided
     if vertical_type:

@@ -223,8 +223,10 @@ async def send_to_target(
                 # The global transaction lock ensures no interleaving between transactions.
                 ok, total_sent = await send_tcp_sections(host, port, section_bytes_list)
                 log.debug(f"TCP sent {len(section_bytes_list)} sections in one connection: {total_sent} bytes, success={ok}")
-                # Small gap after a completed transaction
-                await asyncio.sleep(0.03)
+                # Configurable gap after transaction to control rate (default 100ms = 10 TPS)
+                # Note: This is per-connection delay. Multiple terminals will run in parallel.
+                post_transaction_delay = getattr(settings, 'post_transaction_delay_seconds', 0.1)
+                await asyncio.sleep(post_transaction_delay)
                 
                 # Update health monitor heartbeat if transaction sent successfully
                 if ok and _health_monitor_available:
