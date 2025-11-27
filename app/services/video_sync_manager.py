@@ -18,6 +18,7 @@ from datetime import datetime, timedelta
 from app.utils.enhanced_logger import get_enhanced_logger
 from app.services.rtsp_streamer import rtsp_manager
 from app.services.automation.random_transaction import send_random_transaction
+from app.services.vertical_manager import vertical_manager
 
 logger = get_enhanced_logger("video_sync")
 
@@ -154,7 +155,8 @@ class VideoSyncManager:
     
     async def start_synchronized_feed(self, rtsp_url: str, video_path: str, 
                                     terminals: List[str], vertical_type: str = None,
-                                    sync_offset_seconds: float = 0.0) -> Dict:
+                                    sync_offset_seconds: float = 0.0,
+                                    terminal_transaction_mode: str = None) -> Dict:
         """Start a synchronized video+transaction feed"""
         
         with self.lock:
@@ -165,6 +167,23 @@ class VideoSyncManager:
         metadata = self.load_video_metadata(video_path, vertical_type)
         if not metadata:
             return {"success": False, "error": "Could not load video metadata"}
+        
+        # Override random_interval from config if available
+        if vertical_type:
+            config = vertical_manager.load_vertical_config(vertical_type)
+            if config:
+                config_dict = config.dict() if hasattr(config, 'dict') else (config if isinstance(config, dict) else {})
+                automation_settings = config_dict.get("automation_settings", {})
+                frequency_seconds = automation_settings.get("transaction_frequency_seconds")
+                if frequency_seconds:
+                    metadata.random_interval = float(frequency_seconds)
+                    logger.info(f"Using transaction frequency from config: {frequency_seconds}s (overriding metadata default)")
+        
+        # CRITICAL: Respect terminal's transaction_mode setting
+        # If terminal config says "random", force random mode even if metadata has cues
+        force_random_mode = (terminal_transaction_mode == "random")
+        if force_random_mode:
+            logger.info(f"Terminal configured for random mode - using {metadata.random_interval}s intervals (ignoring metadata cues)")
         
         # Build absolute path to video file
         if not Path(video_path).is_absolute():
@@ -199,23 +218,29 @@ class VideoSyncManager:
         }
         
         # Start synchronization task
-        if metadata.sync_mode in ["cues", "hybrid"] and metadata.transaction_cues:
+        # Use random mode if: terminal config says random, OR metadata has no cues
+        if force_random_mode:
+            task = asyncio.create_task(self._random_sync_loop(rtsp_url))
+            actual_mode = "random"
+        elif metadata.sync_mode in ["cues", "hybrid"] and metadata.transaction_cues:
             task = asyncio.create_task(self._cue_based_sync_loop(rtsp_url))
+            actual_mode = metadata.sync_mode
         else:
             task = asyncio.create_task(self._random_sync_loop(rtsp_url))
+            actual_mode = "random"
         
         sync_info["task"] = task
         
         with self.lock:
             self.active_syncs[rtsp_url] = sync_info
         
-        logger.info(f"Started synchronized feed: {rtsp_url} -> {video_path} ({metadata.sync_mode} mode)")
+        logger.info(f"Started synchronized feed: {rtsp_url} -> {video_path} ({actual_mode} mode)")
         
         return {
             "success": True,
-            "message": f"Started synchronized feed ({metadata.sync_mode} mode)",
-            "sync_mode": metadata.sync_mode,
-            "cue_count": len(metadata.transaction_cues),
+            "message": f"Started synchronized feed ({actual_mode} mode)",
+            "sync_mode": actual_mode,
+            "cue_count": len(metadata.transaction_cues) if metadata.transaction_cues else 0,
             "video_duration": metadata.duration
         }
     

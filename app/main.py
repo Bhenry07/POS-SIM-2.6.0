@@ -36,6 +36,7 @@ from app.routers import system as system_router
 from app.routers import health as health_router
 from app.routers import log_config as log_config_router
 from app.routers import service_control as service_control_router
+from app.routers import reports as reports_router
 from app.routes import replay_routes
 
 # ---------------- Jinja ----------------
@@ -230,6 +231,9 @@ app.include_router(enhanced_analysis_router.router)
 # Analytics feeds router (Bridge System - AI-driven feeds)
 app.include_router(analytics_feeds_router.router)
 
+# Reports router (Admin log analysis and issue reporting)
+app.include_router(reports_router.router)
+
 # ✅ Register structured error handlers
 from fastapi import HTTPException
 from fastapi.responses import HTMLResponse
@@ -403,6 +407,11 @@ def debug_page(request: Request):
 @app.get("/services")
 def services_page(request: Request):
     return render("pages/services.html", page="services", cfg=_effective_cfg())
+
+# Admin Reports page - Log analysis and system health
+@app.get("/reports")
+def reports_page(request: Request):
+    return render("pages/reports.html", page="reports", cfg=_effective_cfg())
 
 # ✅ add dashboard page (your template exists in the repo)
 @app.get("/dashboard")

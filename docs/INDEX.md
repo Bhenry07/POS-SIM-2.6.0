@@ -1,309 +1,78 @@
 # POS-Sim-UI Documentation Index
 
-This document provides a complete index of all documentation organized by category.
+> Last Updated: 2025-11-25 09:24:40
 
-## 📚 Quick Start & Getting Started
+## 📚 Documentation Structure
 
-**Location:** `docs/guides/getting-started/`
+### 🚀 Getting Started
+- [Main README](../README.md) - Project overview and quick start
 
-- **START_HERE_COMPLETE_GUIDE.md** - Complete onboarding guide
-- **READ_ME_FIRST.md** - First steps for new users
-- **QUICK_REFERENCE_CARD.md** - Quick command reference
-- **QUICK_REFERENCE.md** - Extended quick reference
-- **HOW_TO_START_STREAMS_AND_TRANSACTIONS.md** - Basic workflow guide
-- **COMPLETE_UNDERSTANDING.md** - System overview
-- **COMPLETE_SETUP_SUMMARY.md** - Setup instructions
-- **PROJECT_UNDERSTANDING_AND_WORKFLOW.md** - Workflow documentation
+### 🎯 Features
+- [ADMIN_SYSTEM_CONTROL](features\ADMIN_SYSTEM_CONTROL.md) - [AI_SYNC_DEBUG_GUIDE](features\ai-sync\AI_SYNC_DEBUG_GUIDE.md) - [AI_SYNC_QUICK_START](features\ai-sync\AI_SYNC_QUICK_START.md) - [AI_SYNC_SIMPLIFIED_WORKFLOW](features\ai-sync\AI_SYNC_SIMPLIFIED_WORKFLOW.md) - [AI_SYNC_TESTING_GUIDE](features\ai-sync\AI_SYNC_TESTING_GUIDE.md) - [AI_SYNC_TRANSACTION_BRIDGE_DESIGN](features\ai-sync\AI_SYNC_TRANSACTION_BRIDGE_DESIGN.md) - [ANALYTICS_FEEDS_GUIDE](features\analytics\ANALYTICS_FEEDS_GUIDE.md) - [ANALYTICS_FEEDS_MODAL_FIX](features\analytics\ANALYTICS_FEEDS_MODAL_FIX.md) - [ANALYTICS_FEEDS_QUICK_START](features\analytics\ANALYTICS_FEEDS_QUICK_START.md) - [ANALYTICS_QUICK_REFERENCE](features\analytics\ANALYTICS_QUICK_REFERENCE.md) - [ANALYTICS_QUICK_START](features\analytics\ANALYTICS_QUICK_START.md) - [COMPLETE_AI_SYNC_GUIDE](features\ai-sync\COMPLETE_AI_SYNC_GUIDE.md) - [DASHBOARD_FEATURE_COMPLETE](features\DASHBOARD_FEATURE_COMPLETE.md) - [DASHBOARD_IMPLEMENTATION_COMPLETE](features\DASHBOARD_IMPLEMENTATION_COMPLETE.md) - [DASHBOARD_SESSION_SUMMARY](features\DASHBOARD_SESSION_SUMMARY.md) - [DEBUG_CONSOLE_IMPLEMENTATION_PLAN](features\DEBUG_CONSOLE_IMPLEMENTATION_PLAN.md) - [ENHANCED_ANALYSIS_USER_GUIDE](features\analytics\ENHANCED_ANALYSIS_USER_GUIDE.md) - [ENHANCED_DETECTION_END_USER_GUIDE](features\analytics\ENHANCED_DETECTION_END_USER_GUIDE.md) - [ENHANCED_DETECTION_GUIDE](features\analytics\ENHANCED_DETECTION_GUIDE.md) - [HEALTH_CHECK_OPTIMIZATION](features\HEALTH_CHECK_OPTIMIZATION.md) - [MULTI_VERTICAL_PAGE_COMPLETE](features\MULTI_VERTICAL_PAGE_COMPLETE.md) - [NEW_MULTI_VERTICAL_PAGE_CREATED](features\NEW_MULTI_VERTICAL_PAGE_CREATED.md) - [NEW_USERS_PAGE_CREATED](features\NEW_USERS_PAGE_CREATED.md) - [ONE_BUTTON_START_GUIDE](features\terminals\ONE_BUTTON_START_GUIDE.md) - [QUICK_START_AI_SYNC_TERMINALS](features\ai-sync\QUICK_START_AI_SYNC_TERMINALS.md) - [QUICK_START_AI_SYNC](features\ai-sync\QUICK_START_AI_SYNC.md) - [QUICK_START_ANALYTICS_FEEDS](features\analytics\QUICK_START_ANALYTICS_FEEDS.md) - [QUICK_START_ANALYTICS](features\analytics\QUICK_START_ANALYTICS.md) - [README_AI_SYNC_SYSTEM](features\ai-sync\README_AI_SYNC_SYSTEM.md) - [REALTIME_STATS_ENHANCEMENT](features\REALTIME_STATS_ENHANCEMENT.md) - [START_HERE_AI_SYNC](features\ai-sync\START_HERE_AI_SYNC.md) - [TERMINAL_METADATA_AUTO_DETECTION](features\terminals\TERMINAL_METADATA_AUTO_DETECTION.md) - [TERMINAL_SETTINGS_IMPROVEMENTS](features\terminals\TERMINAL_SETTINGS_IMPROVEMENTS.md) - [TERMINAL_VIDEO_METADATA_SELECTION](features\terminals\TERMINAL_VIDEO_METADATA_SELECTION.md) - [TRANSACTION_GENERATION_AND_SENDING](features\transactions\TRANSACTION_GENERATION_AND_SENDING.md) - [TRANSACTION_MODE_SELECTION_IMPLEMENTATION](features\transactions\TRANSACTION_MODE_SELECTION_IMPLEMENTATION.md) - [TRANSACTION_PARSER_IMPLEMENTATION](features\transactions\TRANSACTION_PARSER_IMPLEMENTATION.md) - [TRANSACTION_PARSER_README](features\transactions\TRANSACTION_PARSER_README.md) - [TRANSACTION_REPLAY_PLAN](features\transactions\TRANSACTION_REPLAY_PLAN.md) - [TRANSACTION_REPLAY_README](features\transactions\TRANSACTION_REPLAY_README.md) - [TRANSACTION_TYPES_ENHANCEMENT](features\transactions\TRANSACTION_TYPES_ENHANCEMENT.md) - [USER_DETAILS_REDESIGN_COMPLETE](features\USER_DETAILS_REDESIGN_COMPLETE.md) - [USER_MANAGEMENT_FIX_SUMMARY](features\USER_MANAGEMENT_FIX_SUMMARY.md) - [USERS_HTML_FIXED](features\USERS_HTML_FIXED.md) - [USERS2_PAGE_CREATED](features\USERS2_PAGE_CREATED.md) - [VIDEO_ANALYTICS_GUIDE](features\analytics\VIDEO_ANALYTICS_GUIDE.md) - [VIDEO_LIBRARY_ACTIONS_FIXED](features\video\VIDEO_LIBRARY_ACTIONS_FIXED.md) - [VIDEO_LIBRARY_DROPDOWN_FIX](features\video\VIDEO_LIBRARY_DROPDOWN_FIX.md) - [VIDEO_LIBRARY_FIXES](features\video\VIDEO_LIBRARY_FIXES.md) - [VIDEO_STAGING_IMPLEMENTATION](features\video\VIDEO_STAGING_IMPLEMENTATION.md) - [VIDEO_SYNC_CONTROL_PATCH](features\video\VIDEO_SYNC_CONTROL_PATCH.md) - [VIDEO_TRANSACTION_SYNCHRONIZATION_EXPLAINED](features\video\VIDEO_TRANSACTION_SYNCHRONIZATION_EXPLAINED.md) - [VIDEO_WORKFLOW_REDESIGN](features\video\VIDEO_WORKFLOW_REDESIGN.md) - [VOID_REFUND_AUTOMATION_IMPLEMENTATION](features\transactions\VOID_REFUND_AUTOMATION_IMPLEMENTATION.md)
 
-## 🤖 AI Sync System
+### 🔧 Technical Documentation
 
-**Location:** `docs/features/ai-sync/`
+#### RTSP & Video Streaming
+- [RTSP_32_CHANNEL_QUICKSTART](technical\rtsp\RTSP_32_CHANNEL_QUICKSTART.md) - [RTSP_BEFORE_AFTER_COMPARISON](technical\rtsp\RTSP_BEFORE_AFTER_COMPARISON.md) - [RTSP_IMPLEMENTATION_SUMMARY](technical\rtsp\RTSP_IMPLEMENTATION_SUMMARY.md) - [RTSP_OPTIMIZATION_32_CHANNELS](technical\rtsp\RTSP_OPTIMIZATION_32_CHANNELS.md)
 
-### Quick Starts
+#### System Monitoring
+- [ENHANCED_LOGGING_SYSTEM](technical\monitoring\ENHANCED_LOGGING_SYSTEM.md) - [HEALTH_MONITORING_GUIDE](technical\monitoring\HEALTH_MONITORING_GUIDE.md) - [HEALTH_MONITORING_IMPLEMENTATION](technical\monitoring\HEALTH_MONITORING_IMPLEMENTATION.md)
 
-- **AI_SYNC_QUICK_START.md** - Quick start guide
-- **QUICK_START_AI_SYNC.md** - Alternative quick start
-- **QUICK_START_AI_SYNC_TERMINALS.md** - Terminal-specific quick start
-- **START_HERE_AI_SYNC.md** - AI Sync getting started
+#### Architecture & Requirements
+- [AI_ANALYTICS_BRIDGE_DESIGN](technical\AI_ANALYTICS_BRIDGE_DESIGN.md) - [IMPLEMENTATION_SUMMARY](technical\IMPLEMENTATION_SUMMARY.md) - [MODAL_POPUP_FIX](technical\MODAL_POPUP_FIX.md) - [SCALABILITY_PLAN](technical\SCALABILITY_PLAN.md) - [SIDEBAR_LAYOUT_V2_SUMMARY](technical\SIDEBAR_LAYOUT_V2_SUMMARY.md) - [STARTUP_IMPROVEMENTS](technical\STARTUP_IMPROVEMENTS.md) - [SYSTEM_ARCHITECTURE_DIAGRAM](technical\SYSTEM_ARCHITECTURE_DIAGRAM.md) - [SYSTEM_REQUIREMENTS_50_CAMERAS](technical\SYSTEM_REQUIREMENTS_50_CAMERAS.md) - [TERMINAL_CONTROLS_FIX](technical\TERMINAL_CONTROLS_FIX.md) - [TODAYS_CHANGES_SUMMARY](technical\TODAYS_CHANGES_SUMMARY.md) - [TRANSACTION_CONTROL_FIX_SUMMARY](technical\TRANSACTION_CONTROL_FIX_SUMMARY.md)
 
-### Implementation & Integration
+### 🐛 Issues & Fixes
+- [ISSUE_28_SCROLLBAR_COMPLETE](issues\ISSUE_28_SCROLLBAR_COMPLETE.md) - [ISSUE_30_NETWORK_TOOLS_COMPLETE](issues\ISSUE_30_NETWORK_TOOLS_COMPLETE.md) - [ISSUE_31_MONITORING_TAB_COMPLETE](issues\ISSUE_31_MONITORING_TAB_COMPLETE.md) - [ISSUE_38_PLANNING](issues\ISSUE_38_PLANNING.md) - [ISSUE_39_CONVERSION_SUMMARY](issues\ISSUE_39_CONVERSION_SUMMARY.md) - [ISSUE_42_FIX_COMPLETE](issues\ISSUE_42_FIX_COMPLETE.md) - [ISSUE_43_ERROR_HANDLING_COMPLETE](issues\ISSUE_43_ERROR_HANDLING_COMPLETE.md) - [ISSUES_41_42_COMPLETION_REPORT](issues\ISSUES_41_42_COMPLETION_REPORT.md) - [ISSUES_TRACKER](issues\ISSUES_TRACKER.md) - [STREAM_BLOCKING_ISSUE](issues\STREAM_BLOCKING_ISSUE.md) - [TRANSACTION_FREQUENCY_ISSUE](issues\TRANSACTION_FREQUENCY_ISSUE.md)
 
-- **COMPLETE_AI_SYNC_GUIDE.md** - Complete system guide
-- **COMPLETE_AI_SYNC_IMPLEMENTATION_SUMMARY.md** - Implementation overview
-- **AI_SYNC_INTEGRATION_SUMMARY.md** - Integration summary
-- **AI_SYNC_INTEGRATION_STATUS.md** - Current status
-- **AI_SYNC_MULTI_VERTICAL_INTEGRATION.md** - Multi-vertical support
-- **AI_SYNC_MULTI_VERTICAL_COMPLETE.md** - Multi-vertical completion
-- **AI_SYNC_SIMPLIFIED_WORKFLOW.md** - Simplified workflow
+### 📖 Guides
+- [ANALYTICS_WORKFLOW_GUIDE](guides\ANALYTICS_WORKFLOW_GUIDE.md) - [CODE_SIGNING_GUIDE](guides\CODE_SIGNING_GUIDE.md) - [CUSTOM_TERMINAL_NAMING_GUIDE](guides\CUSTOM_TERMINAL_NAMING_GUIDE.md) - [DATA_STORAGE_GUIDE](guides\DATA_STORAGE_GUIDE.md) - [GITHUB_ISSUES_CREATION_GUIDE](guides\GITHUB_ISSUES_CREATION_GUIDE.md) - [HOW_TO_START_STREAMS_AND_TRANSACTIONS](guides\getting-started\HOW_TO_START_STREAMS_AND_TRANSACTIONS.md) - [QUICK_REFERENCE_CARD](guides\getting-started\QUICK_REFERENCE_CARD.md) - [QUICK_REFERENCE](guides\getting-started\QUICK_REFERENCE.md) - [QUICKSTART](guides\QUICKSTART.md) - [READ_ME_FIRST](guides\getting-started\READ_ME_FIRST.md) - [ROLES_VS_PROFILES_EXPLANATION](guides\ROLES_VS_PROFILES_EXPLANATION.md) - [SETTINGS_VERIFICATION_GUIDE](guides\SETTINGS_VERIFICATION_GUIDE.md) - [SETUP_HELP](guides\SETUP_HELP.md) - [START_HERE_COMPLETE_GUIDE](guides\getting-started\START_HERE_COMPLETE_GUIDE.md) - [VERTICALS_WORKFLOW_GUIDE](guides\VERTICALS_WORKFLOW_GUIDE.md)
 
-### Technical Details
+### 🚢 Deployment
+- [DEPLOYMENT_GUIDE](deployment\DEPLOYMENT_GUIDE.md) - [PRODUCTION_READINESS_PLAN](deployment\PRODUCTION_READINESS_PLAN.md) - [PRODUCTION_SETUP](deployment\PRODUCTION_SETUP.md) - [RELEASE_NOTES_v2.0.0](deployment\RELEASE_NOTES_v2.0.0.md) - [SIDEBAR_LAYOUT_DEPLOYMENT_GUIDE](deployment\SIDEBAR_LAYOUT_DEPLOYMENT_GUIDE.md) - [WINDOWS_DEFENDER_SETUP](deployment\WINDOWS_DEFENDER_SETUP.md)
 
-- **AI_SYNC_TRANSACTION_BRIDGE_DESIGN.md** - Bridge architecture
-- **AI_SYNC_TRANSACTION_IMPLEMENTATION.md** - Transaction implementation
-- **AI_SYNC_UNDERSTANDING_AND_PLAN.md** - System understanding
-- **README_AI_SYNC_SYSTEM.md** - System README
+### 👥 Development
+- [AI_INSTRUCTIONS](development\AI_INSTRUCTIONS.md) - [CACHE_BUST_INSTRUCTIONS](development\CACHE_BUST_INSTRUCTIONS.md) - [CRITICAL_ISSUES_SUMMARY](development\CRITICAL_ISSUES_SUMMARY.md) - [DESIGN_AND_DEVELOPMENT_PLAYBOOK](development\DESIGN_AND_DEVELOPMENT_PLAYBOOK.md) - [DEV_MODE_FEATURE](development\DEV_MODE_FEATURE.md) - [DEV_MODE_QUICK_START](development\DEV_MODE_QUICK_START.md) - [DEV_MODE_STATUS](development\DEV_MODE_STATUS.md) - [ERROR_HANDLING_TEST_RESULTS](development\ERROR_HANDLING_TEST_RESULTS.md) - [FEATURE_DEVELOPMENT_WORKFLOW](development\FEATURE_DEVELOPMENT_WORKFLOW.md) - [GIT_PUSH_SUMMARY](development\GIT_PUSH_SUMMARY.md) - [GITHUB_UPDATE_SUMMARY](development\GITHUB_UPDATE_SUMMARY.md) - [INLINE_STYLE_CLEANUP_PLAN](development\INLINE_STYLE_CLEANUP_PLAN.md) - [PARSER_FIX_SUMMARY](development\PARSER_FIX_SUMMARY.md) - [QUICK_REFERENCE](development\QUICK_REFERENCE.md) - [RESTART_REQUIRED](development\RESTART_REQUIRED.md) - [SPRINT_1_COMPLETE_SUMMARY](development\SPRINT_1_COMPLETE_SUMMARY.md) - [VENV_AUTO_DETECTION](development\VENV_AUTO_DETECTION.md) - [WRONG_PORT_FIX](development\WRONG_PORT_FIX.md)
 
-### Testing & Debugging
+### 📋 Project Management
+- [GITHUB_ISSUE_FOR_PROJECT](project-management\GITHUB_ISSUE_FOR_PROJECT.md) - [GITHUB_PROJECT_ISSUES](project-management\GITHUB_PROJECT_ISSUES.md) - [GITHUB_TASKS_FOR_ISSUE_TRACKER](project-management\GITHUB_TASKS_FOR_ISSUE_TRACKER.md) - [ISSUE_27_COMPLETION_SUMMARY](project-management\ISSUE_27_COMPLETION_SUMMARY.md) - [ISSUE_27_LIGHT_DARK_MODE_STYLING_GUIDE](project-management\ISSUE_27_LIGHT_DARK_MODE_STYLING_GUIDE.md) - [ISSUE_CLEANUP_SUMMARY](project-management\ISSUE_CLEANUP_SUMMARY.md) - [ISSUE_TRACKER_SETUP](project-management\ISSUE_TRACKER_SETUP.md) - [ISSUES_TRACKER](project-management\ISSUES_TRACKER.md) - [MARCH_HORIZON_DESIGN_SYSTEM](project-management\MARCH_HORIZON_DESIGN_SYSTEM.md) - [MARCH_HORIZON_QUICK_START](project-management\MARCH_HORIZON_QUICK_START.md) - [NETWORK_TOOLS_UI_GUIDE](project-management\NETWORK_TOOLS_UI_GUIDE.md) - [PERMISSION_MAPPING](project-management\PERMISSION_MAPPING.md) - [PRODUCT_ROADMAP_2025](project-management\PRODUCT_ROADMAP_2025.md) - [README](project-management\README.md) - [UPDATED_ROADMAP_Q4_2025](project-management\UPDATED_ROADMAP_Q4_2025.md) - [UX_EVALUATION_ISSUES](project-management\UX_EVALUATION_ISSUES.md)
 
-- **AI_SYNC_TESTING_GUIDE.md** - Testing procedures
-- **AI_SYNC_DEBUG_GUIDE.md** - Debugging guide
+### 🔐 Security
+- [COMPLETE_FRONTEND_PROTECTION](security\COMPLETE_FRONTEND_PROTECTION.md) - [FRONTEND_PERMISSIONS_COMPLETE](security\FRONTEND_PERMISSIONS_COMPLETE.md) - [PERMISSION_ANALYSIS](security\PERMISSION_ANALYSIS.md) - [PERMISSION_IMPLEMENTATION_PLAN](security\PERMISSION_IMPLEMENTATION_PLAN.md) - [PERMISSION_IMPLEMENTATION_SUMMARY](security\PERMISSION_IMPLEMENTATION_SUMMARY.md) - [PERMISSION_ROADMAP](security\PERMISSION_ROADMAP.md) - [PERMISSION_TESTING_QUICK_START](security\PERMISSION_TESTING_QUICK_START.md) - [VERTICALS_ROUTER_SECURED](security\VERTICALS_ROUTER_SECURED.md)
 
-### Fixes & Updates
+### 🎨 UX Design
+- [CSS_CLEANUP_SUMMARY](ux-design\CSS_CLEANUP_SUMMARY.md) - [DAY_NIGHT_MODE_AUDIT_REPORT](ux-design\DAY_NIGHT_MODE_AUDIT_REPORT.md) - [MARCH_HORIZON_ERROR_PAGES_COMPLETE](ux-design\MARCH_HORIZON_ERROR_PAGES_COMPLETE.md) - [MODAL_ENHANCEMENTS_COMPLETE](ux-design\MODAL_ENHANCEMENTS_COMPLETE.md) - [MODAL_THEMING_COMPLETE](ux-design\MODAL_THEMING_COMPLETE.md) - [MODERN_SCROLLBAR_ENHANCEMENT](ux-design\MODERN_SCROLLBAR_ENHANCEMENT.md) - [SCROLLBAR_COLOR_CORRECTION](ux-design\SCROLLBAR_COLOR_CORRECTION.md) - [THEME_COMPLIANCE_SUMMARY](ux-design\THEME_COMPLIANCE_SUMMARY.md) - [UX_EVALUATION_EXECUTIVE_SUMMARY](ux-design\UX_EVALUATION_EXECUTIVE_SUMMARY.md) - [UX_EVALUATION_REPORT](ux-design\UX_EVALUATION_REPORT.md) - [UX_IMPROVEMENT_ACTION_PLAN](ux-design\UX_IMPROVEMENT_ACTION_PLAN.md)
 
-- **AI_FIXES_APPLIED.md** - Applied fixes
-- **AI_SYNC_METADATA_FIXES.md** - Metadata fixes
-- **AI_TRANSACTION_DETECTION_FIXES.md** - Detection fixes
-- **AI_TRANSACTION_DETECTION_SUMMARY.md** - Detection summary
-- **AI_UNDERSTANDING_SUMMARY.md** - Understanding summary
-- **READ_ME_AI_SYNC_FIXED.md** - Fixed issues
-
-## 📊 Analytics System
-
-**Location:** `docs/features/analytics/`
-
-### Quick Starts
-
-- **ANALYTICS_QUICK_START.md** - Quick start guide
-- **QUICK_START_ANALYTICS.md** - Alternative quick start
-- **ANALYTICS_FEEDS_QUICK_START.md** - Feeds quick start
-- **QUICK_START_ANALYTICS_FEEDS.md** - Alternative feeds quick start
-
-### Setup & Configuration
-
-- **ANALYTICS_COMPLETE_SETUP.md** - Complete setup
-- **ANALYTICS_SETUP_CHECKLIST.md** - Setup checklist
-- **ANALYTICS_QUICK_REFERENCE.md** - Quick reference
-
-### Feeds System
-
-- **ANALYTICS_FEEDS_COMPLETE_GUIDE.md** - Complete feeds guide
-- **ANALYTICS_FEEDS_GUIDE.md** - Feeds overview
-- **ANALYTICS_FEED_ORCHESTRATOR_COMPLETE.md** - Orchestrator docs
-
-### Video Analytics
-
-- **AI_VIDEO_ANALYTICS_COMPLETE.md** - Video analytics complete
-- **AI_VIDEO_ANALYTICS_WORKFLOW_COMPLETE.md** - Workflow complete
-- **VIDEO_ANALYTICS_GUIDE.md** - Video analytics guide
-- **VIDEO_ANALYTICS_IMPLEMENTATION_SUMMARY.md** - Implementation summary
-- **ANALYTICS_VIDEO_SCANNING.md** - Video scanning
-
-### Enhanced Detection
-
-- **ENHANCED_DETECTION_GUIDE.md** - Detection guide
-- **ENHANCED_DETECTION_END_USER_GUIDE.md** - End user guide
-- **ENHANCED_ANALYSIS_USER_GUIDE.md** - Analysis guide
-- **ENHANCED_DETECTION_SUCCESS_SUMMARY.md** - Success summary
-
-### Status & Fixes
-
-- **ANALYTICS_WORKFLOW_STATUS.md** - Workflow status
-- **ANALYTICS_BRIDGE_STATUS.md** - Bridge status
-- **ANALYTICS_FEEDS_STATUS.md** - Feeds status
-- **ANALYTICS_FIXES_SUMMARY.md** - Fixes summary
-- **ANALYTICS_FEEDS_FIXES_COMPLETE.md** - Feeds fixes
-- **ANALYTICS_FEEDS_MODAL_FIX.md** - Modal fixes
-- **ANALYTICS_ASYNC_FIXES.md** - Async fixes
-- **ANALYTICS_ASYNC_FIXES_COMPLETE.md** - Async fixes complete
-
-### UI Updates
-
-- **ANALYTICS_UI_IMPROVEMENTS.md** - UI improvements
-- **ANALYTICS_UI_UPDATED.md** - UI updates
-
-## 💳 Transaction System
-
-**Location:** `docs/features/transactions/`
-
-- **TRANSACTION_PARSER_README.md** - Parser overview
-- **TRANSACTION_PARSER_IMPLEMENTATION.md** - Parser implementation
-- **TRANSACTION_GENERATION_AND_SENDING.md** - Generation & sending
-- **TRANSACTION_MODE_SELECTION_IMPLEMENTATION.md** - Mode selection
-- **TRANSACTION_REPLAY_README.md** - Replay system
-- **TRANSACTION_REPLAY_PLAN.md** - Replay planning
-- **VOID_REFUND_AUTOMATION_IMPLEMENTATION.md** - Void/refund automation
-
-## 🎥 Video Management
-
-**Location:** `docs/features/video/`
-
-- **VIDEO_WORKFLOW_REDESIGN.md** - Workflow redesign
-- **VIDEO_TRANSACTION_SYNCHRONIZATION_EXPLAINED.md** - Video-transaction sync
-- **VIDEO_STAGING_IMPLEMENTATION.md** - Staging system
-- **VIDEO_SYNC_CONTROL_PATCH.md** - Sync control patches
-- **VIDEO_LIBRARY_FIXES.md** - Library fixes
-- **VIDEO_LIBRARY_DROPDOWN_FIX.md** - Dropdown fix
-- **VIDEO_LIBRARY_ACTIONS_FIXED.md** - Actions fixes
-
-## 🖥️ Terminal Management
-
-**Location:** `docs/features/terminals/`
-
-- **TERMINAL_SETTINGS_IMPROVEMENTS.md** - Settings improvements
-- **TERMINAL_VIDEO_METADATA_SELECTION.md** - Video/metadata selection
-- **TERMINAL_METADATA_AUTO_DETECTION.md** - Auto-detection
-- **ONE_BUTTON_START_GUIDE.md** - One-button start feature
-
-## 🎨 UI/UX Design
-
-**Location:** `docs/ux-design/ui-improvements/`
-
-- **BUTTON_CONSOLIDATION_COMPLETE.md** - Button consolidation
-- **DARK_MODE_UPDATE.md** - Dark mode implementation
-- **DEBUG_CONSOLE_IMPLEMENTATION_COMPLETE.md** - Debug console
-- **DYNAMIC_TRANSACTION_PLAYER_README.md** - Dynamic player
-- **TIMELINE_PLAYER_README.md** - Timeline player
-- **VISUAL_WALKTHROUGH.md** - Visual guides
-- **QUICK_START_DYNAMIC_PLAYER.md** - Player quick start
-
-## 🔧 Technical Documentation
-
-**Location:** `docs/technical/architecture/`
-
-### Bridge Systems
-
-- **BRIDGE_SYSTEM_README.md** - Bridge overview
-- **BRIDGE_SYSTEM_COMPLETE.md** - Complete bridge docs
-
-### Async & Sessions
-
-- **ASYNC_SESSION_FIX.md** - Session fixes
-- **FIX_ASYNC_SESSION.md** - Async fixes
-
-### Metadata
-
-- **BULK_METADATA_GUIDE.md** - Bulk operations
-- **METADATA_AUTO_DETECTION.md** - Auto-detection
-- **METADATA_SYSTEM_FIX.md** - System fixes
-
-### RTSP & Streaming
-
-- **RTSP_NO_DATA_DIAGNOSIS.md** - Diagnostics
-- **RTSP_SYNC_TROUBLESHOOTING.md** - Troubleshooting
-
-### Dependencies & Setup
-
-- **ULTRALYTICS_SETUP.md** - Ultralytics setup
-- **FIX_LAP_PACKAGE.md** - LAP package fix
-
-### Compatibility & Versioning
-
-- **HOTFIX_V1_COMPATIBILITY.md** - V1 compatibility
-- **V1_V2_FORMAT_COMPARISON.md** - Format comparison
-- **VERSION_COMPARISON_ANALYSIS.md** - Version analysis
-- **FORMAT_VERIFICATION_TEST_RESULTS.md** - Format verification
-
-## 🧪 Development & Testing
-
-**Location:** `docs/development/testing/`
-
-### Testing
-
-- **TEST_WORKFLOW.md** - Test procedures
-- **WORKFLOW_TEST_RESULTS.md** - Test results
-- **WORKFLOW_TESTED_AND_WORKING.md** - Working workflows
-
-### Debugging
-
-- **DEBUG_REGISTER_ISSUE.md** - Register debugging
-- **DEBUGGING_COMPLETE.md** - Debug summary
-
-### Analysis & Comparisons
-
-- **BEFORE_AFTER_COMPARISON.md** - Change comparisons
-- **WHAT_YOU_NEED_TO_SEE.md** - Important info
-- **WHERE_ARE_THE_CHANGES.md** - Change locations
-- **ANSWER_TO_YOUR_QUESTION.md** - Q&A
-- **QUICK_ANSWER_YOUR_QUESTION.md** - Quick Q&A
-- **SYSTEM_STATUS_AND_ANSWER.md** - Status info
-- **READY_TO_IMPLEMENT.md** - Implementation readiness
-
-## 📋 Project Management
-
-**Location:** `docs/project-management/tracking/`
-
-### Change Tracking
-
-- **CHANGELOG.md** - Project changelog
-- **CHANGES_SUMMARY.md** - Changes summary
-
-### Status & Progress
-
-- **CURRENT_STATUS.md** - Current status
-- **CURRENT_STATUS_AND_NEXT_STEPS.md** - Status + next steps
-- **PROJECT_STATUS_AND_UNDERSTANDING.md** - Project status
-- **CHECKLIST.md** - Task checklist
-
-### Fixes & Issues
-
-- **FIXES_APPLIED_20251030.md** - Fixes Oct 30
-- **FIXES_APPLIED_OCT30_2025.md** - Fixes Oct 30 (alt)
-- **FIXES_IN_PROGRESS.md** - In-progress fixes
-- **FINAL_FIXES_TO_APPLY.md** - Pending fixes
-- **ISSUES_TRACKER.md** - Issue tracking
-
-### Implementation
-
-- **IMPLEMENTATION_SUMMARY.md** - Implementation summary
-- **INSTALLATION_COMPLETE.md** - Installation docs
-
-### Organization
-
-- **LOG_ORGANIZATION_COMPLETE.md** - Log organization
-- **DOCUMENTATION_INDEX.md** - Doc index
-
-### Planning
-
-- **SIMPLIFICATION_PLAN.md** - Simplification planning
-- **SIMPLIFICATION_IMPLEMENTATION_COMPLETE.md** - Simplification complete
-- **VERTICAL_CREATION_WIZARD_COMPLETION.md** - Wizard completion
+### 📚 Wiki
+- [Wiki Home](wiki/index.html)
 
 ---
 
-## 📁 Directory Structure
+## 🗂️ Directory Structure
 
 ```
 docs/
-├── INDEX.md (this file)
-├── features/
-│   ├── ai-sync/          # AI Sync system documentation (23 files)
-│   ├── analytics/        # Analytics & detection (29 files)
-│   ├── transactions/     # Transaction management (7 files)
-│   ├── video/            # Video management (7 files)
-│   └── terminals/        # Terminal management (4 files)
-├── ux-design/
-│   └── ui-improvements/  # UI/UX documentation (7 files)
-├── technical/
-│   └── architecture/     # Technical architecture (15 files)
-├── development/
-│   └── testing/          # Testing & debugging (12 files)
-├── guides/
-│   └── getting-started/  # User guides & quick starts (15 files)
-└── project-management/
-    └── tracking/         # Project tracking & management (15 files)
+├── features/           # Feature documentation
+├── technical/          # Technical specifications
+│   ├── rtsp/          # RTSP & video streaming
+│   └── monitoring/    # Health monitoring & logging
+├── issues/            # Bug reports & fixes
+├── guides/            # User guides
+├── deployment/        # Deployment & production
+├── development/       # Development guides
+├── project-management/# PM documentation
+├── security/          # Security policies
+├── ux-design/         # UX documentation
+└── wiki/              # Interactive wiki
 ```
 
-## 🔍 Finding Documentation
+## 📝 Recent Documentation Updates
 
-### By Topic
+### Transaction System
+- Transaction frequency flooding fix applied
+- Terminal mode override logic implemented
+- Config hierarchy properly enforced (terminal > vertical > default)
 
-- **Getting Started:** `docs/guides/getting-started/`
-- **Feature Documentation:** `docs/features/{feature-name}/`
-- **Technical Details:** `docs/technical/architecture/`
-- **UI/UX Changes:** `docs/ux-design/ui-improvements/`
-- **Testing:** `docs/development/testing/`
-- **Project Updates:** `docs/project-management/tracking/`
-
-### By Type
-
-- **Quick Starts:** Search for `QUICK_START_*.md` files
-- **README/Overview:** Search for `*_README.md` or `COMPLETE_*.md` files
-- **Guides:** Search for `*_GUIDE.md` files
-- **Status Updates:** Search for `*_STATUS.md` files
-- **Fixes:** Search for `*_FIX*.md` or `FIXES_*.md` files
-- **Implementation:** Search for `*_IMPLEMENTATION*.md` files
-
----
-
-**Last Updated:** November 10, 2025
-**Total Documentation Files Organized:** 134+ files
+### RTSP Optimization
+- 32-channel streaming optimization complete
+- Hardware acceleration detection
+- Performance comparison documented

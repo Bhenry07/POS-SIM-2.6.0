@@ -63,5 +63,14 @@ data/pos_sim.db*
 data/debug_stats.json
 data/config.json
 
+# Logs directory - exclude all log files
+Logs/
+Logs (2)/
+*.log
+
+# Reports and temporary files
+TRANSACTION_REPORT_*.txt
+data/automation/watchdog_test*.json
+
 # Test files
 test_*.py

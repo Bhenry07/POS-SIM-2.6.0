@@ -286,6 +286,31 @@ block page_styles %}
         >
           <input
             type="checkbox"
+            id="alert-application-stopped"
+            class="form-check"
+            checked
+          />
+          <span
+            ><i class="bi bi-heartbeat"></i> Application Not Responding</span
+          >
+        </label>
+        <div class="form-help">
+          Notify when application heartbeat is not received for 3+ minutes (most
+          reliable alert)
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label
+          style="
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+          "
+        >
+          <input
+            type="checkbox"
             id="alert-stream-stopped"
             class="form-check"
             checked
@@ -504,6 +529,8 @@ block page_styles %}
           settings.additional_recipients || "";
 
         // Load alert preferences
+        document.getElementById("alert-application-stopped").checked =
+          settings.alert_application_stopped !== false;
         document.getElementById("alert-stream-stopped").checked =
           settings.alert_stream_stopped !== false;
         document.getElementById("alert-transaction-stopped").checked =
@@ -539,6 +566,9 @@ block page_styles %}
         .value,
 
       // Alert preferences
+      alert_application_stopped: document.getElementById(
+        "alert-application-stopped"
+      ).checked,
       alert_stream_stopped: document.getElementById("alert-stream-stopped")
         .checked,
       alert_transaction_stopped: document.getElementById(

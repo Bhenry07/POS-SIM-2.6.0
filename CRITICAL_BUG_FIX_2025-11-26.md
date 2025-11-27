@@ -11,9 +11,11 @@ The system was experiencing **silent transaction generation failures** where tra
 ## Root Causes Identified
 
 ### 1. **Silent VM Protection Throttling**
+
 **Location:** `app/services/vm_protection.py` + `app/services/automation/random_transaction.py`
 
 **Issue:**
+
 - VM protection set `min_interval_seconds = 30` (30 seconds minimum between transactions)
 - Transactions were being generated every 0.03 seconds (30ms)
 - After the first transaction, ALL subsequent transactions were throttled
@@ -21,6 +23,7 @@ The system was experiencing **silent transaction generation failures** where tra
 - The generation loop continued running but produced ZERO transactions
 
 **Evidence:**
+
 ```python
 # Old throttling logic (line 91-95 vm_protection.py)
 if time_since_last < self.min_interval_seconds:  # 30 seconds!
@@ -34,25 +37,31 @@ if vm_protection.should_throttle_vertical(vertical_type):
 ```
 
 ### 2. **Excessive Transaction Rate**
+
 **Location:** `app/services/sender.py` line 213
 
 **Issue:**
+
 - Post-transaction delay was hardcoded to `0.03` seconds (30ms)
 - This allowed **33 transactions per second per terminal**
 - With multiple terminals: easily exceeded 100 TPS
 
 **Evidence from logs:**
+
 ```
 File: data_1764064760614_TCP_10.51.63.85_1003_TEXT.txt  (04:59:20)
 File: data_1764064760620_TCP_10.51.63.85_1003_TEXT.txt  (04:59:20)
 File: data_1764064760625_TCP_10.51.63.85_1003_TEXT.txt  (04:59:20)
 ```
+
 Multiple transactions within the same second, sometimes milliseconds apart!
 
 ### 3. **No Failure Detection**
+
 **Location:** `app/services/vertical_feed_manager.py`
 
 **Issue:**
+
 - No tracking of consecutive failures
 - No critical alerts when transactions stop
 - Exception handling would log error but continue silently
@@ -60,9 +69,11 @@ Multiple transactions within the same second, sometimes milliseconds apart!
 ## Fixes Implemented
 
 ### Fix 1: Proper Throttle Logging & Thresholds
+
 **File:** `app/services/vm_protection.py`
 
 Changes:
+
 - Reduced `min_interval_seconds` from **30s → 0.1s** (100ms)
 - Increased `max_transactions_per_minute` from **2 → 600** (10 TPS)
 - Added throttle event counting per vertical
@@ -84,9 +95,11 @@ if self.throttle_count[vertical_type] % 10 == 1:
 ```
 
 ### Fix 2: Replace Silent Returns with Proper Logging
+
 **File:** `app/services/automation/random_transaction.py`
 
 Changes:
+
 - Added `import logging` and `logger = logging.getLogger(__name__)`
 - Changed `print()` statements to proper `logger.debug()` and `logger.error()`
 - Throttle events now use proper logger (goes to log files)
@@ -101,9 +114,11 @@ if vm_protection.should_throttle_vertical(vertical_type):
 ```
 
 ### Fix 3: Configurable Transaction Rate
+
 **File:** `app/services/sender.py`
 
 Changes:
+
 - Made post-transaction delay configurable
 - Default changed from **30ms → 100ms** (10 TPS per terminal)
 - Added configuration: `settings.post_transaction_delay_seconds`
@@ -115,9 +130,11 @@ await asyncio.sleep(post_transaction_delay)
 ```
 
 ### Fix 4: Failure Detection & Critical Alerts
+
 **File:** `app/services/vertical_feed_manager.py`
 
 Changes:
+
 - Track consecutive failures per vertical
 - Log CRITICAL alert after 5 consecutive failures
 - Reset failure counter on successful transaction
@@ -143,9 +160,11 @@ if txn_count % 100 == 0:
 ```
 
 ### Fix 5: Reduced Default Frequency
+
 **File:** `app/services/vertical_feed_manager.py`
 
 Changes:
+
 - Default `frequency_seconds` changed from **30s → 5s**
 - Prevents triggering VM protection throttling
 - More reasonable transaction generation rate
@@ -158,11 +177,13 @@ frequency_seconds = automation_settings.get("transaction_frequency_seconds", 5)
 ## Expected Behavior After Fix
 
 ### Transaction Rates
+
 - **Per Terminal:** Max 10 TPS (100ms minimum interval)
 - **Default Frequency:** 5 seconds between transaction batches
 - **VM Protection:** Allows up to 600 transactions per minute (10 TPS sustained)
 
 ### Logging & Monitoring
+
 - ✅ Throttle events logged every 10th occurrence
 - ✅ Critical alerts after 5 consecutive failures
 - ✅ Milestone logging every 100 successful transactions
@@ -170,7 +191,9 @@ frequency_seconds = automation_settings.get("transaction_frequency_seconds", 5)
 - ✅ No more silent failures
 
 ### Configuration Options
+
 Users can now configure:
+
 - `post_transaction_delay_seconds` (default: 0.1) - Controls TPS per terminal
 - `transaction_frequency_seconds` (default: 5) - Controls batch frequency
 
@@ -184,11 +207,13 @@ Users can now configure:
 ## Configuration Examples
 
 ### For Lower Traffic (3-5 TPS per terminal)
+
 ```python
 settings.post_transaction_delay_seconds = 0.2  # 5 TPS max
 ```
 
 ### For Higher Traffic (20 TPS per terminal)
+
 ```python
 settings.post_transaction_delay_seconds = 0.05  # 20 TPS max
 # Also adjust VM protection:

@@ -1740,7 +1740,7 @@ block page_title %}Multi-Vertical Management{% endblock %} {% block top_actions
           "success"
         );
         document.querySelector(".settings-modal").remove();
-        await loadVertical(currentVertical);
+        await loadVerticalDetails(currentVertical);
       } else {
         const error = await updateResponse.json();
         showNotification(

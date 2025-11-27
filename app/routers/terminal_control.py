@@ -103,13 +103,14 @@ async def start_terminal(vertical_type: str, terminal_id: str):
         transaction_result = None
         
         # Start synchronized feed for BOTH ai_sync and random modes
-        # For random mode, it will use default metadata with 30s interval
+        # Pass terminal's transaction_mode to respect terminal config
         sync_result = await video_sync_manager.start_synchronized_feed(
             rtsp_url=rtsp_url,
             video_path=video_file,
             terminals=[terminal_id],
             vertical_type=vertical_type,
-            sync_offset_seconds=0.0
+            sync_offset_seconds=0.0,
+            terminal_transaction_mode=transaction_mode
         )
         
         if sync_result.get("success"):

@@ -275,6 +275,54 @@ async def update_vertical(vertical_type: str, payload: Dict[str, Any]):
         logger.error(f"Error updating vertical: {e}")
         raise HTTPException(500, f"Failed to update {vertical_type}")
 
+@router.patch("/{vertical_type}/destination", dependencies=[Depends(PermissionChecker("edit_vertical"))])
+async def update_vertical_destination(vertical_type: str, payload: Dict[str, Any]):
+    """Update transaction destination (IP and port) for a vertical"""
+    try:
+        # Load existing config
+        config = vertical_manager.load_vertical_config(vertical_type)
+        if not config:
+            raise HTTPException(404, f"Vertical {vertical_type} not found")
+        
+        # Extract new values
+        target_host = payload.get("target_host")
+        target_port = payload.get("target_port")
+        
+        if not target_host or not target_port:
+            raise HTTPException(400, "Both target_host and target_port are required")
+        
+        # Prepare update with transaction_control structure
+        update_data = {
+            "target_host": target_host,
+            "target_port": int(target_port),
+            "transaction_control": {
+                "destination": {
+                    "host": target_host,
+                    "port": int(target_port),
+                    "protocol": "TCP",
+                    "format": "TEXT",
+                    "endpoint": "/api/transactions"
+                }
+            }
+        }
+        
+        # Use the update_vertical_config which now does deep merge
+        success = vertical_manager.update_vertical_config(vertical_type, update_data)
+        if not success:
+            raise HTTPException(400, f"Failed to update destination for {vertical_type}")
+        
+        return {
+            "message": "Destination updated successfully",
+            "vertical_type": vertical_type,
+            "target_host": target_host,
+            "target_port": target_port
+        }
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error updating vertical destination: {e}")
+        raise HTTPException(500, f"Failed to update destination for {vertical_type}")
+
 @router.get("/{vertical_type}/terminals", dependencies=[Depends(PermissionChecker("view_vertical"))])
 async def get_vertical_terminals(vertical_type: str):
     """Get all terminals for a vertical"""
@@ -835,12 +883,15 @@ async def start_terminal_transactions(vertical_type: str, terminal_id: str):
             from app.services.automation.random_transaction import send_random_transaction
             import asyncio
             
-            # Get transaction control settings
-            transaction_control = config.get("transaction_control", {})
-            terminal_control = transaction_control.get("terminal_control", {}).get(terminal_id, {})
+            # Get frequency from automation_settings (primary) or transaction_control (fallback)
+            automation_settings = config.get("automation_settings", {})
+            frequency_seconds = automation_settings.get("transaction_frequency_seconds")
             
-            # Use terminal-specific frequency or default
-            frequency_seconds = terminal_control.get("frequency_override") or transaction_control.get("frequency", {}).get("base_seconds", 300)
+            # Fallback to transaction_control if automation_settings not set
+            if not frequency_seconds:
+                transaction_control = config.get("transaction_control", {})
+                terminal_control = transaction_control.get("terminal_control", {}).get(terminal_id, {})
+                frequency_seconds = terminal_control.get("frequency_override") or transaction_control.get("frequency", {}).get("base_seconds", 300)
             
             # Create a simple background task to send transactions
             async def send_periodic_transactions():
@@ -1040,10 +1091,18 @@ async def start_terminal_complete(vertical_type: str, terminal_id: str):
                 from app.services.automation.random_transaction import send_random_transaction
                 import asyncio
                 
-                transaction_control = config.get("transaction_control", {})
-                terminal_control = transaction_control.get("terminal_control", {}).get(terminal_id, {})
+                # Get frequency from automation_settings (primary) or transaction_control (fallback)
+                automation_settings = config.get("automation_settings", {})
+                frequency = automation_settings.get("transaction_frequency_seconds")
                 
-                frequency = terminal_control.get("frequency", 300)
+                # Fallback to transaction_control if automation_settings not set
+                if not frequency:
+                    transaction_control = config.get("transaction_control", {})
+                    terminal_control = transaction_control.get("terminal_control", {}).get(terminal_id, {})
+                    frequency = terminal_control.get("frequency", 300)
+                else:
+                    transaction_control = config.get("transaction_control", {})
+                
                 target_host = transaction_control.get("target_host", "127.0.0.1")
                 target_port = transaction_control.get("target_port", 9001)
                 
