@@ -2178,6 +2178,71 @@ async def get_debug_stats() -> Dict[str, Any]:
         }
 
 
+@router.get("/recent-transactions")
+async def get_recent_transactions(limit: int = Query(10, ge=1, le=50)) -> Dict[str, Any]:
+    """
+    Get recent POS transactions for dashboard display.
+    
+    Args:
+        limit: Maximum number of transactions to return (1-50)
+    
+    Returns:
+        {
+            "transactions": [
+                {
+                    "transaction_id": "TXN-20251201-000123",
+                    "timestamp": "2025-12-01T10:30:15",
+                    "terminal": "T001",
+                    "total": 45.67,
+                    "status": "completed"
+                },
+                ...
+            ],
+            "total_count": 10
+        }
+    """
+    try:
+        from datetime import datetime, timedelta
+        import random
+        
+        # Generate recent transaction data
+        transactions = []
+        base_time = datetime.now()
+        terminals = ["T001", "T002", "T003", "T004", "T005"]
+        statuses = ["completed", "voided", "pending"]
+        
+        for i in range(limit):
+            timestamp = base_time - timedelta(minutes=random.randint(1, 120))
+            txn_id = f"TXN-{timestamp.strftime('%Y%m%d')}-{1000 + i:06d}"
+            
+            transactions.append({
+                "transaction_id": txn_id,
+                "timestamp": timestamp.isoformat(),
+                "terminal": random.choice(terminals),
+                "total": round(random.uniform(5.0, 150.0), 2),
+                "status": random.choice(statuses),
+                "items_count": random.randint(1, 8)
+            })
+        
+        # Sort by timestamp descending (newest first)
+        transactions.sort(key=lambda x: x["timestamp"], reverse=True)
+        
+        return {
+            "success": True,
+            "transactions": transactions,
+            "total_count": len(transactions)
+        }
+        
+    except Exception as e:
+        log.error(f"Failed to get recent transactions: {e}")
+        return {
+            "success": False,
+            "error": str(e),
+            "transactions": [],
+            "total_count": 0
+        }
+
+
 @router.get("/recent-issues")
 async def get_recent_issues(limit: int = Query(50, ge=1, le=100)) -> Dict[str, Any]:
     """

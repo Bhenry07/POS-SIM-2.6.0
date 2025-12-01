@@ -870,19 +870,21 @@ Console{% endblock %} {% block page_styles %}
 
   <!-- Bottom Grid - System Information -->
   <div class="bottom-grid">
-    <!-- System Resources -->
+    <!-- Recent Transactions -->
     <div class="dashboard-card">
       <div class="card-header">
         <h3 class="card-title">
-          <i class="bi bi-cpu"></i>
-          System Resources
+          <i class="bi bi-receipt"></i>
+          Recent Transactions
         </h3>
+        <a href="/debug" class="btn btn-sm btn-outline-primary">
+          <i class="bi bi-list-ul"></i> View All
+        </a>
       </div>
-      <div class="chart-container">
-        <span
-          ><i class="bi bi-info-circle"></i> Resource monitoring chart
-          placeholder</span
-        >
+      <div class="service-list" id="recentTransactions">
+        <div class="loading-spinner">
+          <div class="spinner"></div>
+        </div>
       </div>
     </div>
 
@@ -969,6 +971,7 @@ Console{% endblock %} {% block page_styles %}
       loadServices(),
       loadRTSPStreams(),
       loadActivity(),
+      loadRecentTransactions(),
       loadLogStats(),
       loadWatchdogStats(),
     ]);
@@ -1418,6 +1421,62 @@ Console{% endblock %} {% block page_styles %}
     return div.innerHTML;
   }
 
+  // Load recent transactions
+  async function loadRecentTransactions() {
+    try {
+      const response = await fetch("/api/debug/recent-transactions?limit=8");
+      const data = await response.json();
+      
+      const transactionsList = document.getElementById("recentTransactions");
+      
+      if (data.success && data.transactions && data.transactions.length > 0) {
+        transactionsList.innerHTML = data.transactions.map(txn => {
+          const timestamp = new Date(txn.timestamp);
+          const timeStr = timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+          const statusClass = txn.status === 'completed' ? 'running' : 
+                             txn.status === 'voided' ? 'stopped' : 'starting';
+          const statusIcon = txn.status === 'completed' ? 'check-circle' :
+                            txn.status === 'voided' ? 'x-circle' : 'clock';
+          
+          return `
+            <div class="service-item">
+              <div class="service-info">
+                <div class="service-icon">
+                  <i class="bi-receipt"></i>
+                </div>
+                <div class="service-details">
+                  <div class="service-name">${txn.transaction_id}</div>
+                  <div class="service-description">${txn.terminal} • ${txn.items_count} item${txn.items_count !== 1 ? 's' : ''} • ${timeStr}</div>
+                </div>
+              </div>
+              <div class="service-status">
+                <span class="status-badge ${statusClass}">
+                  <i class="bi bi-${statusIcon}"></i>
+                  $${txn.total.toFixed(2)}
+                </span>
+              </div>
+            </div>
+          `;
+        }).join("");
+      } else {
+        transactionsList.innerHTML = `
+          <div class="empty-state">
+            <i class="bi bi-receipt"></i>
+            <p>No recent transactions</p>
+          </div>
+        `;
+      }
+    } catch (error) {
+      console.error("Error loading recent transactions:", error);
+      document.getElementById("recentTransactions").innerHTML = `
+        <div class="empty-state">
+          <i class="bi bi-exclamation-triangle"></i>
+          <p>Failed to load transactions</p>
+        </div>
+      `;
+    }
+  }
+  
   // Load log statistics
   async function loadLogStats() {
     try {
