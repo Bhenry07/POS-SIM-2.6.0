@@ -13,11 +13,15 @@ Welcome to the POS-Sim-UI Internal Wiki! This comprehensive documentation covers
 - **[Deployment](deployment.html)** - Installation and deployment guides
 - **[Troubleshooting](troubleshooting.html)** - Common issues and solutions
 
+### Developer Documentation (Complete)
+- **[Services Architecture](SERVICES.md)** - Complete service documentation with responsibilities, endpoints, and troubleshooting
+- **[API Reference](API_REFERENCE.md)** - Full REST API documentation with examples and best practices
+- **[Development Guide](DEVELOPMENT.md)** - Developer onboarding, coding standards, testing, and deployment
+
 ### Additional Pages (Stubs - Need Content)
 - **[Authentication](authentication.html)** - User authentication and security details
 - **[Multi-Vertical Support](verticals.html)** - Banking, QSR, and Retail configurations
 - **[RTSP Streaming](rtsp.html)** - Video streaming setup and management
-- **[API Reference](api.html)** - REST API endpoints and usage
 
 ## 🎨 Design
 

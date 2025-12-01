@@ -1187,17 +1187,24 @@ Console{% endblock %} {% block page_styles %}
       const activityList = document.getElementById("activityList");
 
       // Fetch data from multiple sources in parallel
-      const [issuesResponse, resourcesResponse, servicesResponse, watchdogResponse] = await Promise.all([
+      const [
+        issuesResponse,
+        resourcesResponse,
+        servicesResponse,
+        watchdogResponse,
+      ] = await Promise.all([
         fetch("/api/debug/recent-issues?limit=5"),
         fetch("/api/system/resources"),
         fetch("/api/services/status"),
-        fetch("/api/services/file-watchdog/status").catch(() => null)
+        fetch("/api/services/file-watchdog/status").catch(() => null),
       ]);
 
       const issuesData = await issuesResponse.json();
       const resourcesData = await resourcesResponse.json();
       const servicesData = await servicesResponse.json();
-      const watchdogData = watchdogResponse ? await watchdogResponse.json() : null;
+      const watchdogData = watchdogResponse
+        ? await watchdogResponse.json()
+        : null;
 
       const activities = [];
 
@@ -1281,9 +1288,12 @@ Console{% endblock %} {% block page_styles %}
       // Add service status changes
       if (servicesData.services) {
         const services = servicesData.services;
-        
+
         // Check for stopped or error services
-        if (services.health_monitor && services.health_monitor.status !== "running") {
+        if (
+          services.health_monitor &&
+          services.health_monitor.status !== "running"
+        ) {
           activities.push({
             type: "warning",
             icon: "bi-heart-pulse",
@@ -1295,7 +1305,10 @@ Console{% endblock %} {% block page_styles %}
           });
         }
 
-        if (services.file_watchdog && services.file_watchdog.status !== "running") {
+        if (
+          services.file_watchdog &&
+          services.file_watchdog.status !== "running"
+        ) {
           activities.push({
             type: "warning",
             icon: "bi-folder2-open",
@@ -1323,8 +1336,11 @@ Console{% endblock %} {% block page_styles %}
       // Add file watchdog statistics
       if (watchdogData && watchdogData.statistics) {
         const stats = watchdogData.statistics;
-        const totalEvents = Object.values(stats).reduce((sum, count) => sum + count, 0);
-        
+        const totalEvents = Object.values(stats).reduce(
+          (sum, count) => sum + count,
+          0
+        );
+
         if (totalEvents > 0) {
           const dirCount = Object.keys(stats).length;
           activities.push({

@@ -137,6 +137,7 @@ pos-sim-ui/
 ### Technology Stack
 
 **Backend**:
+
 - FastAPI (web framework)
 - Uvicorn (ASGI server)
 - SQLAlchemy (ORM)
@@ -144,16 +145,19 @@ pos-sim-ui/
 - Alembic (migrations)
 
 **Frontend**:
+
 - Jinja2 (templating)
 - Vanilla JavaScript
 - Bootstrap 5 (CSS framework)
 - Bootstrap Icons
 
 **Streaming**:
+
 - MediaMTX (RTSP server)
 - FFmpeg (video processing)
 
 **Monitoring**:
+
 - psutil (system metrics)
 - Custom health monitoring
 
@@ -172,27 +176,31 @@ pos-sim-ui/
 ### Typical Development Cycle
 
 1. **Create Feature Branch**
+
    ```bash
    git checkout -b feature/new-dashboard-widget
    ```
 
 2. **Make Changes**
+
    - Write code
    - Add tests
    - Update documentation
 
 3. **Test Locally**
+
    ```bash
    # Run tests
    pytest tests/
-   
+
    # Start dev server
    .\start_all.ps1
-   
+
    # Test manually
    ```
 
 4. **Commit Changes**
+
    ```bash
    git add .
    git commit -m "feat: Add new dashboard widget for system metrics"
@@ -217,6 +225,7 @@ Follow conventional commits:
 ```
 
 **Types**:
+
 - `feat`: New feature
 - `fix`: Bug fix
 - `docs`: Documentation changes
@@ -226,6 +235,7 @@ Follow conventional commits:
 - `chore`: Maintenance tasks
 
 **Examples**:
+
 ```
 feat(dashboard): Add real-time system metrics widget
 
@@ -259,11 +269,11 @@ Follow **PEP 8** with these specifics:
 def example_function(param1: str, param2: int) -> Dict[str, Any]:
     """
     Function docstring with description.
-    
+
     Args:
         param1: Description of param1
         param2: Description of param2
-    
+
     Returns:
         Dictionary with results
     """
@@ -296,7 +306,7 @@ const userName = "admin";
 function getUserProfile() {
   return {
     username: userName,
-    role: "admin"
+    role: "admin",
   };
 }
 
@@ -334,16 +344,21 @@ function loadDashboard(refreshInterval = 5000) {
 
 <!-- CSS: Use BEM naming convention -->
 <style>
-.metric-card { }
-.metric-card__title { }
-.metric-card__value { }
-.metric-card--alert { }
+  .metric-card {
+  }
+  .metric-card__title {
+  }
+  .metric-card__value {
+  }
+  .metric-card--alert {
+  }
 </style>
 ```
 
 ### API Design Principles
 
 1. **RESTful URLs**: Use nouns, not verbs
+
    ```
    ✓ GET /api/users
    ✓ POST /api/users
@@ -352,6 +367,7 @@ function loadDashboard(refreshInterval = 5000) {
    ```
 
 2. **HTTP Methods**: Use appropriate verbs
+
    - GET: Retrieve data
    - POST: Create resource
    - PUT: Update entire resource
@@ -359,6 +375,7 @@ function loadDashboard(refreshInterval = 5000) {
    - DELETE: Remove resource
 
 3. **Status Codes**: Return proper codes
+
    - 200: Success
    - 201: Created
    - 400: Bad Request
@@ -482,21 +499,23 @@ python packaging/create_exe.py
 ### Adding a New API Endpoint
 
 1. **Create route handler** in `app/routers/`
+
    ```python
    # app/routers/my_feature.py
    from fastapi import APIRouter
-   
+
    router = APIRouter(prefix="/api/my-feature", tags=["my-feature"])
-   
+
    @router.get("/data")
    async def get_data():
        return {"data": "example"}
    ```
 
 2. **Register router** in `app/main.py`
+
    ```python
    from app.routers import my_feature
-   
+
    app.include_router(my_feature.router)
    ```
 
@@ -510,20 +529,22 @@ python packaging/create_exe.py
 ### Adding a New Service
 
 1. **Create service file** in `app/services/`
+
    ```python
    # app/services/my_service.py
    class MyService:
        def __init__(self):
            self.running = False
-       
+
        async def start(self):
            self.running = True
-       
+
        async def stop(self):
            self.running = False
    ```
 
 2. **Add to service manager**
+
    ```python
    # app/services/service_manager.py
    def get_my_service_status(self):
@@ -537,15 +558,16 @@ python packaging/create_exe.py
 ### Adding a New Page
 
 1. **Create template** in `app/templates/pages/`
+
    ```html
-   {% extends "layouts/sidebar_layout.html" %}
-   {% block title %}My Page{% endblock %}
-   {% block content %}
+   {% extends "layouts/sidebar_layout.html" %} {% block title %}My Page{%
+   endblock %} {% block content %}
    <h1>My New Page</h1>
    {% endblock %}
    ```
 
 2. **Create route** in `app/routers/pages.py`
+
    ```python
    @router.get("/my-page")
    async def my_page(request: Request):
@@ -556,9 +578,7 @@ python packaging/create_exe.py
 
 3. **Add navigation link** in `sidebar_layout.html`
    ```html
-   <a href="/my-page" class="nav-link">
-       <i class="bi bi-star"></i> My Page
-   </a>
+   <a href="/my-page" class="nav-link"> <i class="bi bi-star"></i> My Page </a>
    ```
 
 ### Database Migrations
@@ -584,6 +604,7 @@ alembic history
 ### Common Issues
 
 #### Port Already in Use
+
 ```bash
 # Find process using port 8090
 netstat -ano | findstr :8090
@@ -593,6 +614,7 @@ taskkill /PID <pid> /F
 ```
 
 #### Database Locked
+
 ```bash
 # Stop all services
 .\stop_all.ps1
@@ -606,6 +628,7 @@ rm data/pos_sim.db-wal
 ```
 
 #### Module Import Errors
+
 ```bash
 # Reinstall dependencies
 pip install -r requirements.txt --force-reinstall
@@ -615,6 +638,7 @@ python -c "import sys; print(sys.path)"
 ```
 
 #### MediaMTX Won't Start
+
 ```bash
 # Check if port 8554 is available
 Test-NetConnection localhost -Port 8554
@@ -629,6 +653,7 @@ Get-Process | Where-Object {$_.Name -like "*mediamtx*"} | Stop-Process
 ### Debug Mode
 
 Enable debug logging:
+
 ```python
 # app/utils/logger.py
 import logging
@@ -650,12 +675,14 @@ View debug page: `http://localhost:8090/debug`
 ## Resources
 
 ### Internal Documentation
+
 - [Services Architecture](./SERVICES.md)
 - [API Reference](./API_REFERENCE.md)
 - [Architecture Overview](./architecture.html)
 - [RTSP Streaming Guide](./rtsp.html)
 
 ### External Resources
+
 - [FastAPI Documentation](https://fastapi.tiangolo.com/)
 - [SQLAlchemy Documentation](https://docs.sqlalchemy.org/)
 - [Bootstrap Documentation](https://getbootstrap.com/)

@@ -27,6 +27,7 @@ Complete reference for all REST API endpoints in the POS Simulator application.
 ## Authentication
 
 ### Login
+
 ```http
 POST /login
 Content-Type: application/x-www-form-urlencoded
@@ -37,6 +38,7 @@ username=admin&password=secret
 **Response**: 302 Redirect with session cookie
 
 ### Logout
+
 ```http
 POST /logout
 ```
@@ -48,11 +50,13 @@ POST /logout
 ## Service Control
 
 ### Get All Services Status
+
 ```http
 GET /api/services/status
 ```
 
 **Response**:
+
 ```json
 {
   "success": true,
@@ -94,11 +98,13 @@ GET /api/services/status
 ### MediaMTX Control
 
 #### Start MediaMTX
+
 ```http
 POST /api/services/mediamtx/start
 ```
 
 **Response**:
+
 ```json
 {
   "success": true,
@@ -108,17 +114,20 @@ POST /api/services/mediamtx/start
 ```
 
 **Error Responses**:
+
 - `400` - Already running
 - `500` - Failed to start
 
 ---
 
 #### Stop MediaMTX
+
 ```http
 POST /api/services/mediamtx/stop
 ```
 
 **Response**:
+
 ```json
 {
   "success": true,
@@ -129,11 +138,13 @@ POST /api/services/mediamtx/stop
 ---
 
 #### Restart MediaMTX
+
 ```http
 POST /api/services/mediamtx/restart
 ```
 
 **Response**:
+
 ```json
 {
   "success": true,
@@ -145,11 +156,13 @@ POST /api/services/mediamtx/restart
 ---
 
 #### Get MediaMTX Status
+
 ```http
 GET /api/services/mediamtx/status
 ```
 
 **Response**:
+
 ```json
 {
   "success": true,
@@ -170,11 +183,13 @@ GET /api/services/mediamtx/status
 ### Health Monitor Control
 
 #### Restart Health Monitor
+
 ```http
 POST /api/services/health-monitor/restart
 ```
 
 **Response**:
+
 ```json
 {
   "success": true,
@@ -185,11 +200,13 @@ POST /api/services/health-monitor/restart
 ---
 
 #### Get Health Monitor Status
+
 ```http
 GET /api/services/health-monitor/status
 ```
 
 **Response**:
+
 ```json
 {
   "success": true,
@@ -206,11 +223,13 @@ GET /api/services/health-monitor/status
 ### File Watchdog Control
 
 #### Restart File Watchdog
+
 ```http
 POST /api/services/file-watchdog/restart
 ```
 
 **Response**:
+
 ```json
 {
   "success": true,
@@ -221,11 +240,13 @@ POST /api/services/file-watchdog/restart
 ---
 
 #### Get File Watchdog Status
+
 ```http
 GET /api/services/file-watchdog/status
 ```
 
 **Response**:
+
 ```json
 {
   "success": true,
@@ -248,11 +269,13 @@ GET /api/services/file-watchdog/status
 ## Vertical Management
 
 ### Get Active Vertical
+
 ```http
 GET /api/verticals/active
 ```
 
 **Response** (when active):
+
 ```json
 {
   "active": true,
@@ -265,6 +288,7 @@ GET /api/verticals/active
 ```
 
 **Response** (when inactive):
+
 ```json
 {
   "active": false
@@ -274,6 +298,7 @@ GET /api/verticals/active
 ---
 
 ### Start Vertical
+
 ```http
 POST /api/verticals/start
 Content-Type: application/json
@@ -288,6 +313,7 @@ Content-Type: application/json
 ```
 
 **Response**:
+
 ```json
 {
   "success": true,
@@ -300,6 +326,7 @@ Content-Type: application/json
 ---
 
 ### Stop Vertical
+
 ```http
 POST /api/verticals/stop
 Content-Type: application/json
@@ -310,6 +337,7 @@ Content-Type: application/json
 ```
 
 **Response**:
+
 ```json
 {
   "success": true,
@@ -320,11 +348,13 @@ Content-Type: application/json
 ---
 
 ### Get All Vertical Statuses
+
 ```http
 GET /api/verticals/status
 ```
 
 **Response**:
+
 ```json
 {
   "verticals": [
@@ -347,11 +377,13 @@ GET /api/verticals/status
 ## RTSP Streams
 
 ### Get All Streams
+
 ```http
 GET /api/rtsp/streams
 ```
 
 **Response**:
+
 ```json
 {
   "streams": [
@@ -378,6 +410,7 @@ GET /api/rtsp/streams
 ---
 
 ### Start Stream
+
 ```http
 POST /api/rtsp/start
 Content-Type: application/json
@@ -389,6 +422,7 @@ Content-Type: application/json
 ```
 
 **Response**:
+
 ```json
 {
   "success": true,
@@ -401,6 +435,7 @@ Content-Type: application/json
 ---
 
 ### Stop Stream
+
 ```http
 POST /api/rtsp/stop
 Content-Type: application/json
@@ -411,6 +446,7 @@ Content-Type: application/json
 ```
 
 **Response**:
+
 ```json
 {
   "success": true,
@@ -423,11 +459,13 @@ Content-Type: application/json
 ## Debug & Monitoring
 
 ### Get Debug Statistics
+
 ```http
 GET /api/debug/stats
 ```
 
 **Response**:
+
 ```json
 {
   "uptime_seconds": 8452,
@@ -443,14 +481,17 @@ GET /api/debug/stats
 ---
 
 ### Get Recent Issues
+
 ```http
 GET /api/debug/recent-issues?limit=10
 ```
 
 **Parameters**:
+
 - `limit` (optional): Number of issues to return (default: 10, max: 100)
 
 **Response**:
+
 ```json
 {
   "errors": [
@@ -485,14 +526,17 @@ GET /api/debug/recent-issues?limit=10
 ---
 
 ### Get Recent Transactions
+
 ```http
 GET /api/debug/recent-transactions?limit=20
 ```
 
 **Parameters**:
+
 - `limit` (optional): Number of transactions to return (default: 10, max: 50)
 
 **Response**:
+
 ```json
 {
   "transactions": [
@@ -522,11 +566,13 @@ GET /api/debug/recent-transactions?limit=20
 ## System Management
 
 ### Get System Status
+
 ```http
 GET /api/system/status
 ```
 
 **Response**:
+
 ```json
 {
   "timestamp": "2025-12-01T10:20:52",
@@ -571,11 +617,13 @@ GET /api/system/status
 ---
 
 ### Get System Resources
+
 ```http
 GET /api/system/resources
 ```
 
 **Response**:
+
 ```json
 {
   "timestamp": "2025-12-01T10:20:52",
@@ -604,12 +652,14 @@ GET /api/system/resources
 ---
 
 ### Restart API Server
+
 ```http
 POST /api/system/restart/api
 Authorization: Required (Admin only)
 ```
 
 **Response**:
+
 ```json
 {
   "success": true,
@@ -624,15 +674,18 @@ Authorization: Required (Admin only)
 ## Reports & Analytics
 
 ### Get Report Summary
+
 ```http
 GET /api/reports/summary?hours=24&category=
 ```
 
 **Parameters**:
+
 - `hours` (optional): Time range in hours (default: 24)
 - `category` (optional): Log category filter
 
 **Response**:
+
 ```json
 {
   "summary": {
@@ -649,11 +702,13 @@ GET /api/reports/summary?hours=24&category=
 ---
 
 ### Get Log Categories
+
 ```http
 GET /api/reports/categories
 ```
 
 **Response**:
+
 ```json
 {
   "categories": [
@@ -677,14 +732,17 @@ GET /api/reports/categories
 ---
 
 ### Get Health Timeline
+
 ```http
 GET /api/reports/health-timeline?hours=24
 ```
 
 **Parameters**:
+
 - `hours` (optional): Time range in hours (default: 24)
 
 **Response**:
+
 ```json
 {
   "timeline": [
@@ -707,11 +765,13 @@ GET /api/reports/health-timeline?hours=24
 ## Settings & Configuration
 
 ### Get SMTP Settings
+
 ```http
 GET /api/settings/smtp
 ```
 
 **Response**:
+
 ```json
 {
   "smtp_host": "smtp.gmail.com",
@@ -726,6 +786,7 @@ GET /api/settings/smtp
 ---
 
 ### Update SMTP Settings
+
 ```http
 POST /api/settings/smtp
 Content-Type: application/json
@@ -741,6 +802,7 @@ Content-Type: application/json
 ```
 
 **Response**:
+
 ```json
 {
   "success": true,
@@ -751,11 +813,13 @@ Content-Type: application/json
 ---
 
 ### Test Email Configuration
+
 ```http
 POST /api/settings/smtp/test
 ```
 
 **Response**:
+
 ```json
 {
   "success": true,
@@ -764,6 +828,7 @@ POST /api/settings/smtp/test
 ```
 
 **Error Response**:
+
 ```json
 {
   "success": false,
@@ -776,11 +841,13 @@ POST /api/settings/smtp/test
 ## User Management
 
 ### Get Current User
+
 ```http
 GET /api/auth/me
 ```
 
 **Response**:
+
 ```json
 {
   "username": "admin",
@@ -792,12 +859,14 @@ GET /api/auth/me
 ---
 
 ### Get All Users
+
 ```http
 GET /api/users
 Authorization: Required (Admin only)
 ```
 
 **Response**:
+
 ```json
 {
   "users": [
@@ -824,6 +893,7 @@ Authorization: Required (Admin only)
 All endpoints may return these standard error responses:
 
 ### 400 Bad Request
+
 ```json
 {
   "detail": "Invalid parameter: transaction_rate must be positive"
@@ -831,6 +901,7 @@ All endpoints may return these standard error responses:
 ```
 
 ### 401 Unauthorized
+
 ```json
 {
   "detail": "Not authenticated"
@@ -838,6 +909,7 @@ All endpoints may return these standard error responses:
 ```
 
 ### 403 Forbidden
+
 ```json
 {
   "detail": "Insufficient permissions"
@@ -845,6 +917,7 @@ All endpoints may return these standard error responses:
 ```
 
 ### 404 Not Found
+
 ```json
 {
   "detail": "Resource not found"
@@ -852,6 +925,7 @@ All endpoints may return these standard error responses:
 ```
 
 ### 500 Internal Server Error
+
 ```json
 {
   "detail": "An internal error occurred"
@@ -867,6 +941,7 @@ All endpoints may return these standard error responses:
 - **Admin**: No limit
 
 **Rate Limit Headers**:
+
 ```
 X-RateLimit-Limit: 100
 X-RateLimit-Remaining: 95
@@ -878,11 +953,13 @@ X-RateLimit-Reset: 1733065200
 ## WebSocket Endpoints
 
 ### Real-time Updates
+
 ```
 ws://localhost:8090/ws/updates
 ```
 
 **Messages**:
+
 ```json
 {
   "type": "transaction",
