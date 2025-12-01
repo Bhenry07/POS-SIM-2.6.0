@@ -31,7 +31,7 @@ Console{% endblock %} {% block page_styles %}
   body.dark-theme .dashboard-subtitle {
     color: rgba(255, 255, 255, 0.6);
   }
-  
+
   .active-vertical-badge {
     display: inline-flex;
     align-items: center;
@@ -44,15 +44,15 @@ Console{% endblock %} {% block page_styles %}
     font-weight: 600;
     box-shadow: 0 2px 8px rgba(0, 103, 171, 0.3);
   }
-  
+
   body.dark-theme .active-vertical-badge {
     box-shadow: 0 2px 12px rgba(0, 174, 239, 0.4);
   }
-  
+
   .active-vertical-badge i {
     font-size: 1rem;
   }
-  
+
   .vertical-streams {
     opacity: 0.8;
     font-size: 0.75rem;
@@ -703,7 +703,11 @@ Console{% endblock %} {% block page_styles %}
     <p class="dashboard-subtitle" id="dashboardSubtitle">
       Welcome back! Here's what's happening with your system today.
     </p>
-    <div class="active-vertical-badge" id="activeVerticalBadge" style="display: none;">
+    <div
+      class="active-vertical-badge"
+      id="activeVerticalBadge"
+      style="display: none"
+    >
       <i class="bi bi-grid-3x3-gap-fill"></i>
       <span id="activeVerticalName">No Active Vertical</span>
       <span class="vertical-streams" id="activeVerticalStreams"></span>
@@ -976,23 +980,25 @@ Console{% endblock %} {% block page_styles %}
       loadWatchdogStats(),
     ]);
   }
-  
+
   // Load active vertical info
   async function loadActiveVertical() {
     try {
       const response = await fetch("/api/verticals/active");
       const data = await response.json();
-      
+
       const badge = document.getElementById("activeVerticalBadge");
       const name = document.getElementById("activeVerticalName");
       const streams = document.getElementById("activeVerticalStreams");
-      
+
       if (data.success && data.active) {
         badge.style.display = "inline-flex";
         name.textContent = data.chain_name || data.vertical_type;
-        
+
         const streamCount = data.active_streams || 0;
-        streams.textContent = `${streamCount} stream${streamCount !== 1 ? 's' : ''} active`;
+        streams.textContent = `${streamCount} stream${
+          streamCount !== 1 ? "s" : ""
+        } active`;
       } else {
         badge.style.display = "none";
       }
@@ -1103,22 +1109,22 @@ Console{% endblock %} {% block page_styles %}
     try {
       const response = await fetch("/api/rtsp/streams");
       const data = await response.json();
-      
+
       const streamsList = document.getElementById("rtspStreamsList");
-      
+
       if (data.streams && data.streams.length > 0) {
         streamsList.innerHTML = data.streams
           .slice(0, 5) // Show only first 5 streams
-          .map(stream => {
-            const streamName = stream.url.split('/').pop() || 'Unknown';
-            const videoName = stream.video || 'No video';
+          .map((stream) => {
+            const streamName = stream.url.split("/").pop() || "Unknown";
+            const videoName = stream.video || "No video";
             const isActive = stream.ready === true;
-            
+
             return `
               <div class="service-item">
                 <div class="service-info">
                   <div class="service-icon">
-                    <i class="bi-camera-video${isActive ? '-fill' : ''}"></i>
+                    <i class="bi-camera-video${isActive ? "-fill" : ""}"></i>
                   </div>
                   <div class="service-details">
                     <div class="service-name">${streamName}</div>
@@ -1126,16 +1132,18 @@ Console{% endblock %} {% block page_styles %}
                   </div>
                 </div>
                 <div class="service-status">
-                  <span class="status-badge ${isActive ? 'running' : 'stopped'}">
+                  <span class="status-badge ${
+                    isActive ? "running" : "stopped"
+                  }">
                     <span class="status-pulse"></span>
-                    ${isActive ? 'Active' : 'Starting'}
+                    ${isActive ? "Active" : "Starting"}
                   </span>
                 </div>
               </div>
             `;
           })
           .join("");
-          
+
         // Add "View All" link if there are more streams
         if (data.streams.length > 5) {
           streamsList.innerHTML += `
@@ -1167,7 +1175,7 @@ Console{% endblock %} {% block page_styles %}
       `;
     }
   }
-  
+
   // Load system alerts (deprecated - now using Recent Activity)
   async function loadAlerts() {
     // Removed - alerts now shown in Recent Activity section
@@ -1178,15 +1186,24 @@ Console{% endblock %} {% block page_styles %}
     try {
       const activityList = document.getElementById("activityList");
 
-      // Fetch recent errors and warnings from debug stats
-      const response = await fetch("/api/debug/recent-issues?limit=10");
-      const data = await response.json();
+      // Fetch data from multiple sources in parallel
+      const [issuesResponse, resourcesResponse, servicesResponse, watchdogResponse] = await Promise.all([
+        fetch("/api/debug/recent-issues?limit=5"),
+        fetch("/api/system/resources"),
+        fetch("/api/services/status"),
+        fetch("/api/services/file-watchdog/status").catch(() => null)
+      ]);
+
+      const issuesData = await issuesResponse.json();
+      const resourcesData = await resourcesResponse.json();
+      const servicesData = await servicesResponse.json();
+      const watchdogData = watchdogResponse ? await watchdogResponse.json() : null;
 
       const activities = [];
 
       // Add recent errors
-      if (data.errors && data.errors.length > 0) {
-        data.errors.forEach((error) => {
+      if (issuesData.errors && issuesData.errors.length > 0) {
+        issuesData.errors.forEach((error) => {
           const timestamp = new Date(error.timestamp);
           const timeAgo = getTimeAgo(timestamp);
 
@@ -1198,14 +1215,15 @@ Console{% endblock %} {% block page_styles %}
               error.message.substring(0, 80) +
               (error.message.length > 80 ? "..." : ""),
             time: timeAgo,
+            timestamp: timestamp,
             clickable: true,
           });
         });
       }
 
       // Add recent warnings
-      if (data.warnings && data.warnings.length > 0) {
-        data.warnings.slice(0, 5).forEach((warning) => {
+      if (issuesData.warnings && issuesData.warnings.length > 0) {
+        issuesData.warnings.slice(0, 3).forEach((warning) => {
           const timestamp = new Date(warning.timestamp);
           const timeAgo = getTimeAgo(timestamp);
 
@@ -1217,14 +1235,122 @@ Console{% endblock %} {% block page_styles %}
               warning.message.substring(0, 80) +
               (warning.message.length > 80 ? "..." : ""),
             time: timeAgo,
+            timestamp: timestamp,
             clickable: true,
           });
         });
       }
 
-      // If no recent issues, show success message
-      if (activities.length === 0) {
+      // Add system resource alerts
+      if (resourcesData.cpu && resourcesData.cpu.high) {
         activities.push({
+          type: "warning",
+          icon: "bi-cpu-fill",
+          title: "High CPU Usage",
+          description: `CPU usage at ${resourcesData.cpu.percent}% (threshold: ${resourcesData.cpu.threshold}%)`,
+          time: "Now",
+          timestamp: new Date(),
+          clickable: false,
+        });
+      }
+
+      if (resourcesData.memory && resourcesData.memory.high) {
+        activities.push({
+          type: "warning",
+          icon: "bi-memory",
+          title: "High Memory Usage",
+          description: `Memory usage at ${resourcesData.memory.percent}% (threshold: ${resourcesData.memory.threshold}%)`,
+          time: "Now",
+          timestamp: new Date(),
+          clickable: false,
+        });
+      }
+
+      if (resourcesData.disk && resourcesData.disk.high) {
+        activities.push({
+          type: "error",
+          icon: "bi-hdd-fill",
+          title: "High Disk Usage",
+          description: `Disk usage at ${resourcesData.disk.percent}% (threshold: ${resourcesData.disk.threshold}%)`,
+          time: "Now",
+          timestamp: new Date(),
+          clickable: false,
+        });
+      }
+
+      // Add service status changes
+      if (servicesData.services) {
+        const services = servicesData.services;
+        
+        // Check for stopped or error services
+        if (services.health_monitor && services.health_monitor.status !== "running") {
+          activities.push({
+            type: "warning",
+            icon: "bi-heart-pulse",
+            title: "Health Monitor Status",
+            description: `Health monitoring service is ${services.health_monitor.status}`,
+            time: "Now",
+            timestamp: new Date(),
+            clickable: false,
+          });
+        }
+
+        if (services.file_watchdog && services.file_watchdog.status !== "running") {
+          activities.push({
+            type: "warning",
+            icon: "bi-folder2-open",
+            title: "File Watchdog Status",
+            description: `File watching service is ${services.file_watchdog.status}`,
+            time: "Now",
+            timestamp: new Date(),
+            clickable: false,
+          });
+        }
+
+        if (services.mediamtx && services.mediamtx.status !== "running") {
+          activities.push({
+            type: "info",
+            icon: "bi-broadcast",
+            title: "MediaMTX Status",
+            description: `RTSP server is ${services.mediamtx.status}`,
+            time: "Now",
+            timestamp: new Date(),
+            clickable: false,
+          });
+        }
+      }
+
+      // Add file watchdog statistics
+      if (watchdogData && watchdogData.statistics) {
+        const stats = watchdogData.statistics;
+        const totalEvents = Object.values(stats).reduce((sum, count) => sum + count, 0);
+        
+        if (totalEvents > 0) {
+          const dirCount = Object.keys(stats).length;
+          activities.push({
+            type: "info",
+            icon: "bi-file-earmark-text",
+            title: "File System Activity",
+            description: `${totalEvents} file events across ${dirCount} directories`,
+            time: "Recent",
+            timestamp: new Date(),
+            clickable: false,
+          });
+        }
+      }
+
+      // Sort activities by timestamp (most recent first)
+      activities.sort((a, b) => {
+        if (!a.timestamp || !b.timestamp) return 0;
+        return b.timestamp - a.timestamp;
+      });
+
+      // Limit to top 10 activities
+      const displayActivities = activities.slice(0, 10);
+
+      // If no recent issues, show success message
+      if (displayActivities.length === 0) {
+        displayActivities.push({
           type: "success",
           icon: "bi-check-circle-fill",
           title: "All Systems Operational",
@@ -1234,7 +1360,7 @@ Console{% endblock %} {% block page_styles %}
         });
       }
 
-      activityList.innerHTML = activities
+      activityList.innerHTML = displayActivities
         .map((activity) => {
           const clickableClass = activity.clickable ? "clickable-activity" : "";
           const onClick = activity.clickable
@@ -1426,19 +1552,31 @@ Console{% endblock %} {% block page_styles %}
     try {
       const response = await fetch("/api/debug/recent-transactions?limit=8");
       const data = await response.json();
-      
+
       const transactionsList = document.getElementById("recentTransactions");
-      
+
       if (data.success && data.transactions && data.transactions.length > 0) {
-        transactionsList.innerHTML = data.transactions.map(txn => {
-          const timestamp = new Date(txn.timestamp);
-          const timeStr = timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-          const statusClass = txn.status === 'completed' ? 'running' : 
-                             txn.status === 'voided' ? 'stopped' : 'starting';
-          const statusIcon = txn.status === 'completed' ? 'check-circle' :
-                            txn.status === 'voided' ? 'x-circle' : 'clock';
-          
-          return `
+        transactionsList.innerHTML = data.transactions
+          .map((txn) => {
+            const timestamp = new Date(txn.timestamp);
+            const timeStr = timestamp.toLocaleTimeString([], {
+              hour: "2-digit",
+              minute: "2-digit",
+            });
+            const statusClass =
+              txn.status === "completed"
+                ? "running"
+                : txn.status === "voided"
+                ? "stopped"
+                : "starting";
+            const statusIcon =
+              txn.status === "completed"
+                ? "check-circle"
+                : txn.status === "voided"
+                ? "x-circle"
+                : "clock";
+
+            return `
             <div class="service-item">
               <div class="service-info">
                 <div class="service-icon">
@@ -1446,7 +1584,9 @@ Console{% endblock %} {% block page_styles %}
                 </div>
                 <div class="service-details">
                   <div class="service-name">${txn.transaction_id}</div>
-                  <div class="service-description">${txn.terminal} • ${txn.items_count} item${txn.items_count !== 1 ? 's' : ''} • ${timeStr}</div>
+                  <div class="service-description">${txn.terminal} • ${
+              txn.items_count
+            } item${txn.items_count !== 1 ? "s" : ""} • ${timeStr}</div>
                 </div>
               </div>
               <div class="service-status">
@@ -1457,7 +1597,8 @@ Console{% endblock %} {% block page_styles %}
               </div>
             </div>
           `;
-        }).join("");
+          })
+          .join("");
       } else {
         transactionsList.innerHTML = `
           <div class="empty-state">
@@ -1476,7 +1617,7 @@ Console{% endblock %} {% block page_styles %}
       `;
     }
   }
-  
+
   // Load log statistics
   async function loadLogStats() {
     try {

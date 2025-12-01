@@ -146,6 +146,49 @@ async def get_system_status(
     }
 
 
+@router.get("/resources")
+async def get_system_resources() -> Dict[str, Any]:
+    """
+    Get current system resource utilization (CPU, memory, disk)
+    Returns percentages and thresholds for high usage alerts
+    """
+    try:
+        # Get system resources (use interval=0 for instant cached reading)
+        cpu_percent = psutil.cpu_percent(interval=0)
+        memory = psutil.virtual_memory()
+        disk = psutil.disk_usage(str(ROOT_DIR))
+        
+        # Define thresholds
+        cpu_threshold = 80.0
+        memory_threshold = 85.0
+        disk_threshold = 90.0
+        
+        return {
+            "timestamp": datetime.now().isoformat(),
+            "cpu": {
+                "percent": round(cpu_percent, 1),
+                "high": cpu_percent >= cpu_threshold,
+                "threshold": cpu_threshold
+            },
+            "memory": {
+                "percent": round(memory.percent, 1),
+                "used_mb": round(memory.used / 1024 / 1024, 1),
+                "total_mb": round(memory.total / 1024 / 1024, 1),
+                "high": memory.percent >= memory_threshold,
+                "threshold": memory_threshold
+            },
+            "disk": {
+                "percent": round(disk.percent, 1),
+                "used_gb": round(disk.used / 1024 / 1024 / 1024, 1),
+                "total_gb": round(disk.total / 1024 / 1024 / 1024, 1),
+                "high": disk.percent >= disk_threshold,
+                "threshold": disk_threshold
+            }
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Error getting system resources: {str(e)}")
+
+
 @router.post("/restart/api")
 async def restart_api(
     _: None = Depends(PermissionChecker("manage_system"))
