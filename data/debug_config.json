@@ -1,0 +1,16 @@
+{
+  "debug_console": false,
+  "file_logging": true,
+  "debug_print_enabled": false,
+  "enabled_categories": [
+    "api",
+    "analytics",
+    "video",
+    "error",
+    "system",
+    "debug",
+    "rtsp",
+    "ai",
+    "transaction"
+  ]
+}

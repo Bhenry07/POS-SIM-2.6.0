@@ -6,7 +6,7 @@ Tracks system uptime, requests, warnings, and errors for the Debug Console
 import time
 import threading
 from datetime import datetime, timedelta
-from typing import Dict, Any, Optional
+from typing import Dict, Any, Optional, List
 from collections import defaultdict
 from pathlib import Path
 import json
