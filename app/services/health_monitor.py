@@ -288,11 +288,21 @@ class HealthMonitor:
             # Check if SMTP configured
             smtp_server = self.config.get("smtp_server")
             smtp_from = self.config.get("smtp_from_email")
-            smtp_recipients = self.config.get("smtp_test_email")  # Primary recipient
+            smtp_primary = self.config.get("smtp_test_email")  # Primary recipient
             
-            if not smtp_server or not smtp_from or not smtp_recipients:
+            if not smtp_server or not smtp_from or not smtp_primary:
                 log.warning("SMTP not configured, cannot send alert")
                 return
+            
+            # Build recipient list: primary + additional recipients
+            recipients = [smtp_primary]
+            additional = self.config.get("additional_recipients", "")
+            if additional:
+                # Parse comma-separated emails and add to list
+                additional_emails = [email.strip() for email in additional.split(",") if email.strip()]
+                recipients.extend(additional_emails)
+            
+            all_recipients = ", ".join(recipients)
             
             # Build email body
             body = self._build_alert_email(alert_type, details)
@@ -300,14 +310,14 @@ class HealthMonitor:
             # Create email
             msg = MIMEMultipart()
             msg['From'] = f"{self.config.get('smtp_from_name', 'POS Simulator')} <{smtp_from}>"
-            msg['To'] = smtp_recipients
+            msg['To'] = all_recipients
             msg['Subject'] = subject
             
             msg.attach(MIMEText(body, 'html'))
             
             # Send email
-            await self._send_email(msg, smtp_recipients)
-            log.info(f"Alert email sent: {subject}")
+            await self._send_email(msg, all_recipients)
+            log.info(f"Alert email sent to {len(recipients)} recipient(s): {subject}")
             
         except Exception as e:
             log.error(f"Failed to send alert email: {e}", exc_info=True)
@@ -350,14 +360,24 @@ class HealthMonitor:
             </html>
             """
             
+            # Build recipient list: primary + additional recipients
+            smtp_primary = self.config.get("smtp_test_email")
+            recipients = [smtp_primary]
+            additional = self.config.get("additional_recipients", "")
+            if additional:
+                additional_emails = [email.strip() for email in additional.split(",") if email.strip()]
+                recipients.extend(additional_emails)
+            
+            all_recipients = ", ".join(recipients)
+            
             msg = MIMEMultipart()
             msg['From'] = f"{self.config.get('smtp_from_name', 'POS Simulator')} <{self.config.get('smtp_from_email')}>"
-            msg['To'] = self.config.get("smtp_test_email")
+            msg['To'] = all_recipients
             msg['Subject'] = subject
             msg.attach(MIMEText(body, 'html'))
             
-            await self._send_email(msg, self.config.get("smtp_test_email"))
-            log.info(f"Service notification email sent: {service_name} {status}")
+            await self._send_email(msg, all_recipients)
+            log.info(f"Service notification email sent to {len(recipients)} recipient(s): {service_name} {status}")
             
         except Exception as e:
             log.error(f"Failed to send service notification email: {e}")
@@ -388,14 +408,24 @@ class HealthMonitor:
             </html>
             """
             
+            # Build recipient list: primary + additional recipients
+            smtp_primary = self.config.get("smtp_test_email")
+            recipients = [smtp_primary]
+            additional = self.config.get("additional_recipients", "")
+            if additional:
+                additional_emails = [email.strip() for email in additional.split(",") if email.strip()]
+                recipients.extend(additional_emails)
+            
+            all_recipients = ", ".join(recipients)
+            
             msg = MIMEMultipart()
             msg['From'] = f"{self.config.get('smtp_from_name', 'POS Simulator')} <{self.config.get('smtp_from_email')}>"
-            msg['To'] = self.config.get("smtp_test_email")
+            msg['To'] = all_recipients
             msg['Subject'] = subject
             msg.attach(MIMEText(body, 'html'))
             
-            await self._send_email(msg, self.config.get("smtp_test_email"))
-            log.info(f"Recovery email sent for {service_name}")
+            await self._send_email(msg, all_recipients)
+            log.info(f"Recovery email sent to {len(recipients)} recipient(s) for {service_name}")
             
         except Exception as e:
             log.error(f"Failed to send recovery email: {e}")

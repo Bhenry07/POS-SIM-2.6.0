@@ -90,43 +90,69 @@ block page_styles %}
 
   .btn {
     padding: 0.75rem 1.5rem;
-    border-radius: 12px;
+    border-radius: 8px;
     font-weight: 600;
-    border: none;
+    border: 1px solid rgba(0, 0, 0, 0.1);
     cursor: pointer;
-    transition: all 0.3s ease;
+    transition: all 0.2s ease;
     font-size: 0.95rem;
     display: flex;
     align-items: center;
     gap: 0.5rem;
+    justify-content: center;
   }
 
   .btn-primary {
-    background: linear-gradient(135deg, var(--cyan), var(--persian-green));
+    background: var(--masitee-blue);
     color: white;
-    box-shadow: 0 4px 12px rgba(0, 174, 239, 0.3);
+    border-color: var(--masitee-blue);
   }
 
   .btn-primary:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(0, 174, 239, 0.4);
+    background: var(--cyan);
+    border-color: var(--cyan);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(0, 103, 171, 0.2);
+  }
+
+  body.dark-theme .btn-primary {
+    background: var(--cyan);
+    border-color: var(--cyan);
+  }
+
+  body.dark-theme .btn-primary:hover {
+    background: var(--persian-green);
+    border-color: var(--persian-green);
   }
 
   .btn-secondary {
-    background: linear-gradient(135deg, #ff6b6b, #ff8e53);
-    color: white;
-    box-shadow: 0 4px 12px rgba(255, 107, 107, 0.3);
+    background: white;
+    color: var(--masitee-blue);
+    border-color: rgba(0, 0, 0, 0.1);
   }
 
   .btn-secondary:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(255, 107, 107, 0.4);
+    border-color: var(--masitee-blue);
+    color: var(--masitee-blue);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(0, 103, 171, 0.1);
+  }
+
+  body.dark-theme .btn-secondary {
+    background: rgba(255, 255, 255, 0.05);
+    color: rgba(255, 255, 255, 0.9);
+    border-color: rgba(255, 255, 255, 0.1);
+  }
+
+  body.dark-theme .btn-secondary:hover {
+    border-color: var(--cyan);
+    color: var(--cyan);
   }
 
   .btn:disabled {
-    opacity: 0.6;
+    opacity: 0.5;
     cursor: not-allowed;
-    transform: none;
+    transform: none !important;
   }
 
   .alert {
@@ -157,6 +183,15 @@ block page_styles %}
 
   body.dark-theme .alert-error {
     background: rgba(221, 28, 26, 0.2);
+  }
+
+  .section-description {
+    margin-bottom: 1.5rem;
+    color: rgba(0, 0, 0, 0.7);
+  }
+
+  body.dark-theme .section-description {
+    color: rgba(255, 255, 255, 0.7);
   }
 </style>
 {% endblock %} {% block content %}
@@ -271,7 +306,7 @@ block page_styles %}
     <!-- Alert Configuration Card -->
     <div class="settings-card">
       <h3><i class="bi bi-bell"></i> Alert Configuration</h3>
-      <p style="margin-bottom: 1.5rem; color: rgba(0, 0, 0, 0.7)">
+      <p class="section-description">
         Choose which events trigger email notifications
       </p>
 
