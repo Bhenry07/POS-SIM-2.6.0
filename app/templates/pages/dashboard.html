@@ -25,10 +25,40 @@ Console{% endblock %} {% block page_styles %}
   .dashboard-subtitle {
     color: var(--masitee-blue);
     font-size: 1rem;
+    margin-bottom: 1rem;
   }
 
   body.dark-theme .dashboard-subtitle {
     color: rgba(255, 255, 255, 0.6);
+  }
+  
+  .active-vertical-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    background: linear-gradient(135deg, var(--cyan), var(--masitee-blue));
+    color: white;
+    border-radius: 8px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    box-shadow: 0 2px 8px rgba(0, 103, 171, 0.3);
+  }
+  
+  body.dark-theme .active-vertical-badge {
+    box-shadow: 0 2px 12px rgba(0, 174, 239, 0.4);
+  }
+  
+  .active-vertical-badge i {
+    font-size: 1rem;
+  }
+  
+  .vertical-streams {
+    opacity: 0.8;
+    font-size: 0.75rem;
+    margin-left: 0.5rem;
+    padding-left: 0.5rem;
+    border-left: 1px solid rgba(255, 255, 255, 0.3);
   }
 
   /* Stats Grid - Top Section */
@@ -355,20 +385,20 @@ Console{% endblock %} {% block page_styles %}
   body.dark-theme .activity-item:hover {
     background: rgba(255, 255, 255, 0.04);
   }
-  
+
   .activity-item.clickable-activity {
     cursor: pointer;
   }
-  
+
   .activity-item.clickable-activity:hover {
     background: rgba(0, 103, 171, 0.12);
     transform: translateX(4px);
   }
-  
+
   body.dark-theme .activity-item.clickable-activity:hover {
     background: rgba(255, 255, 255, 0.08);
   }
-  
+
   .activity-arrow {
     display: flex;
     align-items: center;
@@ -377,12 +407,12 @@ Console{% endblock %} {% block page_styles %}
     opacity: 0.5;
     transition: all 0.2s ease;
   }
-  
+
   .activity-item.clickable-activity:hover .activity-arrow {
     opacity: 1;
     transform: translateX(4px);
   }
-  
+
   body.dark-theme .activity-arrow {
     color: rgba(255, 255, 255, 0.6);
   }
@@ -670,9 +700,14 @@ Console{% endblock %} {% block page_styles %}
       <i class="bi bi-speedometer2"></i>
       Dashboard
     </h1>
-    <p class="dashboard-subtitle">
+    <p class="dashboard-subtitle" id="dashboardSubtitle">
       Welcome back! Here's what's happening with your system today.
     </p>
+    <div class="active-vertical-badge" id="activeVerticalBadge" style="display: none;">
+      <i class="bi bi-grid-3x3-gap-fill"></i>
+      <span id="activeVerticalName">No Active Vertical</span>
+      <span class="vertical-streams" id="activeVerticalStreams"></span>
+    </div>
   </div>
 
   <!-- Top Stats Grid -->
@@ -919,7 +954,11 @@ Console{% endblock %} {% block page_styles %}
   // Initialize dashboard
   document.addEventListener("DOMContentLoaded", function () {
     loadDashboardData();
-    refreshInterval = setInterval(loadDashboardData, 10000); // Refresh every 10 seconds
+    loadActiveVertical();
+    refreshInterval = setInterval(() => {
+      loadDashboardData();
+      loadActiveVertical();
+    }, 10000); // Refresh every 10 seconds
   });
 
   // Cleanup on page unload
@@ -937,6 +976,32 @@ Console{% endblock %} {% block page_styles %}
       loadLogStats(),
       loadWatchdogStats(),
     ]);
+  }
+  
+  // Load active vertical info
+  async function loadActiveVertical() {
+    try {
+      const response = await fetch("/api/verticals/active");
+      const data = await response.json();
+      
+      const badge = document.getElementById("activeVerticalBadge");
+      const name = document.getElementById("activeVerticalName");
+      const streams = document.getElementById("activeVerticalStreams");
+      
+      if (data.success && data.active) {
+        badge.style.display = "inline-flex";
+        name.textContent = data.chain_name || data.vertical_type;
+        
+        const streamCount = data.active_streams || 0;
+        streams.textContent = `${streamCount} stream${streamCount !== 1 ? 's' : ''} active`;
+      } else {
+        badge.style.display = "none";
+      }
+    } catch (error) {
+      console.error("Error loading active vertical:", error);
+      // Hide badge on error
+      document.getElementById("activeVerticalBadge").style.display = "none";
+    }
   }
 
   // Load top stats

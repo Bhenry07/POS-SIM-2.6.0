@@ -430,3 +430,40 @@ async def get_vertical_control_status():
         
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+
+@router.get("/api/verticals/active")
+async def get_active_vertical():
+    """Get the currently active vertical simulator"""
+    try:
+        if not active_verticals:
+            return JSONResponse({
+                "success": True,
+                "active": False,
+                "vertical_type": None,
+                "chain_name": None,
+                "started_at": None,
+                "transactions_sent": 0
+            })
+        
+        # Get the first active vertical (in a real multi-vertical scenario, 
+        # you might want to track which one is "primary")
+        vertical_type = list(active_verticals.keys())[0]
+        vertical_info = active_verticals[vertical_type]
+        
+        # Load config to get chain name
+        vertical_config = vertical_manager.load_vertical_config(vertical_type)
+        chain_name = vertical_config.chain_name if vertical_config else vertical_type
+        
+        return JSONResponse({
+            "success": True,
+            "active": True,
+            "vertical_type": vertical_type,
+            "chain_name": chain_name,
+            "started_at": vertical_info.get("started_at"),
+            "transactions_sent": vertical_info.get("transactions_sent", 0),
+            "active_streams": vertical_info.get("active_streams", 0)
+        })
+        
+    except Exception as e:
+        logger.error(f"Error getting active vertical: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
