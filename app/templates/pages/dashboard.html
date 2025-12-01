@@ -341,6 +341,7 @@ Console{% endblock %} {% block page_styles %}
     border-radius: 12px;
     border-left: 3px solid transparent;
     transition: all 0.2s ease;
+    position: relative;
   }
 
   body.dark-theme .activity-item {
@@ -353,6 +354,37 @@ Console{% endblock %} {% block page_styles %}
 
   body.dark-theme .activity-item:hover {
     background: rgba(255, 255, 255, 0.04);
+  }
+  
+  .activity-item.clickable-activity {
+    cursor: pointer;
+  }
+  
+  .activity-item.clickable-activity:hover {
+    background: rgba(0, 103, 171, 0.12);
+    transform: translateX(4px);
+  }
+  
+  body.dark-theme .activity-item.clickable-activity:hover {
+    background: rgba(255, 255, 255, 0.08);
+  }
+  
+  .activity-arrow {
+    display: flex;
+    align-items: center;
+    color: var(--masitee-blue);
+    font-size: 1.2rem;
+    opacity: 0.5;
+    transition: all 0.2s ease;
+  }
+  
+  .activity-item.clickable-activity:hover .activity-arrow {
+    opacity: 1;
+    transform: translateX(4px);
+  }
+  
+  body.dark-theme .activity-arrow {
+    color: rgba(255, 255, 255, 0.6);
   }
 
   .activity-item.info {
@@ -857,6 +889,29 @@ Console{% endblock %} {% block page_styles %}
     </div>
   </div>
 </div>
+
+<!-- Dashboard Errors & Warnings Modal -->
+<div class="modal fade" id="dashboardErrorsModal" tabindex="-1">
+  <div class="modal-dialog modal-xl">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">
+          <i class="bi bi-exclamation-triangle"></i> Recent Errors & Warnings
+        </h5>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="modal"
+        ></button>
+      </div>
+      <div class="modal-body" id="dashboardErrorsContent">
+        <div class="loading-spinner"></div>
+        <span>Loading errors and warnings...</span>
+      </div>
+    </div>
+  </div>
+</div>
+
 {% endblock %} {% block page_scripts %}
 <script>
   let refreshInterval;
@@ -994,36 +1049,250 @@ Console{% endblock %} {% block page_styles %}
 
   // Load recent activity
   async function loadActivity() {
-    // TODO: Implement actual activity feed API
-    const activityList = document.getElementById("activityList");
+    try {
+      const activityList = document.getElementById("activityList");
 
-    // Placeholder activities
-    const activities = [
-      {
-        type: "info",
-        icon: "bi-info-circle",
-        title: "System Started",
-        description: "Dashboard loaded successfully",
-        time: "Just now",
-      },
-    ];
+      // Fetch recent errors and warnings from debug stats
+      const response = await fetch("/api/debug/recent-issues?limit=10");
+      const data = await response.json();
 
-    activityList.innerHTML = activities
-      .map(
-        (activity) => `
-      <div class="activity-item ${activity.type}">
-        <div class="activity-icon">
-          <i class="${activity.icon}"></i>
+      const activities = [];
+
+      // Add recent errors
+      if (data.errors && data.errors.length > 0) {
+        data.errors.forEach((error) => {
+          const timestamp = new Date(error.timestamp);
+          const timeAgo = getTimeAgo(timestamp);
+
+          activities.push({
+            type: "error",
+            icon: "bi-x-circle-fill",
+            title: "Error: " + error.source,
+            description:
+              error.message.substring(0, 80) +
+              (error.message.length > 80 ? "..." : ""),
+            time: timeAgo,
+            clickable: true,
+          });
+        });
+      }
+
+      // Add recent warnings
+      if (data.warnings && data.warnings.length > 0) {
+        data.warnings.slice(0, 5).forEach((warning) => {
+          const timestamp = new Date(warning.timestamp);
+          const timeAgo = getTimeAgo(timestamp);
+
+          activities.push({
+            type: "warning",
+            icon: "bi-exclamation-triangle-fill",
+            title: "Warning: " + warning.source,
+            description:
+              warning.message.substring(0, 80) +
+              (warning.message.length > 80 ? "..." : ""),
+            time: timeAgo,
+            clickable: true,
+          });
+        });
+      }
+
+      // If no recent issues, show success message
+      if (activities.length === 0) {
+        activities.push({
+          type: "success",
+          icon: "bi-check-circle-fill",
+          title: "All Systems Operational",
+          description: "No recent errors or warnings detected",
+          time: "Now",
+          clickable: false,
+        });
+      }
+
+      activityList.innerHTML = activities
+        .map((activity) => {
+          const clickableClass = activity.clickable ? "clickable-activity" : "";
+          const onClick = activity.clickable
+            ? 'onclick="openDashboardErrorsModal()"'
+            : "";
+
+          return `
+            <div class="activity-item ${
+              activity.type
+            } ${clickableClass}" ${onClick}>
+              <div class="activity-icon">
+                <i class="${activity.icon}"></i>
+              </div>
+              <div class="activity-content">
+                <div class="activity-title">${activity.title}</div>
+                <div class="activity-description">${activity.description}</div>
+                <div class="activity-time">${activity.time}</div>
+              </div>
+              ${
+                activity.clickable
+                  ? '<div class="activity-arrow"><i class="bi bi-chevron-right"></i></div>'
+                  : ""
+              }
+            </div>
+          `;
+        })
+        .join("");
+    } catch (error) {
+      console.error("Error loading activity:", error);
+      document.getElementById("activityList").innerHTML = `
+        <div class="empty-state">
+          <i class="bi bi-exclamation-triangle"></i>
+          <p>Failed to load activity feed</p>
         </div>
-        <div class="activity-content">
-          <div class="activity-title">${activity.title}</div>
-          <div class="activity-description">${activity.description}</div>
-          <div class="activity-time">${activity.time}</div>
+      `;
+    }
+  }
+
+  /**
+   * Calculate time ago from timestamp
+   */
+  function getTimeAgo(date) {
+    const now = new Date();
+    const diffMs = now - date;
+    const diffSecs = Math.floor(diffMs / 1000);
+    const diffMins = Math.floor(diffSecs / 60);
+    const diffHours = Math.floor(diffMins / 60);
+    const diffDays = Math.floor(diffHours / 24);
+
+    if (diffSecs < 60) return "Just now";
+    if (diffMins < 60) return `${diffMins}m ago`;
+    if (diffHours < 24) return `${diffHours}h ago`;
+    if (diffDays === 1) return "Yesterday";
+    return `${diffDays}d ago`;
+  }
+
+  /**
+   * Open errors modal from dashboard
+   */
+  async function openDashboardErrorsModal() {
+    const modal = new bootstrap.Modal(
+      document.getElementById("dashboardErrorsModal")
+    );
+    const content = document.getElementById("dashboardErrorsContent");
+
+    // Show loading state
+    content.innerHTML = `
+      <div class="text-center py-4">
+        <div class="spinner-border text-primary" role="status">
+          <span class="visually-hidden">Loading...</span>
         </div>
+        <p class="mt-2">Loading errors and warnings...</p>
       </div>
-    `
-      )
-      .join("");
+    `;
+
+    modal.show();
+
+    try {
+      const response = await fetch("/api/debug/recent-issues?limit=50");
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+      }
+
+      const data = await response.json();
+
+      if (data.error) {
+        throw new Error(data.error);
+      }
+
+      // Build the content (same as debug page)
+      let html = "";
+
+      // Errors Section
+      html += '<div class="mb-4">';
+      html +=
+        '<h6 class="text-danger"><i class="bi bi-x-circle-fill"></i> Errors (' +
+        data.total_errors +
+        ")</h6>";
+
+      if (data.errors.length === 0) {
+        html +=
+          '<div class="alert alert-success"><i class="bi bi-check-circle"></i> No errors found</div>';
+      } else {
+        html += '<div class="table-responsive">';
+        html += '<table class="table table-hover">';
+        html +=
+          "<thead><tr><th>Time</th><th>Source</th><th>Message</th></tr></thead>";
+        html += "<tbody>";
+
+        data.errors.forEach((error) => {
+          const timestamp = new Date(error.timestamp);
+          const timeStr = timestamp.toLocaleString();
+          html += '<tr class="table-danger">';
+          html += '<td style="white-space: nowrap">' + timeStr + "</td>";
+          html += "<td><code>" + escapeHtml(error.source) + "</code></td>";
+          html += "<td>" + escapeHtml(error.message) + "</td>";
+          html += "</tr>";
+        });
+
+        html += "</tbody></table></div>";
+      }
+      html += "</div>";
+
+      // Warnings Section
+      html += '<div class="mb-4">';
+      html +=
+        '<h6 class="text-warning"><i class="bi bi-exclamation-triangle-fill"></i> Warnings (' +
+        data.total_warnings +
+        ")</h6>";
+
+      if (data.warnings.length === 0) {
+        html +=
+          '<div class="alert alert-success"><i class="bi bi-check-circle"></i> No warnings found</div>';
+      } else {
+        html += '<div class="table-responsive">';
+        html += '<table class="table table-hover">';
+        html +=
+          "<thead><tr><th>Time</th><th>Source</th><th>Message</th></tr></thead>";
+        html += "<tbody>";
+
+        data.warnings.forEach((warning) => {
+          const timestamp = new Date(warning.timestamp);
+          const timeStr = timestamp.toLocaleString();
+          html += '<tr class="table-warning">';
+          html += '<td style="white-space: nowrap">' + timeStr + "</td>";
+          html += "<td><code>" + escapeHtml(warning.source) + "</code></td>";
+          html += "<td>" + escapeHtml(warning.message) + "</td>";
+          html += "</tr>";
+        });
+
+        html += "</tbody></table></div>";
+      }
+      html += "</div>";
+
+      // Show no issues message if both are empty
+      if (data.total_errors === 0 && data.total_warnings === 0) {
+        html = `
+          <div class="text-center py-5">
+            <i class="bi bi-check-circle-fill text-success" style="font-size: 4rem"></i>
+            <h5 class="mt-3">All Clear!</h5>
+            <p class="text-muted">No errors or warnings detected</p>
+          </div>
+        `;
+      }
+
+      content.innerHTML = html;
+    } catch (error) {
+      console.error("Failed to load errors/warnings:", error);
+      content.innerHTML = `
+        <div class="alert alert-danger">
+          <i class="bi bi-exclamation-triangle"></i>
+          <strong>Error loading issues:</strong> ${escapeHtml(error.message)}
+        </div>
+      `;
+    }
+  }
+
+  /**
+   * Helper function to escape HTML
+   */
+  function escapeHtml(text) {
+    const div = document.createElement("div");
+    div.textContent = text;
+    return div.innerHTML;
   }
 
   // Load log statistics

@@ -7632,9 +7632,11 @@ DEBUG-PROBE</textarea
    * Open the warnings & errors modal and load recent issues
    */
   async function openWarningsErrorsModal() {
-    const modal = new bootstrap.Modal(document.getElementById("warningsErrorsModal"));
+    const modal = new bootstrap.Modal(
+      document.getElementById("warningsErrorsModal")
+    );
     const content = document.getElementById("warningsErrorsContent");
-    
+
     // Show loading state
     content.innerHTML = `
       <div class="text-center py-4">
@@ -7644,76 +7646,86 @@ DEBUG-PROBE</textarea
         <p class="mt-2">Loading warnings and errors...</p>
       </div>
     `;
-    
+
     modal.show();
-    
+
     try {
       const response = await fetch("/api/debug/recent-issues?limit=50");
       if (!response.ok) {
         throw new Error(`HTTP ${response.status}: ${response.statusText}`);
       }
-      
+
       const data = await response.json();
-      
+
       if (data.error) {
         throw new Error(data.error);
       }
-      
+
       // Build the content
-      let html = '';
-      
+      let html = "";
+
       // Errors Section
       html += '<div class="mb-4">';
-      html += '<h6 class="text-danger"><i class="bi bi-x-circle-fill"></i> Errors (' + data.total_errors + ')</h6>';
-      
+      html +=
+        '<h6 class="text-danger"><i class="bi bi-x-circle-fill"></i> Errors (' +
+        data.total_errors +
+        ")</h6>";
+
       if (data.errors.length === 0) {
-        html += '<div class="alert alert-success"><i class="bi bi-check-circle"></i> No errors found</div>';
+        html +=
+          '<div class="alert alert-success"><i class="bi bi-check-circle"></i> No errors found</div>';
       } else {
         html += '<div class="table-responsive">';
         html += '<table class="table table-hover">';
-        html += '<thead><tr><th>Time</th><th>Source</th><th>Message</th></tr></thead>';
-        html += '<tbody>';
-        
-        data.errors.forEach(error => {
+        html +=
+          "<thead><tr><th>Time</th><th>Source</th><th>Message</th></tr></thead>";
+        html += "<tbody>";
+
+        data.errors.forEach((error) => {
           const timestamp = new Date(error.timestamp);
           const timeStr = timestamp.toLocaleString();
           html += '<tr class="table-danger">';
-          html += '<td style="white-space: nowrap">' + timeStr + '</td>';
-          html += '<td><code>' + escapeHtml(error.source) + '</code></td>';
-          html += '<td>' + escapeHtml(error.message) + '</td>';
-          html += '</tr>';
+          html += '<td style="white-space: nowrap">' + timeStr + "</td>";
+          html += "<td><code>" + escapeHtml(error.source) + "</code></td>";
+          html += "<td>" + escapeHtml(error.message) + "</td>";
+          html += "</tr>";
         });
-        
-        html += '</tbody></table></div>';
+
+        html += "</tbody></table></div>";
       }
-      html += '</div>';
-      
+      html += "</div>";
+
       // Warnings Section
       html += '<div class="mb-4">';
-      html += '<h6 class="text-warning"><i class="bi bi-exclamation-triangle-fill"></i> Warnings (' + data.total_warnings + ')</h6>';
-      
+      html +=
+        '<h6 class="text-warning"><i class="bi bi-exclamation-triangle-fill"></i> Warnings (' +
+        data.total_warnings +
+        ")</h6>";
+
       if (data.warnings.length === 0) {
-        html += '<div class="alert alert-success"><i class="bi bi-check-circle"></i> No warnings found</div>';
+        html +=
+          '<div class="alert alert-success"><i class="bi bi-check-circle"></i> No warnings found</div>';
       } else {
         html += '<div class="table-responsive">';
         html += '<table class="table table-hover">';
-        html += '<thead><tr><th>Time</th><th>Source</th><th>Message</th></tr></thead>';
-        html += '<tbody>';
-        
-        data.warnings.forEach(warning => {
+        html +=
+          "<thead><tr><th>Time</th><th>Source</th><th>Message</th></tr></thead>";
+        html += "<tbody>";
+
+        data.warnings.forEach((warning) => {
           const timestamp = new Date(warning.timestamp);
           const timeStr = timestamp.toLocaleString();
           html += '<tr class="table-warning">';
-          html += '<td style="white-space: nowrap">' + timeStr + '</td>';
-          html += '<td><code>' + escapeHtml(warning.source) + '</code></td>';
-          html += '<td>' + escapeHtml(warning.message) + '</td>';
-          html += '</tr>';
+          html += '<td style="white-space: nowrap">' + timeStr + "</td>";
+          html += "<td><code>" + escapeHtml(warning.source) + "</code></td>";
+          html += "<td>" + escapeHtml(warning.message) + "</td>";
+          html += "</tr>";
         });
-        
-        html += '</tbody></table></div>';
+
+        html += "</tbody></table></div>";
       }
-      html += '</div>';
-      
+      html += "</div>";
+
       // Show no issues message if both are empty
       if (data.total_errors === 0 && data.total_warnings === 0) {
         html = `
@@ -7724,9 +7736,8 @@ DEBUG-PROBE</textarea
           </div>
         `;
       }
-      
+
       content.innerHTML = html;
-      
     } catch (error) {
       console.error("Failed to load warnings/errors:", error);
       content.innerHTML = `
@@ -7737,12 +7748,12 @@ DEBUG-PROBE</textarea
       `;
     }
   }
-  
+
   /**
    * Helper function to escape HTML to prevent XSS
    */
   function escapeHtml(text) {
-    const div = document.createElement('div');
+    const div = document.createElement("div");
     div.textContent = text;
     return div.innerHTML;
   }
