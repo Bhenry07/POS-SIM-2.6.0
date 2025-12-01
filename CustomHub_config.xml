@@ -1,0 +1,8 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<configurations>
+  <archiverConfigFolder>E:\Command Media Archive\</archiverConfigFolder>
+  <configuration>
+    <translatorInput>E:\Command Media Archive\Transactions\Process\POSSimulator.Central\Input\</translatorInput>
+    <siteId_terminalId_List>FNB001_ATM1,FNB001_Teller1,FNB001_Teller2,FNB002_ATM1,FNB002_Teller1,FNB002_Teller2,FB001_Register1,FB001_Register2,FB002_Register1,FB002_Register2,FL001_Register1,FL001_Register2,FL002_Register1,FL002_Register2</siteId_terminalId_List>
+  </configuration>
+</configurations>
