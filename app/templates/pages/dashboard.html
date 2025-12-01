@@ -789,24 +789,20 @@ Console{% endblock %} {% block page_styles %}
       </div>
     </div>
 
-    <!-- Right Column - System Alerts -->
+    <!-- Right Column - Active RTSP Streams -->
     <div class="dashboard-card">
       <div class="card-header">
         <h3 class="card-title">
-          <i class="bi bi-bell"></i>
-          System Alerts
+          <i class="bi bi-broadcast"></i>
+          Active RTSP Streams
         </h3>
-        <button
-          class="btn btn-sm btn-outline-secondary"
-          onclick="clearAllAlerts()"
-        >
-          <i class="bi bi-x-circle"></i> Clear
-        </button>
+        <a href="/rtsp-streams" class="btn btn-sm btn-outline-primary">
+          <i class="bi bi-gear"></i> Manage
+        </a>
       </div>
-      <div class="alerts-list" id="alertsList">
-        <div class="empty-state">
-          <i class="bi bi-check-circle"></i>
-          <p>No active alerts</p>
+      <div class="service-list" id="rtspStreamsList">
+        <div class="loading-spinner">
+          <div class="spinner"></div>
         </div>
       </div>
     </div>
@@ -971,7 +967,7 @@ Console{% endblock %} {% block page_styles %}
     await Promise.all([
       loadStats(),
       loadServices(),
-      loadAlerts(),
+      loadRTSPStreams(),
       loadActivity(),
       loadLogStats(),
       loadWatchdogStats(),
@@ -1099,17 +1095,79 @@ Console{% endblock %} {% block page_styles %}
     }
   }
 
-  // Load system alerts
+  // Load RTSP streams
+  async function loadRTSPStreams() {
+    try {
+      const response = await fetch("/api/rtsp/streams");
+      const data = await response.json();
+      
+      const streamsList = document.getElementById("rtspStreamsList");
+      
+      if (data.streams && data.streams.length > 0) {
+        streamsList.innerHTML = data.streams
+          .slice(0, 5) // Show only first 5 streams
+          .map(stream => {
+            const streamName = stream.url.split('/').pop() || 'Unknown';
+            const videoName = stream.video || 'No video';
+            const isActive = stream.ready === true;
+            
+            return `
+              <div class="service-item">
+                <div class="service-info">
+                  <div class="service-icon">
+                    <i class="bi-camera-video${isActive ? '-fill' : ''}"></i>
+                  </div>
+                  <div class="service-details">
+                    <div class="service-name">${streamName}</div>
+                    <div class="service-description">${videoName}</div>
+                  </div>
+                </div>
+                <div class="service-status">
+                  <span class="status-badge ${isActive ? 'running' : 'stopped'}">
+                    <span class="status-pulse"></span>
+                    ${isActive ? 'Active' : 'Starting'}
+                  </span>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+          
+        // Add "View All" link if there are more streams
+        if (data.streams.length > 5) {
+          streamsList.innerHTML += `
+            <div class="service-item" style="justify-content: center; border-top: 1px solid rgba(0,0,0,0.1);">
+              <a href="/rtsp-streams" class="btn btn-sm btn-outline-primary">
+                <i class="bi bi-arrow-right"></i> View All ${data.streams.length} Streams
+              </a>
+            </div>
+          `;
+        }
+      } else {
+        streamsList.innerHTML = `
+          <div class="empty-state">
+            <i class="bi bi-camera-video-off"></i>
+            <p>No active streams</p>
+            <a href="/rtsp-streams" class="btn btn-sm btn-primary mt-2">
+              <i class="bi bi-plus-circle"></i> Start Streams
+            </a>
+          </div>
+        `;
+      }
+    } catch (error) {
+      console.error("Error loading RTSP streams:", error);
+      document.getElementById("rtspStreamsList").innerHTML = `
+        <div class="empty-state">
+          <i class="bi bi-exclamation-triangle"></i>
+          <p>Failed to load RTSP streams</p>
+        </div>
+      `;
+    }
+  }
+  
+  // Load system alerts (deprecated - now using Recent Activity)
   async function loadAlerts() {
-    // TODO: Implement actual alerts API
-    // For now showing placeholder
-    const alertsList = document.getElementById("alertsList");
-    alertsList.innerHTML = `
-      <div class="empty-state">
-        <i class="bi bi-check-circle"></i>
-        <p>No active alerts</p>
-      </div>
-    `;
+    // Removed - alerts now shown in Recent Activity section
   }
 
   // Load recent activity
