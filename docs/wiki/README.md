@@ -5,6 +5,7 @@ Welcome to the POS-Sim-UI Internal Wiki! This comprehensive documentation covers
 ## 📖 Available Pages
 
 ### Core Documentation (Complete)
+
 - **[Overview](index.html)** - Introduction and quick start guide
 - **[Technology Stack](technology.html)** - Languages, frameworks, and dependencies
 - **[System Requirements](requirements.html)** - Hardware, software, and network requirements
@@ -14,11 +15,13 @@ Welcome to the POS-Sim-UI Internal Wiki! This comprehensive documentation covers
 - **[Troubleshooting](troubleshooting.html)** - Common issues and solutions
 
 ### Developer Documentation (Complete)
+
 - **[Services Architecture](SERVICES.md)** - Complete service documentation with responsibilities, endpoints, and troubleshooting
 - **[API Reference](API_REFERENCE.md)** - Full REST API documentation with examples and best practices
 - **[Development Guide](DEVELOPMENT.md)** - Developer onboarding, coding standards, testing, and deployment
 
 ### Additional Pages (Stubs - Need Content)
+
 - **[Authentication](authentication.html)** - User authentication and security details
 - **[Multi-Vertical Support](verticals.html)** - Banking, QSR, and Retail configurations
 - **[RTSP Streaming](rtsp.html)** - Video streaming setup and management
@@ -26,6 +29,7 @@ Welcome to the POS-Sim-UI Internal Wiki! This comprehensive documentation covers
 ## 🎨 Design
 
 The wiki uses a custom design with:
+
 - **Fixed sidebar navigation** for easy page access
 - **Responsive layout** that works on desktop, tablet, and mobile
 - **Modern UI** with cards, grids, and visual hierarchy
@@ -38,10 +42,10 @@ Throughout the wiki, you'll find placeholder boxes like this:
 
 ```html
 <div class="screenshot-placeholder">
-    <div class="placeholder-box">
-        <p>📷 Dashboard Screenshot</p>
-        <small>Add main dashboard screenshot here</small>
-    </div>
+  <div class="placeholder-box">
+    <p>📷 Dashboard Screenshot</p>
+    <small>Add main dashboard screenshot here</small>
+  </div>
 </div>
 ```
 
@@ -53,8 +57,8 @@ To add your screenshots:
 
 ```html
 <div class="screenshot">
-    <img src="images/dashboard.png" alt="Dashboard Screenshot">
-    <p class="caption">Main Dashboard View</p>
+  <img src="images/dashboard.png" alt="Dashboard Screenshot" />
+  <p class="caption">Main Dashboard View</p>
 </div>
 ```
 
@@ -62,45 +66,50 @@ To add your screenshots:
 
 ```css
 .screenshot {
-    margin: 30px 0;
-    text-align: center;
+  margin: 30px 0;
+  text-align: center;
 }
 
 .screenshot img {
-    max-width: 100%;
-    border-radius: 8px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-    border: 1px solid #ddd;
+  max-width: 100%;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  border: 1px solid #ddd;
 }
 
 .screenshot .caption {
-    margin-top: 10px;
-    font-size: 14px;
-    color: #666;
-    font-style: italic;
+  margin-top: 10px;
+  font-size: 14px;
+  color: #666;
+  font-style: italic;
 }
 ```
 
 ## 📝 Recommended Screenshots
 
 ### Overview Page (index.html)
+
 - Main dashboard after login
 - Application homepage showing navigation
 
 ### Technology Stack Page (technology.html)
+
 - UI components showcase
 - Design system examples
 
 ### System Requirements Page (requirements.html)
+
 - System monitor showing resource usage
 - Multi-stream video grid
 
 ### Architecture Page (architecture.html)
+
 - High-level architecture diagram (create using draw.io or similar)
 - Component interaction sequence diagram
 - Data flow diagram
 
 ### Features Page (features.html)
+
 - Vertical selection interface
 - Transaction generation dashboard
 - Analytics dashboard with charts
@@ -108,17 +117,21 @@ To add your screenshots:
 - UI component gallery
 
 ### Deployment Page (deployment.html)
+
 - Deployment architecture diagram
 - Production infrastructure layout
 
 ### Troubleshooting Page (troubleshooting.html)
+
 - Debug console examples
 - Log viewer interface
 
 ## 🚀 Viewing the Wiki
 
 ### Option 1: Open Locally
+
 Simply open `index.html` in your web browser:
+
 ```bash
 # Windows
 start docs/wiki/index.html
@@ -131,6 +144,7 @@ xdg-open docs/wiki/index.html
 ```
 
 ### Option 2: Use a Local Web Server
+
 For better performance and to avoid CORS issues:
 
 ```bash
@@ -142,6 +156,7 @@ python -m http.server 8080
 ```
 
 ### Option 3: Integrate with Application
+
 Add wiki links to your application's navigation menu pointing to `/docs/wiki/index.html`
 
 ## 📋 Completing the Wiki
@@ -149,17 +164,20 @@ Add wiki links to your application's navigation menu pointing to `/docs/wiki/ind
 ### Priority Tasks
 
 1. **Add Screenshots** (High Priority)
+
    - Take screenshots of all major features
    - Replace placeholder boxes with actual images
    - Ensure images are clear and well-cropped
 
 2. **Create Stub Pages** (Medium Priority)
+
    - Complete authentication.html
    - Complete verticals.html
    - Complete rtsp.html
    - Complete api.html
 
 3. **Create Diagrams** (Medium Priority)
+
    - Architecture diagram
    - Data flow diagram
    - Sequence diagrams
@@ -178,35 +196,37 @@ Use the existing pages as templates. Here's a basic structure:
 ```html
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Page Title - POS-Sim-UI Wiki</title>
-    <link rel="stylesheet" href="styles.css">
-</head>
-<body>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
     <div class="container">
-        <nav class="sidebar">
-            <!-- Copy sidebar from another page -->
-        </nav>
+      <nav class="sidebar">
+        <!-- Copy sidebar from another page -->
+      </nav>
 
-        <main class="content">
-            <header>
-                <h1>Page Title</h1>
-                <p class="subtitle">Subtitle Here</p>
-            </header>
+      <main class="content">
+        <header>
+          <h1>Page Title</h1>
+          <p class="subtitle">Subtitle Here</p>
+        </header>
 
-            <section>
-                <h2>Section Title</h2>
-                <p>Content here...</p>
-            </section>
+        <section>
+          <h2>Section Title</h2>
+          <p>Content here...</p>
+        </section>
 
-            <footer>
-                <p>Last Updated: November 2025 | <a href="index.html">Back to Home</a></p>
-            </footer>
-        </main>
+        <footer>
+          <p>
+            Last Updated: November 2025 | <a href="index.html">Back to Home</a>
+          </p>
+        </footer>
+      </main>
     </div>
-</body>
+  </body>
 </html>
 ```
 
@@ -215,12 +235,14 @@ Use the existing pages as templates. Here's a basic structure:
 The wiki uses a consistent design system:
 
 ### Colors
+
 - **Primary:** `#1a73e8` (Blue) - Main actions, headers
 - **Secondary:** `#34a853` (Green) - Success, positive actions
 - **Danger:** `#ea4335` (Red) - Errors, critical items
 - **Warning:** `#fbbc04` (Yellow) - Warnings, cautions
 
 ### Components
+
 - **Cards:** Use `.info-card`, `.tech-card`, `.feature-card` classes
 - **Code Blocks:** Use `.code-block` with `<pre><code>` inside
 - **Notes:** Use `.note` for info boxes, `.warning-box` for warnings
@@ -257,6 +279,7 @@ The wiki uses a consistent design system:
 ## 🤝 Contributing
 
 When updating the wiki:
+
 1. Maintain consistent formatting and style
 2. Update the "Last Updated" date in footers
 3. Test all changes in multiple browsers

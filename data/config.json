@@ -41,7 +41,7 @@
   ],
   "audit_enabled": true,
   "save_text_messages": false,
-  "dev_mode": true,
+  "dev_mode": false,
   "smtp_server": "smtp.gmail.com",
   "smtp_port": 587,
   "smtp_use_tls": true,

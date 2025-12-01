@@ -3,14 +3,14 @@
   "file_logging": true,
   "debug_print_enabled": false,
   "enabled_categories": [
-    "api",
-    "analytics",
-    "video",
-    "error",
-    "system",
     "debug",
     "rtsp",
+    "api",
     "ai",
-    "transaction"
+    "transaction",
+    "analytics",
+    "system",
+    "video",
+    "error"
   ]
 }

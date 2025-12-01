@@ -51,6 +51,9 @@ def reload_settings_from_disk():
     """Apply persisted overrides to the in-memory settings singleton."""
     overrides = _read_user_cfg()
     for k, v in overrides.items():
+        # Skip dev_mode - it should only be set via .env file
+        if k == "dev_mode":
+            continue
         # coerce simple types for safety
         if hasattr(settings, k):
             setattr(settings, k, v)

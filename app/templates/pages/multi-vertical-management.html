@@ -249,41 +249,19 @@ block page_title %}Multi-Vertical Management{% endblock %} {% block top_actions
     min-height: 320px;
   }
 
-  .terminal-card::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    border-radius: 16px;
-    padding: 2px;
-    background: linear-gradient(135deg, transparent, var(--cyan), transparent);
-    -webkit-mask: linear-gradient(#fff 0 0) content-box,
-      linear-gradient(#fff 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
-    opacity: 0;
-    transition: opacity 0.3s ease;
-    pointer-events: none;
-    z-index: 0;
-  }
-
-  .terminal-card.active::before {
-    opacity: 1;
-  }
-
+  /* V2.0.3: Fixed double border - removed ::before pseudo-element gradient */
   .terminal-card:hover {
     border-color: rgba(0, 174, 239, 0.5);
     transform: translateY(-4px);
     box-shadow: 0 8px 24px rgba(0, 174, 239, 0.2);
   }
 
+  /* V2.0.3: Single glowing border for active terminals */
   .terminal-card.active {
     background: rgba(26, 29, 35, 0.98);
-    border-color: var(--cyan);
-    border-width: 2px;
-    box-shadow: 0 0 20px rgba(0, 174, 239, 0.3);
+    border: 2px solid var(--cyan);
+    box-shadow: 0 0 20px rgba(0, 174, 239, 0.3),
+      inset 0 0 20px rgba(0, 174, 239, 0.1);
   }
 
   .terminal-header {
@@ -550,7 +528,250 @@ block page_title %}Multi-Vertical Management{% endblock %} {% block top_actions
     margin-bottom: 1rem;
   }
 
-  /* Light mode adjustments */
+  /* ===== V2.0.3: MODERN TERMINAL STREAM CARDS ===== */
+  .terminal-stream-card {
+    background: linear-gradient(
+      145deg,
+      rgba(26, 29, 35, 0.95),
+      rgba(20, 23, 28, 0.95)
+    );
+    border: 1.5px solid rgba(0, 174, 239, 0.2);
+    border-radius: 14px;
+    padding: 1rem;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+    backdrop-filter: blur(10px);
+  }
+
+  .terminal-stream-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  .terminal-stream-card:hover {
+    border-color: rgba(0, 174, 239, 0.5);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0, 174, 239, 0.15);
+  }
+
+  .terminal-stream-card:hover::before {
+    opacity: 1;
+  }
+
+  .terminal-stream-card.loading {
+    opacity: 0.7;
+    pointer-events: none;
+  }
+
+  .terminal-stream-card.loading::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(0, 174, 239, 0.1),
+      transparent
+    );
+    animation: shimmer 1.5s infinite;
+  }
+
+  @keyframes shimmer {
+    0% {
+      transform: translateX(-100%);
+    }
+    100% {
+      transform: translateX(100%);
+    }
+  }
+
+  .terminal-id {
+    font-weight: 700;
+    font-size: 0.875rem;
+    letter-spacing: 0.5px;
+    margin-bottom: 0.5rem;
+    color: white;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .terminal-mode {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    font-size: 0.875rem;
+    opacity: 0.6;
+    transition: opacity 0.2s;
+  }
+
+  .terminal-stream-card:hover .terminal-mode {
+    opacity: 1;
+  }
+
+  .terminal-status {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+    padding: 0.5rem 0.75rem;
+    background: rgba(0, 0, 0, 0.3);
+    border-radius: 8px;
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  .terminal-status .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.3);
+    flex-shrink: 0;
+    transition: all 0.3s ease;
+  }
+
+  .terminal-status .status-dot.active {
+    background: #10b981;
+    box-shadow: 0 0 8px #10b981;
+  }
+
+  .terminal-status .status-text {
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .terminal-actions {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: auto;
+  }
+
+  .btn-stream-toggle,
+  .btn-stream-settings {
+    flex: 1;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 8px;
+    padding: 0.625rem;
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+
+  .btn-stream-toggle {
+    flex: 2;
+  }
+
+  .btn-stream-toggle[data-state="stopped"] {
+    background: linear-gradient(
+      135deg,
+      rgba(16, 185, 129, 0.15),
+      rgba(5, 150, 105, 0.15)
+    );
+    border-color: rgba(16, 185, 129, 0.4);
+    color: #10b981;
+  }
+
+  .btn-stream-toggle[data-state="stopped"]:hover {
+    background: linear-gradient(
+      135deg,
+      rgba(16, 185, 129, 0.25),
+      rgba(5, 150, 105, 0.25)
+    );
+    border-color: rgba(16, 185, 129, 0.6);
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+  }
+
+  .btn-stream-toggle[data-state="active"] {
+    background: linear-gradient(
+      135deg,
+      rgba(239, 68, 68, 0.15),
+      rgba(220, 38, 38, 0.15)
+    );
+    border-color: rgba(239, 68, 68, 0.4);
+    color: #ef4444;
+  }
+
+  .btn-stream-toggle[data-state="active"]:hover {
+    background: linear-gradient(
+      135deg,
+      rgba(239, 68, 68, 0.25),
+      rgba(220, 38, 38, 0.25)
+    );
+    border-color: rgba(239, 68, 68, 0.6);
+    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+  }
+
+  .btn-stream-settings {
+    flex: 0 0 auto;
+    width: 40px;
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.15);
+    color: rgba(255, 255, 255, 0.7);
+  }
+
+  .btn-stream-settings:hover {
+    background: rgba(59, 130, 246, 0.15);
+    border-color: rgba(59, 130, 246, 0.5);
+    color: #3b82f6;
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.2);
+  }
+
+  .btn-stream-toggle:active,
+  .btn-stream-settings:active {
+    transform: scale(0.95);
+  }
+
+  /* Light mode terminal stream cards */
+  body:not(.dark-theme) .terminal-stream-card {
+    background: white;
+    border-color: rgba(0, 103, 171, 0.2);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  }
+
+  body:not(.dark-theme) .terminal-stream-card:hover {
+    border-color: rgba(0, 103, 171, 0.4);
+    box-shadow: 0 4px 16px rgba(0, 103, 171, 0.15);
+  }
+
+  body:not(.dark-theme) .terminal-id {
+    color: var(--cello-navy);
+  }
+
+  body:not(.dark-theme) .terminal-status {
+    background: rgba(0, 0, 0, 0.05);
+  }
+
+  body:not(.dark-theme) .terminal-status .status-text {
+    color: rgba(0, 0, 0, 0.7);
+  }
+
+  body:not(.dark-theme) .btn-stream-toggle,
+  body:not(.dark-theme) .btn-stream-settings {
+    background: rgba(0, 0, 0, 0.03);
+    border-color: rgba(0, 0, 0, 0.1);
+    color: var(--cello-navy);
+  }
+
+  /* Light mode adjustments - V2.0.3: Fixed theme support for vertical badges and terminal count */
   body:not(.dark-theme) {
     background: #f5f7fa !important;
   }
@@ -571,12 +792,21 @@ block page_title %}Multi-Vertical Management{% endblock %} {% block top_actions
     background: rgba(0, 174, 239, 0.15);
   }
 
+  /* V2.0.3: Ensure vertical badges and terminal headers respect theme */
   body:not(.dark-theme) .terminal-id,
   body:not(.dark-theme) .stat-card-label,
-  body:not(.dark-theme) h3,
-  h4,
-  h5 {
+  body:not(.dark-theme) .vertical-detail-header h3,
+  body:not(.dark-theme) .terminals-section h4,
+  body:not(.dark-theme) .verticals-sidebar h5,
+  body:not(.dark-theme) .vertical-detail-panel h3,
+  body:not(.dark-theme) .vertical-detail-panel h4,
+  body:not(.dark-theme) .vertical-detail-panel h5 {
     color: var(--cello-navy) !important;
+  }
+
+  /* V2.0.3: Vertical badge text in light mode */
+  body:not(.dark-theme) .vertical-badge {
+    color: white; /* Keep badges with colored backgrounds readable */
   }
 
   /* ===== SETTINGS MODAL ===== */
@@ -1065,7 +1295,7 @@ block page_title %}Multi-Vertical Management{% endblock %} {% block top_actions
         </button>
       </div>
     </div>
-    
+
     <div class="terminals-section">
       <h4><i class="bi bi-display"></i> Terminals (${terminals.length})</h4>
       <div class="terminals-grid" id="terminals-grid">
@@ -1094,19 +1324,22 @@ block page_title %}Multi-Vertical Management{% endblock %} {% block top_actions
     const port = terminal.rtsp_port || "8554";
 
     return `
-    <div class="terminal-card" id="card-${terminalId}">
+    <div class="terminal-card" id="card-${terminalId}"
+         data-terminal-id="${terminal.terminal_id}"
+         data-rtsp-url="${rtspUrl}"
+         data-transaction-mode="${transactionMode}">
       <div class="terminal-header">
         <div class="terminal-id">${terminal.terminal_id}</div>
         <span class="terminal-mode-badge mode-${transactionMode}">
           ${transactionMode === "ai_sync" ? "AI SYNC" : "RANDOM"}
         </span>
       </div>
-      
+
       <div class="terminal-status" id="status-${terminalId}">
         <span class="status-dot" id="dot-${terminalId}"></span>
         <span class="status-text" id="text-${terminalId}">Offline</span>
       </div>
-      
+
       <div class="stream-info-section">
         <div class="stream-info-header">
           <i class="bi bi-broadcast"></i>
@@ -1125,15 +1358,15 @@ block page_title %}Multi-Vertical Management{% endblock %} {% block top_actions
           <div class="stream-info-value">${port}</div>
         </div>
       </div>
-      
+
       <div class="terminal-controls">
-        <button class="terminal-btn start" id="btn-start-${terminalId}" 
+        <button class="terminal-btn start" id="btn-start-${terminalId}"
                 onclick="startTerminal('${
                   terminal.terminal_id
                 }')" style="display: block;">
           <i class="bi bi-play-fill"></i> Start
         </button>
-        <button class="terminal-btn stop" id="btn-stop-${terminalId}" 
+        <button class="terminal-btn stop" id="btn-stop-${terminalId}"
                 onclick="stopTerminal('${
                   terminal.terminal_id
                 }')" style="display: none;">
@@ -1180,133 +1413,113 @@ block page_title %}Multi-Vertical Management{% endblock %} {% block top_actions
   }
 
   // ===== START TERMINAL =====
-  async function startTerminal(terminalId) {
-    if (!currentVertical) return;
-
-    // Check if MediaMTX is running first
-    const mediaMTXRunning = await checkMediaMTXStatus();
-    if (!mediaMTXRunning) {
-      showNotification(
-        "MediaMTX RTSP Server is not running. Please start it from the Services page first.",
-        "error"
-      );
-      return;
-    }
+  function startTerminal(terminalId) {
+    if (!currentVertical) return Promise.reject("No vertical selected");
 
     const cleanId = terminalId.replace(/[^a-zA-Z0-9]/g, "");
     const startBtn = document.getElementById(`btn-start-${cleanId}`);
     const stopBtn = document.getElementById(`btn-stop-${cleanId}`);
 
-    // Store original content and add loading state without changing text
-    const originalContent = startBtn.innerHTML;
+    if (!startBtn) {
+      console.error(`Start button not found for terminal: ${terminalId}`);
+      return Promise.reject("Start button not found");
+    }
+
+    // Add loading state immediately
     startBtn.classList.add("loading");
     startBtn.disabled = true;
 
-    try {
-      const response = await fetch(
-        `/api/terminals/${currentVertical}/${terminalId}/start`,
-        {
-          method: "POST",
+    console.log(`🚀 Starting terminal: ${terminalId} (${currentVertical})`);
+
+    // Fire-and-forget fetch - returns immediately
+    fetch(`/api/terminals/${currentVertical}/${terminalId}/start`, {
+      method: "POST",
+    })
+      .then(async (response) => {
+        if (!response.ok) {
+          const error = await response.json();
+          throw new Error(error.detail || "Failed to start terminal");
         }
-      );
+        return response.json();
+      })
+      .then((result) => {
+        console.log("Terminal start response:", result);
 
-      if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error.detail || "Failed to start terminal");
-      }
-
-      const result = await response.json();
-      console.log("Terminal start response:", result);
-
-      // Check if the API reported success
-      if (result.success) {
-        // API confirmed stream started successfully
-        startBtn.style.display = "none";
-        stopBtn.style.display = "block";
-        updateTerminalStatus(cleanId, true);
-        console.log(`✓ Terminal ${terminalId} started successfully`);
-        showNotification(`Started ${terminalId}`, "success");
-
-        // Trigger immediate status poll to ensure UI is synchronized
-        setTimeout(() => updateTerminalStatuses(), 500);
-      } else {
-        // API reported failure
-        throw new Error(
-          result.message ||
-            "Stream failed to start - check RTSP server and ffmpeg"
+        if (result.success) {
+          startBtn.style.display = "none";
+          stopBtn.style.display = "block";
+          updateTerminalStatus(cleanId, true);
+          console.log(`✓ Terminal ${terminalId} started successfully`);
+          showNotification(`Started ${terminalId}`, "success");
+          setTimeout(() => updateTerminalStatuses(), 500);
+        } else {
+          throw new Error(
+            result.message ||
+              "Stream failed to start - check RTSP server and ffmpeg"
+          );
+        }
+      })
+      .catch((error) => {
+        console.error(`✗ Error starting terminal ${terminalId}:`, error);
+        showNotification(
+          `Failed to start ${terminalId}: ${error.message}`,
+          "error"
         );
-      }
+      })
+      .finally(() => {
+        startBtn.classList.remove("loading");
+        startBtn.disabled = false;
+      });
 
-      startBtn.classList.remove("loading");
-      startBtn.disabled = false;
-    } catch (error) {
-      console.error(`✗ Error starting terminal ${terminalId}:`, error);
-      showNotification(
-        `Failed to start ${terminalId}: ${error.message}`,
-        "error"
-      );
-
-      startBtn.classList.remove("loading");
-      startBtn.disabled = false;
-
-      // Ensure buttons are in correct state
-      startBtn.style.display = "block";
-      stopBtn.style.display = "none";
-    }
+    // Return immediately - don't wait for fetch to complete
+    return Promise.resolve();
   }
 
   // ===== STOP TERMINAL =====
-  async function stopTerminal(terminalId) {
-    if (!currentVertical) return;
-
-    // Check if MediaMTX is running first
-    const mediaMTXRunning = await checkMediaMTXStatus();
-    if (!mediaMTXRunning) {
-      showNotification(
-        "MediaMTX RTSP Server is not running. Cannot stop terminal streams.",
-        "error"
-      );
-      return;
-    }
+  function stopTerminal(terminalId) {
+    if (!currentVertical) return Promise.reject("No vertical selected");
 
     const cleanId = terminalId.replace(/[^a-zA-Z0-9]/g, "");
     const startBtn = document.getElementById(`btn-start-${cleanId}`);
     const stopBtn = document.getElementById(`btn-stop-${cleanId}`);
+
+    if (!stopBtn) {
+      console.error(`Stop button not found for terminal: ${terminalId}`);
+      return Promise.reject("Stop button not found");
+    }
 
     stopBtn.classList.add("loading");
     stopBtn.disabled = true;
 
-    try {
-      const response = await fetch(
-        `/api/terminals/${currentVertical}/${terminalId}/stop`,
-        {
-          method: "POST",
-        }
-      );
+    console.log(`🛑 Stopping terminal: ${terminalId} (${currentVertical})`);
 
-      if (!response.ok) throw new Error("Failed to stop terminal");
+    // Fire-and-forget fetch - returns immediately
+    fetch(`/api/terminals/${currentVertical}/${terminalId}/stop`, {
+      method: "POST",
+    })
+      .then(async (response) => {
+        if (!response.ok) throw new Error("Failed to stop terminal");
+        return response.json();
+      })
+      .then((result) => {
+        console.log("Terminal stopped:", result);
+        stopBtn.style.display = "none";
+        startBtn.style.display = "block";
+        updateTerminalStatus(cleanId, false);
+        showNotification(`Stopped ${terminalId}`, "success");
+        setTimeout(() => updateTerminalStatuses(), 500);
+      })
+      .catch((error) => {
+        console.error("Error stopping terminal:", error);
+        showNotification(`Failed to stop terminal: ${error.message}`, "error");
+      })
+      .finally(() => {
+        stopBtn.classList.remove("loading");
+        stopBtn.disabled = false;
+      });
 
-      const result = await response.json();
-      console.log("Terminal stopped:", result);
-
-      // Update UI
-      stopBtn.style.display = "none";
-      startBtn.style.display = "block";
-      stopBtn.classList.remove("loading");
-      stopBtn.disabled = false;
-
-      // Update status
-      updateTerminalStatus(cleanId, false);
-
-      // Trigger immediate status poll to ensure UI is synchronized
-      setTimeout(() => updateTerminalStatuses(), 500);
-    } catch (error) {
-      console.error("Error stopping terminal:", error);
-      showNotification(`Failed to stop terminal: ${error.message}`, "error");
-
-      stopBtn.classList.remove("loading");
-      stopBtn.disabled = false;
-    }
+    // Return immediately - don't wait for fetch to complete
+    return Promise.resolve();
   }
 
   // ===== UPDATE TERMINAL STATUS =====
@@ -1411,106 +1624,119 @@ block page_title %}Multi-Vertical Management{% endblock %} {% block top_actions
   }
 
   // ===== START ALL TERMINALS =====
-  async function startAllTerminals() {
+  function startAllTerminals() {
     console.log("startAllTerminals called, currentVertical:", currentVertical);
     if (!currentVertical) return;
 
-    // Check if MediaMTX is running first
-    console.log("Checking MediaMTX status...");
-    const mediaMTXRunning = await checkMediaMTXStatus();
-    console.log("MediaMTX running:", mediaMTXRunning);
-    if (!mediaMTXRunning) {
-      showNotification(
-        "MediaMTX RTSP Server is not running. Please start it from the Services page first.",
-        "error"
-      );
-      return;
-    }
-
     const terminals = document.querySelectorAll(".terminal-card");
     const startPromises = [];
-    const terminalIds = [];
+    let startCount = 0;
 
-    // Collect all terminals that need to be started
-    for (const card of terminals) {
-      const terminalId = card.id.replace("card-", "");
-      const cleanId = card.id.replace("card-", "");
+    // Fire all start commands immediately without waiting
+    terminals.forEach((card) => {
+      const terminalId = card.getAttribute("data-terminal-id");
+      const cleanId = terminalId ? terminalId.replace(/[^a-zA-Z0-9]/g, "") : "";
       const startBtn = document.getElementById(`btn-start-${cleanId}`);
 
       // Only start if currently offline (start button visible)
-      if (startBtn && startBtn.style.display !== "none") {
-        terminalIds.push(terminalId);
+      if (startBtn && startBtn.style.display !== "none" && terminalId) {
+        startCount++;
         startPromises.push(
           startTerminal(terminalId).catch((error) => ({
             terminalId,
-            error: error.message,
+            error: error.message || String(error),
           }))
         );
       }
-    }
+    });
 
-    if (startPromises.length === 0) {
+    if (startCount === 0) {
       showNotification("All terminals are already running", "info");
       return;
     }
 
     // Show starting notification
-    showNotification(`Starting ${startPromises.length} terminal(s)...`, "info");
+    console.log(`🚀 Starting ${startCount} terminal(s) in parallel...`);
+    showNotification(`Starting ${startCount} terminal(s)...`, "info");
 
-    // Start all terminals in parallel
-    const results = await Promise.all(startPromises);
+    // Wait for all to complete (optional - for logging only)
+    Promise.allSettled(startPromises).then((results) => {
+      // Count successes and failures
+      const failures = results.filter((r) => r && r.error);
+      const started = startPromises.length - failures.length;
 
-    // Count successes and failures
-    const failures = results.filter((r) => r && r.error);
-    const started = startPromises.length - failures.length;
+      if (failures.length > 0) {
+        console.error("Failed terminals:", failures);
+        showNotification(
+          `Started ${started}/${startPromises.length} terminals. ${failures.length} failed.`,
+          "warning"
+        );
+      } else {
+        showNotification(
+          `Successfully started all ${started} terminal(s)`,
+          "success"
+        );
+      }
 
-    if (failures.length > 0) {
-      console.error("Failed terminals:", failures);
-      showNotification(
-        `Started ${started}/${startPromises.length} terminals. ${failures.length} failed.`,
-        "warning"
-      );
-    } else {
-      showNotification(
-        `Successfully started all ${started} terminal(s)`,
-        "success"
-      );
-    }
-
-    // Refresh statuses after a moment
-    setTimeout(() => updateTerminalStatuses(), 2000);
+      // Refresh statuses after a moment
+      setTimeout(() => updateTerminalStatuses(), 2000);
+    });
   }
 
   // ===== STOP ALL TERMINALS =====
-  async function stopAllTerminals() {
+  function stopAllTerminals() {
     if (!currentVertical) return;
 
     const terminals = document.querySelectorAll(".terminal-card");
-    let stopped = 0;
-    let failed = 0;
+    const stopPromises = [];
+    let stopCount = 0;
 
-    for (const card of terminals) {
-      const terminalId = card.id.replace("card-", "");
-      const cleanId = card.id.replace("card-", "");
+    // Fire all stop commands immediately without waiting
+    terminals.forEach((card) => {
+      const terminalId = card.getAttribute("data-terminal-id");
+      const cleanId = terminalId ? terminalId.replace(/[^a-zA-Z0-9]/g, "") : "";
       const stopBtn = document.getElementById(`btn-stop-${cleanId}`);
 
       // Only stop if currently active (stop button visible)
-      if (stopBtn && stopBtn.style.display !== "none") {
-        try {
-          await stopTerminal(terminalId);
-          stopped++;
-        } catch (error) {
-          console.error(`Failed to stop ${terminalId}:`, error);
-          failed++;
-        }
+      if (stopBtn && stopBtn.style.display !== "none" && terminalId) {
+        stopCount++;
+        stopPromises.push(
+          stopTerminal(terminalId).catch((error) => ({
+            terminalId,
+            error: error.message || String(error),
+          }))
+        );
       }
+    });
+
+    if (stopCount === 0) {
+      showNotification("No terminals are currently running", "info");
+      return;
     }
 
-    if (failed > 0) {
-      alert(`Stopped ${stopped} terminal(s). ${failed} failed.`);
-    } else {
-      alert(`Successfully stopped ${stopped} terminal(s).`);
-    }
+    console.log(`🛑 Stopping ${stopCount} terminal(s) in parallel...`);
+    showNotification(`Stopping ${stopCount} terminal(s)...`, "info");
+
+    // Wait for all to complete (optional - for logging only)
+    Promise.allSettled(stopPromises).then((results) => {
+      const failures = results.filter(
+        (r) => r.status === "rejected" || (r.value && r.value.error)
+      );
+      const stopped = stopCount - failures.length;
+
+      if (failures.length > 0) {
+        console.error("Failed terminals:", failures);
+        showNotification(
+          `Stopped ${stopped}/${stopCount} terminals. ${failures.length} failed.`,
+          "warning"
+        );
+      } else {
+        showNotification(
+          `Successfully stopped ${stopped} terminal(s).`,
+          "success"
+        );
+      }
+    });
   }
 
   // ===== EDIT TERMINAL =====
@@ -1866,14 +2092,14 @@ block page_title %}Multi-Vertical Management{% endblock %} {% block top_actions
               ${videoOptions}
             </select>
           </div>
-          
+
           <div class="form-group">
             <label><i class="bi bi-file-earmark-text"></i> Metadata File (AI Sync)</label>
             <select id="modal-metadata" class="form-control">
               ${metadataOptions}
             </select>
           </div>
-          
+
           <div class="form-group">
             <label><i class="bi bi-arrow-repeat"></i> Transaction Mode</label>
             <select id="modal-mode" class="form-control">
@@ -1887,22 +2113,22 @@ block page_title %}Multi-Vertical Management{% endblock %} {% block top_actions
           </div>
 
           <hr style="border-color: rgba(255, 255, 255, 0.1); margin: 1.5rem 0;">
-          
+
           <h4 style="color: var(--cyan); font-size: 1rem; margin-bottom: 1rem;">
             <i class="bi bi-broadcast"></i> Transaction Destination
           </h4>
-          
+
           <div class="form-group">
             <label><i class="bi bi-hdd-network"></i> Destination IP Address</label>
-            <input type="text" id="modal-destination-host" class="form-control" 
-                   value="${terminal.destination_host || "192.168.1.53"}" 
+            <input type="text" id="modal-destination-host" class="form-control"
+                   value="${terminal.destination_host || "192.168.1.53"}"
                    placeholder="192.168.1.53">
           </div>
-          
+
           <div class="form-group">
             <label><i class="bi bi-outlet"></i> Destination Port</label>
-            <input type="number" id="modal-destination-port" class="form-control" 
-                   value="${terminal.destination_port || 1003}" 
+            <input type="number" id="modal-destination-port" class="form-control"
+                   value="${terminal.destination_port || 1003}"
                    placeholder="1003" min="1" max="65535">
           </div>
         </div>
@@ -2021,7 +2247,7 @@ block page_title %}Multi-Vertical Management{% endblock %} {% block top_actions
             <button class="close-btn" onclick="closeConfigEditor()">\u2715</button>
           </div>
           <div class="modal-body" style="padding: 0;">
-            
+
             <!-- Tabs Navigation -->
             <ul class="nav nav-tabs" style="padding: 1rem 1.5rem 0 1.5rem; margin: 0; border-bottom: 1px solid rgba(255,255,255,0.1);">
               <li class="nav-item">
@@ -2055,19 +2281,19 @@ block page_title %}Multi-Vertical Management{% endblock %} {% block top_actions
                 </a>
               </li>
             </ul>
-            
+
             <!-- Tab Content -->
             <div style="padding: 1.5rem;">
-              
+
               <!-- Transactions Tab (Active First) -->
               <div id="tab-transactions" class="config-tab-pane" style="display: block;">
                 <h5 style="color: var(--cyan); margin-bottom: 1.5rem;"><i class="bi bi-arrow-left-right"></i> Transaction Control Settings</h5>
-                
+
                 <!-- Enable Transaction Control -->
                 <div class="form-group">
                   <label>
-                    <input type="checkbox" id="config-tx-enabled" 
-                           ${config.enabled !== false ? "checked" : ""} 
+                    <input type="checkbox" id="config-tx-enabled"
+                           ${config.enabled !== false ? "checked" : ""}
                            style="margin-right: 0.5rem;">
                     <strong>Enable Transaction Control</strong>
                   </label>
@@ -2075,23 +2301,23 @@ block page_title %}Multi-Vertical Management{% endblock %} {% block top_actions
                     Master switch for transaction generation
                   </small>
                 </div>
-                
+
                 <hr style="border-color: rgba(255,255,255,0.1); margin: 1.5rem 0;" />
-                
+
                 <!-- Transaction Generation Mode -->
                 <h6 style="color: rgba(0,174,239,1); margin-bottom: 1rem;"><i class="bi bi-shuffle"></i> Transaction Generation Mode</h6>
                 <div class="row">
                   <div class="col-md-6">
                     <div class="form-group">
                       <label>
-                        <input type="checkbox" id="config-tx-mode-random" 
+                        <input type="checkbox" id="config-tx-mode-random"
                                ${
                                  (config.transaction_mode || "random") ===
                                  "random"
                                    ? "checked"
                                    : ""
-                               } 
-                               style="margin-right: 0.5rem;" 
+                               }
+                               style="margin-right: 0.5rem;"
                                onchange="if(this.checked) document.getElementById('config-tx-mode-ai').checked = false;">
                         <strong>Random Transactions</strong>
                       </label>
@@ -2103,12 +2329,12 @@ block page_title %}Multi-Vertical Management{% endblock %} {% block top_actions
                   <div class="col-md-6">
                     <div class="form-group">
                       <label>
-                        <input type="checkbox" id="config-tx-mode-ai" 
+                        <input type="checkbox" id="config-tx-mode-ai"
                                ${
                                  config.transaction_mode === "ai_sync"
                                    ? "checked"
                                    : ""
-                               } 
+                               }
                                style="margin-right: 0.5rem;"
                                onchange="if(this.checked) document.getElementById('config-tx-mode-random').checked = false;">
                         <strong>AI Sync (Video Matched)</strong>
@@ -2119,17 +2345,17 @@ block page_title %}Multi-Vertical Management{% endblock %} {% block top_actions
                     </div>
                   </div>
                 </div>
-                
+
                 <hr style="border-color: rgba(255,255,255,0.1); margin: 1.5rem 0;" />
-                
+
                 <!-- Destination Settings -->
                 <h6 style="color: rgba(0,174,239,1); margin-bottom: 1rem;"><i class="bi bi-hdd-network"></i> Destination Settings</h6>
-                
+
                 <div class="row">
                   <div class="col-md-6">
                     <div class="form-group">
                       <label><i class="bi bi-hdd-network-fill"></i> Host / IP Address</label>
-                      <input type="text" id="config-dest-ip" class="form-control" 
+                      <input type="text" id="config-dest-ip" class="form-control"
                              value="${
                                config.destination_ip || "192.168.1.53"
                              }" placeholder="192.168.1.53">
@@ -2138,7 +2364,7 @@ block page_title %}Multi-Vertical Management{% endblock %} {% block top_actions
                   <div class="col-md-3">
                     <div class="form-group">
                       <label><i class="bi bi-outlet"></i> Port</label>
-                      <input type="number" id="config-dest-port" class="form-control" 
+                      <input type="number" id="config-dest-port" class="form-control"
                              value="${
                                config.destination_port || 8000
                              }" placeholder="8000" min="1" max="65535">
@@ -2165,7 +2391,7 @@ block page_title %}Multi-Vertical Management{% endblock %} {% block top_actions
                     </div>
                   </div>
                 </div>
-                
+
                 <div class="row">
                   <div class="col-md-4">
                     <div class="form-group">
@@ -2192,7 +2418,7 @@ block page_title %}Multi-Vertical Management{% endblock %} {% block top_actions
                   <div class="col-md-4">
                     <div class="form-group">
                       <label><i class="bi bi-signpost"></i> Endpoint / Path</label>
-                      <input type="text" id="config-endpoint-path" class="form-control" 
+                      <input type="text" id="config-endpoint-path" class="form-control"
                              value="${
                                config.endpoint_path || "/api/transactions"
                              }" placeholder="/api/transactions">
@@ -2218,21 +2444,21 @@ block page_title %}Multi-Vertical Management{% endblock %} {% block top_actions
                     </div>
                   </div>
                 </div>
-                
+
                 <hr style="border-color: rgba(255,255,255,0.1); margin: 1.5rem 0;" />
-                
+
                 <!-- Frequency Settings -->
                 <h6 style="color: rgba(0,174,239,1); margin-bottom: 1rem;"><i class="bi bi-clock-history"></i> Frequency Settings</h6>
                 <div class="row">
                   <div class="col-md-4">
                     <div class="form-group">
                       <label>Base Frequency (seconds)</label>
-                      <input type="number" id="config-frequency" class="form-control" 
+                      <input type="number" id="config-frequency" class="form-control"
                              value="${
                                config.default_frequency
                                  ? config.default_frequency * 60
                                  : 5
-                             }" 
+                             }"
                              min="1" max="3600" step="1" placeholder="5">
                       <small style="color: rgba(255,255,255,0.6); font-size: 0.85rem;">Normal transaction interval</small>
                     </div>
@@ -2240,8 +2466,8 @@ block page_title %}Multi-Vertical Management{% endblock %} {% block top_actions
                   <div class="col-md-4">
                     <div class="form-group">
                       <label>Peak Hour Multiplier</label>
-                      <input type="number" id="config-peak-multiplier" class="form-control" 
-                             value="${config.peak_hour_multiplier || 1.8}" 
+                      <input type="number" id="config-peak-multiplier" class="form-control"
+                             value="${config.peak_hour_multiplier || 1.8}"
                              min="0.1" max="10" step="0.1" placeholder="1.8">
                       <small style="color: rgba(255,255,255,0.6); font-size: 0.85rem;">Increase frequency during peak hours</small>
                     </div>
@@ -2249,28 +2475,28 @@ block page_title %}Multi-Vertical Management{% endblock %} {% block top_actions
                   <div class="col-md-4">
                     <div class="form-group">
                       <label>Randomization (%)</label>
-                      <input type="number" id="config-randomization" class="form-control" 
-                             value="${config.randomization_percent || 20}" 
+                      <input type="number" id="config-randomization" class="form-control"
+                             value="${config.randomization_percent || 20}"
                              min="0" max="100" step="1" placeholder="20">
                       <small style="color: rgba(255,255,255,0.6); font-size: 0.85rem;">Timing variance (0-100%)</small>
                     </div>
                   </div>
                 </div>
-                
+
                 <hr style="border-color: rgba(255,255,255,0.1); margin: 1.5rem 0;" />
-                
+
                 <!-- Void & Refund Settings -->
                 <h6 style="color: rgba(0,174,239,1); margin-bottom: 1rem;"><i class="bi bi-arrow-counterclockwise"></i> Void & Refund Settings</h6>
                 <div class="row">
                   <div class="col-md-6">
                     <div class="form-group">
                       <label>
-                        <input type="checkbox" id="config-void-enabled" 
+                        <input type="checkbox" id="config-void-enabled"
                                ${
                                  config.enable_void_transactions !== false
                                    ? "checked"
                                    : ""
-                               } 
+                               }
                                style="margin-right: 0.5rem;">
                         Enable Void/Refund Generation
                       </label>
@@ -2282,28 +2508,28 @@ block page_title %}Multi-Vertical Management{% endblock %} {% block top_actions
                   <div class="col-md-6">
                     <div class="form-group">
                       <label>Void/Refund Rate (%)</label>
-                      <input type="number" id="config-void-rate" class="form-control" 
-                             value="${config.void_refund_rate || 10}" 
+                      <input type="number" id="config-void-rate" class="form-control"
+                             value="${config.void_refund_rate || 10}"
                              min="0" max="50" step="1" placeholder="10">
                       <small style="color: rgba(255,255,255,0.6); font-size: 0.85rem;">Percentage of transactions that are voids/refunds (0-50%)</small>
                     </div>
                   </div>
                 </div>
-                
+
                 <hr style="border-color: rgba(255,255,255,0.1); margin: 1.5rem 0;" />
-                
+
                 <!-- Data Payload Settings -->
                 <h6 style="color: rgba(0,174,239,1); margin-bottom: 1rem;"><i class="bi bi-database"></i> Data Payload Settings</h6>
                 <div class="row">
                   <div class="col-md-6">
                     <div class="form-group">
                       <label>
-                        <input type="checkbox" id="config-include-customer" 
+                        <input type="checkbox" id="config-include-customer"
                                ${
                                  config.include_customer_data !== false
                                    ? "checked"
                                    : ""
-                               } 
+                               }
                                style="margin-right: 0.5rem;">
                         Include Customer Data
                       </label>
@@ -2311,15 +2537,15 @@ block page_title %}Multi-Vertical Management{% endblock %} {% block top_actions
                         Add customer ID, name, loyalty info
                       </small>
                     </div>
-                    
+
                     <div class="form-group">
                       <label>
-                        <input type="checkbox" id="config-include-employee" 
+                        <input type="checkbox" id="config-include-employee"
                                ${
                                  config.include_employee_data !== false
                                    ? "checked"
                                    : ""
-                               } 
+                               }
                                style="margin-right: 0.5rem;">
                         Include Employee Data
                       </label>
@@ -2331,12 +2557,12 @@ block page_title %}Multi-Vertical Management{% endblock %} {% block top_actions
                   <div class="col-md-6">
                     <div class="form-group">
                       <label>
-                        <input type="checkbox" id="config-include-items" 
+                        <input type="checkbox" id="config-include-items"
                                ${
                                  config.include_item_details !== false
                                    ? "checked"
                                    : ""
-                               } 
+                               }
                                style="margin-right: 0.5rem;">
                         Include Item Details
                       </label>
@@ -2344,15 +2570,15 @@ block page_title %}Multi-Vertical Management{% endblock %} {% block top_actions
                         Add line items with SKU, price, quantity
                       </small>
                     </div>
-                    
+
                     <div class="form-group">
                       <label>
-                        <input type="checkbox" id="config-include-payment" 
+                        <input type="checkbox" id="config-include-payment"
                                ${
                                  config.include_payment_method !== false
                                    ? "checked"
                                    : ""
-                               } 
+                               }
                                style="margin-right: 0.5rem;">
                         Include Payment Method
                       </label>
@@ -2362,7 +2588,7 @@ block page_title %}Multi-Vertical Management{% endblock %} {% block top_actions
                     </div>
                   </div>
                 </div>
-                
+
                 <div class="row">
                   <div class="col-md-12">
                     <div class="form-group">
@@ -2384,16 +2610,16 @@ block page_title %}Multi-Vertical Management{% endblock %} {% block top_actions
                   </div>
                 </div>
               </div>
-              
+
               <!-- Vertical Settings Tab -->
               <div id="tab-vertical" class="config-tab-pane" style="display: none;">
                 <h5 style="color: var(--cyan); margin-bottom: 1.5rem;"><i class="bi bi-building"></i> Vertical Settings</h5>
-                
+
                 <div class="row">
                   <div class="col-md-6">
                     <div class="form-group">
                       <label><i class="bi bi-building-fill"></i> Chain Name</label>
-                      <input type="text" id="config-chain-name" class="form-control" 
+                      <input type="text" id="config-chain-name" class="form-control"
                              value="${
                                config.chain_name || ""
                              }" placeholder="e.g., FirstNational Bank">
@@ -2402,7 +2628,7 @@ block page_title %}Multi-Vertical Management{% endblock %} {% block top_actions
                   <div class="col-md-3">
                     <div class="form-group">
                       <label><i class="bi bi-broadcast"></i> Base RTSP Port</label>
-                      <input type="number" id="config-rtsp-port" class="form-control" 
+                      <input type="number" id="config-rtsp-port" class="form-control"
                              value="${
                                config.base_rtsp_port || 8554
                              }" placeholder="8554">
@@ -2411,7 +2637,7 @@ block page_title %}Multi-Vertical Management{% endblock %} {% block top_actions
                   <div class="col-md-3">
                     <div class="form-group">
                       <label><i class="bi bi-currency-dollar"></i> Avg Transaction</label>
-                      <input type="number" step="0.01" id="config-avg-transaction" class="form-control" 
+                      <input type="number" step="0.01" id="config-avg-transaction" class="form-control"
                              value="${
                                config.avg_transaction_value || 125.0
                              }" placeholder="125.00">
@@ -2419,33 +2645,33 @@ block page_title %}Multi-Vertical Management{% endblock %} {% block top_actions
                   </div>
                 </div>
               </div>
-              
+
               <!-- Terminals Tab -->
               <div id="tab-terminals" class="config-tab-pane" style="display: none;">
                 <h5 style="color: var(--cyan); margin-bottom: 1.5rem;"><i class="bi bi-display"></i> Terminal Settings</h5>
-                
+
                 <div class="form-group">
                   <label><i class="bi bi-hash"></i> Number of Terminals</label>
-                  <input type="number" id="config-terminal-count" class="form-control" 
+                  <input type="number" id="config-terminal-count" class="form-control"
                          value="${
                            config.terminals?.length || 6
                          }" min="1" max="32" placeholder="6">
                   <small style="color: rgba(255,255,255,0.6); font-size: 0.85rem;">Total terminals for this vertical (1-32)</small>
                 </div>
-                
+
                 <div class="alert" style="background: rgba(0,174,239,0.1); border: 1px solid rgba(0,174,239,0.3); color: white; margin-top: 1rem;">
                   <i class="bi bi-info-circle"></i> Changing the terminal count will regenerate all terminals. Save to apply changes.
                 </div>
               </div>
-              
+
               <!-- Catalog Tab -->
               <div id="tab-catalog" class="config-tab-pane" style="display: none;">
                 <h5 style="color: var(--cyan); margin-bottom: 1.5rem;"><i class="bi bi-box-seam"></i> Product Catalog</h5>
-                
+
                 <div class="alert" style="background: rgba(0,174,239,0.1); border: 1px solid rgba(0,174,239,0.3); color: white; margin-bottom: 1rem;">
                   <i class="bi bi-info-circle"></i> Product catalog management is available in the full configuration editor. Use this tab to quickly verify catalog status.
                 </div>
-                
+
                 <div class="form-group">
                   <label><i class="bi bi-list-ol"></i> Catalog Items</label>
                   <div style="background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 1rem; min-height: 200px;">
@@ -2457,11 +2683,11 @@ block page_title %}Multi-Vertical Management{% endblock %} {% block top_actions
                   </div>
                 </div>
               </div>
-              
+
               <!-- Bad Actors Tab -->
               <div id="tab-bad-actors" class="config-tab-pane" style="display: none;">
                 <h5 style="color: var(--cyan); margin-bottom: 1.5rem;"><i class="bi bi-shield-exclamation"></i> Bad Actor Settings</h5>
-                
+
                 <!-- Statistics Overview -->
                 <div class="row" style="margin-bottom: 1.5rem;">
                   <div class="col-md-3">
@@ -2497,21 +2723,21 @@ block page_title %}Multi-Vertical Management{% endblock %} {% block top_actions
                     </div>
                   </div>
                 </div>
-                
+
                 <hr style="border-color: rgba(255,255,255,0.1); margin: 1.5rem 0;" />
-                
+
                 <!-- Global Settings -->
                 <h6 style="color: rgba(0,174,239,1); margin-bottom: 1rem;"><i class="bi bi-gear-fill"></i> Global Settings</h6>
                 <div class="row">
                   <div class="col-md-6">
                     <div class="form-group">
                       <label>
-                        <input type="checkbox" id="config-bad-actors-enabled" 
+                        <input type="checkbox" id="config-bad-actors-enabled"
                                ${
                                  config.bad_actors?.enabled !== false
                                    ? "checked"
                                    : ""
-                               } 
+                               }
                                style="margin-right: 0.5rem;">
                         <strong>Enable Bad Actor System</strong>
                       </label>
@@ -2519,16 +2745,16 @@ block page_title %}Multi-Vertical Management{% endblock %} {% block top_actions
                         Master switch for bad actor scenarios
                       </small>
                     </div>
-                    
+
                     <div class="form-group">
                       <label>
-                        <input type="checkbox" id="config-detection-alerts" 
+                        <input type="checkbox" id="config-detection-alerts"
                                ${
                                  config.bad_actors?.detection_alerts_enabled !==
                                  false
                                    ? "checked"
                                    : ""
-                               } 
+                               }
                                style="margin-right: 0.5rem;">
                         <strong>Detection Alerts</strong>
                       </label>
@@ -2536,16 +2762,16 @@ block page_title %}Multi-Vertical Management{% endblock %} {% block top_actions
                         Send alerts when bad actor behavior is detected
                       </small>
                     </div>
-                    
+
                     <div class="form-group">
                       <label>
-                        <input type="checkbox" id="config-audit-logging" 
+                        <input type="checkbox" id="config-audit-logging"
                                ${
                                  config.bad_actors?.audit_logging_enabled !==
                                  false
                                    ? "checked"
                                    : ""
-                               } 
+                               }
                                style="margin-right: 0.5rem;">
                         <strong>Audit Logging</strong>
                       </label>
@@ -2553,15 +2779,15 @@ block page_title %}Multi-Vertical Management{% endblock %} {% block top_actions
                         Log all bad actor activities for compliance
                       </small>
                     </div>
-                    
+
                     <div class="form-group">
                       <label>
-                        <input type="checkbox" id="config-auto-escalation" 
+                        <input type="checkbox" id="config-auto-escalation"
                                ${
                                  config.bad_actors?.auto_escalation_enabled
                                    ? "checked"
                                    : ""
-                               } 
+                               }
                                style="margin-right: 0.5rem;">
                         <strong>Auto Escalation</strong>
                       </label>
@@ -2570,32 +2796,32 @@ block page_title %}Multi-Vertical Management{% endblock %} {% block top_actions
                       </small>
                     </div>
                   </div>
-                  
+
                   <div class="col-md-6">
                     <h6 style="color: rgba(0,174,239,1); margin-bottom: 0.75rem;">Escalation Thresholds</h6>
-                    
+
                     <div class="form-group">
                       <label>Single Transaction ($)</label>
-                      <input type="number" id="config-single-threshold" class="form-control" 
+                      <input type="number" id="config-single-threshold" class="form-control"
                              value="${
                                config.bad_actors
                                  ?.single_transaction_threshold || 500
                              }" min="1" placeholder="500">
                       <small style="color: rgba(255,255,255,0.6); font-size: 0.85rem;">Threshold for single transaction alerts</small>
                     </div>
-                    
+
                     <div class="form-group">
                       <label>Daily Total ($)</label>
-                      <input type="number" id="config-daily-threshold" class="form-control" 
+                      <input type="number" id="config-daily-threshold" class="form-control"
                              value="${
                                config.bad_actors?.daily_total_threshold || 2000
                              }" min="1" placeholder="2000">
                       <small style="color: rgba(255,255,255,0.6); font-size: 0.85rem;">Daily cumulative threshold</small>
                     </div>
-                    
+
                     <div class="form-group">
                       <label>Weekly Pattern ($)</label>
-                      <input type="number" id="config-weekly-threshold" class="form-control" 
+                      <input type="number" id="config-weekly-threshold" class="form-control"
                              value="${
                                config.bad_actors?.weekly_pattern_threshold ||
                                5000
@@ -2604,12 +2830,12 @@ block page_title %}Multi-Vertical Management{% endblock %} {% block top_actions
                     </div>
                   </div>
                 </div>
-                
+
                 <div class="row">
                   <div class="col-md-6">
                     <div class="form-group">
                       <label><i class="bi bi-percent"></i> Bad Actor Frequency (%)</label>
-                      <input type="number" id="config-bad-actor-frequency" class="form-control" 
+                      <input type="number" id="config-bad-actor-frequency" class="form-control"
                              value="${
                                config.bad_actors?.frequency || 5
                              }" min="0" max="100" placeholder="5">
@@ -2617,41 +2843,41 @@ block page_title %}Multi-Vertical Management{% endblock %} {% block top_actions
                     </div>
                   </div>
                 </div>
-                
+
                 <div class="alert" style="background: rgba(255,107,107,0.1); border: 1px solid rgba(255,107,107,0.3); color: white; margin-top: 1rem;">
                   <i class="bi bi-exclamation-triangle"></i> Bad actor scenarios generate unusual patterns for fraud detection testing. Use the full configuration editor to manage individual bad actor profiles and view activity logs.
                 </div>
               </div>
-              
+
               <!-- Advanced Tab -->
               <div id="tab-advanced" class="config-tab-pane" style="display: none;">
                 <h5 style="color: var(--cyan); margin-bottom: 1.5rem;"><i class="bi bi-gear"></i> Advanced Settings</h5>
-                
+
                 <!-- API & Webhook Settings -->
                 <h6 style="color: rgba(0,174,239,1); margin-bottom: 1rem;"><i class="bi bi-cloud-arrow-up"></i> API & Webhook Settings</h6>
                 <div class="row">
                   <div class="col-md-6">
                     <div class="form-group">
                       <label>
-                        <input type="checkbox" id="config-webhook-enabled" 
+                        <input type="checkbox" id="config-webhook-enabled"
                                ${
                                  config.advanced?.webhook_enabled
                                    ? "checked"
                                    : ""
-                               } 
+                               }
                                style="margin-right: 0.5rem;">
                         <strong>Enable Webhooks</strong>
                       </label>
                     </div>
-                    
+
                     <div class="form-group">
                       <label>Webhook URL</label>
-                      <input type="url" id="config-webhook-url" class="form-control" 
+                      <input type="url" id="config-webhook-url" class="form-control"
                              value="${
                                config.advanced?.webhook_url || ""
                              }" placeholder="https://your-server.com/webhook">
                     </div>
-                    
+
                     <div class="form-group">
                       <label>Authentication Type</label>
                       <select id="config-webhook-auth" class="form-control">
@@ -2677,12 +2903,12 @@ block page_title %}Multi-Vertical Management{% endblock %} {% block top_actions
                         }>Basic Authentication</option>
                       </select>
                     </div>
-                    
+
                     <div class="row">
                       <div class="col-6">
                         <div class="form-group">
                           <label>Retry Attempts</label>
-                          <input type="number" id="config-webhook-retries" class="form-control" 
+                          <input type="number" id="config-webhook-retries" class="form-control"
                                  value="${
                                    config.advanced?.webhook_retries || 3
                                  }" min="0" max="10" placeholder="3">
@@ -2691,7 +2917,7 @@ block page_title %}Multi-Vertical Management{% endblock %} {% block top_actions
                       <div class="col-6">
                         <div class="form-group">
                           <label>Timeout (seconds)</label>
-                          <input type="number" id="config-webhook-timeout" class="form-control" 
+                          <input type="number" id="config-webhook-timeout" class="form-control"
                                  value="${
                                    config.advanced?.webhook_timeout || 30
                                  }" min="5" max="300" placeholder="30">
@@ -2699,72 +2925,72 @@ block page_title %}Multi-Vertical Management{% endblock %} {% block top_actions
                       </div>
                     </div>
                   </div>
-                  
+
                   <div class="col-md-6">
                     <div class="form-group">
                       <label>Webhook Events</label>
                       <div style="background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 1rem; max-height: 250px; overflow-y: auto;">
                         <div class="form-group" style="margin-bottom: 0.5rem;">
                           <label>
-                            <input type="checkbox" id="config-event-tx-start" 
+                            <input type="checkbox" id="config-event-tx-start"
                                    ${
                                      config.advanced?.webhook_events
                                        ?.transaction_start !== false
                                        ? "checked"
                                        : ""
-                                   } 
+                                   }
                                    style="margin-right: 0.5rem;">
                             Transaction Start
                           </label>
                         </div>
                         <div class="form-group" style="margin-bottom: 0.5rem;">
                           <label>
-                            <input type="checkbox" id="config-event-tx-complete" 
+                            <input type="checkbox" id="config-event-tx-complete"
                                    ${
                                      config.advanced?.webhook_events
                                        ?.transaction_complete !== false
                                        ? "checked"
                                        : ""
-                                   } 
+                                   }
                                    style="margin-right: 0.5rem;">
                             Transaction Complete
                           </label>
                         </div>
                         <div class="form-group" style="margin-bottom: 0.5rem;">
                           <label>
-                            <input type="checkbox" id="config-event-terminal-status" 
+                            <input type="checkbox" id="config-event-terminal-status"
                                    ${
                                      config.advanced?.webhook_events
                                        ?.terminal_status
                                        ? "checked"
                                        : ""
-                                   } 
+                                   }
                                    style="margin-right: 0.5rem;">
                             Terminal Status Change
                           </label>
                         </div>
                         <div class="form-group" style="margin-bottom: 0.5rem;">
                           <label>
-                            <input type="checkbox" id="config-event-system-error" 
+                            <input type="checkbox" id="config-event-system-error"
                                    ${
                                      config.advanced?.webhook_events
                                        ?.system_error
                                        ? "checked"
                                        : ""
-                                   } 
+                                   }
                                    style="margin-right: 0.5rem;">
                             System Error
                           </label>
                         </div>
                         <div class="form-group" style="margin-bottom: 0;">
                           <label>
-                            <input type="checkbox" id="config-event-config-change" 
+                            <input type="checkbox" id="config-event-config-change"
                                    ${
                                      config.advanced?.webhook_events
                                        ?.config_change
                                        ? "checked"
                                        : ""
-                                   } 
+                                   }
                                    style="margin-right: 0.5rem;">
                             Configuration Change
                           </label>
@@ -2773,26 +2999,26 @@ block page_title %}Multi-Vertical Management{% endblock %} {% block top_actions
                     </div>
                   </div>
                 </div>
-                
+
                 <hr style="border-color: rgba(255,255,255,0.1); margin: 1.5rem 0;" />
-                
+
                 <!-- Data Export Settings -->
                 <h6 style="color: rgba(0,174,239,1); margin-bottom: 1rem;"><i class="bi bi-download"></i> Data Export Settings</h6>
                 <div class="row">
                   <div class="col-md-6">
                     <div class="form-group">
                       <label>
-                        <input type="checkbox" id="config-export-enabled" 
+                        <input type="checkbox" id="config-export-enabled"
                                ${
                                  config.advanced?.auto_export_enabled
                                    ? "checked"
                                    : ""
-                               } 
+                               }
                                style="margin-right: 0.5rem;">
                         <strong>Enable Auto Export</strong>
                       </label>
                     </div>
-                    
+
                     <div class="form-group">
                       <label>Export Format</label>
                       <select id="config-export-format" class="form-control">
@@ -2813,7 +3039,7 @@ block page_title %}Multi-Vertical Management{% endblock %} {% block top_actions
                         }>XML</option>
                       </select>
                     </div>
-                    
+
                     <div class="form-group">
                       <label>Export Schedule</label>
                       <select id="config-export-schedule" class="form-control">
@@ -2836,25 +3062,25 @@ block page_title %}Multi-Vertical Management{% endblock %} {% block top_actions
                         }>Weekly</option>
                       </select>
                     </div>
-                    
+
                     <div class="form-group">
                       <label>Export Path</label>
-                      <input type="text" id="config-export-path" class="form-control" 
+                      <input type="text" id="config-export-path" class="form-control"
                              value="${
                                config.advanced?.export_path || "/exports/"
                              }" placeholder="/exports/">
                     </div>
                   </div>
-                  
+
                   <div class="col-md-6">
                     <div class="form-group">
                       <label>
-                        <input type="checkbox" id="config-custom-fields-enabled" 
+                        <input type="checkbox" id="config-custom-fields-enabled"
                                ${
                                  config.advanced?.custom_fields_enabled
                                    ? "checked"
                                    : ""
-                               } 
+                               }
                                style="margin-right: 0.5rem;">
                         <strong>Enable Custom Fields</strong>
                       </label>
@@ -2862,14 +3088,14 @@ block page_title %}Multi-Vertical Management{% endblock %} {% block top_actions
                         Add custom fields to transaction data
                       </small>
                     </div>
-                    
+
                     <div class="alert" style="background: rgba(0,174,239,0.1); border: 1px solid rgba(0,174,239,0.3); color: white; margin-top: 1rem;">
                       <i class="bi bi-info-circle"></i> Use the full configuration editor to manage custom fields and advanced export settings.
                     </div>
                   </div>
                 </div>
               </div>
-              
+
             </div>
           </div>
           <div class="modal-footer" style="display: flex; justify-content: space-between;">
@@ -3173,18 +3399,18 @@ block page_title %}Multi-Vertical Management{% endblock %} {% block top_actions
           <div class="modal-body">
             <div class="form-group">
               <label><i class="bi bi-server"></i> SMTP Server</label>
-              <input type="text" id="smtp-server" class="form-control" 
-                     value="${settings.smtp_server || ""}" 
+              <input type="text" id="smtp-server" class="form-control"
+                     value="${settings.smtp_server || ""}"
                      placeholder="smtp.gmail.com">
             </div>
-            
+
             <div class="form-group">
               <label><i class="bi bi-outlet"></i> SMTP Port</label>
-              <input type="number" id="smtp-port" class="form-control" 
-                     value="${settings.smtp_port || 587}" 
+              <input type="number" id="smtp-port" class="form-control"
+                     value="${settings.smtp_port || 587}"
                      placeholder="587">
             </div>
-            
+
             <div class="form-group">
               <label><i class="bi bi-shield-lock"></i> Use TLS/SSL</label>
               <select id="smtp-use-tls" class="form-control">
@@ -3196,39 +3422,39 @@ block page_title %}Multi-Vertical Management{% endblock %} {% block top_actions
                 }>No (Plain)</option>
               </select>
             </div>
-            
+
             <div class="form-group">
               <label><i class="bi bi-person"></i> Username</label>
-              <input type="text" id="smtp-username" class="form-control" 
-                     value="${settings.smtp_username || ""}" 
+              <input type="text" id="smtp-username" class="form-control"
+                     value="${settings.smtp_username || ""}"
                      placeholder="your-email@gmail.com">
             </div>
-            
+
             <div class="form-group">
               <label><i class="bi bi-key"></i> Password</label>
-              <input type="password" id="smtp-password" class="form-control" 
-                     value="${settings.smtp_password || ""}" 
+              <input type="password" id="smtp-password" class="form-control"
+                     value="${settings.smtp_password || ""}"
                      placeholder="••••••••">
             </div>
-            
+
             <div class="form-group">
               <label><i class="bi bi-envelope"></i> From Email</label>
-              <input type="email" id="smtp-from-email" class="form-control" 
-                     value="${settings.smtp_from_email || ""}" 
+              <input type="email" id="smtp-from-email" class="form-control"
+                     value="${settings.smtp_from_email || ""}"
                      placeholder="notifications@yourcompany.com">
             </div>
-            
+
             <div class="form-group">
               <label><i class="bi bi-person-badge"></i> From Name</label>
-              <input type="text" id="smtp-from-name" class="form-control" 
-                     value="${settings.smtp_from_name || "POS Simulator"}" 
+              <input type="text" id="smtp-from-name" class="form-control"
+                     value="${settings.smtp_from_name || "POS Simulator"}"
                      placeholder="POS Simulator">
             </div>
-            
+
             <div class="form-group">
               <label><i class="bi bi-people"></i> Test Recipient Email</label>
-              <input type="email" id="smtp-test-email" class="form-control" 
-                     value="${settings.smtp_test_email || ""}" 
+              <input type="email" id="smtp-test-email" class="form-control"
+                     value="${settings.smtp_test_email || ""}"
                      placeholder="admin@yourcompany.com">
               <small style="color: rgba(255,255,255,0.6); font-size: 0.85rem;">Used for testing notifications</small>
             </div>
