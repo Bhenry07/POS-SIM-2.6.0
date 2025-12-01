@@ -2178,6 +2178,60 @@ async def get_debug_stats() -> Dict[str, Any]:
         }
 
 
+@router.get("/recent-issues")
+async def get_recent_issues(limit: int = Query(50, ge=1, le=100)) -> Dict[str, Any]:
+    """
+    Get recent warnings and errors for detailed viewing.
+    
+    Args:
+        limit: Maximum number of items to return per category (1-100)
+    
+    Returns:
+        {
+            "warnings": [
+                {
+                    "timestamp": "2025-12-01T10:30:15.123456",
+                    "message": "Configuration file missing",
+                    "source": "config_loader"
+                },
+                ...
+            ],
+            "errors": [
+                {
+                    "timestamp": "2025-12-01T10:25:43.789012",
+                    "message": "Database connection failed",
+                    "source": "database"
+                },
+                ...
+            ],
+            "total_warnings": 3,
+            "total_errors": 1
+        }
+    """
+    try:
+        from app.services.debug.stats_collector import get_stats_collector
+        collector = get_stats_collector()
+        
+        warnings = collector.get_recent_warnings(limit)
+        errors = collector.get_recent_errors(limit)
+        
+        return {
+            "warnings": warnings,
+            "errors": errors,
+            "total_warnings": len(warnings),
+            "total_errors": len(errors)
+        }
+    except Exception as e:
+        log.error(f"Failed to get recent issues: {e}")
+        return {
+            "error": str(e),
+            "warnings": [],
+            "errors": [],
+            "total_warnings": 0,
+            "total_errors": 0
+        }
+
+
 @router.post("/test-increment")
 async def test_increment_transaction() -> Dict[str, Any]:
     """

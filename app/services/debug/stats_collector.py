@@ -48,6 +48,11 @@ class DebugStatsCollector:
         self._total_warnings = 0
         self._total_errors = 0
         
+        # Recent warnings/errors storage (keep last 100 of each)
+        self._recent_warnings = []
+        self._recent_errors = []
+        self._max_recent_items = 100
+        
         # Thread safety
         self._stats_lock = threading.Lock()
         
@@ -141,20 +146,46 @@ class DebugStatsCollector:
             if self._daily_requests % 10 == 0:
                 self._save_stats()
     
-    def increment_warning(self):
-        """Increment warning counter"""
+    def increment_warning(self, message: str = None, source: str = None):
+        """Increment warning counter and store recent warning"""
         with self._stats_lock:
             self._check_daily_reset()
             self._daily_warnings += 1
             self._total_warnings += 1
+            
+            # Store recent warning
+            warning_entry = {
+                "timestamp": datetime.now().isoformat(),
+                "message": message or "Warning occurred",
+                "source": source or "system"
+            }
+            self._recent_warnings.append(warning_entry)
+            
+            # Keep only the most recent items
+            if len(self._recent_warnings) > self._max_recent_items:
+                self._recent_warnings = self._recent_warnings[-self._max_recent_items:]
+            
             self._save_stats()  # Save immediately for warnings/errors
     
-    def increment_error(self):
-        """Increment error counter"""
+    def increment_error(self, message: str = None, source: str = None):
+        """Increment error counter and store recent error"""
         with self._stats_lock:
             self._check_daily_reset()
             self._daily_errors += 1
             self._total_errors += 1
+            
+            # Store recent error
+            error_entry = {
+                "timestamp": datetime.now().isoformat(),
+                "message": message or "Error occurred",
+                "source": source or "system"
+            }
+            self._recent_errors.append(error_entry)
+            
+            # Keep only the most recent items
+            if len(self._recent_errors) > self._max_recent_items:
+                self._recent_errors = self._recent_errors[-self._max_recent_items:]
+            
             self._save_stats()  # Save immediately for warnings/errors
     
     def get_uptime_seconds(self) -> float:
@@ -242,6 +273,16 @@ class DebugStatsCollector:
                     "memory_usage_mb": round(psutil.Process().memory_info().rss / 1024 / 1024, 1)
                 }
             }
+    
+    def get_recent_warnings(self, limit: int = 50) -> List[Dict[str, Any]]:
+        """Get recent warnings (newest first)"""
+        with self._stats_lock:
+            return list(reversed(self._recent_warnings[-limit:]))
+    
+    def get_recent_errors(self, limit: int = 50) -> List[Dict[str, Any]]:
+        """Get recent errors (newest first)"""
+        with self._stats_lock:
+            return list(reversed(self._recent_errors[-limit:]))
 
 # Global instance
 _stats_collector = None

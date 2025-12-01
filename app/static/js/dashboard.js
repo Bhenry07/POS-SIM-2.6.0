@@ -127,15 +127,18 @@ async function updateDashboardStats() {
       // Consider vertical healthy ONLY if it has active streams or running transactions
       // Changed from checking config data to checking actual operational status
       const hasActiveStreams = streamData.active_streams > 0;
-      const hasRunningTransactions = runningTransactions > 0;  // Note: this is the count from feed check above
-      
-      if (hasActiveStreams || (vertical.chain_name && vertical.total_sites >= 0)) {
+      const hasRunningTransactions = runningTransactions > 0; // Note: this is the count from feed check above
+
+      if (
+        hasActiveStreams ||
+        (vertical.chain_name && vertical.total_sites >= 0)
+      ) {
         // Count as partially healthy if configured properly
         // Full health requires both config AND active services
         if (hasActiveStreams) {
-          healthyCount += 1;  // Full credit for active streams
+          healthyCount += 1; // Full credit for active streams
         } else if (vertical.chain_name && vertical.total_sites >= 0) {
-          healthyCount += 0.5;  // Partial credit for being configured but not running
+          healthyCount += 0.5; // Partial credit for being configured but not running
         }
       }
     } catch (error) {
@@ -150,7 +153,7 @@ async function updateDashboardStats() {
   const healthPercentage =
     allVerticals.length > 0
       ? Math.round((healthyCount / allVerticals.length) * 100)
-      : 0;  // Changed from 100 to 0 when no verticals configured
+      : 0; // Changed from 100 to 0 when no verticals configured
 
   // Update stats with animation
   const totalVerticalsEl = document.getElementById("statTotalVerticals");

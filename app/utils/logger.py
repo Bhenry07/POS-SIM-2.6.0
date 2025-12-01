@@ -81,14 +81,18 @@ class DebugStatsHandler(logging.Handler):
             return
         
         try:
+            # Get message and source information
+            message = record.getMessage()
+            source = record.name
+            
             if record.levelno >= logging.ERROR:
                 from app.services.debug.stats_collector import get_stats_collector
                 collector = get_stats_collector()
-                collector.increment_error()
+                collector.increment_error(message=message, source=source)
             elif record.levelno >= logging.WARNING:
                 from app.services.debug.stats_collector import get_stats_collector
                 collector = get_stats_collector()
-                collector.increment_warning()
+                collector.increment_warning(message=message, source=source)
         except Exception:
             # Silently ignore errors in stats collection to avoid breaking logging
             pass
