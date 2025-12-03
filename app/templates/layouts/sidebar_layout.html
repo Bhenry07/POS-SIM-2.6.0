@@ -95,15 +95,21 @@
 
           .nav-section {
             margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid #e5e7eb;
+          }
+
+          .nav-section:last-of-type {
+            border-bottom: none;
           }
 
           .nav-section-title {
             padding: 0 1.5rem;
-            font-size: 0.75rem;
+            font-size: 0.7rem;
             font-weight: 700;
             text-transform: uppercase;
-            letter-spacing: 0.5px;
-            color: #6b7280;
+            letter-spacing: 1px;
+            color: #9ca3af;
             margin-bottom: 0.75rem;
           }
 
@@ -117,6 +123,18 @@
             transition: all 0.2s ease;
             position: relative;
             cursor: pointer;
+          }
+
+          .nav-item .badge {
+            margin-left: auto;
+            padding: 0.25rem 0.5rem;
+            background: rgba(0, 174, 239, 0.15);
+            color: var(--cyan);
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            min-width: 28px;
+            text-align: center;
           }
 
           .nav-item:hover {
@@ -446,12 +464,21 @@
             color: var(--cyan);
           }
 
+          body.dark-theme .nav-section {
+            border-bottom-color: rgba(255, 255, 255, 0.1);
+          }
+
           body.dark-theme .nav-section-title {
-            color: rgba(255, 255, 255, 0.5);
+            color: rgba(255, 255, 255, 0.4);
           }
 
           body.dark-theme .nav-item {
             color: rgba(255, 255, 255, 0.7);
+          }
+
+          body.dark-theme .nav-item .badge {
+            background: rgba(0, 174, 239, 0.2);
+            color: var(--cyan);
           }
 
           body.dark-theme .nav-item:hover {
