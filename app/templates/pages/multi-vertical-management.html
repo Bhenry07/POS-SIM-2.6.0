@@ -35,7 +35,6 @@ block page_title %}Multi-Vertical Management{% endblock %} {% block top_actions
   }
 
   .stat-card:hover {
-    transform: translateY(-4px);
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
     border-color: var(--cyan);
   }
@@ -208,12 +207,19 @@ block page_title %}Multi-Vertical Management{% endblock %} {% block top_actions
   }
 
   .btn-control:hover {
-    transform: translateY(-2px);
     box-shadow: 0 4px 12px rgba(0, 174, 239, 0.4);
   }
 
   .btn-control.danger {
     background: linear-gradient(135deg, var(--red-orange), #c0392b);
+  }
+
+  .btn-control.upload {
+    background: linear-gradient(135deg, #f2994a, #f2c94c);
+  }
+
+  .btn-control.upload:hover {
+    box-shadow: 0 4px 12px rgba(242, 153, 74, 0.5);
   }
 
   /* ===== TERMINAL GRID ===== */
@@ -252,7 +258,6 @@ block page_title %}Multi-Vertical Management{% endblock %} {% block top_actions
   /* V2.0.3: Fixed double border - removed ::before pseudo-element gradient */
   .terminal-card:hover {
     border-color: rgba(0, 174, 239, 0.5);
-    transform: translateY(-4px);
     box-shadow: 0 8px 24px rgba(0, 174, 239, 0.2);
   }
 
@@ -426,7 +431,6 @@ block page_title %}Multi-Vertical Management{% endblock %} {% block top_actions
 
   .terminal-btn:hover {
     background: rgba(255, 255, 255, 0.1);
-    transform: translateY(-2px);
   }
 
   .terminal-btn.start {
@@ -558,7 +562,6 @@ block page_title %}Multi-Vertical Management{% endblock %} {% block top_actions
 
   .terminal-stream-card:hover {
     border-color: rgba(0, 174, 239, 0.5);
-    transform: translateY(-2px);
     box-shadow: 0 8px 20px rgba(0, 174, 239, 0.15);
   }
 
@@ -964,7 +967,6 @@ block page_title %}Multi-Vertical Management{% endblock %} {% block top_actions
   }
 
   .settings-modal .btn-primary:hover {
-    transform: translateY(-2px);
     box-shadow: 0 4px 12px rgba(0, 174, 239, 0.3);
   }
 
@@ -1287,6 +1289,9 @@ block page_title %}Multi-Vertical Management{% endblock %} {% block top_actions
         <button class="btn-control" onclick="editVerticalDestination()">
           <i class="bi bi-globe"></i> Edit Destination
         </button>
+        <button class="btn-control upload" onclick="uploadVideosToVertical()">
+          <i class="bi bi-cloud-upload-fill"></i> Upload Videos
+        </button>
         <button class="btn-control" onclick="startAllTerminals()">
           <i class="bi bi-play-circle-fill"></i> Start All
         </button>
@@ -1329,7 +1334,9 @@ block page_title %}Multi-Vertical Management{% endblock %} {% block top_actions
          data-rtsp-url="${rtspUrl}"
          data-transaction-mode="${transactionMode}">
       <div class="terminal-header">
-        <div class="terminal-id">${terminal.terminal_id}</div>
+        <div class="terminal-id" title="${terminal.terminal_id}">${
+      terminal.terminal_name || terminal.terminal_id
+    }</div>
         <span class="terminal-mode-badge mode-${transactionMode}">
           ${transactionMode === "ai_sync" ? "AI SYNC" : "RANDOM"}
         </span>
@@ -1346,8 +1353,16 @@ block page_title %}Multi-Vertical Management{% endblock %} {% block top_actions
           STREAM INFO
         </div>
         <div class="stream-info-item">
-          <div class="stream-info-label">Terminal:</div>
-          <div class="stream-info-value">${terminal.terminal_id}</div>
+          <div class="stream-info-label">Name:</div>
+          <div class="stream-info-value">${
+            terminal.terminal_name || terminal.terminal_id
+          }</div>
+        </div>
+        <div class="stream-info-item">
+          <div class="stream-info-label">ID:</div>
+          <div class="stream-info-value" style="font-size: 0.75rem; opacity: 0.7;">${
+            terminal.terminal_id
+          }</div>
         </div>
         <div class="stream-info-item">
           <div class="stream-info-label">RTSP:</div>
@@ -1777,8 +1792,18 @@ block page_title %}Multi-Vertical Management{% endblock %} {% block top_actions
           </div>
           <div class="modal-body">
             <div class="form-group">
-              <label>Terminal ID</label>
-              <input type="text" id="edit-terminal-id" class="form-control" value="${terminal.terminal_id}" />
+              <label>Terminal ID <small style="color: rgba(255,255,255,0.5);">(Read-only)</small></label>
+              <input type="text" id="edit-terminal-id" class="form-control" value="${
+                terminal.terminal_id
+              }" readonly style="background-color: rgba(0,0,0,0.2); cursor: not-allowed;" />
+              <small style="color: rgba(255,255,255,0.5); font-size: 0.75rem;">System identifier - cannot be changed</small>
+            </div>
+            <div class="form-group">
+              <label>Terminal Name</label>
+              <input type="text" id="edit-terminal-name" class="form-control" value="${
+                terminal.terminal_name || terminal.terminal_id
+              }" />
+              <small style="color: rgba(255,255,255,0.5); font-size: 0.75rem;">Display name shown in UI</small>
             </div>
             <div class="form-group">
               <label>RTSP Stream URL</label>
@@ -1802,9 +1827,9 @@ block page_title %}Multi-Vertical Management{% endblock %} {% block top_actions
 
       document.body.appendChild(modal);
 
-      // Focus first input
+      // Focus terminal name input
       setTimeout(
-        () => document.getElementById("edit-terminal-id").focus(),
+        () => document.getElementById("edit-terminal-name").focus(),
         100
       );
     } catch (error) {
@@ -1815,20 +1840,20 @@ block page_title %}Multi-Vertical Management{% endblock %} {% block top_actions
 
   // ===== SAVE TERMINAL EDIT =====
   async function saveTerminalEdit(terminalId) {
-    const newTerminalId = document
-      .getElementById("edit-terminal-id")
+    const newTerminalName = document
+      .getElementById("edit-terminal-name")
       .value.trim();
     const newRtspUrl = document.getElementById("edit-rtsp-url").value.trim();
     const newRtspPort = document.getElementById("edit-rtsp-port").value.trim();
 
-    if (!newTerminalId) {
-      showNotification("Terminal ID cannot be empty", "error");
+    if (!newTerminalName) {
+      showNotification("Terminal name cannot be empty", "error");
       return;
     }
 
     try {
       const updateData = {
-        terminal_id: newTerminalId,
+        terminal_name: newTerminalName,
         rtsp_url: newRtspUrl,
         rtsp_port: newRtspPort,
       };
@@ -1977,6 +2002,252 @@ block page_title %}Multi-Vertical Management{% endblock %} {% block top_actions
     } catch (error) {
       console.error("Error saving destination:", error);
       showNotification(`Error: ${error.message}`, "error");
+    }
+  }
+
+  // ===== UPLOAD VIDEOS TO VERTICAL =====
+  async function uploadVideosToVertical() {
+    if (!currentVertical) {
+      showNotification("Please select a vertical first", "error");
+      return;
+    }
+
+    // Create modal with file upload
+    const modal = document.createElement("div");
+    modal.className = "settings-modal";
+    modal.style.display = "flex";
+    modal.innerHTML = `
+      <div class="modal-content" style="max-width: 600px;">
+        <div class="modal-header">
+          <h3><i class="bi bi-cloud-upload-fill"></i> Upload Videos to ${currentVertical.toUpperCase()}</h3>
+          <button class="close-btn" onclick="this.closest('.settings-modal').remove()">
+            <i class="bi bi-x-lg"></i>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="upload-zone" id="upload-zone" style="
+            border: 2px dashed rgba(255,255,255,0.3);
+            border-radius: 12px;
+            padding: 3rem 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: rgba(255,255,255,0.02);
+          ">
+            <i class="bi bi-cloud-upload" style="font-size: 3rem; color: var(--cyan); margin-bottom: 1rem;"></i>
+            <p style="font-size: 1.1rem; margin-bottom: 0.5rem;">Drop video files here or click to browse</p>
+            <small style="color: rgba(255,255,255,0.5);">Supported: MP4, AVI, MOV, MKV (Max 500MB per file)</small>
+            <input type="file" id="video-file-input" multiple accept="video/*" style="display: none;" />
+          </div>
+          
+          <div id="file-list" style="margin-top: 1.5rem; display: none;">
+            <h4 style="font-size: 0.95rem; margin-bottom: 1rem; color: rgba(255,255,255,0.7);">
+              <i class="bi bi-files"></i> Selected Files
+            </h4>
+            <div id="files-container"></div>
+          </div>
+
+          <div id="upload-progress" style="display: none; margin-top: 1.5rem;">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+              <span id="progress-text">Uploading...</span>
+              <span id="progress-percentage">0%</span>
+            </div>
+            <div style="
+              height: 8px;
+              background: rgba(255,255,255,0.1);
+              border-radius: 4px;
+              overflow: hidden;
+            ">
+              <div id="progress-bar" style="
+                height: 100%;
+                width: 0%;
+                background: linear-gradient(90deg, var(--cyan), var(--persian-green));
+                transition: width 0.3s ease;
+              "></div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-secondary" onclick="this.closest('.settings-modal').remove()">
+            Cancel
+          </button>
+          <button class="btn-primary" id="upload-btn" disabled onclick="startUpload()">
+            <i class="bi bi-cloud-upload-fill"></i> Upload Videos
+          </button>
+        </div>
+      </div>
+    `;
+
+    document.body.appendChild(modal);
+
+    // Setup drag and drop
+    const uploadZone = modal.querySelector("#upload-zone");
+    const fileInput = modal.querySelector("#video-file-input");
+    const fileList = modal.querySelector("#file-list");
+    const filesContainer = modal.querySelector("#files-container");
+    const uploadBtn = modal.querySelector("#upload-btn");
+
+    let selectedFiles = [];
+
+    uploadZone.onclick = () => fileInput.click();
+
+    uploadZone.ondragover = (e) => {
+      e.preventDefault();
+      uploadZone.style.borderColor = "var(--cyan)";
+      uploadZone.style.background = "rgba(0, 174, 239, 0.1)";
+    };
+
+    uploadZone.ondragleave = () => {
+      uploadZone.style.borderColor = "rgba(255,255,255,0.3)";
+      uploadZone.style.background = "rgba(255,255,255,0.02)";
+    };
+
+    uploadZone.ondrop = (e) => {
+      e.preventDefault();
+      uploadZone.style.borderColor = "rgba(255,255,255,0.3)";
+      uploadZone.style.background = "rgba(255,255,255,0.02)";
+      handleFiles(Array.from(e.dataTransfer.files));
+    };
+
+    fileInput.onchange = (e) => {
+      handleFiles(Array.from(e.target.files));
+    };
+
+    function handleFiles(files) {
+      const videoFiles = files.filter((f) => f.type.startsWith("video/"));
+
+      if (videoFiles.length === 0) {
+        showNotification("Please select video files only", "error");
+        return;
+      }
+
+      // Check file sizes (500MB limit)
+      const oversizedFiles = videoFiles.filter(
+        (f) => f.size > 500 * 1024 * 1024
+      );
+      if (oversizedFiles.length > 0) {
+        showNotification(
+          `${oversizedFiles.length} file(s) exceed 500MB limit`,
+          "error"
+        );
+        return;
+      }
+
+      selectedFiles = videoFiles;
+      fileList.style.display = "block";
+      uploadBtn.disabled = false;
+
+      filesContainer.innerHTML = videoFiles
+        .map(
+          (file, idx) => `
+        <div style="
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          padding: 0.75rem;
+          background: rgba(255,255,255,0.05);
+          border-radius: 8px;
+          margin-bottom: 0.5rem;
+        ">
+          <div style="display: flex; align-items: center; gap: 0.75rem;">
+            <i class="bi bi-file-earmark-play" style="font-size: 1.5rem; color: var(--cyan);"></i>
+            <div>
+              <div style="font-weight: 500;">${file.name}</div>
+              <small style="color: rgba(255,255,255,0.5);">${formatFileSize(
+                file.size
+              )}</small>
+            </div>
+          </div>
+          <button onclick="removeFile(${idx})" style="
+            background: none;
+            border: none;
+            color: rgba(255,255,255,0.5);
+            cursor: pointer;
+            padding: 0.5rem;
+          ">
+            <i class="bi bi-x-lg"></i>
+          </button>
+        </div>
+      `
+        )
+        .join("");
+    }
+
+    window.removeFile = (idx) => {
+      selectedFiles.splice(idx, 1);
+      if (selectedFiles.length === 0) {
+        fileList.style.display = "none";
+        uploadBtn.disabled = true;
+      }
+      handleFiles(selectedFiles);
+    };
+
+    window.startUpload = async () => {
+      if (selectedFiles.length === 0) return;
+
+      const progressDiv = modal.querySelector("#upload-progress");
+      const progressBar = modal.querySelector("#progress-bar");
+      const progressText = modal.querySelector("#progress-text");
+      const progressPercentage = modal.querySelector("#progress-percentage");
+
+      progressDiv.style.display = "block";
+      uploadBtn.disabled = true;
+
+      try {
+        for (let i = 0; i < selectedFiles.length; i++) {
+          const file = selectedFiles[i];
+          progressText.textContent = `Uploading ${file.name} (${i + 1}/${
+            selectedFiles.length
+          })`;
+
+          const formData = new FormData();
+          formData.append("file", file);
+          formData.append("vertical", currentVertical);
+
+          const xhr = new XMLHttpRequest();
+
+          xhr.upload.onprogress = (e) => {
+            if (e.lengthComputable) {
+              const percent = Math.round((e.loaded / e.total) * 100);
+              const overallPercent = Math.round(
+                ((i + e.loaded / e.total) / selectedFiles.length) * 100
+              );
+              progressBar.style.width = overallPercent + "%";
+              progressPercentage.textContent = overallPercent + "%";
+            }
+          };
+
+          await new Promise((resolve, reject) => {
+            xhr.onload = () => {
+              if (xhr.status === 200) resolve();
+              else reject(new Error(`Upload failed: ${xhr.statusText}`));
+            };
+            xhr.onerror = () => reject(new Error("Network error"));
+
+            xhr.open("POST", `/api/verticals/${currentVertical}/videos/upload`);
+            xhr.send(formData);
+          });
+        }
+
+        showNotification(
+          `Successfully uploaded ${selectedFiles.length} video(s) to ${currentVertical}`,
+          "success"
+        );
+        modal.remove();
+        await loadVerticalDetails(currentVertical);
+      } catch (error) {
+        console.error("Upload error:", error);
+        showNotification(`Upload failed: ${error.message}`, "error");
+        uploadBtn.disabled = false;
+      }
+    };
+
+    function formatFileSize(bytes) {
+      if (bytes < 1024) return bytes + " B";
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+      if (bytes < 1024 * 1024 * 1024)
+        return (bytes / (1024 * 1024)).toFixed(1) + " MB";
+      return (bytes / (1024 * 1024 * 1024)).toFixed(1) + " GB";
     }
   }
 

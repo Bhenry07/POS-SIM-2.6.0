@@ -46,6 +46,48 @@ async def list_verticals():
             custom_message="Unable to load vertical list. Please try again in a moment."
         )
 
+
+@router.get("/active")
+async def get_active_vertical():
+    """Get the currently active vertical simulator for dashboard display"""
+    try:
+        # Import here to avoid circular dependency
+        from app.routers.vertical_control import active_verticals
+        
+        if not active_verticals:
+            return {
+                "success": True,
+                "active": False,
+                "vertical_type": None,
+                "chain_name": None,
+                "started_at": None,
+                "transactions_sent": 0,
+                "active_streams": 0
+            }
+        
+        # Get the first active vertical
+        vertical_type = list(active_verticals.keys())[0]
+        vertical_info = active_verticals[vertical_type]
+        
+        # Load config to get chain name
+        vertical_config = vertical_manager.load_vertical_config(vertical_type)
+        chain_name = vertical_config.chain_name if vertical_config else vertical_type
+        
+        return {
+            "success": True,
+            "active": True,
+            "vertical_type": vertical_type,
+            "chain_name": chain_name,
+            "started_at": vertical_info.get("started_at"),
+            "transactions_sent": vertical_info.get("transactions_sent", 0),
+            "active_streams": vertical_info.get("active_streams", 0)
+        }
+        
+    except Exception as e:
+        logger.error(f"Error getting active vertical: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
 @router.get("/{vertical_type}", dependencies=[Depends(PermissionChecker("view_vertical"))])
 async def get_vertical_details(vertical_type: str):
     """Get detailed information for a specific vertical"""
@@ -355,6 +397,65 @@ async def get_vertical_terminals(vertical_type: str):
     except Exception as e:
         logger.error(f"Error getting terminals: {e}")
         raise HTTPException(500, f"Failed to get terminals for {vertical_type}")
+
+@router.patch("/{vertical_type}/terminals/{terminal_id}", dependencies=[Depends(PermissionChecker("edit_vertical"))])
+async def update_terminal(vertical_type: str, terminal_id: str, update_data: Dict[str, Any]):
+    """Update a specific terminal's configuration (name, RTSP settings)
+    
+    Note: terminal_id is immutable and used as the system identifier.
+    Use terminal_name for display purposes which can be updated.
+    """
+    try:
+        config = vertical_manager.load_vertical_config(vertical_type)
+        if not config:
+            raise HTTPException(404, f"Vertical {vertical_type} not found")
+        
+        # Find the terminal in all sites (terminal_id is the immutable key)
+        terminal_found = False
+        
+        for site in config.sites:
+            for terminal in site.terminals:
+                if terminal.terminal_id == terminal_id:
+                    # Update terminal_name (display name)
+                    if "terminal_name" in update_data:
+                        new_name = update_data["terminal_name"].strip()
+                        if not new_name:
+                            raise HTTPException(400, "Terminal name cannot be empty")
+                        terminal.terminal_name = new_name
+                    
+                    # Update RTSP URL
+                    if "rtsp_url" in update_data and update_data["rtsp_url"]:
+                        terminal.rtsp_url = update_data["rtsp_url"].strip()
+                    
+                    # Update RTSP port
+                    if "rtsp_port" in update_data and update_data["rtsp_port"]:
+                        try:
+                            terminal.rtsp_port = int(update_data["rtsp_port"])
+                        except (ValueError, TypeError):
+                            raise HTTPException(400, "Invalid rtsp_port value - must be a number")
+                    
+                    terminal_found = True
+                    break
+            if terminal_found:
+                break
+        
+        if not terminal_found:
+            raise HTTPException(404, f"Terminal {terminal_id} not found in {vertical_type}")
+        
+        # Save the updated configuration
+        vertical_manager.save_vertical_config(config)
+        
+        logger.info(f"Updated terminal {terminal_id} in {vertical_type}: {update_data}")
+        return {
+            "success": True,
+            "message": "Terminal updated successfully",
+            "terminal_id": terminal_id
+        }
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error updating terminal {terminal_id}: {e}", exc_info=True)
+        raise HTTPException(500, f"Failed to update terminal: {str(e)}")
 
 @router.get("/{vertical_type}/catalog", dependencies=[Depends(PermissionChecker("view_vertical"))])
 async def get_vertical_catalog(vertical_type: str):

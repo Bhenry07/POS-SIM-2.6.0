@@ -9,8 +9,8 @@
       "address": "100 Financial District, Downtown",
       "terminals": [
         {
-          "terminal_id": "FNB001_Teller1",
-          "terminal_name": "Teller Window 1",
+          "terminal_id": "Register1",
+          "terminal_name": "Point of Sale 1",
           "camera_id": "cam_fnb001_tel1",
           "rtsp_url": "rtsp://127.0.0.1:8554/banking/fnb001_tel1",
           "rtsp_port": 8554,
@@ -21,12 +21,12 @@
           "transaction_mode": "ai_sync",
           "ai_metadata_file": "Analytic_Teller_Overview-Banking_5_6.metadata.json",
           "metadata_path": "Analytic_Teller_Overview-Banking_5_6.metadata.json",
-          "destination_host": "192.168.1.72",
+          "destination_host": "192.168.1.157",
           "destination_port": 1003
         },
         {
-          "terminal_id": "FNB001_Teller2",
-          "terminal_name": "Teller Window 2",
+          "terminal_id": "Register2",
+          "terminal_name": "Point of Sale 2",
           "camera_id": "cam_fnb001_tel2",
           "rtsp_url": "rtsp://127.0.0.1:8554/banking/fnb001_tel2",
           "rtsp_port": 8554,
@@ -41,7 +41,7 @@
           "destination_port": 1003
         },
         {
-          "terminal_id": "FNB001_ATM1",
+          "terminal_id": "Register5",
           "terminal_name": "Lobby ATM",
           "camera_id": "cam_fnb001_atm1",
           "rtsp_url": "rtsp://127.0.0.1:8554/banking/fnb001_atm1",
@@ -66,8 +66,8 @@
       "address": "456 Commerce Ave, Westside",
       "terminals": [
         {
-          "terminal_id": "FNB002_Teller1",
-          "terminal_name": "Teller Window 1",
+          "terminal_id": "Register3",
+          "terminal_name": "Point of Sale 3",
           "camera_id": "cam_fnb002_tel1",
           "rtsp_url": "rtsp://127.0.0.1:8554/banking/fnb002_tel1",
           "rtsp_port": 8554,
@@ -82,8 +82,8 @@
           "destination_port": 1003
         },
         {
-          "terminal_id": "FNB002_Teller2",
-          "terminal_name": "Business Teller",
+          "terminal_id": "Register4",
+          "terminal_name": "Point of Sale 4",
           "camera_id": "cam_fnb002_tel2",
           "rtsp_url": "rtsp://127.0.0.1:8554/banking/fnb002_tel2",
           "rtsp_port": 8554,
@@ -98,7 +98,7 @@
           "destination_port": 1003
         },
         {
-          "terminal_id": "FNB002_ATM1",
+          "terminal_id": "Register6",
           "terminal_name": "Drive-Through ATM",
           "camera_id": "cam_fnb002_atm1",
           "rtsp_url": "rtsp://127.0.0.1:8554/banking/fnb002_atm1",
@@ -122,12 +122,7 @@
     "transfers": 0.2,
     "balance_inquiries": 0.15
   },
-  "payment_methods": [
-    "cash",
-    "check",
-    "debit_card",
-    "credit_card"
-  ],
+  "payment_methods": ["cash", "check", "debit_card", "credit_card"],
   "item_categories": [
     "account_fees",
     "transfer_fees",
@@ -140,18 +135,9 @@
   ],
   "average_transaction_value": 850,
   "peak_hours": [
-    [
-      9,
-      11
-    ],
-    [
-      12,
-      14
-    ],
-    [
-      16,
-      17
-    ]
+    [9, 11],
+    [12, 14],
+    [16, 17]
   ],
   "customer_flow_multiplier": 0.8,
   "supports_returns": false,
@@ -165,22 +151,13 @@
     "fallback_video": "UE5 TEST CAM-mn-at2438a220-20250824.142748-20250824.143407.mp4",
     "min_items_per_transaction": 1,
     "max_items_per_transaction": 2,
-    "peak_hours": [
-      9,
-      10,
-      11,
-      12,
-      13,
-      14,
-      16,
-      17
-    ],
+    "peak_hours": [9, 10, 11, 12, 13, 14, 16, 17],
     "peak_frequency_multiplier": 1
   },
   "transaction_control": {
     "enabled": true,
     "destination": {
-      "host": "192.168.1.72",
+      "host": "192.168.1.157",
       "port": 1003,
       "protocol": "TCP",
       "format": "TEXT",
@@ -271,7 +248,7 @@
       }
     }
   },
-  "target_host": "192.168.1.72",
+  "target_host": "192.168.1.157",
   "target_port": 1003,
   "target_proto": "TCP",
   "message_format": "TEXT",

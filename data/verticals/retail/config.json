@@ -9,7 +9,7 @@
       "address": "123 Mall Drive, Downtown",
       "terminals": [
         {
-          "terminal_id": "FL001_Register1",
+          "terminal_id": "Register1",
           "terminal_name": "Main Register",
           "camera_id": "cam_fl001_reg1",
           "rtsp_url": "rtsp://127.0.0.1:8554/retail/fl001_reg1",
@@ -25,7 +25,7 @@
           "destination_port": 1005
         },
         {
-          "terminal_id": "FL001_Register2",
+          "terminal_id": "Register2",
           "terminal_name": "Express Register",
           "camera_id": "cam_fl001_reg2",
           "rtsp_url": "rtsp://127.0.0.1:8554/retail/fl001_reg2",
@@ -50,7 +50,7 @@
       "address": "456 Outlet Blvd, Shopping District",
       "terminals": [
         {
-          "terminal_id": "FL002_Register1",
+          "terminal_id": "Register3",
           "terminal_name": "Main Register",
           "camera_id": "cam_fl002_reg1",
           "rtsp_url": "rtsp://127.0.0.1:8554/retail/fl002_reg1",
@@ -66,7 +66,7 @@
           "destination_port": 1005
         },
         {
-          "terminal_id": "FL002_Register2",
+          "terminal_id": "Register4",
           "terminal_name": "Customer Service",
           "camera_id": "cam_fl002_reg2",
           "rtsp_url": "rtsp://127.0.0.1:8554/retail/fl002_reg2",
@@ -91,7 +91,7 @@
       "address": "789 Airport Terminal C",
       "terminals": [
         {
-          "terminal_id": "FL003_Register1",
+          "terminal_id": "Register5",
           "terminal_name": "Airport Register 1",
           "camera_id": "cam_fl003_reg1",
           "rtsp_url": "rtsp://127.0.0.1:8554/retail/fl003_reg1",
@@ -107,7 +107,7 @@
           "destination_port": 1003
         },
         {
-          "terminal_id": "FL003_Register2",
+          "terminal_id": "Register6",
           "terminal_name": "Airport Register 2",
           "camera_id": "cam_fl003_reg2",
           "rtsp_url": "rtsp://127.0.0.1:8554/retail/fl003_reg2",
@@ -267,7 +267,7 @@
       "system_stress": false
     },
     "terminal_control": {
-      "FL001_Register1": {
+      "Register1": {
         "enabled": true,
         "frequency_override": null,
         "schedule": {
@@ -275,7 +275,7 @@
           "end_time": "17:00"
         }
       },
-      "FL001_Register2": {
+      "Register2": {
         "enabled": true,
         "frequency_override": null,
         "schedule": {
@@ -283,7 +283,7 @@
           "end_time": "17:00"
         }
       },
-      "FL002_Register1": {
+      "Register3": {
         "enabled": true,
         "frequency_override": null,
         "schedule": {
@@ -291,7 +291,7 @@
           "end_time": "17:00"
         }
       },
-      "FL002_Register2": {
+      "Register4": {
         "enabled": true,
         "frequency_override": null,
         "schedule": {
@@ -299,7 +299,7 @@
           "end_time": "17:00"
         }
       },
-      "FL003_Register1": {
+      "Register5": {
         "enabled": true,
         "frequency_override": null,
         "schedule": {
@@ -307,7 +307,7 @@
           "end_time": "17:00"
         }
       },
-      "FL003_Register2": {
+      "Register6": {
         "enabled": true,
         "frequency_override": null,
         "schedule": {
@@ -360,7 +360,7 @@
         },
         "detection_difficulty": "medium",
         "assigned_terminals": [
-          "FL001_Register1"
+          "Register1"
         ],
         "assigned_employees": [
           "101"
@@ -415,8 +415,8 @@
         },
         "detection_difficulty": "hard",
         "assigned_terminals": [
-          "FL002_Register1",
-          "FL003_Register1"
+          "Register3",
+          "Register5"
         ],
         "schedule": {
           "days_of_week": [
