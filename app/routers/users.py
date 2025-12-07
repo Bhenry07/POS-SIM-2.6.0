@@ -134,6 +134,10 @@ class ActivityResponse(BaseModel):
 
 
 def hash_password(password: str) -> str:
+    """Hash a password, truncating to 72 bytes to comply with bcrypt limitations"""
+    # Truncate password to 72 bytes to comply with bcrypt limitations
+    if isinstance(password, str):
+        password = password.encode('utf-8')[:72].decode('utf-8', errors='ignore')
     return pwd_context.hash(password)
 
 

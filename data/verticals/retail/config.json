@@ -9,7 +9,7 @@
       "address": "123 Mall Drive, Downtown",
       "terminals": [
         {
-          "terminal_id": "Register1",
+          "terminal_id": "FL001_Register1",
           "terminal_name": "Main Register",
           "camera_id": "cam_fl001_reg1",
           "rtsp_url": "rtsp://127.0.0.1:8554/retail/fl001_reg1",
@@ -21,11 +21,11 @@
           "metadata_path": "131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037.json",
           "ai_metadata_file": "131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037.json",
           "transaction_mode": "random",
-          "destination_host": "192.168.1.72",
-          "destination_port": 1005
+          "destination_host": "10.51.63.85",
+          "destination_port": 1007
         },
         {
-          "terminal_id": "Register2",
+          "terminal_id": "FL001_Register2",
           "terminal_name": "Express Register",
           "camera_id": "cam_fl001_reg2",
           "rtsp_url": "rtsp://127.0.0.1:8554/retail/fl001_reg2",
@@ -37,8 +37,8 @@
           "metadata_path": "131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037.json",
           "ai_metadata_file": "131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037.json",
           "transaction_mode": "random",
-          "destination_host": "192.168.1.72",
-          "destination_port": 1005
+          "destination_host": "10.51.63.85",
+          "destination_port": 1007
         }
       ],
       "timezone": "America/New_York",
@@ -50,7 +50,7 @@
       "address": "456 Outlet Blvd, Shopping District",
       "terminals": [
         {
-          "terminal_id": "Register3",
+          "terminal_id": "FL002_Register1",
           "terminal_name": "Main Register",
           "camera_id": "cam_fl002_reg1",
           "rtsp_url": "rtsp://127.0.0.1:8554/retail/fl002_reg1",
@@ -62,11 +62,11 @@
           "metadata_path": "131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037.json",
           "ai_metadata_file": "131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037.json",
           "transaction_mode": "random",
-          "destination_host": "192.168.1.72",
-          "destination_port": 1005
+          "destination_host": "10.51.63.85",
+          "destination_port": 1008
         },
         {
-          "terminal_id": "Register4",
+          "terminal_id": "FL002_Register2",
           "terminal_name": "Customer Service",
           "camera_id": "cam_fl002_reg2",
           "rtsp_url": "rtsp://127.0.0.1:8554/retail/fl002_reg2",
@@ -78,8 +78,8 @@
           "metadata_path": "131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037.json",
           "ai_metadata_file": "131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037.json",
           "transaction_mode": "random",
-          "destination_host": "192.168.1.72",
-          "destination_port": 1005
+          "destination_host": "10.51.63.85",
+          "destination_port": 1008
         }
       ],
       "timezone": "America/New_York",
@@ -91,7 +91,7 @@
       "address": "789 Airport Terminal C",
       "terminals": [
         {
-          "terminal_id": "Register5",
+          "terminal_id": "FL003_Register1",
           "terminal_name": "Airport Register 1",
           "camera_id": "cam_fl003_reg1",
           "rtsp_url": "rtsp://127.0.0.1:8554/retail/fl003_reg1",
@@ -103,11 +103,11 @@
           "metadata_path": "131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037.json",
           "ai_metadata_file": "131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037.json",
           "transaction_mode": "random",
-          "destination_host": "192.168.1.72",
-          "destination_port": 1003
+          "destination_host": "10.51.63.85",
+          "destination_port": 1009
         },
         {
-          "terminal_id": "Register6",
+          "terminal_id": "FL003_Register2",
           "terminal_name": "Airport Register 2",
           "camera_id": "cam_fl003_reg2",
           "rtsp_url": "rtsp://127.0.0.1:8554/retail/fl003_reg2",
@@ -119,8 +119,8 @@
           "metadata_path": "131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037.json",
           "ai_metadata_file": "131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037.json",
           "transaction_mode": "random",
-          "destination_host": "192.168.1.72",
-          "destination_port": 1005
+          "destination_host": "10.51.63.85",
+          "destination_port": 1009
         }
       ],
       "timezone": "America/New_York",
@@ -168,7 +168,7 @@
   "employee_discount_percent": 15,
   "supports_loyalty": true,
   "automation_settings": {
-    "transaction_frequency_seconds": 600,
+    "transaction_frequency_seconds": 30,
     "video_file": "131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037.mp4",
     "fallback_video": "BK12355-POS-1-BK12355-20250911.100112-20250911.100205.mp4",
     "min_items_per_transaction": 1,
@@ -241,14 +241,14 @@
   "transaction_control": {
     "enabled": true,
     "destination": {
-      "host": "192.168.1.72",
-      "port": 1003,
+      "host": "10.51.63.85",
+      "port": 1005,
       "protocol": "TCP",
       "format": "TEXT",
       "endpoint": "/api/transactions"
     },
     "frequency": {
-      "base_seconds": 180,
+      "base_seconds": 30,
       "peak_multiplier": 1.8,
       "randomization": 0.2
     },
@@ -443,8 +443,8 @@
       }
     }
   },
-  "target_host": "192.168.1.72",
-  "target_port": 1003,
+  "target_host": "10.51.63.85",
+  "target_port": 1005,
   "target_proto": "TCP",
   "message_format": "TEXT",
   "line_timestamp": "EPOCH"

@@ -1,0 +1,82 @@
+{
+  "video_file": "Break Room-Banking_CEC_GH-20150222.085422-20150222.090307.mp4",
+  "duration": 524.5906600000001,
+  "fps": 7.234211909148363,
+  "sync_mode": "cues",
+  "transaction_cues": [
+    {
+      "timestamp": 101.18586643478261,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Debit",
+      "amount_range": null,
+      "description": "ATM Terminal: withdrawal (32.8s, 80% confidence)"
+    },
+    {
+      "timestamp": 259.5998048695652,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Debit",
+      "amount_range": null,
+      "description": "Teller Window 1: simple_transaction (32.1s, 80% confidence)"
+    },
+    {
+      "timestamp": 261.2585895652174,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Debit",
+      "amount_range": null,
+      "description": "Teller Window 1: simple_transaction (32.3s, 80% confidence)"
+    },
+    {
+      "timestamp": 326.36588886956525,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Debit",
+      "amount_range": null,
+      "description": "ATM Terminal: withdrawal (44.0s, 80% confidence)"
+    },
+    {
+      "timestamp": 405.4346260289855,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Debit",
+      "amount_range": null,
+      "description": "ATM Terminal: withdrawal (41.3s, 80% confidence)"
+    },
+    {
+      "timestamp": 405.8493222028986,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Debit",
+      "amount_range": null,
+      "description": "ATM Terminal: withdrawal (41.5s, 80% confidence)"
+    },
+    {
+      "timestamp": 409.99628394202904,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Debit",
+      "amount_range": null,
+      "description": "ATM Terminal: withdrawal (42.6s, 80% confidence)"
+    },
+    {
+      "timestamp": 449.39242046376813,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Debit",
+      "amount_range": null,
+      "description": "ATM Terminal: withdrawal (30.3s, 80% confidence)"
+    }
+  ],
+  "random_interval": 30.0,
+  "description": "Enhanced AI analysis: 8 transactions detected"
+}

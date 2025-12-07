@@ -1,0 +1,90 @@
+{
+  "video_file": "bank_teller_transactions.mp4",
+  "duration": 180.0,
+  "fps": 30.0,
+  "sync_mode": "cues",
+  "random_interval": 45.0,
+  "description": "Bank teller window with customer transactions",
+  "transaction_cues": [
+    {
+      "timestamp": 12.0,
+      "transaction_type": "deposit",
+      "terminal_id": "TELLER_001",
+      "items": [
+        {
+          "sku": "DEP-CASH-001",
+          "name": "Cash Deposit",
+          "price": 500.0,
+          "qty": 1
+        }
+      ],
+      "payment_method": "Cash",
+      "amount_range": "medium_transaction",
+      "description": "Customer making cash deposit at teller window"
+    },
+    {
+      "timestamp": 45.0,
+      "transaction_type": "withdrawal",
+      "terminal_id": "TELLER_001",
+      "items": [
+        {
+          "sku": "WD-CHK-001",
+          "name": "Checking Account Withdrawal",
+          "price": -200.0,
+          "qty": 1
+        }
+      ],
+      "payment_method": "Account",
+      "amount_range": "medium_transaction",
+      "description": "Customer withdrawing cash at teller window"
+    },
+    {
+      "timestamp": 80.0,
+      "transaction_type": "transfer",
+      "terminal_id": "TELLER_001",
+      "items": [
+        {
+          "sku": "TXF-INT-001",
+          "name": "Internal Transfer",
+          "price": 1000.0,
+          "qty": 1
+        }
+      ],
+      "payment_method": "Account",
+      "amount_range": "large_transaction",
+      "description": "Customer transferring funds between accounts at teller window"
+    },
+    {
+      "timestamp": 120.0,
+      "transaction_type": "deposit",
+      "terminal_id": "TELLER_001",
+      "items": [
+        {
+          "sku": "DEP-CHK-002",
+          "name": "Check Deposit",
+          "price": 750.0,
+          "qty": 1
+        }
+      ],
+      "payment_method": "Check",
+      "amount_range": "large_transaction",
+      "description": "Customer depositing check at teller window"
+    },
+    {
+      "timestamp": 160.0,
+      "transaction_type": "inquiry",
+      "terminal_id": "TELLER_001",
+      "items": [
+        {
+          "sku": "BALANCE_INQ",
+          "name": "Balance Inquiry",
+          "price": 0.0,
+          "qty": 1
+        }
+      ],
+      "payment_method": "Account",
+      "amount_range": null,
+      "description": "Customer checking account balance"
+    }
+  ]
+}

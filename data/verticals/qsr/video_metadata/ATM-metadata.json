@@ -1,0 +1,66 @@
+{
+  "video_file": "1764080122896-116111831.mp4",
+  "duration": 124.4243,
+  "fps": 30,
+  "sync_mode": "cues",
+  "transaction_cues": [
+    {
+      "timestamp": 77.47,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.72)"
+    },
+    {
+      "timestamp": 87.48,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.84)"
+    },
+    {
+      "timestamp": 97.56,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.90)"
+    },
+    {
+      "timestamp": 107.58,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.84)"
+    },
+    {
+      "timestamp": 122.6,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.58)"
+    }
+  ],
+  "random_interval": 30,
+  "description": "Auto-generated from video analytics | 5 transaction cues | Video: 124.4s (914 frames) | 914 total person detections",
+  "generation_info": {
+    "generated_at": "2025-11-25T14:19:00.340Z",
+    "source": "video-analytics-system",
+    "vertical_type": "banking",
+    "conversion_settings": {
+      "min_separation": 10,
+      "min_people": 1,
+      "transaction_type": "withdrawal",
+      "payment_method": "Cash"
+    }
+  }
+}

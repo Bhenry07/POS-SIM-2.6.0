@@ -1,0 +1,55 @@
+{
+  "video_file": "Break Room-Banking_CEC_GH-20150222.090414-20150222.092347.mp4",
+  "duration": 1172.03916,
+  "fps": 7.234399915443098,
+  "sync_mode": "cues",
+  "transaction_cues": [
+    {
+      "timestamp": 0.5529138624837835,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "Customer checkout begins (high motion detected)"
+    },
+    {
+      "timestamp": 144.0340611770256,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Credit",
+      "amount_range": null,
+      "description": "Items being scanned (high motion detected)"
+    },
+    {
+      "timestamp": 178.31472065102017,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Debit",
+      "amount_range": null,
+      "description": "Payment processing (high motion detected)"
+    },
+    {
+      "timestamp": 182.46157461964856,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Mobile",
+      "amount_range": null,
+      "description": "Transaction completion (high motion detected)"
+    },
+    {
+      "timestamp": 187.4377993820026,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Gift Card",
+      "amount_range": null,
+      "description": "Customer purchase (high motion detected)"
+    }
+  ],
+  "random_interval": 30.0,
+  "description": "Auto-generated metadata with 5 detected cues"
+}

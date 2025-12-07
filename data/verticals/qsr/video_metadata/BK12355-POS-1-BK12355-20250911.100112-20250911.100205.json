@@ -1,0 +1,28 @@
+{
+  "video_file": "BK12355-POS-1-BK12355-20250911.100112-20250911.100205.mp4",
+  "duration": 52.88744,
+  "fps": 6.012769761591788,
+  "sync_mode": "cues",
+  "transaction_cues": [
+    {
+      "timestamp": 52.88744,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Debit",
+      "amount_range": null,
+      "description": "Teller Window 1: complex_transaction (50.7s, 80% confidence)"
+    },
+    {
+      "timestamp": 52.88744,
+      "transaction_type": "purchase",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Debit",
+      "amount_range": null,
+      "description": "Teller Window 1: simple_transaction (33.8s, 80% confidence)"
+    }
+  ],
+  "random_interval": 30.0,
+  "description": "Enhanced AI analysis: 2 transactions detected"
+}

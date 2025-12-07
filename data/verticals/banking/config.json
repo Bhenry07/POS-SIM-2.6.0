@@ -9,7 +9,7 @@
       "address": "100 Financial District, Downtown",
       "terminals": [
         {
-          "terminal_id": "Register1",
+          "terminal_id": "FNB001_Teller1",
           "terminal_name": "Point of Sale 1",
           "camera_id": "cam_fnb001_tel1",
           "rtsp_url": "rtsp://127.0.0.1:8554/banking/fnb001_tel1",
@@ -21,11 +21,11 @@
           "transaction_mode": "ai_sync",
           "ai_metadata_file": "Analytic_Teller_Overview-Banking_5_6.metadata.json",
           "metadata_path": "Analytic_Teller_Overview-Banking_5_6.metadata.json",
-          "destination_host": "192.168.1.157",
+          "destination_host": "10.51.63.85",
           "destination_port": 1003
         },
         {
-          "terminal_id": "Register2",
+          "terminal_id": "FNB001_Teller2",
           "terminal_name": "Point of Sale 2",
           "camera_id": "cam_fnb001_tel2",
           "rtsp_url": "rtsp://127.0.0.1:8554/banking/fnb001_tel2",
@@ -37,11 +37,11 @@
           "transaction_mode": "ai_sync",
           "ai_metadata_file": "Analytic_Teller_Overview-Banking_5_6-teller-2.metadata.json",
           "metadata_path": "Analytic_Teller_Overview-Banking_5_6-teller-2.metadata.json",
-          "destination_host": "192.168.1.72",
+          "destination_host": "10.51.63.85",
           "destination_port": 1003
         },
         {
-          "terminal_id": "Register5",
+          "terminal_id": "FNB001_ATM1",
           "terminal_name": "Lobby ATM",
           "camera_id": "cam_fnb001_atm1",
           "rtsp_url": "rtsp://127.0.0.1:8554/banking/fnb001_atm1",
@@ -49,11 +49,11 @@
           "operator_id": "ATM001",
           "operator_name": "ATM 1",
           "terminal_type": "ATM",
-          "video_file": "Walk-Up ATM-Banking_CEC_GH-20150221.160447-20150221.180137-1.mp4",
+          "video_file": "Analytic Teller Overview-Banking_5-6.mp4",
           "transaction_mode": "ai_sync",
           "ai_metadata_file": "ATM-metadata.json",
           "metadata_path": "ATM-metadata.json",
-          "destination_host": "192.168.1.72",
+          "destination_host": "10.51.63.85",
           "destination_port": 1003
         }
       ],
@@ -66,7 +66,7 @@
       "address": "456 Commerce Ave, Westside",
       "terminals": [
         {
-          "terminal_id": "Register3",
+          "terminal_id": "FNB002_Teller1",
           "terminal_name": "Point of Sale 3",
           "camera_id": "cam_fnb002_tel1",
           "rtsp_url": "rtsp://127.0.0.1:8554/banking/fnb002_tel1",
@@ -78,11 +78,11 @@
           "transaction_mode": "ai_sync",
           "ai_metadata_file": "Analytic_Teller_Overview-Banking_5_6-teller-4.metadata.json",
           "metadata_path": "Analytic_Teller_Overview-Banking_5_6-teller-4.metadata.json",
-          "destination_host": "192.168.1.72",
-          "destination_port": 1003
+          "destination_host": "10.51.63.85",
+          "destination_port": 1004
         },
         {
-          "terminal_id": "Register4",
+          "terminal_id": "FNB002_Teller2",
           "terminal_name": "Point of Sale 4",
           "camera_id": "cam_fnb002_tel2",
           "rtsp_url": "rtsp://127.0.0.1:8554/banking/fnb002_tel2",
@@ -94,11 +94,11 @@
           "transaction_mode": "ai_sync",
           "ai_metadata_file": "Analytic_Teller_Overview-Banking_5_6-teller-5.metadata.json",
           "metadata_path": "Analytic_Teller_Overview-Banking_5_6-teller-5.metadata.json",
-          "destination_host": "192.168.1.72",
-          "destination_port": 1003
+          "destination_host": "10.51.63.85",
+          "destination_port": 1004
         },
         {
-          "terminal_id": "Register6",
+          "terminal_id": "FNB002_ATM1",
           "terminal_name": "Drive-Through ATM",
           "camera_id": "cam_fnb002_atm1",
           "rtsp_url": "rtsp://127.0.0.1:8554/banking/fnb002_atm1",
@@ -122,7 +122,12 @@
     "transfers": 0.2,
     "balance_inquiries": 0.15
   },
-  "payment_methods": ["cash", "check", "debit_card", "credit_card"],
+  "payment_methods": [
+    "cash",
+    "check",
+    "debit_card",
+    "credit_card"
+  ],
   "item_categories": [
     "account_fees",
     "transfer_fees",
@@ -135,9 +140,18 @@
   ],
   "average_transaction_value": 850,
   "peak_hours": [
-    [9, 11],
-    [12, 14],
-    [16, 17]
+    [
+      9,
+      11
+    ],
+    [
+      12,
+      14
+    ],
+    [
+      16,
+      17
+    ]
   ],
   "customer_flow_multiplier": 0.8,
   "supports_returns": false,
@@ -146,25 +160,34 @@
   "employee_discount_percent": 0,
   "supports_loyalty": false,
   "automation_settings": {
-    "transaction_frequency_seconds": 600,
+    "transaction_frequency_seconds": 30,
     "video_file": "Break Room-Banking_CEC_GH-20150222.085422-20150222.090307.mp4",
     "fallback_video": "UE5 TEST CAM-mn-at2438a220-20250824.142748-20250824.143407.mp4",
     "min_items_per_transaction": 1,
     "max_items_per_transaction": 2,
-    "peak_hours": [9, 10, 11, 12, 13, 14, 16, 17],
+    "peak_hours": [
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      16,
+      17
+    ],
     "peak_frequency_multiplier": 1
   },
   "transaction_control": {
     "enabled": true,
     "destination": {
-      "host": "192.168.1.157",
+      "host": "10.51.63.85",
       "port": 1003,
       "protocol": "TCP",
       "format": "TEXT",
       "endpoint": "/api/transactions"
     },
     "frequency": {
-      "base_seconds": 300,
+      "base_seconds": 30,
       "peak_multiplier": 1.8,
       "randomization": 0.2
     },
@@ -248,7 +271,7 @@
       }
     }
   },
-  "target_host": "192.168.1.157",
+  "target_host": "10.51.63.85",
   "target_port": 1003,
   "target_proto": "TCP",
   "message_format": "TEXT",

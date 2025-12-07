@@ -1,0 +1,3027 @@
+{
+  "video_file": "1762785891293-490040266.mp4",
+  "duration": 10601.62366,
+  "fps": 30,
+  "sync_mode": "cues",
+  "transaction_cues": [
+    {
+      "timestamp": 6067.62,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.97)"
+    },
+    {
+      "timestamp": 6079.7,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.97)"
+    },
+    {
+      "timestamp": 6091.69,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.96)"
+    },
+    {
+      "timestamp": 6105.4,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.96)"
+    },
+    {
+      "timestamp": 6166.29,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.90)"
+    },
+    {
+      "timestamp": 6178.29,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.90)"
+    },
+    {
+      "timestamp": 6190.29,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.87)"
+    },
+    {
+      "timestamp": 6202.49,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.87)"
+    },
+    {
+      "timestamp": 6214.46,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.83)"
+    },
+    {
+      "timestamp": 6226.54,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.83)"
+    },
+    {
+      "timestamp": 6238.52,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.78)"
+    },
+    {
+      "timestamp": 6250.51,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.78)"
+    },
+    {
+      "timestamp": 6262.51,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "3 person(s) detected (confidence: 0.92)"
+    },
+    {
+      "timestamp": 6274.7,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "3 person(s) detected (confidence: 0.92)"
+    },
+    {
+      "timestamp": 6286.81,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.93)"
+    },
+    {
+      "timestamp": 6298.96,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.93)"
+    },
+    {
+      "timestamp": 6310.99,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.94)"
+    },
+    {
+      "timestamp": 6323.39,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.94)"
+    },
+    {
+      "timestamp": 6336.11,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.99)"
+    },
+    {
+      "timestamp": 6348.83,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.99)"
+    },
+    {
+      "timestamp": 6361.97,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "3 person(s) detected (confidence: 0.93)"
+    },
+    {
+      "timestamp": 6375,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "3 person(s) detected (confidence: 0.93)"
+    },
+    {
+      "timestamp": 6387.09,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.92)"
+    },
+    {
+      "timestamp": 6399.55,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.92)"
+    },
+    {
+      "timestamp": 6412.08,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.91)"
+    },
+    {
+      "timestamp": 6424.94,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.91)"
+    },
+    {
+      "timestamp": 6437.07,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.78)"
+    },
+    {
+      "timestamp": 6449.37,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.78)"
+    },
+    {
+      "timestamp": 6465.61,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "4 person(s) detected (confidence: 0.88)"
+    },
+    {
+      "timestamp": 6477.76,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "4 person(s) detected (confidence: 0.88)"
+    },
+    {
+      "timestamp": 6490.2,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "3 person(s) detected (confidence: 0.97)"
+    },
+    {
+      "timestamp": 6502.36,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "3 person(s) detected (confidence: 0.97)"
+    },
+    {
+      "timestamp": 6538.9,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.66)"
+    },
+    {
+      "timestamp": 6550.95,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.66)"
+    },
+    {
+      "timestamp": 6562.97,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.91)"
+    },
+    {
+      "timestamp": 6575.7,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.91)"
+    },
+    {
+      "timestamp": 6588.4,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.56)"
+    },
+    {
+      "timestamp": 6600.97,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.56)"
+    },
+    {
+      "timestamp": 6637.93,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.74)"
+    },
+    {
+      "timestamp": 6650.82,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.74)"
+    },
+    {
+      "timestamp": 6662.82,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.84)"
+    },
+    {
+      "timestamp": 6675.5,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.84)"
+    },
+    {
+      "timestamp": 6688.35,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.71)"
+    },
+    {
+      "timestamp": 6701.42,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.71)"
+    },
+    {
+      "timestamp": 6713.44,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.57)"
+    },
+    {
+      "timestamp": 6725.46,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.57)"
+    },
+    {
+      "timestamp": 6741.62,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.68)"
+    },
+    {
+      "timestamp": 6753.73,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.68)"
+    },
+    {
+      "timestamp": 6765.7,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.65)"
+    },
+    {
+      "timestamp": 6777.97,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.65)"
+    },
+    {
+      "timestamp": 6789.9,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "3 person(s) detected (confidence: 0.78)"
+    },
+    {
+      "timestamp": 6802.18,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "3 person(s) detected (confidence: 0.78)"
+    },
+    {
+      "timestamp": 6814.11,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.57)"
+    },
+    {
+      "timestamp": 6826.97,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.57)"
+    },
+    {
+      "timestamp": 6868.35,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.96)"
+    },
+    {
+      "timestamp": 6880.79,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.96)"
+    },
+    {
+      "timestamp": 6893.31,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "3 person(s) detected (confidence: 0.92)"
+    },
+    {
+      "timestamp": 6905.79,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "3 person(s) detected (confidence: 0.92)"
+    },
+    {
+      "timestamp": 6918.59,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.89)"
+    },
+    {
+      "timestamp": 6931.3,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.89)"
+    },
+    {
+      "timestamp": 6943.21,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "3 person(s) detected (confidence: 0.84)"
+    },
+    {
+      "timestamp": 6955.73,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "3 person(s) detected (confidence: 0.84)"
+    },
+    {
+      "timestamp": 6967.84,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.91)"
+    },
+    {
+      "timestamp": 6980,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.91)"
+    },
+    {
+      "timestamp": 6992.81,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.74)"
+    },
+    {
+      "timestamp": 7004.82,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.74)"
+    },
+    {
+      "timestamp": 7016.75,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.94)"
+    },
+    {
+      "timestamp": 7028.8,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.94)"
+    },
+    {
+      "timestamp": 7040.73,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.96)"
+    },
+    {
+      "timestamp": 7052.7,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.96)"
+    },
+    {
+      "timestamp": 7064.61,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.81)"
+    },
+    {
+      "timestamp": 7076.79,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.81)"
+    },
+    {
+      "timestamp": 7088.72,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.89)"
+    },
+    {
+      "timestamp": 7102.43,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.89)"
+    },
+    {
+      "timestamp": 7114.35,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.86)"
+    },
+    {
+      "timestamp": 7126.43,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.86)"
+    },
+    {
+      "timestamp": 7138.79,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.91)"
+    },
+    {
+      "timestamp": 7151.52,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.91)"
+    },
+    {
+      "timestamp": 7163.52,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "3 person(s) detected (confidence: 0.91)"
+    },
+    {
+      "timestamp": 7175.96,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "3 person(s) detected (confidence: 0.91)"
+    },
+    {
+      "timestamp": 7188.29,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.86)"
+    },
+    {
+      "timestamp": 7200.57,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.86)"
+    },
+    {
+      "timestamp": 7212.56,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.81)"
+    },
+    {
+      "timestamp": 7224.82,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.81)"
+    },
+    {
+      "timestamp": 7237.13,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.88)"
+    },
+    {
+      "timestamp": 7249.31,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.88)"
+    },
+    {
+      "timestamp": 7261.34,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.64)"
+    },
+    {
+      "timestamp": 7273.57,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.64)"
+    },
+    {
+      "timestamp": 7286.26,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.60)"
+    },
+    {
+      "timestamp": 7298.39,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.60)"
+    },
+    {
+      "timestamp": 7310.86,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "3 person(s) detected (confidence: 0.76)"
+    },
+    {
+      "timestamp": 7323.96,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "3 person(s) detected (confidence: 0.76)"
+    },
+    {
+      "timestamp": 7336.66,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.71)"
+    },
+    {
+      "timestamp": 7349.16,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.71)"
+    },
+    {
+      "timestamp": 7361.49,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.91)"
+    },
+    {
+      "timestamp": 7373.55,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.91)"
+    },
+    {
+      "timestamp": 7385.61,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "3 person(s) detected (confidence: 0.91)"
+    },
+    {
+      "timestamp": 7397.79,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "3 person(s) detected (confidence: 0.91)"
+    },
+    {
+      "timestamp": 7409.77,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.61)"
+    },
+    {
+      "timestamp": 7421.78,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.61)"
+    },
+    {
+      "timestamp": 7433.84,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.98)"
+    },
+    {
+      "timestamp": 7450.33,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.98)"
+    },
+    {
+      "timestamp": 7462.37,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.91)"
+    },
+    {
+      "timestamp": 7474.63,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.91)"
+    },
+    {
+      "timestamp": 7486.62,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "3 person(s) detected (confidence: 0.87)"
+    },
+    {
+      "timestamp": 7499.23,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "3 person(s) detected (confidence: 0.87)"
+    },
+    {
+      "timestamp": 7511.32,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.87)"
+    },
+    {
+      "timestamp": 7523.94,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.87)"
+    },
+    {
+      "timestamp": 7536.52,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.86)"
+    },
+    {
+      "timestamp": 7548.8,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.86)"
+    },
+    {
+      "timestamp": 7560.79,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "3 person(s) detected (confidence: 0.89)"
+    },
+    {
+      "timestamp": 7577.32,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "3 person(s) detected (confidence: 0.89)"
+    },
+    {
+      "timestamp": 7589.4,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "3 person(s) detected (confidence: 0.94)"
+    },
+    {
+      "timestamp": 7601.91,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "3 person(s) detected (confidence: 0.94)"
+    },
+    {
+      "timestamp": 7614.3,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "3 person(s) detected (confidence: 0.74)"
+    },
+    {
+      "timestamp": 7626.48,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "3 person(s) detected (confidence: 0.74)"
+    },
+    {
+      "timestamp": 7638.47,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.82)"
+    },
+    {
+      "timestamp": 7650.51,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.82)"
+    },
+    {
+      "timestamp": 7662.46,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.77)"
+    },
+    {
+      "timestamp": 7675.15,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.77)"
+    },
+    {
+      "timestamp": 7687.15,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "3 person(s) detected (confidence: 0.88)"
+    },
+    {
+      "timestamp": 7699.45,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "3 person(s) detected (confidence: 0.88)"
+    },
+    {
+      "timestamp": 7711.54,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "4 person(s) detected (confidence: 0.77)"
+    },
+    {
+      "timestamp": 7723.79,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "4 person(s) detected (confidence: 0.77)"
+    },
+    {
+      "timestamp": 7735.84,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "3 person(s) detected (confidence: 0.76)"
+    },
+    {
+      "timestamp": 7747.96,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "3 person(s) detected (confidence: 0.76)"
+    },
+    {
+      "timestamp": 7760.53,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.90)"
+    },
+    {
+      "timestamp": 7772.56,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.90)"
+    },
+    {
+      "timestamp": 7784.57,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "3 person(s) detected (confidence: 0.74)"
+    },
+    {
+      "timestamp": 7798.03,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "3 person(s) detected (confidence: 0.74)"
+    },
+    {
+      "timestamp": 7810.5,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "3 person(s) detected (confidence: 0.70)"
+    },
+    {
+      "timestamp": 7822.66,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "3 person(s) detected (confidence: 0.70)"
+    },
+    {
+      "timestamp": 7834.66,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.68)"
+    },
+    {
+      "timestamp": 7846.75,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.68)"
+    },
+    {
+      "timestamp": 7858.55,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.78)"
+    },
+    {
+      "timestamp": 7870.69,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.78)"
+    },
+    {
+      "timestamp": 7882.87,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.71)"
+    },
+    {
+      "timestamp": 7895.35,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.71)"
+    },
+    {
+      "timestamp": 7907.53,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.61)"
+    },
+    {
+      "timestamp": 7920.28,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.61)"
+    },
+    {
+      "timestamp": 7932.77,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.82)"
+    },
+    {
+      "timestamp": 7945.02,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.82)"
+    },
+    {
+      "timestamp": 7957.34,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.77)"
+    },
+    {
+      "timestamp": 7969.72,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.77)"
+    },
+    {
+      "timestamp": 7981.64,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.61)"
+    },
+    {
+      "timestamp": 7993.82,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.61)"
+    },
+    {
+      "timestamp": 8006.36,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.64)"
+    },
+    {
+      "timestamp": 8018.66,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.64)"
+    },
+    {
+      "timestamp": 8030.68,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.81)"
+    },
+    {
+      "timestamp": 8042.94,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.81)"
+    },
+    {
+      "timestamp": 8059.41,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.80)"
+    },
+    {
+      "timestamp": 8071.71,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.80)"
+    },
+    {
+      "timestamp": 8083.77,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.74)"
+    },
+    {
+      "timestamp": 8095.91,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.74)"
+    },
+    {
+      "timestamp": 8108.54,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.84)"
+    },
+    {
+      "timestamp": 8120.72,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.84)"
+    },
+    {
+      "timestamp": 8132.87,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.64)"
+    },
+    {
+      "timestamp": 8145.06,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.64)"
+    },
+    {
+      "timestamp": 8158.96,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "3 person(s) detected (confidence: 0.81)"
+    },
+    {
+      "timestamp": 8171.95,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "3 person(s) detected (confidence: 0.81)"
+    },
+    {
+      "timestamp": 8184.25,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.80)"
+    },
+    {
+      "timestamp": 8196.51,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.80)"
+    },
+    {
+      "timestamp": 8208.66,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.86)"
+    },
+    {
+      "timestamp": 8221.06,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.86)"
+    },
+    {
+      "timestamp": 8233.24,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.87)"
+    },
+    {
+      "timestamp": 8245.51,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.87)"
+    },
+    {
+      "timestamp": 8257.74,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.91)"
+    },
+    {
+      "timestamp": 8270.89,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.91)"
+    },
+    {
+      "timestamp": 8334.09,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.97)"
+    },
+    {
+      "timestamp": 8346.38,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.97)"
+    },
+    {
+      "timestamp": 8358.36,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.77)"
+    },
+    {
+      "timestamp": 8370.49,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.77)"
+    },
+    {
+      "timestamp": 8382.62,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.91)"
+    },
+    {
+      "timestamp": 8394.94,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.91)"
+    },
+    {
+      "timestamp": 8407.17,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.81)"
+    },
+    {
+      "timestamp": 8419.8,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.81)"
+    },
+    {
+      "timestamp": 8431.81,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "3 person(s) detected (confidence: 0.90)"
+    },
+    {
+      "timestamp": 8443.97,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "3 person(s) detected (confidence: 0.90)"
+    },
+    {
+      "timestamp": 8456.6,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "3 person(s) detected (confidence: 0.90)"
+    },
+    {
+      "timestamp": 8468.76,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "3 person(s) detected (confidence: 0.90)"
+    },
+    {
+      "timestamp": 8480.82,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "3 person(s) detected (confidence: 0.74)"
+    },
+    {
+      "timestamp": 8493.61,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "3 person(s) detected (confidence: 0.74)"
+    },
+    {
+      "timestamp": 8505.89,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "3 person(s) detected (confidence: 0.92)"
+    },
+    {
+      "timestamp": 8518.32,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "3 person(s) detected (confidence: 0.92)"
+    },
+    {
+      "timestamp": 8531.24,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.85)"
+    },
+    {
+      "timestamp": 8543.34,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.85)"
+    },
+    {
+      "timestamp": 8555.74,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "3 person(s) detected (confidence: 0.86)"
+    },
+    {
+      "timestamp": 8568.21,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "3 person(s) detected (confidence: 0.86)"
+    },
+    {
+      "timestamp": 8580.19,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "3 person(s) detected (confidence: 0.79)"
+    },
+    {
+      "timestamp": 8592.27,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "3 person(s) detected (confidence: 0.79)"
+    },
+    {
+      "timestamp": 8604.41,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.82)"
+    },
+    {
+      "timestamp": 8616.43,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.82)"
+    },
+    {
+      "timestamp": 8630.16,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "3 person(s) detected (confidence: 0.69)"
+    },
+    {
+      "timestamp": 8642.32,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "3 person(s) detected (confidence: 0.69)"
+    },
+    {
+      "timestamp": 8655.03,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "4 person(s) detected (confidence: 0.77)"
+    },
+    {
+      "timestamp": 8667.06,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "4 person(s) detected (confidence: 0.77)"
+    },
+    {
+      "timestamp": 8679.07,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "3 person(s) detected (confidence: 0.73)"
+    },
+    {
+      "timestamp": 8691.39,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "3 person(s) detected (confidence: 0.73)"
+    },
+    {
+      "timestamp": 8703.41,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "4 person(s) detected (confidence: 0.84)"
+    },
+    {
+      "timestamp": 8715.49,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "4 person(s) detected (confidence: 0.84)"
+    },
+    {
+      "timestamp": 8727.51,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "3 person(s) detected (confidence: 0.72)"
+    },
+    {
+      "timestamp": 8740.13,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "3 person(s) detected (confidence: 0.72)"
+    },
+    {
+      "timestamp": 8752.51,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "3 person(s) detected (confidence: 0.77)"
+    },
+    {
+      "timestamp": 8765.46,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "3 person(s) detected (confidence: 0.77)"
+    },
+    {
+      "timestamp": 8777.46,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "4 person(s) detected (confidence: 0.94)"
+    },
+    {
+      "timestamp": 8789.52,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "4 person(s) detected (confidence: 0.94)"
+    },
+    {
+      "timestamp": 8801.5,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.80)"
+    },
+    {
+      "timestamp": 8813.68,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.80)"
+    },
+    {
+      "timestamp": 8826.22,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "4 person(s) detected (confidence: 0.75)"
+    },
+    {
+      "timestamp": 8839.19,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "4 person(s) detected (confidence: 0.75)"
+    },
+    {
+      "timestamp": 8851.22,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "3 person(s) detected (confidence: 0.72)"
+    },
+    {
+      "timestamp": 8863.25,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "3 person(s) detected (confidence: 0.72)"
+    },
+    {
+      "timestamp": 8875.21,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "3 person(s) detected (confidence: 0.82)"
+    },
+    {
+      "timestamp": 8887.76,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "3 person(s) detected (confidence: 0.82)"
+    },
+    {
+      "timestamp": 8923.53,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.63)"
+    },
+    {
+      "timestamp": 8935.64,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.63)"
+    },
+    {
+      "timestamp": 8947.58,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.56)"
+    },
+    {
+      "timestamp": 8959.53,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.56)"
+    },
+    {
+      "timestamp": 8971.41,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.79)"
+    },
+    {
+      "timestamp": 8983.52,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.79)"
+    },
+    {
+      "timestamp": 8995.92,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "4 person(s) detected (confidence: 0.75)"
+    },
+    {
+      "timestamp": 9008.39,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "4 person(s) detected (confidence: 0.75)"
+    },
+    {
+      "timestamp": 9020.31,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.76)"
+    },
+    {
+      "timestamp": 9032.27,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.76)"
+    },
+    {
+      "timestamp": 9044.18,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.86)"
+    },
+    {
+      "timestamp": 9056.26,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.86)"
+    },
+    {
+      "timestamp": 9068.21,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.56)"
+    },
+    {
+      "timestamp": 9080.3,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.56)"
+    },
+    {
+      "timestamp": 9116.64,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.70)"
+    },
+    {
+      "timestamp": 9128.67,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.70)"
+    },
+    {
+      "timestamp": 9140.62,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.65)"
+    },
+    {
+      "timestamp": 9152.65,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.65)"
+    },
+    {
+      "timestamp": 9164.61,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.87)"
+    },
+    {
+      "timestamp": 9177.39,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.87)"
+    },
+    {
+      "timestamp": 9189.43,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.79)"
+    },
+    {
+      "timestamp": 9201.37,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.79)"
+    },
+    {
+      "timestamp": 9214.99,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.77)"
+    },
+    {
+      "timestamp": 9227.38,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.77)"
+    },
+    {
+      "timestamp": 9239.98,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.63)"
+    },
+    {
+      "timestamp": 9252.64,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.63)"
+    },
+    {
+      "timestamp": 9264.94,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.62)"
+    },
+    {
+      "timestamp": 9276.88,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.62)"
+    },
+    {
+      "timestamp": 9289.22,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.51)"
+    },
+    {
+      "timestamp": 9302.12,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.51)"
+    },
+    {
+      "timestamp": 9314.7,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.63)"
+    },
+    {
+      "timestamp": 9327.15,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.63)"
+    },
+    {
+      "timestamp": 9339.04,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.83)"
+    },
+    {
+      "timestamp": 9351.56,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.83)"
+    },
+    {
+      "timestamp": 9363.61,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.57)"
+    },
+    {
+      "timestamp": 9375.54,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.57)"
+    },
+    {
+      "timestamp": 9387.45,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.52)"
+    },
+    {
+      "timestamp": 9400.05,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.52)"
+    },
+    {
+      "timestamp": 9411.9,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.76)"
+    },
+    {
+      "timestamp": 9424.06,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.76)"
+    },
+    {
+      "timestamp": 9435.92,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "4 person(s) detected (confidence: 0.66)"
+    },
+    {
+      "timestamp": 9447.84,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "4 person(s) detected (confidence: 0.66)"
+    },
+    {
+      "timestamp": 9459.77,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.87)"
+    },
+    {
+      "timestamp": 9471.85,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.87)"
+    },
+    {
+      "timestamp": 9483.76,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.90)"
+    },
+    {
+      "timestamp": 9495.72,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.90)"
+    },
+    {
+      "timestamp": 9508.13,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "3 person(s) detected (confidence: 0.78)"
+    },
+    {
+      "timestamp": 9520.1,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "3 person(s) detected (confidence: 0.78)"
+    },
+    {
+      "timestamp": 9556.86,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.77)"
+    },
+    {
+      "timestamp": 9569.67,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.77)"
+    },
+    {
+      "timestamp": 9581.57,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.76)"
+    },
+    {
+      "timestamp": 9593.62,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.76)"
+    },
+    {
+      "timestamp": 9605.48,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.60)"
+    },
+    {
+      "timestamp": 9618.14,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.60)"
+    },
+    {
+      "timestamp": 9654.69,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.60)"
+    },
+    {
+      "timestamp": 9670.82,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.60)"
+    },
+    {
+      "timestamp": 9707.68,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.73)"
+    },
+    {
+      "timestamp": 9720.45,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.73)"
+    },
+    {
+      "timestamp": 9733.73,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.57)"
+    },
+    {
+      "timestamp": 9746.42,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.57)"
+    },
+    {
+      "timestamp": 9758.36,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.59)"
+    },
+    {
+      "timestamp": 9770.45,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.59)"
+    },
+    {
+      "timestamp": 9854.94,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.70)"
+    },
+    {
+      "timestamp": 9867.34,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.70)"
+    },
+    {
+      "timestamp": 9879.28,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.70)"
+    },
+    {
+      "timestamp": 9891.92,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.70)"
+    },
+    {
+      "timestamp": 9903.76,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.51)"
+    },
+    {
+      "timestamp": 9915.81,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.51)"
+    },
+    {
+      "timestamp": 9927.67,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.63)"
+    },
+    {
+      "timestamp": 9939.64,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.63)"
+    },
+    {
+      "timestamp": 9951.54,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.73)"
+    },
+    {
+      "timestamp": 9963.6,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.73)"
+    },
+    {
+      "timestamp": 10002.85,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.54)"
+    },
+    {
+      "timestamp": 10014.86,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.54)"
+    },
+    {
+      "timestamp": 10051.58,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.64)"
+    },
+    {
+      "timestamp": 10063.53,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.64)"
+    },
+    {
+      "timestamp": 10075.47,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "3 person(s) detected (confidence: 0.87)"
+    },
+    {
+      "timestamp": 10087.98,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "3 person(s) detected (confidence: 0.87)"
+    },
+    {
+      "timestamp": 10099.97,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.94)"
+    },
+    {
+      "timestamp": 10111.96,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.94)"
+    },
+    {
+      "timestamp": 10123.92,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.74)"
+    },
+    {
+      "timestamp": 10140.03,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.74)"
+    },
+    {
+      "timestamp": 10151.99,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.57)"
+    },
+    {
+      "timestamp": 10164.07,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.57)"
+    },
+    {
+      "timestamp": 10176.04,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "4 person(s) detected (confidence: 0.75)"
+    },
+    {
+      "timestamp": 10188.15,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "4 person(s) detected (confidence: 0.75)"
+    },
+    {
+      "timestamp": 10200.55,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "3 person(s) detected (confidence: 0.87)"
+    },
+    {
+      "timestamp": 10212.82,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "3 person(s) detected (confidence: 0.87)"
+    },
+    {
+      "timestamp": 10224.81,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.63)"
+    },
+    {
+      "timestamp": 10236.88,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "1 person(s) detected (confidence: 0.63)"
+    },
+    {
+      "timestamp": 10249.03,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.76)"
+    },
+    {
+      "timestamp": 10262.42,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.76)"
+    },
+    {
+      "timestamp": 10274.44,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "3 person(s) detected (confidence: 0.77)"
+    },
+    {
+      "timestamp": 10286.72,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "3 person(s) detected (confidence: 0.77)"
+    },
+    {
+      "timestamp": 10298.73,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.84)"
+    },
+    {
+      "timestamp": 10311.41,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.84)"
+    },
+    {
+      "timestamp": 10323.55,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "3 person(s) detected (confidence: 0.78)"
+    },
+    {
+      "timestamp": 10335.75,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "3 person(s) detected (confidence: 0.78)"
+    },
+    {
+      "timestamp": 10347.8,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "3 person(s) detected (confidence: 0.91)"
+    },
+    {
+      "timestamp": 10359.95,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "3 person(s) detected (confidence: 0.91)"
+    },
+    {
+      "timestamp": 10371.88,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.92)"
+    },
+    {
+      "timestamp": 10383.98,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.92)"
+    },
+    {
+      "timestamp": 10395.88,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "4 person(s) detected (confidence: 0.81)"
+    },
+    {
+      "timestamp": 10407.9,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "4 person(s) detected (confidence: 0.81)"
+    },
+    {
+      "timestamp": 10420.38,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.84)"
+    },
+    {
+      "timestamp": 10432.29,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.84)"
+    },
+    {
+      "timestamp": 10444.21,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "3 person(s) detected (confidence: 0.88)"
+    },
+    {
+      "timestamp": 10456.19,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "3 person(s) detected (confidence: 0.88)"
+    },
+    {
+      "timestamp": 10468.5,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "4 person(s) detected (confidence: 0.88)"
+    },
+    {
+      "timestamp": 10480.9,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "4 person(s) detected (confidence: 0.88)"
+    },
+    {
+      "timestamp": 10492.84,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "4 person(s) detected (confidence: 0.74)"
+    },
+    {
+      "timestamp": 10506.84,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "4 person(s) detected (confidence: 0.74)"
+    },
+    {
+      "timestamp": 10518.78,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.70)"
+    },
+    {
+      "timestamp": 10530.94,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "2 person(s) detected (confidence: 0.70)"
+    },
+    {
+      "timestamp": 10542.85,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "3 person(s) detected (confidence: 0.91)"
+    },
+    {
+      "timestamp": 10554.77,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "3 person(s) detected (confidence: 0.91)"
+    },
+    {
+      "timestamp": 10566.67,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "3 person(s) detected (confidence: 0.88)"
+    },
+    {
+      "timestamp": 10578.83,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "3 person(s) detected (confidence: 0.88)"
+    },
+    {
+      "timestamp": 10591.29,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "3 person(s) detected (confidence: 0.80)"
+    },
+    {
+      "timestamp": 10601.62,
+      "transaction_type": "withdrawal",
+      "terminal_id": null,
+      "items": null,
+      "payment_method": "Cash",
+      "amount_range": null,
+      "description": "3 person(s) detected (confidence: 0.80)"
+    }
+  ],
+  "random_interval": 30,
+  "description": "Auto-generated from video analytics | 334 transaction cues | Video: 10601.6s (628 frames) | 628 total person detections",
+  "generation_info": {
+    "generated_at": "2025-11-14T18:44:55.104Z",
+    "source": "video-analytics-system",
+    "vertical_type": "banking",
+    "conversion_settings": {
+      "min_separation": 10,
+      "min_people": 1,
+      "transaction_type": "withdrawal",
+      "payment_method": "Cash"
+    }
+  }
+}
