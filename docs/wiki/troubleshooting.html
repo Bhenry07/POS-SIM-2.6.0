@@ -1,355 +1,424 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Troubleshooting - POS-Sim-UI Wiki</title>
-    <link rel="stylesheet" href="styles.css">
-</head>
-<body>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
     <div class="container">
-        <nav class="sidebar">
-            <div class="logo">
-                <h1>🏪 POS-Sim-UI</h1>
-                <p class="version">Version 2.0.0</p>
+      <nav class="sidebar">
+        <div class="logo">
+          <h1>🏪 POS-Sim-UI</h1>
+          <p class="version">Version 2.0.4</p>
+        </div>
+        <ul class="nav-menu">
+          <li><a href="index.html">🏠 Overview</a></li>
+          <li><a href="technology.html">💻 Technology Stack</a></li>
+          <li><a href="requirements.html">⚙️ System Requirements</a></li>
+          <li><a href="architecture.html">🏗️ Architecture</a></li>
+          <li><a href="features.html">✨ Features</a></li>
+          <li><a href="deployment.html">🚀 Deployment</a></li>
+          <li><a href="authentication.html">🔐 Authentication</a></li>
+          <li><a href="verticals.html">🏢 Multi-Vertical Support</a></li>
+          <li><a href="rtsp.html">📹 RTSP Streaming</a></li>
+          <li><a href="api.html">📡 API Reference</a></li>
+          <li>
+            <a href="troubleshooting.html" class="active">🔧 Troubleshooting</a>
+          </li>
+        </ul>
+      </nav>
+
+      <main class="content">
+        <header>
+          <h1>🔧 Troubleshooting Guide</h1>
+          <p class="subtitle">Common Issues and Solutions</p>
+        </header>
+
+        <section class="intro-section">
+          <p>
+            This guide covers common issues you may encounter when using
+            POS-Sim-UI and provides solutions to resolve them. Issues are
+            organized by category for easy navigation.
+          </p>
+        </section>
+
+        <section class="trouble-section">
+          <h2>🚀 Installation & Startup Issues</h2>
+
+          <div class="issue-card">
+            <h3>Issue: Application won't start</h3>
+            <div class="symptoms">
+              <strong>Symptoms:</strong> Error messages on startup, application
+              crashes immediately
             </div>
-            <ul class="nav-menu">
-                <li><a href="index.html">🏠 Overview</a></li>
-                <li><a href="technology.html">💻 Technology Stack</a></li>
-                <li><a href="requirements.html">⚙️ System Requirements</a></li>
-                <li><a href="architecture.html">🏗️ Architecture</a></li>
-                <li><a href="features.html">✨ Features</a></li>
-                <li><a href="deployment.html">🚀 Deployment</a></li>
-                <li><a href="authentication.html">🔐 Authentication</a></li>
-                <li><a href="verticals.html">🏢 Multi-Vertical Support</a></li>
-                <li><a href="rtsp.html">📹 RTSP Streaming</a></li>
-                <li><a href="api.html">📡 API Reference</a></li>
-                <li><a href="troubleshooting.html" class="active">🔧 Troubleshooting</a></li>
-            </ul>
-        </nav>
+            <div class="solutions">
+              <strong>Solutions:</strong>
+              <ul>
+                <li>
+                  Verify Python version is 3.11 or higher:
+                  <code>python --version</code>
+                </li>
+                <li>
+                  Check if port 8090 is already in use:
+                  <code>netstat -ano | findstr :8090</code>
+                </li>
+                <li>
+                  Ensure all dependencies are installed:
+                  <code>pip install -r requirements.txt</code>
+                </li>
+                <li>
+                  Check logs in <code>logs/pos_simulator.log</code> for error
+                  details
+                </li>
+                <li>
+                  Try running with debug mode:
+                  <code>uvicorn app.main:app --reload --log-level debug</code>
+                </li>
+              </ul>
+            </div>
+          </div>
 
-        <main class="content">
-            <header>
-                <h1>🔧 Troubleshooting Guide</h1>
-                <p class="subtitle">Common Issues and Solutions</p>
-            </header>
+          <div class="issue-card">
+            <h3>Issue: Module not found errors</h3>
+            <div class="symptoms">
+              <strong>Symptoms:</strong>
+              <code>ModuleNotFoundError: No module named 'X'</code>
+            </div>
+            <div class="solutions">
+              <strong>Solutions:</strong>
+              <ul>
+                <li>
+                  Activate virtual environment:
+                  <code>.\venv\Scripts\Activate.ps1</code>
+                </li>
+                <li>
+                  Reinstall dependencies:
+                  <code>pip install -r requirements.txt</code>
+                </li>
+                <li>Clear pip cache: <code>pip cache purge</code></li>
+                <li>
+                  Upgrade pip: <code>python -m pip install --upgrade pip</code>
+                </li>
+              </ul>
+            </div>
+          </div>
 
-            <section class="intro-section">
-                <p>
-                    This guide covers common issues you may encounter when using POS-Sim-UI and provides 
-                    solutions to resolve them. Issues are organized by category for easy navigation.
-                </p>
-            </section>
+          <div class="issue-card">
+            <h3>Issue: Database initialization fails</h3>
+            <div class="symptoms">
+              <strong>Symptoms:</strong> Alembic migration errors, database
+              connection errors
+            </div>
+            <div class="solutions">
+              <strong>Solutions:</strong>
+              <ul>
+                <li>
+                  Delete existing database file:
+                  <code>rm data/pos_simulator.db</code>
+                </li>
+                <li>Run migrations fresh: <code>alembic upgrade head</code></li>
+                <li>
+                  Initialize database: <code>python scripts/init_db.py</code>
+                </li>
+                <li>Check DATABASE_URL in .env file</li>
+                <li>Ensure data/ directory exists and has write permissions</li>
+              </ul>
+            </div>
+          </div>
+        </section>
 
-            <section class="trouble-section">
-                <h2>🚀 Installation & Startup Issues</h2>
-                
-                <div class="issue-card">
-                    <h3>Issue: Application won't start</h3>
-                    <div class="symptoms">
-                        <strong>Symptoms:</strong> Error messages on startup, application crashes immediately
-                    </div>
-                    <div class="solutions">
-                        <strong>Solutions:</strong>
-                        <ul>
-                            <li>Verify Python version is 3.11 or higher: <code>python --version</code></li>
-                            <li>Check if port 8090 is already in use: <code>netstat -ano | findstr :8090</code></li>
-                            <li>Ensure all dependencies are installed: <code>pip install -r requirements.txt</code></li>
-                            <li>Check logs in <code>logs/pos_simulator.log</code> for error details</li>
-                            <li>Try running with debug mode: <code>uvicorn app.main:app --reload --log-level debug</code></li>
-                        </ul>
-                    </div>
-                </div>
+        <section class="trouble-section">
+          <h2>🔐 Authentication Issues</h2>
 
-                <div class="issue-card">
-                    <h3>Issue: Module not found errors</h3>
-                    <div class="symptoms">
-                        <strong>Symptoms:</strong> <code>ModuleNotFoundError: No module named 'X'</code>
-                    </div>
-                    <div class="solutions">
-                        <strong>Solutions:</strong>
-                        <ul>
-                            <li>Activate virtual environment: <code>.\venv\Scripts\Activate.ps1</code></li>
-                            <li>Reinstall dependencies: <code>pip install -r requirements.txt</code></li>
-                            <li>Clear pip cache: <code>pip cache purge</code></li>
-                            <li>Upgrade pip: <code>python -m pip install --upgrade pip</code></li>
-                        </ul>
-                    </div>
-                </div>
+          <div class="issue-card">
+            <h3>Issue: Cannot login / Invalid credentials</h3>
+            <div class="symptoms">
+              <strong>Symptoms:</strong> Login fails with correct credentials
+            </div>
+            <div class="solutions">
+              <strong>Solutions:</strong>
+              <ul>
+                <li>Verify default credentials: admin / admin123</li>
+                <li>
+                  Reset admin password using script:
+                  <code>python scripts/reset_admin.py</code>
+                </li>
+                <li>Check DEV_MODE setting in .env file</li>
+                <li>Clear browser cookies and cache</li>
+                <li>Verify SECRET_KEY is set in .env</li>
+              </ul>
+            </div>
+          </div>
 
-                <div class="issue-card">
-                    <h3>Issue: Database initialization fails</h3>
-                    <div class="symptoms">
-                        <strong>Symptoms:</strong> Alembic migration errors, database connection errors
-                    </div>
-                    <div class="solutions">
-                        <strong>Solutions:</strong>
-                        <ul>
-                            <li>Delete existing database file: <code>rm data/pos_simulator.db</code></li>
-                            <li>Run migrations fresh: <code>alembic upgrade head</code></li>
-                            <li>Initialize database: <code>python scripts/init_db.py</code></li>
-                            <li>Check DATABASE_URL in .env file</li>
-                            <li>Ensure data/ directory exists and has write permissions</li>
-                        </ul>
-                    </div>
-                </div>
-            </section>
+          <div class="issue-card">
+            <h3>Issue: Session expires immediately</h3>
+            <div class="symptoms">
+              <strong>Symptoms:</strong> Redirected to login page after
+              successful login
+            </div>
+            <div class="solutions">
+              <strong>Solutions:</strong>
+              <ul>
+                <li>Check browser cookie settings (must allow cookies)</li>
+                <li>
+                  Verify SECRET_KEY hasn't changed (invalidates existing tokens)
+                </li>
+                <li>Check system clock (JWT tokens are time-sensitive)</li>
+                <li>Try incognito/private browsing mode</li>
+              </ul>
+            </div>
+          </div>
+        </section>
 
-            <section class="trouble-section">
-                <h2>🔐 Authentication Issues</h2>
-                
-                <div class="issue-card">
-                    <h3>Issue: Cannot login / Invalid credentials</h3>
-                    <div class="symptoms">
-                        <strong>Symptoms:</strong> Login fails with correct credentials
-                    </div>
-                    <div class="solutions">
-                        <strong>Solutions:</strong>
-                        <ul>
-                            <li>Verify default credentials: admin / admin123</li>
-                            <li>Reset admin password using script: <code>python scripts/reset_admin.py</code></li>
-                            <li>Check DEV_MODE setting in .env file</li>
-                            <li>Clear browser cookies and cache</li>
-                            <li>Verify SECRET_KEY is set in .env</li>
-                        </ul>
-                    </div>
-                </div>
+        <section class="trouble-section">
+          <h2>📹 RTSP Streaming Issues</h2>
 
-                <div class="issue-card">
-                    <h3>Issue: Session expires immediately</h3>
-                    <div class="symptoms">
-                        <strong>Symptoms:</strong> Redirected to login page after successful login
-                    </div>
-                    <div class="solutions">
-                        <strong>Solutions:</strong>
-                        <ul>
-                            <li>Check browser cookie settings (must allow cookies)</li>
-                            <li>Verify SECRET_KEY hasn't changed (invalidates existing tokens)</li>
-                            <li>Check system clock (JWT tokens are time-sensitive)</li>
-                            <li>Try incognito/private browsing mode</li>
-                        </ul>
-                    </div>
-                </div>
-            </section>
+          <div class="issue-card">
+            <h3>Issue: Video streams won't start</h3>
+            <div class="symptoms">
+              <strong>Symptoms:</strong> Stream button does nothing, error
+              messages
+            </div>
+            <div class="solutions">
+              <strong>Solutions:</strong>
+              <ul>
+                <li>
+                  Verify MediaMTX is running: Check process or
+                  <code>http://localhost:8888</code>
+                </li>
+                <li>Check port 8554 is not blocked by firewall</li>
+                <li>Verify video files exist in expected location</li>
+                <li>Check MediaMTX logs: <code>mediamtx/logs/</code></li>
+                <li>
+                  Test with VLC: <code>rtsp://localhost:8554/stream_name</code>
+                </li>
+              </ul>
+            </div>
+          </div>
 
-            <section class="trouble-section">
-                <h2>📹 RTSP Streaming Issues</h2>
-                
-                <div class="issue-card">
-                    <h3>Issue: Video streams won't start</h3>
-                    <div class="symptoms">
-                        <strong>Symptoms:</strong> Stream button does nothing, error messages
-                    </div>
-                    <div class="solutions">
-                        <strong>Solutions:</strong>
-                        <ul>
-                            <li>Verify MediaMTX is running: Check process or <code>http://localhost:8888</code></li>
-                            <li>Check port 8554 is not blocked by firewall</li>
-                            <li>Verify video files exist in expected location</li>
-                            <li>Check MediaMTX logs: <code>mediamtx/logs/</code></li>
-                            <li>Test with VLC: <code>rtsp://localhost:8554/stream_name</code></li>
-                        </ul>
-                    </div>
-                </div>
+          <div class="issue-card">
+            <h3>Issue: Streams lag or buffer constantly</h3>
+            <div class="symptoms">
+              <strong>Symptoms:</strong> Choppy video, frequent buffering, high
+              latency
+            </div>
+            <div class="solutions">
+              <strong>Solutions:</strong>
+              <ul>
+                <li>
+                  Enable hardware acceleration: Set FFMPEG_HW_ACCEL in .env
+                </li>
+                <li>Reduce number of concurrent streams</li>
+                <li>Lower video bitrate in stream settings</li>
+                <li>Check network bandwidth: <code>speedtest-cli</code></li>
+                <li>Monitor CPU usage: May be encoding bottleneck</li>
+                <li>Use wired Ethernet instead of WiFi</li>
+              </ul>
+            </div>
+          </div>
 
-                <div class="issue-card">
-                    <h3>Issue: Streams lag or buffer constantly</h3>
-                    <div class="symptoms">
-                        <strong>Symptoms:</strong> Choppy video, frequent buffering, high latency
-                    </div>
-                    <div class="solutions">
-                        <strong>Solutions:</strong>
-                        <ul>
-                            <li>Enable hardware acceleration: Set FFMPEG_HW_ACCEL in .env</li>
-                            <li>Reduce number of concurrent streams</li>
-                            <li>Lower video bitrate in stream settings</li>
-                            <li>Check network bandwidth: <code>speedtest-cli</code></li>
-                            <li>Monitor CPU usage: May be encoding bottleneck</li>
-                            <li>Use wired Ethernet instead of WiFi</li>
-                        </ul>
-                    </div>
-                </div>
+          <div class="issue-card">
+            <h3>Issue: Cannot view streams in browser</h3>
+            <div class="symptoms">
+              <strong>Symptoms:</strong> Video player shows error, black screen
+            </div>
+            <div class="solutions">
+              <strong>Solutions:</strong>
+              <ul>
+                <li>Try different browser (Chrome recommended)</li>
+                <li>Enable HLS playback (not direct RTSP in browser)</li>
+                <li>Check browser console for JavaScript errors (F12)</li>
+                <li>Verify MediaMTX is configured for HLS output</li>
+                <li>Use external player like VLC as alternative</li>
+              </ul>
+            </div>
+          </div>
+        </section>
 
-                <div class="issue-card">
-                    <h3>Issue: Cannot view streams in browser</h3>
-                    <div class="symptoms">
-                        <strong>Symptoms:</strong> Video player shows error, black screen
-                    </div>
-                    <div class="solutions">
-                        <strong>Solutions:</strong>
-                        <ul>
-                            <li>Try different browser (Chrome recommended)</li>
-                            <li>Enable HLS playback (not direct RTSP in browser)</li>
-                            <li>Check browser console for JavaScript errors (F12)</li>
-                            <li>Verify MediaMTX is configured for HLS output</li>
-                            <li>Use external player like VLC as alternative</li>
-                        </ul>
-                    </div>
-                </div>
-            </section>
+        <section class="trouble-section">
+          <h2>💳 Transaction Issues</h2>
 
-            <section class="trouble-section">
-                <h2>💳 Transaction Issues</h2>
-                
-                <div class="issue-card">
-                    <h3>Issue: Transactions not generating</h3>
-                    <div class="symptoms">
-                        <strong>Symptoms:</strong> Transaction count stays at 0, no data sent
-                    </div>
-                    <div class="solutions">
-                        <strong>Solutions:</strong>
-                        <ul>
-                            <li>Verify streaming is started (transactions only generate when streaming)</li>
-                            <li>Check TPS rate is greater than 0</li>
-                            <li>Verify catalog has items loaded</li>
-                            <li>Check logs for transaction generation errors</li>
-                            <li>Test network connectivity to target host/port</li>
-                        </ul>
-                    </div>
-                </div>
+          <div class="issue-card">
+            <h3>Issue: Transactions not generating</h3>
+            <div class="symptoms">
+              <strong>Symptoms:</strong> Transaction count stays at 0, no data
+              sent
+            </div>
+            <div class="solutions">
+              <strong>Solutions:</strong>
+              <ul>
+                <li>
+                  Verify streaming is started (transactions only generate when
+                  streaming)
+                </li>
+                <li>Check TPS rate is greater than 0</li>
+                <li>Verify catalog has items loaded</li>
+                <li>Check logs for transaction generation errors</li>
+                <li>Test network connectivity to target host/port</li>
+              </ul>
+            </div>
+          </div>
 
-                <div class="issue-card">
-                    <h3>Issue: Transactions not reaching destination</h3>
-                    <div class="symptoms">
-                        <strong>Symptoms:</strong> Transactions generating but not received by target system
-                    </div>
-                    <div class="solutions">
-                        <strong>Solutions:</strong>
-                        <ul>
-                            <li>Verify target host and port in configuration</li>
-                            <li>Check firewall allows outbound connections</li>
-                            <li>Test with telnet: <code>telnet [host] [port]</code></li>
-                            <li>Verify protocol (TCP/UDP) matches target system</li>
-                            <li>Check message format matches expected format</li>
-                            <li>Monitor network traffic with Wireshark</li>
-                        </ul>
-                    </div>
-                </div>
-            </section>
+          <div class="issue-card">
+            <h3>Issue: Transactions not reaching destination</h3>
+            <div class="symptoms">
+              <strong>Symptoms:</strong> Transactions generating but not
+              received by target system
+            </div>
+            <div class="solutions">
+              <strong>Solutions:</strong>
+              <ul>
+                <li>Verify target host and port in configuration</li>
+                <li>Check firewall allows outbound connections</li>
+                <li>Test with telnet: <code>telnet [host] [port]</code></li>
+                <li>Verify protocol (TCP/UDP) matches target system</li>
+                <li>Check message format matches expected format</li>
+                <li>Monitor network traffic with Wireshark</li>
+              </ul>
+            </div>
+          </div>
+        </section>
 
-            <section class="trouble-section">
-                <h2>⚙️ Configuration Issues</h2>
-                
-                <div class="issue-card">
-                    <h3>Issue: Configuration changes not taking effect</h3>
-                    <div class="symptoms">
-                        <strong>Symptoms:</strong> Updated settings don't apply
-                    </div>
-                    <div class="solutions">
-                        <strong>Solutions:</strong>
-                        <ul>
-                            <li>Restart application after configuration changes</li>
-                            <li>Check JSON syntax in config files (use validator)</li>
-                            <li>Verify file permissions (read/write access)</li>
-                            <li>Check for typos in configuration keys</li>
-                            <li>Review logs for configuration load errors</li>
-                        </ul>
-                    </div>
-                </div>
+        <section class="trouble-section">
+          <h2>⚙️ Configuration Issues</h2>
 
-                <div class="issue-card">
-                    <h3>Issue: Vertical not loading</h3>
-                    <div class="symptoms">
-                        <strong>Symptoms:</strong> Vertical selection empty or shows errors
-                    </div>
-                    <div class="solutions">
-                        <strong>Solutions:</strong>
-                        <ul>
-                            <li>Verify vertical directory structure: <code>data/verticals/[name]/</code></li>
-                            <li>Check config.json and catalog.json exist in vertical folder</li>
-                            <li>Validate JSON syntax in vertical configuration files</li>
-                            <li>Review vertical-specific logs</li>
-                            <li>Try reloading configuration via UI or API</li>
-                        </ul>
-                    </div>
-                </div>
-            </section>
+          <div class="issue-card">
+            <h3>Issue: Configuration changes not taking effect</h3>
+            <div class="symptoms">
+              <strong>Symptoms:</strong> Updated settings don't apply
+            </div>
+            <div class="solutions">
+              <strong>Solutions:</strong>
+              <ul>
+                <li>Restart application after configuration changes</li>
+                <li>Check JSON syntax in config files (use validator)</li>
+                <li>Verify file permissions (read/write access)</li>
+                <li>Check for typos in configuration keys</li>
+                <li>Review logs for configuration load errors</li>
+              </ul>
+            </div>
+          </div>
 
-            <section class="trouble-section">
-                <h2>📊 Performance Issues</h2>
-                
-                <div class="issue-card">
-                    <h3>Issue: High CPU usage</h3>
-                    <div class="symptoms">
-                        <strong>Symptoms:</strong> CPU at 80-100%, system slow
-                    </div>
-                    <div class="solutions">
-                        <strong>Solutions:</strong>
-                        <ul>
-                            <li>Enable hardware video encoding (NVENC, QSV)</li>
-                            <li>Reduce number of concurrent streams</li>
-                            <li>Lower video quality/bitrate settings</li>
-                            <li>Reduce transaction generation rate (TPS)</li>
-                            <li>Close unnecessary background applications</li>
-                            <li>Upgrade to faster CPU or add more cores</li>
-                        </ul>
-                    </div>
-                </div>
+          <div class="issue-card">
+            <h3>Issue: Vertical not loading</h3>
+            <div class="symptoms">
+              <strong>Symptoms:</strong> Vertical selection empty or shows
+              errors
+            </div>
+            <div class="solutions">
+              <strong>Solutions:</strong>
+              <ul>
+                <li>
+                  Verify vertical directory structure:
+                  <code>data/verticals/[name]/</code>
+                </li>
+                <li>
+                  Check config.json and catalog.json exist in vertical folder
+                </li>
+                <li>Validate JSON syntax in vertical configuration files</li>
+                <li>Review vertical-specific logs</li>
+                <li>Try reloading configuration via UI or API</li>
+              </ul>
+            </div>
+          </div>
+        </section>
 
-                <div class="issue-card">
-                    <h3>Issue: High memory usage</h3>
-                    <div class="symptoms">
-                        <strong>Symptoms:</strong> RAM usage constantly increasing, system swapping
-                    </div>
-                    <div class="solutions">
-                        <strong>Solutions:</strong>
-                        <ul>
-                            <li>Restart application to clear memory leaks</li>
-                            <li>Reduce transaction history retention</li>
-                            <li>Disable unnecessary logging categories</li>
-                            <li>Close unused video streams</li>
-                            <li>Check for runaway background tasks</li>
-                            <li>Upgrade system RAM</li>
-                        </ul>
-                    </div>
-                </div>
+        <section class="trouble-section">
+          <h2>📊 Performance Issues</h2>
 
-                <div class="issue-card">
-                    <h3>Issue: Slow database queries</h3>
-                    <div class="symptoms">
-                        <strong>Symptoms:</strong> UI sluggish, long page load times
-                    </div>
-                    <div class="solutions">
-                        <strong>Solutions:</strong>
-                        <ul>
-                            <li>Vacuum SQLite database: <code>sqlite3 data/pos_simulator.db "VACUUM;"</code></li>
-                            <li>Clear old transaction history</li>
-                            <li>Migrate to PostgreSQL for better performance</li>
-                            <li>Add database indexes (check documentation)</li>
-                            <li>Enable query caching</li>
-                        </ul>
-                    </div>
-                </div>
-            </section>
+          <div class="issue-card">
+            <h3>Issue: High CPU usage</h3>
+            <div class="symptoms">
+              <strong>Symptoms:</strong> CPU at 80-100%, system slow
+            </div>
+            <div class="solutions">
+              <strong>Solutions:</strong>
+              <ul>
+                <li>Enable hardware video encoding (NVENC, QSV)</li>
+                <li>Reduce number of concurrent streams</li>
+                <li>Lower video quality/bitrate settings</li>
+                <li>Reduce transaction generation rate (TPS)</li>
+                <li>Close unnecessary background applications</li>
+                <li>Upgrade to faster CPU or add more cores</li>
+              </ul>
+            </div>
+          </div>
 
-            <section class="trouble-section">
-                <h2>🌐 Network Issues</h2>
-                
-                <div class="issue-card">
-                    <h3>Issue: Cannot access from other computers</h3>
-                    <div class="symptoms">
-                        <strong>Symptoms:</strong> Works on localhost but not from network
-                    </div>
-                    <div class="solutions">
-                        <strong>Solutions:</strong>
-                        <ul>
-                            <li>Verify APP_HOST is set to 0.0.0.0 (not 127.0.0.1)</li>
-                            <li>Check Windows Firewall allows inbound on port 8090</li>
-                            <li>Get server IP address: <code>ipconfig</code> (Windows) or <code>ifconfig</code> (Linux)</li>
-                            <li>Test connectivity: <code>ping [server-ip]</code> from client</li>
-                            <li>Check router/firewall port forwarding rules</li>
-                        </ul>
-                    </div>
-                </div>
-            </section>
+          <div class="issue-card">
+            <h3>Issue: High memory usage</h3>
+            <div class="symptoms">
+              <strong>Symptoms:</strong> RAM usage constantly increasing, system
+              swapping
+            </div>
+            <div class="solutions">
+              <strong>Solutions:</strong>
+              <ul>
+                <li>Restart application to clear memory leaks</li>
+                <li>Reduce transaction history retention</li>
+                <li>Disable unnecessary logging categories</li>
+                <li>Close unused video streams</li>
+                <li>Check for runaway background tasks</li>
+                <li>Upgrade system RAM</li>
+              </ul>
+            </div>
+          </div>
 
-            <section class="trouble-section">
-                <h2>🐛 Debug Tools & Diagnostics</h2>
-                
-                <div class="debug-tools">
-                    <h3>Diagnostic Commands</h3>
-                    <div class="code-block">
-                        <pre><code># Check application health
+          <div class="issue-card">
+            <h3>Issue: Slow database queries</h3>
+            <div class="symptoms">
+              <strong>Symptoms:</strong> UI sluggish, long page load times
+            </div>
+            <div class="solutions">
+              <strong>Solutions:</strong>
+              <ul>
+                <li>
+                  Vacuum SQLite database:
+                  <code>sqlite3 data/pos_simulator.db "VACUUM;"</code>
+                </li>
+                <li>Clear old transaction history</li>
+                <li>Migrate to PostgreSQL for better performance</li>
+                <li>Add database indexes (check documentation)</li>
+                <li>Enable query caching</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <section class="trouble-section">
+          <h2>🌐 Network Issues</h2>
+
+          <div class="issue-card">
+            <h3>Issue: Cannot access from other computers</h3>
+            <div class="symptoms">
+              <strong>Symptoms:</strong> Works on localhost but not from network
+            </div>
+            <div class="solutions">
+              <strong>Solutions:</strong>
+              <ul>
+                <li>Verify APP_HOST is set to 0.0.0.0 (not 127.0.0.1)</li>
+                <li>Check Windows Firewall allows inbound on port 8090</li>
+                <li>
+                  Get server IP address: <code>ipconfig</code> (Windows) or
+                  <code>ifconfig</code> (Linux)
+                </li>
+                <li>
+                  Test connectivity: <code>ping [server-ip]</code> from client
+                </li>
+                <li>Check router/firewall port forwarding rules</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <section class="trouble-section">
+          <h2>🐛 Debug Tools & Diagnostics</h2>
+
+          <div class="debug-tools">
+            <h3>Diagnostic Commands</h3>
+            <div class="code-block">
+              <pre><code># Check application health
 curl http://localhost:8090/api/system/health
 
 # View system metrics
@@ -368,166 +437,186 @@ Get-Content logs/pos_simulator.log -Wait -Tail 50  # Windows PowerShell
 # Check port availability
 netstat -ano | findstr :8090  # Windows
 lsof -i :8090  # Linux/Mac</code></pre>
-                    </div>
+            </div>
 
-                    <h3>Enable Detailed Logging</h3>
-                    <p>Edit .env file:</p>
-                    <div class="code-block">
-                        <pre><code>LOG_LEVEL=DEBUG
+            <h3>Enable Detailed Logging</h3>
+            <p>Edit .env file:</p>
+            <div class="code-block">
+              <pre><code>LOG_LEVEL=DEBUG
 DEBUG_CONSOLE=true
 ENABLED_LOG_CATEGORIES=ai,transaction,video,analytics,rtsp,debug,error,system,api</code></pre>
-                    </div>
+            </div>
 
-                    <h3>Common Log Locations</h3>
-                    <ul>
-                        <li><strong>Application Logs:</strong> <code>logs/pos_simulator.log</code></li>
-                        <li><strong>MediaMTX Logs:</strong> <code>mediamtx/logs/</code></li>
-                        <li><strong>Transaction Logs:</strong> <code>data/outbox/</code></li>
-                        <li><strong>Audit Logs:</strong> <code>data/audit/</code></li>
-                        <li><strong>Error Logs:</strong> Check console output</li>
-                    </ul>
-                </div>
-            </section>
+            <h3>Common Log Locations</h3>
+            <ul>
+              <li>
+                <strong>Application Logs:</strong>
+                <code>logs/pos_simulator.log</code>
+              </li>
+              <li>
+                <strong>MediaMTX Logs:</strong> <code>mediamtx/logs/</code>
+              </li>
+              <li>
+                <strong>Transaction Logs:</strong> <code>data/outbox/</code>
+              </li>
+              <li><strong>Audit Logs:</strong> <code>data/audit/</code></li>
+              <li><strong>Error Logs:</strong> Check console output</li>
+            </ul>
+          </div>
+        </section>
 
-            <section class="trouble-section">
-                <h2>💡 Getting Help</h2>
-                
-                <div class="help-resources">
-                    <h3>When Reporting Issues</h3>
-                    <p>Include the following information for faster resolution:</p>
-                    <ul class="task-list">
-                        <li>☐ POS-Sim-UI version number</li>
-                        <li>☐ Operating system and version</li>
-                        <li>☐ Python version (<code>python --version</code>)</li>
-                        <li>☐ Detailed description of the problem</li>
-                        <li>☐ Steps to reproduce the issue</li>
-                        <li>☐ Relevant log file excerpts</li>
-                        <li>☐ Screenshots or error messages</li>
-                        <li>☐ Configuration settings (redact secrets)</li>
-                    </ul>
+        <section class="trouble-section">
+          <h2>💡 Getting Help</h2>
 
-                    <h3>Support Channels</h3>
-                    <div class="support-links">
-                        <div class="support-card">
-                            <h4>GitHub Issues</h4>
-                            <p>Report bugs and request features</p>
-                            <a href="https://github.com/Bhenry07/pos-sim-ui/issues" target="_blank">Open an Issue</a>
-                        </div>
+          <div class="help-resources">
+            <h3>When Reporting Issues</h3>
+            <p>Include the following information for faster resolution:</p>
+            <ul class="task-list">
+              <li>☐ POS-Sim-UI version number</li>
+              <li>☐ Operating system and version</li>
+              <li>☐ Python version (<code>python --version</code>)</li>
+              <li>☐ Detailed description of the problem</li>
+              <li>☐ Steps to reproduce the issue</li>
+              <li>☐ Relevant log file excerpts</li>
+              <li>☐ Screenshots or error messages</li>
+              <li>☐ Configuration settings (redact secrets)</li>
+            </ul>
 
-                        <div class="support-card">
-                            <h4>Documentation</h4>
-                            <p>Review project documentation</p>
-                            <a href="https://github.com/Bhenry07/pos-sim-ui/tree/main/docs" target="_blank">Browse Docs</a>
-                        </div>
+            <h3>Support Channels</h3>
+            <div class="support-links">
+              <div class="support-card">
+                <h4>GitHub Issues</h4>
+                <p>Report bugs and request features</p>
+                <a
+                  href="https://github.com/Bhenry07/pos-sim-ui/issues"
+                  target="_blank"
+                  >Open an Issue</a
+                >
+              </div>
 
-                        <div class="support-card">
-                            <h4>Community</h4>
-                            <p>Connect with other users</p>
-                            <a href="https://github.com/Bhenry07/pos-sim-ui/discussions" target="_blank">Discussions</a>
-                        </div>
-                    </div>
-                </div>
-            </section>
+              <div class="support-card">
+                <h4>Documentation</h4>
+                <p>Review project documentation</p>
+                <a
+                  href="https://github.com/Bhenry07/pos-sim-ui/tree/main/docs"
+                  target="_blank"
+                  >Browse Docs</a
+                >
+              </div>
 
-            <footer>
-                <p>Last Updated: November 2025 | <a href="index.html">Back to Home</a></p>
-            </footer>
-        </main>
+              <div class="support-card">
+                <h4>Community</h4>
+                <p>Connect with other users</p>
+                <a
+                  href="https://github.com/Bhenry07/pos-sim-ui/discussions"
+                  target="_blank"
+                  >Discussions</a
+                >
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <footer>
+          <p>
+            Last Updated: November 2025 | <a href="index.html">Back to Home</a>
+          </p>
+        </footer>
+      </main>
     </div>
 
     <style>
-        .issue-card {
-            background-color: white;
-            border: 2px solid var(--border-color);
-            border-radius: 10px;
-            padding: 25px;
-            margin: 20px 0;
-            box-shadow: var(--shadow);
-        }
+      .issue-card {
+        background-color: white;
+        border: 2px solid var(--border-color);
+        border-radius: 10px;
+        padding: 25px;
+        margin: 20px 0;
+        box-shadow: var(--shadow);
+      }
 
-        .issue-card h3 {
-            color: var(--danger-color);
-            margin-bottom: 15px;
-        }
+      .issue-card h3 {
+        color: var(--danger-color);
+        margin-bottom: 15px;
+      }
 
-        .symptoms {
-            background-color: #fff3cd;
-            border-left: 4px solid var(--warning-color);
-            padding: 15px;
-            margin: 15px 0;
-            border-radius: 6px;
-        }
+      .symptoms {
+        background-color: #fff3cd;
+        border-left: 4px solid var(--warning-color);
+        padding: 15px;
+        margin: 15px 0;
+        border-radius: 6px;
+      }
 
-        .solutions {
-            background-color: #e8f5e9;
-            border-left: 4px solid var(--secondary-color);
-            padding: 15px;
-            margin: 15px 0;
-            border-radius: 6px;
-        }
+      .solutions {
+        background-color: #e8f5e9;
+        border-left: 4px solid var(--secondary-color);
+        padding: 15px;
+        margin: 15px 0;
+        border-radius: 6px;
+      }
 
-        .solutions ul {
-            margin-top: 10px;
-            padding-left: 20px;
-        }
+      .solutions ul {
+        margin-top: 10px;
+        padding-left: 20px;
+      }
 
-        .solutions li {
-            margin-bottom: 8px;
-        }
+      .solutions li {
+        margin-bottom: 8px;
+      }
 
-        .code-block {
-            background-color: #f5f5f5;
-            border: 1px solid #ddd;
-            border-radius: 8px;
-            padding: 20px;
-            margin: 15px 0;
-            overflow-x: auto;
-        }
+      .code-block {
+        background-color: #f5f5f5;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        padding: 20px;
+        margin: 15px 0;
+        overflow-x: auto;
+      }
 
-        .code-block pre {
-            margin: 0;
-            font-family: 'Courier New', monospace;
-            font-size: 14px;
-            line-height: 1.6;
-        }
+      .code-block pre {
+        margin: 0;
+        font-family: "Courier New", monospace;
+        font-size: 14px;
+        line-height: 1.6;
+      }
 
-        .support-links {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 20px;
-            margin: 20px 0;
-        }
+      .support-links {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 20px;
+        margin: 20px 0;
+      }
 
-        .support-card {
-            background-color: white;
-            border: 2px solid var(--border-color);
-            border-radius: 10px;
-            padding: 25px;
-            text-align: center;
-            box-shadow: var(--shadow);
-        }
+      .support-card {
+        background-color: white;
+        border: 2px solid var(--border-color);
+        border-radius: 10px;
+        padding: 25px;
+        text-align: center;
+        box-shadow: var(--shadow);
+      }
 
-        .support-card h4 {
-            color: var(--primary-color);
-            margin-bottom: 10px;
-        }
+      .support-card h4 {
+        color: var(--primary-color);
+        margin-bottom: 10px;
+      }
 
-        .support-card a {
-            display: inline-block;
-            margin-top: 15px;
-            padding: 10px 20px;
-            background-color: var(--primary-color);
-            color: white;
-            border-radius: 6px;
-            text-decoration: none;
-            transition: background-color 0.3s;
-        }
+      .support-card a {
+        display: inline-block;
+        margin-top: 15px;
+        padding: 10px 20px;
+        background-color: var(--primary-color);
+        color: white;
+        border-radius: 6px;
+        text-decoration: none;
+        transition: background-color 0.3s;
+      }
 
-        .support-card a:hover {
-            background-color: #1557b0;
-            text-decoration: none;
-        }
+      .support-card a:hover {
+        background-color: #1557b0;
+        text-decoration: none;
+      }
     </style>
-</body>
+  </body>
 </html>
-

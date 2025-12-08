@@ -15,6 +15,128 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Configuration wizard for easier setup
 - Mobile responsive interface
 - Transaction analytics and reporting
+- Video thumbnail generation for uploads
+- Batch video upload capability
+
+---
+
+## [2.0.3] - 2025-12-05
+
+### 🔥 Critical Fixes: Server Freeze & Performance
+
+#### Fixed
+
+- **Server Freeze at Midnight**
+
+  - Resolved deadlock during log rotation after 10+ hours of operation
+  - Implemented `ThreadSafeRotatingFileHandler` with explicit rotation locking
+  - Added double-checked locking pattern to prevent concurrent rotation
+  - Fixed: 9 concurrent log handlers no longer cause midnight freeze
+  - Status: ✅ Implemented - Requires 48-hour stability testing
+
+- **Performance Degradation (20-100× improvement)**
+
+  - Resolved 2-13 second page load times caused by queue architecture
+  - Removed queue-based logging (9× redundant message processing)
+  - Implemented direct handler architecture with caching
+  - Result: Page loads now <200ms (was 2-13 seconds)
+  - Memory usage reduced by ~65%
+
+- **Health Monitor Status Display**
+
+  - Fixed "unknown" status showing on dashboard despite service running
+  - Corrected attribute name: `monitor_task` (was `monitoring_task`)
+  - File: `app/services/service_manager.py` line 285
+
+- **Logging AttributeError**
+
+  - Fixed: `AttributeError: 'ThreadSafeRotatingFileHandler' object has no attribute 'should_rollover'`
+  - Changed method names to camelCase: `shouldRollover`, `doRollover`
+  - File: `app/utils/logger.py`
+
+- **API 404 Errors**
+  - Fixed: `GET /api/log-config/statistics` returning 404
+  - Fixed: `GET /api/verticals/active` returning 404 (route conflict)
+  - Added statistics endpoint for dashboard log counts
+  - Fixed route ordering to prevent path parameter conflicts
+
+#### Added
+
+- **Video Upload Feature for Verticals**
+
+  - Upload button on multi-vertical management page
+  - Drag-and-drop file upload modal
+  - Multi-file upload support with progress tracking
+  - Real-time progress bar and file list display
+  - `POST /api/verticals/{vertical_type}/videos/upload` endpoint
+  - File validation: video content type, 500MB limit
+  - Automatic duplicate handling with timestamps
+  - Saves to `data/verticals/{type}/videos/` directory
+  - Filename sanitization and security validation
+
+- **New API Endpoints**
+  - `GET /api/log-config/statistics` - Log file counts per category for dashboard
+  - `GET /api/verticals/active` - Currently active vertical information
+  - `POST /api/verticals/{vertical_type}/videos/upload` - Video file upload
+
+#### Changed
+
+- **Logging Architecture (3rd iteration)**
+
+  - Phase 1: Basic `RotatingFileHandler` (deadlock issue)
+  - Phase 2: Queue-based with `QueueHandler`/`QueueListener` (slow)
+  - Phase 3: Direct `ThreadSafeRotatingFileHandler` with caching (current)
+  - Handler caching system via `(category, logger_name)` keys
+  - Rotation lock ensures thread-safety during file rotation
+  - Automatic cleanup on application exit with `atexit` handlers
+
+- **Upload Button Styling**
+
+  - Orange gradient design: `#f2994a` → `#f2c94c`
+  - Orange glow effect on hover
+  - Fixed undefined CSS variable issue
+  - Consistent with design system colors
+
+- **UI/UX Improvements**
+  - Removed all `transform: translateY()` hover effects (6 locations)
+  - Kept shadow and glow effects for visual feedback
+  - Improved stability - elements no longer move on hover
+  - Applied to: terminal cards, buttons, stream cards, modals, stat cards
+
+#### Technical Details
+
+**Performance Metrics:**
+
+- Request time: 2-13s → <200ms (20-100× faster)
+- Memory usage: ~7.7MB → ~2.75MB (65% reduction)
+- Handler count: 9+ per logger → 1 per category (90% reduction)
+
+**Files Modified:**
+
+- `app/utils/logger.py` - Complete logging architecture overhaul
+- `app/main.py` - Enhanced shutdown handler
+- `app/services/service_manager.py` - Health monitor fix
+- `app/routers/log_config.py` - Added statistics endpoint
+- `app/routers/verticals.py` - Added active vertical endpoint
+- `app/routers/vertical_control.py` - Added video upload endpoint
+- `app/templates/pages/multi-vertical-management.html` - Upload UI (~230 lines)
+
+**Documentation Added:**
+
+- `docs/SERVER_FREEZE_FIX_v2.0.3.md` - Comprehensive fix documentation
+- `docs/PERFORMANCE_FIX_LOGGING.md` - Performance analysis and solution
+- `docs/BUGFIX_LOGGING_HEALTH_MONITOR.md` - Quick fixes documentation
+- `docs/features/VIDEO_UPLOAD_FEATURE.md` - Upload feature specification
+- `docs/wiki/RECENT_UPDATES.md` - Complete change summary
+- `docs/wiki/ARCHITECTURE_DIAGRAMS.md` - Visual architecture documentation
+
+#### Security
+
+- Video upload validates content type (video/\* only)
+- Filename sanitization prevents path traversal
+- Vertical type whitelist: banking, qsr, retail only
+- 500MB file size limit enforced
+- Duplicate detection with timestamp appending
 
 ---
 

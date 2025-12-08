@@ -1,81 +1,97 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>RTSP Streaming - POS-Sim-UI Wiki</title>
-    <link rel="stylesheet" href="styles.css">
-</head>
-<body>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
     <div class="container">
-        <nav class="sidebar">
-            <div class="logo">
-                <h1>🏪 POS-Sim-UI</h1>
-                <p class="version">Version 2.0.0</p>
-            </div>
-            <ul class="nav-menu">
-                <li><a href="index.html">🏠 Overview</a></li>
-                <li><a href="technology.html">💻 Technology Stack</a></li>
-                <li><a href="requirements.html">⚙️ System Requirements</a></li>
-                <li><a href="architecture.html">🏗️ Architecture</a></li>
-                <li><a href="features.html">✨ Features</a></li>
-                <li><a href="deployment.html">🚀 Deployment</a></li>
-                <li><a href="authentication.html">🔐 Authentication</a></li>
-                <li><a href="verticals.html">🏢 Multi-Vertical Support</a></li>
-                <li><a href="rtsp.html" class="active">📹 RTSP Streaming</a></li>
-                <li><a href="api.html">📡 API Reference</a></li>
-                <li><a href="troubleshooting.html">🔧 Troubleshooting</a></li>
-            </ul>
-        </nav>
+      <nav class="sidebar">
+        <div class="logo">
+          <h1>🏪 POS-Sim-UI</h1>
+          <p class="version">Version 2.0.4</p>
+        </div>
+        <ul class="nav-menu">
+          <li><a href="index.html">🏠 Overview</a></li>
+          <li><a href="technology.html">💻 Technology Stack</a></li>
+          <li><a href="requirements.html">⚙️ System Requirements</a></li>
+          <li><a href="architecture.html">🏗️ Architecture</a></li>
+          <li><a href="features.html">✨ Features</a></li>
+          <li><a href="deployment.html">🚀 Deployment</a></li>
+          <li><a href="authentication.html">🔐 Authentication</a></li>
+          <li><a href="verticals.html">🏢 Multi-Vertical Support</a></li>
+          <li><a href="rtsp.html" class="active">📹 RTSP Streaming</a></li>
+          <li><a href="api.html">📡 API Reference</a></li>
+          <li><a href="troubleshooting.html">🔧 Troubleshooting</a></li>
+        </ul>
+      </nav>
 
-        <main class="content">
-            <header>
-                <h1>📹 RTSP Video Streaming</h1>
-                <p class="subtitle">Video Stream Configuration and Management</p>
-            </header>
+      <main class="content">
+        <header>
+          <h1>📹 RTSP Video Streaming</h1>
+          <p class="subtitle">Video Stream Configuration and Management</p>
+        </header>
 
-            <section class="intro-section">
-                <p>
-                    POS-Sim-UI uses MediaMTX as an RTSP server to stream pre-recorded video files that 
-                    simulate camera feeds synchronized with POS transactions. The system supports hardware 
-                    acceleration and can handle 50+ concurrent streams.
-                </p>
-            </section>
+        <section class="intro-section">
+          <p>
+            POS-Sim-UI uses MediaMTX as an RTSP server to stream pre-recorded
+            video files that simulate camera feeds synchronized with POS
+            transactions. The system supports hardware acceleration and can
+            handle 50+ concurrent streams.
+          </p>
+        </section>
 
-            <section>
-                <h2>📋 Overview</h2>
-                <div class="note">
-                    <strong>Note:</strong> This page is currently under development. 
-                    More detailed information will be added soon.
-                </div>
-                <p>Key topics to be covered:</p>
-                <ul>
-                    <li>MediaMTX server configuration</li>
-                    <li>FFmpeg encoding settings</li>
-                    <li>Hardware acceleration setup (NVENC, QSV, AMF)</li>
-                    <li>Stream creation and management</li>
-                    <li>Video file upload and preparation</li>
-                    <li>Stream health monitoring</li>
-                    <li>Troubleshooting streaming issues</li>
-                    <li>Performance optimization</li>
-                    <li>Multi-stream scenarios</li>
-                    <li>Client player configuration</li>
-                </ul>
-            </section>
+        <section>
+          <h2>📋 Overview</h2>
+          <div class="note">
+            <strong>Note:</strong> This page is currently under development.
+            More detailed information will be added soon.
+          </div>
+          <p>Key topics to be covered:</p>
+          <ul>
+            <li>MediaMTX server configuration</li>
+            <li>FFmpeg encoding settings</li>
+            <li>Hardware acceleration setup (NVENC, QSV, AMF)</li>
+            <li>Stream creation and management</li>
+            <li>Video file upload and preparation</li>
+            <li>Stream health monitoring</li>
+            <li>Troubleshooting streaming issues</li>
+            <li>Performance optimization</li>
+            <li>Multi-stream scenarios</li>
+            <li>Client player configuration</li>
+          </ul>
+        </section>
 
-            <div class="screenshot">
-                <img src="images/streams.png" 
-                     alt="Video Stream Management Interface" 
-                     style="max-width: 100%; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);">
-                <p style="text-align: center; margin-top: 10px; font-size: 14px; color: #666;">
-                    <em>RTSP Stream Management and Monitoring Interface</em>
-                </p>
-            </div>
+        <div class="screenshot">
+          <img
+            src="images/streams.png"
+            alt="Video Stream Management Interface"
+            style="
+              max-width: 100%;
+              border-radius: 8px;
+              box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            "
+          />
+          <p
+            style="
+              text-align: center;
+              margin-top: 10px;
+              font-size: 14px;
+              color: #666;
+            "
+          >
+            <em>RTSP Stream Management and Monitoring Interface</em>
+          </p>
+        </div>
 
-            <footer>
-                <p>Last Updated: November 2025 | <a href="index.html">Back to Home</a></p>
-            </footer>
-        </main>
+        <footer>
+          <p>
+            Last Updated: November 2025 | <a href="index.html">Back to Home</a>
+          </p>
+        </footer>
+      </main>
     </div>
-</body>
+  </body>
 </html>

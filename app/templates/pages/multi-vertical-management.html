@@ -1914,18 +1914,13 @@ block page_title %}Multi-Vertical Management{% endblock %} {% block top_actions
               <input type="text" id="edit-target-host" class="form-control" value="${targetHost}" />
               <small style="color: rgba(255,255,255,0.5); font-size: 0.75rem;">IP address for transaction destination</small>
             </div>
-            <div class="form-group">
-              <label>Target Port</label>
-              <input type="number" id="edit-target-port" class="form-control" value="${targetPort}" />
-              <small style="color: rgba(255,255,255,0.5); font-size: 0.75rem;">Port number for transaction destination</small>
-            </div>
             <div style="margin-top: 1rem; padding: 1rem; background: rgba(0, 174, 239, 0.1); border-left: 3px solid var(--cyan); border-radius: 8px;">
               <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
                 <i class="bi bi-info-circle" style="color: var(--cyan);"></i>
                 <strong style="color: var(--cyan);">Note</strong>
               </div>
               <p style="margin: 0; font-size: 0.875rem; color: rgba(255,255,255,0.7);">
-                This will update the destination IP and port for all terminals in the <strong>${currentVertical}</strong> vertical.
+                This will update the destination IP address for all terminals in the <strong>${currentVertical}</strong> vertical.
               </p>
             </div>
           </div>
@@ -1956,24 +1951,15 @@ block page_title %}Multi-Vertical Management{% endblock %} {% block top_actions
     const newTargetHost = document
       .getElementById("edit-target-host")
       .value.trim();
-    const newTargetPort = document
-      .getElementById("edit-target-port")
-      .value.trim();
 
     if (!newTargetHost) {
       showNotification("Target IP address cannot be empty", "error");
       return;
     }
 
-    if (!newTargetPort || isNaN(newTargetPort)) {
-      showNotification("Target port must be a valid number", "error");
-      return;
-    }
-
     try {
       const updateData = {
         target_host: newTargetHost,
-        target_port: parseInt(newTargetPort),
       };
 
       const updateResponse = await fetch(
@@ -1986,8 +1972,21 @@ block page_title %}Multi-Vertical Management{% endblock %} {% block top_actions
       );
 
       if (updateResponse.ok) {
+        // Clear all terminal-specific destination overrides so they inherit global settings
+        const clearResponse = await fetch(
+          `/api/verticals/${currentVertical}/clear-terminal-destinations`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+          }
+        );
+        
+        if (!clearResponse.ok) {
+          console.warn("Failed to clear terminal destination overrides");
+        }
+        
         showNotification(
-          `Destination updated to ${newTargetHost}:${newTargetPort}`,
+          `Destination updated to ${newTargetHost}`,
           "success"
         );
         document.querySelector(".settings-modal").remove();
@@ -2285,8 +2284,8 @@ block page_title %}Multi-Vertical Management{% endblock %} {% block top_actions
         return;
       }
 
-      // Show modal with settings
-      showSettingsModal(terminalId, terminal, videos, metadata);
+      // Show modal with settings, passing global config for fallback values
+      showSettingsModal(terminalId, terminal, videos, metadata, configData.config);
     } catch (error) {
       console.error("Error loading terminal settings:", error);
       alert(`Failed to load settings: ${error.message}`);
@@ -2294,7 +2293,7 @@ block page_title %}Multi-Vertical Management{% endblock %} {% block top_actions
   }
 
   // ===== SHOW SETTINGS MODAL =====
-  function showSettingsModal(terminalId, terminal, videos, metadata) {
+  function showSettingsModal(terminalId, terminal, videos, metadata, globalConfig) {
     const modal = document.createElement("div");
     modal.className = "settings-modal";
 
@@ -2306,6 +2305,12 @@ block page_title %}Multi-Vertical Management{% endblock %} {% block top_actions
       terminal.metadata_file ||
       "";
     const currentMode = terminal.transaction_mode || "random";
+    
+    // Use global destination as fallback if terminal doesn't have specific overrides
+    const globalTargetHost = globalConfig?.target_host || "192.168.1.53";
+    const globalTargetPort = globalConfig?.target_port || 1003;
+    const destinationHost = terminal.destination_host || globalTargetHost;
+    const destinationPort = terminal.destination_port || globalTargetPort;
 
     console.log(`📋 Terminal ${terminalId} settings loaded:`, {
       video: currentVideo,
@@ -2392,15 +2397,17 @@ block page_title %}Multi-Vertical Management{% endblock %} {% block top_actions
           <div class="form-group">
             <label><i class="bi bi-hdd-network"></i> Destination IP Address</label>
             <input type="text" id="modal-destination-host" class="form-control"
-                   value="${terminal.destination_host || "192.168.1.53"}"
-                   placeholder="192.168.1.53">
+                   value="${destinationHost}"
+                   placeholder="${globalTargetHost}">
+            ${terminal.destination_host ? '<small style="color: rgba(255,255,255,0.5); font-size: 0.75rem;">⚙️ Terminal-specific override (global: ' + globalTargetHost + ')</small>' : '<small style="color: rgba(255,255,255,0.5); font-size: 0.75rem;">📡 Using global destination</small>'}
           </div>
 
           <div class="form-group">
             <label><i class="bi bi-outlet"></i> Destination Port</label>
             <input type="number" id="modal-destination-port" class="form-control"
-                   value="${terminal.destination_port || 1003}"
-                   placeholder="1003" min="1" max="65535">
+                   value="${destinationPort}"
+                   placeholder="${globalTargetPort}" min="1" max="65535">
+            ${terminal.destination_port ? '<small style="color: rgba(255,255,255,0.5); font-size: 0.75rem;">⚙️ Terminal-specific override (global: ' + globalTargetPort + ')</small>' : '<small style="color: rgba(255,255,255,0.5); font-size: 0.75rem;">📡 Using global destination</small>'}
           </div>
         </div>
         <div class="modal-footer">

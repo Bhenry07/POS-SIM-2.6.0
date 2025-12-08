@@ -4,8 +4,37 @@ Health monitoring API endpoints
 """
 from fastapi import APIRouter, HTTPException
 from typing import Dict, Any
+from datetime import datetime
+import time
 
 router = APIRouter(prefix="/api/health", tags=["health"])
+
+@router.get("/heartbeat")
+async def heartbeat() -> Dict[str, Any]:
+    """Lightweight heartbeat endpoint for external monitoring.
+    
+    Returns minimal response to confirm server is alive and responding.
+    This endpoint is designed for automated health checks.
+    """
+    try:
+        from app.services.health_monitor import health_monitor
+        uptime_seconds = None
+        if health_monitor.last_heartbeat_time:
+            uptime_seconds = int(time.time() - health_monitor.last_heartbeat_time)
+        
+        return {
+            "status": "ok",
+            "timestamp": datetime.now().isoformat(),
+            "monitoring_active": health_monitor.monitoring,
+            "uptime_seconds": uptime_seconds
+        }
+    except Exception as e:
+        # Even if health monitor fails, return basic heartbeat
+        return {
+            "status": "ok",
+            "timestamp": datetime.now().isoformat(),
+            "error": str(e)
+        }
 
 @router.get("/status")
 async def get_health_status() -> Dict[str, Any]:

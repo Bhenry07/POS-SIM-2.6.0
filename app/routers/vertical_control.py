@@ -4,7 +4,7 @@ This API provides independent control over Banking, QSR, and Retail verticals
 while keeping your existing automation system intact.
 """
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, UploadFile, File
 from fastapi.responses import JSONResponse
 from typing import Dict, Any, List
 import json
@@ -350,15 +350,64 @@ async def list_videos():
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
-@router.post("/videos/upload")
-async def upload_video():
-    """Upload video files for verticals"""
-    # This will integrate with your existing video upload system
-    # For now, return a placeholder
-    return JSONResponse({
-        "success": True,
-        "message": "Video upload endpoint ready"
-    })
+@router.post("/api/verticals/{vertical_type}/videos/upload")
+async def upload_video_to_vertical(
+    vertical_type: str,
+    file: UploadFile = File(...)
+):
+    """Upload video files to a specific vertical's video folder"""
+    try:
+        from pathlib import Path
+        import shutil
+        
+        # Validate vertical type
+        valid_verticals = ["banking", "qsr", "retail"]
+        if vertical_type not in valid_verticals:
+            raise HTTPException(status_code=400, detail=f"Invalid vertical type. Must be one of: {valid_verticals}")
+        
+        # Validate file type
+        if not file.content_type or not file.content_type.startswith("video/"):
+            raise HTTPException(status_code=400, detail="File must be a video")
+        
+        # Create vertical videos directory if it doesn't exist
+        base_dir = Path("data/verticals") / vertical_type / "videos"
+        base_dir.mkdir(parents=True, exist_ok=True)
+        
+        # Generate safe filename
+        safe_filename = file.filename.replace(" ", "_")
+        file_path = base_dir / safe_filename
+        
+        # Check if file already exists
+        if file_path.exists():
+            # Add timestamp to make unique
+            from datetime import datetime
+            timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+            name_parts = safe_filename.rsplit(".", 1)
+            if len(name_parts) == 2:
+                safe_filename = f"{name_parts[0]}_{timestamp}.{name_parts[1]}"
+            else:
+                safe_filename = f"{safe_filename}_{timestamp}"
+            file_path = base_dir / safe_filename
+        
+        # Save file
+        with open(file_path, "wb") as buffer:
+            shutil.copyfileobj(file.file, buffer)
+        
+        logger.info(f"Video uploaded to {vertical_type}: {safe_filename} ({file.size} bytes)")
+        
+        return JSONResponse({
+            "success": True,
+            "message": f"Video uploaded successfully to {vertical_type}",
+            "filename": safe_filename,
+            "size": file.size,
+            "path": str(file_path)
+        })
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error uploading video to {vertical_type}: {e}", exc_info=True)
+        raise HTTPException(status_code=500, detail=f"Upload failed: {str(e)}")
 
 @router.get("/rtsp/streams/status")
 async def get_rtsp_status():

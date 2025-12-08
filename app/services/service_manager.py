@@ -281,7 +281,7 @@ class ServiceManager:
         try:
             from app.services.health_monitor import health_monitor
             
-            is_running = health_monitor.monitoring_task is not None
+            is_running = health_monitor.monitor_task is not None
             status = ServiceStatus.RUNNING if is_running else ServiceStatus.STOPPED
             
             self.services_status["health_monitor"]["status"] = status

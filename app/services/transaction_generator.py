@@ -82,19 +82,28 @@ class TransactionGenerator:
     # Payment methods
     PAYMENT_METHODS = ["CASH", "CREDIT", "DEBIT", "MOBILE_PAY", "CHECK"]
     
-    # Transaction type probabilities (percentage)
-    REFUND_RATE = 0.10  # 10% of transactions are refunds
-    VOID_RATE = 0.05     # 5% of transactions are voids
-    DISCOUNT_RATE = 0.15 # 15% of transactions have discounts
+    # Transaction type probabilities (percentage) - Updated for more realistic distribution
+    REFUND_RATE = 0.10  # 10% of transactions are refunds (1 in 10)
+    VOID_RATE = 0.10     # 10% of transactions are voids (1 in 10)
+    DISCOUNT_RATE = 0.30 # 30% of transactions have discounts (3 in 10)
+    GIFT_CARD_RATE = 0.30 # 30% of transactions use gift cards (3 in 10)
     
-    # Discount codes for retail/QSR
+    # Gift card denominations (added $10 for QSR/smaller purchases)
+    GIFT_CARD_AMOUNTS = [10.00, 25.00, 50.00, 75.00, 100.00]
+    
+    # Discount codes for retail/QSR - Enhanced variety
     DISCOUNT_CODES = [
         {"code": "SAVE10", "type": "percentage", "value": 0.10, "description": "10% OFF"},
+        {"code": "SAVE15", "type": "percentage", "value": 0.15, "description": "15% OFF"},
         {"code": "SAVE20", "type": "percentage", "value": 0.20, "description": "20% OFF"},
+        {"code": "SAVE25", "type": "percentage", "value": 0.25, "description": "25% OFF"},
+        {"code": "FIXED3", "type": "fixed", "value": 3.00, "description": "$3 OFF"},
         {"code": "FIXED5", "type": "fixed", "value": 5.00, "description": "$5 OFF"},
-        {"code": "BOGO", "type": "percentage", "value": 0.50, "description": "Buy One Get One 50%"},
+        {"code": "FIXED10", "type": "fixed", "value": 10.00, "description": "$10 OFF"},
+        {"code": "BOGO50", "type": "percentage", "value": 0.50, "description": "Buy One Get One 50% OFF"},
         {"code": "EMPLOYEE", "type": "percentage", "value": 0.25, "description": "Employee Discount"},
-        {"code": "COUPON", "type": "fixed", "value": 2.00, "description": "Coupon $2 OFF"},
+        {"code": "SENIOR", "type": "percentage", "value": 0.13, "description": "Senior Discount (13% OFF)"},
+        {"code": "LOYALTY", "type": "percentage", "value": 0.18, "description": "Loyalty Member (18% OFF)"},
     ]
     
     def __init__(self, vertical_type: str, terminal_id: str = "TERMINAL01"):
@@ -234,13 +243,17 @@ class TransactionGenerator:
         min_items: int = 1,
         max_items: int = 10
     ) -> Dict[str, Any]:
-        """Generate a retail transaction with refund/void/discount support."""
+        """Generate a retail transaction with refund/void/discount/gift card support."""
         
-        # Determine transaction variant
+        # Determine transaction variant - Updated probabilities
         variant_roll = random.random()
         is_void = variant_roll < self.VOID_RATE
         is_refund = not is_void and variant_roll < (self.VOID_RATE + self.REFUND_RATE)
         is_discount = not is_void and not is_refund and variant_roll < (self.VOID_RATE + self.REFUND_RATE + self.DISCOUNT_RATE)
+        
+        # Separate roll for gift card payment (can combine with discount but not void/refund)
+        gift_card_roll = random.random()
+        use_gift_card = not is_void and not is_refund and gift_card_roll < self.GIFT_CARD_RATE
         
         num_items = random.randint(min_items, max_items)
         items = []
@@ -300,8 +313,23 @@ class TransactionGenerator:
             
             grand_total = round(total_amount + tax, 2)
         
-        # Select payment method
+        # Handle payment method with gift card support
         payment_method = random.choice(self.PAYMENT_METHODS)
+        gift_card_amount = 0.0
+        
+        if use_gift_card and grand_total > 0:
+            # Select gift card amount that doesn't exceed transaction total
+            available_gift_cards = [amt for amt in self.GIFT_CARD_AMOUNTS if amt <= grand_total]
+            if available_gift_cards:
+                gift_card_amount = random.choice(available_gift_cards)
+                # Some transactions use gift card only, others use gift card + another payment
+                if random.random() < 0.5 and grand_total > gift_card_amount:
+                    # Split payment: gift card + regular payment
+                    payment_method = "GIFT"  # Primary payment shown as Gift
+                else:
+                    # Gift card covers entire amount
+                    gift_card_amount = grand_total
+                    payment_method = "GIFT"
         
         transaction = {
             "$type": "PosTransaction",
@@ -319,19 +347,35 @@ class TransactionGenerator:
             "protocolId": "POSSimulator.Retail"
         }
         
+        # Add gift card details if applicable
+        if gift_card_amount > 0:
+            transaction["giftCardAmount"] = gift_card_amount
+            transaction["payment_label"] = "GIFT"
+            transaction["payment_amount"] = gift_card_amount
+            # If split payment, remaining amount on another method
+            if gift_card_amount < grand_total:
+                transaction["extStr4"] = f"SPLIT:{payment_method}"  # Indicate split payment
+        
         # Add discount details if applicable
         if discount_amount > 0:
             transaction["discountAmount"] = discount_amount
+            transaction["discount_amount"] = discount_amount  # Also add this for formatter
             transaction["discountCode"] = discount_code
         
-        # Mark refund transactions
+        # Mark refund transactions - Items should have (Refund) flag per documentation
         if is_refund:
             transaction["isRefund"] = True
             transaction["extStr3"] = "REFUND"
+            # Mark all items as refunds for proper formatting
+            for item in items:
+                item["refund"] = True
         
         # Mark void transactions
         if is_void:
             transaction["isVoid"] = True
+            # Mark all items as void for proper formatting per documentation
+            for item in items:
+                item["void"] = True
         
         return transaction
     
@@ -340,13 +384,17 @@ class TransactionGenerator:
         min_items: int = 1,
         max_items: int = 6
     ) -> Dict[str, Any]:
-        """Generate a QSR (fast food) transaction with refund/void/discount support."""
+        """Generate a QSR (fast food) transaction with refund/void/discount/gift card support."""
         
-        # Determine transaction variant
+        # Determine transaction variant - Updated probabilities
         variant_roll = random.random()
         is_void = variant_roll < self.VOID_RATE
         is_refund = not is_void and variant_roll < (self.VOID_RATE + self.REFUND_RATE)
         is_discount = not is_void and not is_refund and variant_roll < (self.VOID_RATE + self.REFUND_RATE + self.DISCOUNT_RATE)
+        
+        # Separate roll for gift card payment (can combine with discount but not void/refund)
+        gift_card_roll = random.random()
+        use_gift_card = not is_void and not is_refund and gift_card_roll < self.GIFT_CARD_RATE
         
         num_items = random.randint(min_items, max_items)
         items = []
@@ -429,12 +477,27 @@ class TransactionGenerator:
             
             grand_total = round(total_amount + tax, 2)
         
-        # Select payment method (QSR often more card payments)
+        # Handle payment method with gift card support (QSR often more card payments)
         payment_method = random.choices(
             self.PAYMENT_METHODS,
             weights=[0.2, 0.4, 0.3, 0.1, 0.0],  # Less cash, more cards
             k=1
         )[0]
+        
+        gift_card_amount = 0.0
+        if use_gift_card and grand_total > 0:
+            # Select gift card amount that doesn't exceed transaction total
+            available_gift_cards = [amt for amt in self.GIFT_CARD_AMOUNTS if amt <= grand_total]
+            if available_gift_cards:
+                gift_card_amount = random.choice(available_gift_cards)
+                # Some transactions use gift card only, others use gift card + another payment
+                if random.random() < 0.5 and grand_total > gift_card_amount:
+                    # Split payment: gift card + regular payment
+                    payment_method = "GIFT"  # Primary payment shown as Gift
+                else:
+                    # Gift card covers entire amount
+                    gift_card_amount = grand_total
+                    payment_method = "GIFT"
         
         transaction = {
             "$type": "QSRTransaction",
@@ -453,21 +516,37 @@ class TransactionGenerator:
             "protocolId": "POSSimulator.QSR"
         }
         
+        # Add gift card details if applicable
+        if gift_card_amount > 0:
+            transaction["giftCardAmount"] = gift_card_amount
+            transaction["payment_label"] = "GIFT"
+            transaction["payment_amount"] = gift_card_amount
+            # If split payment, remaining amount on another method
+            if gift_card_amount < grand_total:
+                transaction["extStr4"] = f"SPLIT:{payment_method}"  # Indicate split payment
+        
         # Add discount details if applicable
         if discount_amount > 0:
             transaction["discountAmount"] = discount_amount
+            transaction["discount_amount"] = discount_amount  # Also add this for formatter
             transaction["discountCode"] = discount_code
         
-        # Mark refund transactions (wrong order)
+        # Mark refund transactions (wrong order) - Items should have (Refund) flag per documentation
         if is_refund:
             transaction["isRefund"] = True
             transaction["extStr3"] = "REFUND"
             transaction["refundReason"] = "Wrong Order"
+            # Mark all items as refunds for proper formatting
+            for item in items:
+                item["refund"] = True
         
         # Mark void transactions (customer cancellation)
         if is_void:
             transaction["isVoid"] = True
             transaction["voidReason"] = "Customer Cancelled"
+            # Mark all items as void for proper formatting per documentation
+            for item in items:
+                item["void"] = True
         
         return transaction
     

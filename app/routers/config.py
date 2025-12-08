@@ -144,6 +144,7 @@ class SmtpTestRequest(BaseModel):
     smtp_password: str
     smtp_from_email: str
     smtp_from_name: str
+    additional_recipients: str = ""  # Add additional recipients field
 
 @router.get("/settings/smtp")
 def get_smtp_settings():
@@ -220,10 +221,25 @@ async def test_smtp_connection(test_request: SmtpTestRequest):
         if not test_request.recipient:
             raise HTTPException(400, "Recipient email is required")
         
+        # Build recipient list: primary + additional recipients
+        recipients = [test_request.recipient]
+        if test_request.additional_recipients:
+            additional_emails = [email.strip() for email in test_request.additional_recipients.split(",") if email.strip()]
+            recipients.extend(additional_emails)
+        
+        all_recipients = ", ".join(recipients)
+        
+        # Debug logging
+        print(f"\n📧 EMAIL SEND DEBUG:")
+        print(f"  Primary recipient: {test_request.recipient}")
+        print(f"  Additional recipients input: '{test_request.additional_recipients}'")
+        print(f"  Parsed recipient list: {recipients}")
+        print(f"  Total recipients: {len(recipients)}")
+        
         # Create test email
         msg = MIMEMultipart()
         msg['From'] = f"{test_request.smtp_from_name} <{test_request.smtp_from_email}>"
-        msg['To'] = test_request.recipient
+        msg['To'] = all_recipients
         msg['Subject'] = "POS Simulator - SMTP Test Email"
         
         body = f"""
@@ -237,6 +253,7 @@ async def test_smtp_connection(test_request: SmtpTestRequest):
               <li>SMTP Port: {test_request.smtp_port}</li>
               <li>TLS Enabled: {test_request.smtp_use_tls}</li>
               <li>From: {test_request.smtp_from_name} &lt;{test_request.smtp_from_email}&gt;</li>
+              <li>Recipients: {len(recipients)} ({all_recipients})</li>
               <li>Test Time: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}</li>
             </ul>
             <p style="color: #666; margin-top: 30px; font-size: 12px;">
@@ -258,12 +275,13 @@ async def test_smtp_connection(test_request: SmtpTestRequest):
         if test_request.smtp_username and test_request.smtp_password:
             server.login(test_request.smtp_username, test_request.smtp_password)
         
-        server.send_message(msg)
+        # Send to all recipients explicitly
+        server.sendmail(test_request.smtp_from_email, recipients, msg.as_string())
         server.quit()
         
         return {
             "ok": True,
-            "message": f"Test email sent successfully to {test_request.recipient}"
+            "message": f"Test email sent successfully to {len(recipients)} recipient(s): {all_recipients}"
         }
         
     except smtplib.SMTPAuthenticationError:

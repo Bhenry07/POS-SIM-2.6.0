@@ -49,5 +49,13 @@
   "smtp_password": "cflh fgjn aywb nhox",
   "smtp_from_email": "noreply@henrydigitalmedia.com",
   "smtp_from_name": "POS Simulator",
-  "smtp_test_email": "brandonhenry07@gmail.com"
+  "smtp_test_email": "bhenry@marchnetworks.com",
+  "additional_recipients": "brandonhenry07@gmail.com",
+  "alert_stream_stopped": true,
+  "alert_transaction_stopped": true,
+  "alert_feed_error": true,
+  "alert_terminal_offline": true,
+  "alert_analysis_complete": false,
+  "alert_high_transaction_volume": false,
+  "alert_disk_space_low": true
 }

@@ -1,523 +1,632 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>System Requirements - POS-Sim-UI Wiki</title>
-    <link rel="stylesheet" href="styles.css">
-</head>
-<body>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
     <div class="container">
-        <nav class="sidebar">
-            <div class="logo">
-                <h1>🏪 POS-Sim-UI</h1>
-                <p class="version">Version 2.0.0</p>
+      <nav class="sidebar">
+        <div class="logo">
+          <h1>🏪 POS-Sim-UI</h1>
+          <p class="version">Version 2.0.4</p>
+        </div>
+        <ul class="nav-menu">
+          <li><a href="index.html">🏠 Overview</a></li>
+          <li><a href="technology.html">💻 Technology Stack</a></li>
+          <li>
+            <a href="requirements.html" class="active"
+              >⚙️ System Requirements</a
+            >
+          </li>
+          <li><a href="architecture.html">🏗️ Architecture</a></li>
+          <li><a href="features.html">✨ Features</a></li>
+          <li><a href="deployment.html">🚀 Deployment</a></li>
+          <li><a href="authentication.html">🔐 Authentication</a></li>
+          <li><a href="verticals.html">🏢 Multi-Vertical Support</a></li>
+          <li><a href="rtsp.html">📹 RTSP Streaming</a></li>
+          <li><a href="api.html">📡 API Reference</a></li>
+          <li><a href="troubleshooting.html">🔧 Troubleshooting</a></li>
+        </ul>
+      </nav>
+
+      <main class="content">
+        <header>
+          <h1>⚙️ System Requirements</h1>
+          <p class="subtitle">Hardware, Software, and Network Prerequisites</p>
+        </header>
+
+        <section class="intro-section">
+          <p>
+            POS-Sim-UI can be deployed in various configurations depending on
+            your use case. This page outlines the system requirements for
+            different deployment scenarios, from development environments to
+            large-scale production deployments supporting 50+ concurrent video
+            streams.
+          </p>
+        </section>
+
+        <section class="requirements-section">
+          <h2>💻 Hardware Requirements</h2>
+
+          <div class="req-grid">
+            <div class="req-card">
+              <h3>🏗️ Development Environment</h3>
+              <span class="badge">Minimal Setup</span>
+              <table class="req-table">
+                <tr>
+                  <td><strong>CPU</strong></td>
+                  <td>Dual-core processor (2.0 GHz+)</td>
+                </tr>
+                <tr>
+                  <td><strong>RAM</strong></td>
+                  <td>8 GB minimum</td>
+                </tr>
+                <tr>
+                  <td><strong>Storage</strong></td>
+                  <td>5 GB available space (SSD recommended)</td>
+                </tr>
+                <tr>
+                  <td><strong>GPU</strong></td>
+                  <td>Not required (integrated graphics sufficient)</td>
+                </tr>
+                <tr>
+                  <td><strong>Network</strong></td>
+                  <td>Standard Ethernet/WiFi</td>
+                </tr>
+              </table>
+              <div class="use-case">
+                <strong>Best For:</strong> Local development, testing,
+                small-scale demos (1-5 streams)
+              </div>
             </div>
-            <ul class="nav-menu">
-                <li><a href="index.html">🏠 Overview</a></li>
-                <li><a href="technology.html">💻 Technology Stack</a></li>
-                <li><a href="requirements.html" class="active">⚙️ System Requirements</a></li>
-                <li><a href="architecture.html">🏗️ Architecture</a></li>
-                <li><a href="features.html">✨ Features</a></li>
-                <li><a href="deployment.html">🚀 Deployment</a></li>
-                <li><a href="authentication.html">🔐 Authentication</a></li>
-                <li><a href="verticals.html">🏢 Multi-Vertical Support</a></li>
-                <li><a href="rtsp.html">📹 RTSP Streaming</a></li>
-                <li><a href="api.html">📡 API Reference</a></li>
-                <li><a href="troubleshooting.html">🔧 Troubleshooting</a></li>
+
+            <div class="req-card">
+              <h3>🎯 Standard Production</h3>
+              <span class="badge badge-warning">Recommended</span>
+              <table class="req-table">
+                <tr>
+                  <td><strong>CPU</strong></td>
+                  <td>
+                    Quad-core processor (3.0 GHz+, Intel i5/AMD Ryzen 5 or
+                    better)
+                  </td>
+                </tr>
+                <tr>
+                  <td><strong>RAM</strong></td>
+                  <td>16 GB minimum, 32 GB recommended</td>
+                </tr>
+                <tr>
+                  <td><strong>Storage</strong></td>
+                  <td>50 GB SSD (NVMe preferred)</td>
+                </tr>
+                <tr>
+                  <td><strong>GPU</strong></td>
+                  <td>
+                    Optional: NVIDIA GPU for hardware encoding (GTX 1650+)
+                  </td>
+                </tr>
+                <tr>
+                  <td><strong>Network</strong></td>
+                  <td>1 Gbps Ethernet</td>
+                </tr>
+              </table>
+              <div class="use-case">
+                <strong>Best For:</strong> Production deployments, training
+                environments (10-25 streams)
+              </div>
+            </div>
+
+            <div class="req-card highlight">
+              <h3>🚀 High-Performance (50 Cameras)</h3>
+              <span class="badge badge-danger">Enterprise</span>
+              <table class="req-table">
+                <tr>
+                  <td><strong>CPU</strong></td>
+                  <td>
+                    Intel Core i9-13900K / AMD Ryzen 9 7950X (10+ cores, 20+
+                    threads)
+                  </td>
+                </tr>
+                <tr>
+                  <td><strong>RAM</strong></td>
+                  <td>
+                    64 GB DDR4-3200 or DDR5 (128 GB for optimal performance)
+                  </td>
+                </tr>
+                <tr>
+                  <td><strong>Storage</strong></td>
+                  <td>1 TB NVMe SSD (PCIe 4.0, 5000+ MB/s read/write)</td>
+                </tr>
+                <tr>
+                  <td><strong>GPU</strong></td>
+                  <td>
+                    NVIDIA RTX 3060+ (12 GB VRAM) for hardware encoding<br />
+                    or Intel QuickSync / AMD VCE support
+                  </td>
+                </tr>
+                <tr>
+                  <td><strong>Network</strong></td>
+                  <td>
+                    Dedicated 1 Gbps NIC (10 Gbps for 100+ streams)<br />
+                    Managed switch recommended
+                  </td>
+                </tr>
+                <tr>
+                  <td><strong>Cooling</strong></td>
+                  <td>
+                    Adequate cooling system for sustained high CPU/GPU load
+                  </td>
+                </tr>
+              </table>
+              <div class="use-case">
+                <strong>Best For:</strong> Enterprise deployments, large-scale
+                testing (50+ concurrent streams)
+              </div>
+            </div>
+          </div>
+
+          <div class="screenshot-placeholder">
+            <div class="placeholder-box">
+              <p>📷 System Monitor Dashboard</p>
+              <small>Add screenshot showing resource utilization metrics</small>
+            </div>
+          </div>
+        </section>
+
+        <section class="requirements-section">
+          <h2>💾 Software Requirements</h2>
+
+          <div class="software-list">
+            <div class="software-card">
+              <h3>Operating System</h3>
+              <ul>
+                <li><strong>Primary:</strong> Windows 10/11 (64-bit)</li>
+                <li><strong>Supported:</strong> Windows Server 2019/2022</li>
+                <li>
+                  <strong>Alternative:</strong> Ubuntu 20.04+ LTS, Debian 11+,
+                  CentOS 8+
+                </li>
+                <li>
+                  <strong>macOS:</strong> macOS 11 Big Sur or newer (limited
+                  testing)
+                </li>
+              </ul>
+              <div class="note">
+                <strong>Note:</strong> Windows is the primary development and
+                testing platform. Linux support is available but may require
+                additional configuration.
+              </div>
+            </div>
+
+            <div class="software-card">
+              <h3>Python Runtime</h3>
+              <ul>
+                <li><strong>Version:</strong> Python 3.11 or higher</li>
+                <li>
+                  <strong>Download:</strong>
+                  <a href="https://www.python.org/downloads/" target="_blank"
+                    >python.org/downloads</a
+                  >
+                </li>
+                <li>
+                  <strong>Installation:</strong> Ensure Python is added to
+                  system PATH
+                </li>
+                <li>
+                  <strong>Package Manager:</strong> pip (included with Python)
+                </li>
+              </ul>
+            </div>
+
+            <div class="software-card">
+              <h3>MediaMTX (RTSP Server)</h3>
+              <ul>
+                <li><strong>Version:</strong> Latest stable release</li>
+                <li>
+                  <strong>Download:</strong>
+                  <a
+                    href="https://github.com/bluenviron/mediamtx/releases"
+                    target="_blank"
+                    >GitHub Releases</a
+                  >
+                </li>
+                <li>
+                  <strong>Configuration:</strong> Included in application
+                  <code>mediamtx/</code> directory
+                </li>
+                <li><strong>Ports:</strong> 8554 (RTSP), 8888 (API)</li>
+              </ul>
+            </div>
+
+            <div class="software-card">
+              <h3>FFmpeg (Optional - Video Processing)</h3>
+              <ul>
+                <li><strong>Version:</strong> FFmpeg 5.0+</li>
+                <li>
+                  <strong>Download:</strong>
+                  <a href="https://ffmpeg.org/download.html" target="_blank"
+                    >ffmpeg.org</a
+                  >
+                </li>
+                <li>
+                  <strong>Required For:</strong> Video encoding, hardware
+                  acceleration
+                </li>
+                <li>
+                  <strong>Hardware Accel:</strong> NVENC (NVIDIA), QSV (Intel),
+                  AMF (AMD)
+                </li>
+              </ul>
+            </div>
+
+            <div class="software-card">
+              <h3>Database (Production)</h3>
+              <ul>
+                <li>
+                  <strong>Development:</strong> SQLite (included, no
+                  installation)
+                </li>
+                <li>
+                  <strong>Production:</strong> PostgreSQL 13+ (recommended for
+                  high volume)
+                </li>
+                <li><strong>Alternative:</strong> MySQL 8.0+, MariaDB 10.5+</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <section class="requirements-section">
+          <h2>🌐 Network Requirements</h2>
+
+          <div class="network-section">
+            <h3>Development Environment</h3>
+            <table class="req-table">
+              <tr>
+                <td><strong>Bandwidth</strong></td>
+                <td>Standard broadband (10+ Mbps)</td>
+              </tr>
+              <tr>
+                <td><strong>Latency</strong></td>
+                <td>Not critical (&lt;100ms acceptable)</td>
+              </tr>
+              <tr>
+                <td><strong>Connection</strong></td>
+                <td>WiFi or Ethernet</td>
+              </tr>
+              <tr>
+                <td><strong>Ports Required</strong></td>
+                <td>8090 (App), 8554 (RTSP), 8888 (MediaMTX API)</td>
+              </tr>
+            </table>
+          </div>
+
+          <div class="network-section">
+            <h3>Production Environment</h3>
+            <table class="req-table">
+              <tr>
+                <td><strong>Bandwidth</strong></td>
+                <td>
+                  <strong>Per Stream:</strong> 4-8 Mbps (720p), 8-12 Mbps
+                  (1080p)<br />
+                  <strong>10 Streams:</strong> ~80-120 Mbps<br />
+                  <strong>50 Streams:</strong> ~400-600 Mbps
+                </td>
+              </tr>
+              <tr>
+                <td><strong>Connection Type</strong></td>
+                <td>Gigabit Ethernet (1 Gbps) - dedicated NIC recommended</td>
+              </tr>
+              <tr>
+                <td><strong>Network Infrastructure</strong></td>
+                <td>Managed switch, VLAN support preferred</td>
+              </tr>
+              <tr>
+                <td><strong>Latency</strong></td>
+                <td>&lt;50ms for optimal performance</td>
+              </tr>
+              <tr>
+                <td><strong>QoS</strong></td>
+                <td>
+                  Quality of Service configuration recommended for video streams
+                </td>
+              </tr>
+            </table>
+          </div>
+
+          <div class="network-section">
+            <h3>Firewall & Port Configuration</h3>
+            <table class="req-table">
+              <thead>
+                <tr>
+                  <th>Port</th>
+                  <th>Protocol</th>
+                  <th>Service</th>
+                  <th>Direction</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>8090</td>
+                  <td>TCP</td>
+                  <td>Web Application (HTTP)</td>
+                  <td>Inbound</td>
+                </tr>
+                <tr>
+                  <td>8554</td>
+                  <td>TCP</td>
+                  <td>RTSP Streaming</td>
+                  <td>Inbound</td>
+                </tr>
+                <tr>
+                  <td>8888</td>
+                  <td>TCP</td>
+                  <td>MediaMTX API</td>
+                  <td>Inbound (optional)</td>
+                </tr>
+                <tr>
+                  <td>1003</td>
+                  <td>TCP</td>
+                  <td>POS Transaction Output (configurable)</td>
+                  <td>Outbound</td>
+                </tr>
+                <tr>
+                  <td>5432</td>
+                  <td>TCP</td>
+                  <td>PostgreSQL (if used)</td>
+                  <td>Outbound</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="warning-box">
+            <strong>⚠️ Security Note:</strong> For production deployments,
+            ensure proper firewall configuration, use HTTPS/TLS encryption, and
+            implement network segmentation. Never expose the application
+            directly to the internet without proper security measures.
+          </div>
+        </section>
+
+        <section class="requirements-section">
+          <h2>📦 Storage Requirements</h2>
+
+          <div class="storage-breakdown">
+            <h3>Application Components</h3>
+            <table class="req-table">
+              <tr>
+                <td><strong>Application Files</strong></td>
+                <td>~500 MB</td>
+              </tr>
+              <tr>
+                <td><strong>Python Dependencies</strong></td>
+                <td>~800 MB</td>
+              </tr>
+              <tr>
+                <td><strong>MediaMTX Server</strong></td>
+                <td>~50 MB</td>
+              </tr>
+              <tr>
+                <td><strong>Database (SQLite)</strong></td>
+                <td>~100 MB (grows with usage)</td>
+              </tr>
+              <tr>
+                <td><strong>Log Files</strong></td>
+                <td>Variable (50-500 MB, rotation enabled)</td>
+              </tr>
+              <tr>
+                <td><strong>Video Staging Area</strong></td>
+                <td>2-10 GB (per vertical)</td>
+              </tr>
+              <tr>
+                <td><strong>Total Base</strong></td>
+                <td>~5 GB (development)</td>
+              </tr>
+            </table>
+
+            <h3>Production Recommendations</h3>
+            <ul>
+              <li>
+                <strong>Standard Deployment:</strong> 50 GB (includes room for
+                logs, cache, videos)
+              </li>
+              <li>
+                <strong>High-Volume Deployment:</strong> 100-200 GB (extended
+                video library, analytics data)
+              </li>
+              <li>
+                <strong>Enterprise (50+ Cameras):</strong> 500 GB - 1 TB
+                (extensive video library, historical data)
+              </li>
             </ul>
-        </nav>
 
-        <main class="content">
-            <header>
-                <h1>⚙️ System Requirements</h1>
-                <p class="subtitle">Hardware, Software, and Network Prerequisites</p>
-            </header>
+            <div class="note">
+              <strong>Storage Type:</strong> SSD strongly recommended for
+              production. NVMe preferred for high-performance deployments due to
+              video streaming I/O demands.
+            </div>
+          </div>
+        </section>
 
-            <section class="intro-section">
-                <p>
-                    POS-Sim-UI can be deployed in various configurations depending on your use case. 
-                    This page outlines the system requirements for different deployment scenarios, 
-                    from development environments to large-scale production deployments supporting 
-                    50+ concurrent video streams.
-                </p>
-            </section>
+        <section class="requirements-section">
+          <h2>🖥️ Display & Client Requirements</h2>
 
-            <section class="requirements-section">
-                <h2>💻 Hardware Requirements</h2>
+          <div class="client-requirements">
+            <h3>Web Browser Requirements</h3>
+            <ul>
+              <li>✅ <strong>Google Chrome</strong> 90+ (Recommended)</li>
+              <li>✅ <strong>Microsoft Edge</strong> 90+</li>
+              <li>✅ <strong>Mozilla Firefox</strong> 88+</li>
+              <li>✅ <strong>Safari</strong> 14+ (macOS/iOS)</li>
+              <li>❌ Internet Explorer (Not supported)</li>
+            </ul>
 
-                <div class="req-grid">
-                    <div class="req-card">
-                        <h3>🏗️ Development Environment</h3>
-                        <span class="badge">Minimal Setup</span>
-                        <table class="req-table">
-                            <tr>
-                                <td><strong>CPU</strong></td>
-                                <td>Dual-core processor (2.0 GHz+)</td>
-                            </tr>
-                            <tr>
-                                <td><strong>RAM</strong></td>
-                                <td>8 GB minimum</td>
-                            </tr>
-                            <tr>
-                                <td><strong>Storage</strong></td>
-                                <td>5 GB available space (SSD recommended)</td>
-                            </tr>
-                            <tr>
-                                <td><strong>GPU</strong></td>
-                                <td>Not required (integrated graphics sufficient)</td>
-                            </tr>
-                            <tr>
-                                <td><strong>Network</strong></td>
-                                <td>Standard Ethernet/WiFi</td>
-                            </tr>
-                        </table>
-                        <div class="use-case">
-                            <strong>Best For:</strong> Local development, testing, small-scale demos (1-5 streams)
-                        </div>
-                    </div>
+            <h3>Display Resolution</h3>
+            <ul>
+              <li><strong>Minimum:</strong> 1280x720 (HD)</li>
+              <li><strong>Recommended:</strong> 1920x1080 (Full HD)</li>
+              <li>
+                <strong>Optimal:</strong> 2560x1440 or higher (for multi-stream
+                monitoring)
+              </li>
+            </ul>
 
-                    <div class="req-card">
-                        <h3>🎯 Standard Production</h3>
-                        <span class="badge badge-warning">Recommended</span>
-                        <table class="req-table">
-                            <tr>
-                                <td><strong>CPU</strong></td>
-                                <td>Quad-core processor (3.0 GHz+, Intel i5/AMD Ryzen 5 or better)</td>
-                            </tr>
-                            <tr>
-                                <td><strong>RAM</strong></td>
-                                <td>16 GB minimum, 32 GB recommended</td>
-                            </tr>
-                            <tr>
-                                <td><strong>Storage</strong></td>
-                                <td>50 GB SSD (NVMe preferred)</td>
-                            </tr>
-                            <tr>
-                                <td><strong>GPU</strong></td>
-                                <td>Optional: NVIDIA GPU for hardware encoding (GTX 1650+)</td>
-                            </tr>
-                            <tr>
-                                <td><strong>Network</strong></td>
-                                <td>1 Gbps Ethernet</td>
-                            </tr>
-                        </table>
-                        <div class="use-case">
-                            <strong>Best For:</strong> Production deployments, training environments (10-25 streams)
-                        </div>
-                    </div>
+            <h3>Video Player Support</h3>
+            <ul>
+              <li>HTML5 video element</li>
+              <li>HLS/RTSP stream playback</li>
+              <li>JavaScript enabled (required)</li>
+              <li>Cookies enabled (for authentication)</li>
+            </ul>
+          </div>
 
-                    <div class="req-card highlight">
-                        <h3>🚀 High-Performance (50 Cameras)</h3>
-                        <span class="badge badge-danger">Enterprise</span>
-                        <table class="req-table">
-                            <tr>
-                                <td><strong>CPU</strong></td>
-                                <td>Intel Core i9-13900K / AMD Ryzen 9 7950X (10+ cores, 20+ threads)</td>
-                            </tr>
-                            <tr>
-                                <td><strong>RAM</strong></td>
-                                <td>64 GB DDR4-3200 or DDR5 (128 GB for optimal performance)</td>
-                            </tr>
-                            <tr>
-                                <td><strong>Storage</strong></td>
-                                <td>1 TB NVMe SSD (PCIe 4.0, 5000+ MB/s read/write)</td>
-                            </tr>
-                            <tr>
-                                <td><strong>GPU</strong></td>
-                                <td>NVIDIA RTX 3060+ (12 GB VRAM) for hardware encoding<br>
-                                    or Intel QuickSync / AMD VCE support</td>
-                            </tr>
-                            <tr>
-                                <td><strong>Network</strong></td>
-                                <td>Dedicated 1 Gbps NIC (10 Gbps for 100+ streams)<br>
-                                    Managed switch recommended</td>
-                            </tr>
-                            <tr>
-                                <td><strong>Cooling</strong></td>
-                                <td>Adequate cooling system for sustained high CPU/GPU load</td>
-                            </tr>
-                        </table>
-                        <div class="use-case">
-                            <strong>Best For:</strong> Enterprise deployments, large-scale testing (50+ concurrent streams)
-                        </div>
-                    </div>
-                </div>
+          <div class="screenshot-placeholder">
+            <div class="placeholder-box">
+              <p>📷 Multi-Stream Display</p>
+              <small
+                >Add screenshot showing multiple video streams in grid
+                layout</small
+              >
+            </div>
+          </div>
+        </section>
 
-                <div class="screenshot-placeholder">
-                    <div class="placeholder-box">
-                        <p>📷 System Monitor Dashboard</p>
-                        <small>Add screenshot showing resource utilization metrics</small>
-                    </div>
-                </div>
-            </section>
+        <section class="requirements-section">
+          <h2>🔧 Optional Components</h2>
 
-            <section class="requirements-section">
-                <h2>💾 Software Requirements</h2>
+          <div class="optional-components">
+            <div class="component-card">
+              <h3>Git (Version Control)</h3>
+              <p>Required for cloning repository and version tracking</p>
+              <a href="https://git-scm.com/" target="_blank">Download Git</a>
+            </div>
 
-                <div class="software-list">
-                    <div class="software-card">
-                        <h3>Operating System</h3>
-                        <ul>
-                            <li><strong>Primary:</strong> Windows 10/11 (64-bit)</li>
-                            <li><strong>Supported:</strong> Windows Server 2019/2022</li>
-                            <li><strong>Alternative:</strong> Ubuntu 20.04+ LTS, Debian 11+, CentOS 8+</li>
-                            <li><strong>macOS:</strong> macOS 11 Big Sur or newer (limited testing)</li>
-                        </ul>
-                        <div class="note">
-                            <strong>Note:</strong> Windows is the primary development and testing platform. 
-                            Linux support is available but may require additional configuration.
-                        </div>
-                    </div>
+            <div class="component-card">
+              <h3>Docker (Containerization)</h3>
+              <p>Alternative deployment method using containers</p>
+              <a href="https://www.docker.com/" target="_blank">Get Docker</a>
+            </div>
 
-                    <div class="software-card">
-                        <h3>Python Runtime</h3>
-                        <ul>
-                            <li><strong>Version:</strong> Python 3.11 or higher</li>
-                            <li><strong>Download:</strong> <a href="https://www.python.org/downloads/" target="_blank">python.org/downloads</a></li>
-                            <li><strong>Installation:</strong> Ensure Python is added to system PATH</li>
-                            <li><strong>Package Manager:</strong> pip (included with Python)</li>
-                        </ul>
-                    </div>
+            <div class="component-card">
+              <h3>NVIDIA Drivers (GPU Acceleration)</h3>
+              <p>Required for NVENC hardware video encoding</p>
+              <a href="https://www.nvidia.com/drivers" target="_blank"
+                >NVIDIA Drivers</a
+              >
+            </div>
 
-                    <div class="software-card">
-                        <h3>MediaMTX (RTSP Server)</h3>
-                        <ul>
-                            <li><strong>Version:</strong> Latest stable release</li>
-                            <li><strong>Download:</strong> <a href="https://github.com/bluenviron/mediamtx/releases" target="_blank">GitHub Releases</a></li>
-                            <li><strong>Configuration:</strong> Included in application <code>mediamtx/</code> directory</li>
-                            <li><strong>Ports:</strong> 8554 (RTSP), 8888 (API)</li>
-                        </ul>
-                    </div>
+            <div class="component-card">
+              <h3>VLC Media Player (Testing)</h3>
+              <p>Useful for testing RTSP streams independently</p>
+              <a href="https://www.videolan.org/vlc/" target="_blank"
+                >Download VLC</a
+              >
+            </div>
+          </div>
+        </section>
 
-                    <div class="software-card">
-                        <h3>FFmpeg (Optional - Video Processing)</h3>
-                        <ul>
-                            <li><strong>Version:</strong> FFmpeg 5.0+</li>
-                            <li><strong>Download:</strong> <a href="https://ffmpeg.org/download.html" target="_blank">ffmpeg.org</a></li>
-                            <li><strong>Required For:</strong> Video encoding, hardware acceleration</li>
-                            <li><strong>Hardware Accel:</strong> NVENC (NVIDIA), QSV (Intel), AMF (AMD)</li>
-                        </ul>
-                    </div>
+        <section class="requirements-section">
+          <h2>📋 Pre-Installation Checklist</h2>
 
-                    <div class="software-card">
-                        <h3>Database (Production)</h3>
-                        <ul>
-                            <li><strong>Development:</strong> SQLite (included, no installation)</li>
-                            <li><strong>Production:</strong> PostgreSQL 13+ (recommended for high volume)</li>
-                            <li><strong>Alternative:</strong> MySQL 8.0+, MariaDB 10.5+</li>
-                        </ul>
-                    </div>
-                </div>
-            </section>
+          <div class="checklist">
+            <div class="checklist-section">
+              <h3>Before Installation</h3>
+              <ul class="task-list">
+                <li>
+                  ☐ Verify operating system version and architecture (64-bit)
+                </li>
+                <li>
+                  ☐ Confirm hardware meets minimum requirements for your use
+                  case
+                </li>
+                <li>
+                  ☐ Install Python 3.11+ and verify installation (<code
+                    >python --version</code
+                  >)
+                </li>
+                <li>☐ Download MediaMTX server for your platform</li>
+                <li>☐ Configure firewall rules for required ports</li>
+                <li>☐ Allocate sufficient storage space</li>
+                <li>☐ Ensure network connectivity and bandwidth</li>
+                <li>
+                  ☐ (Optional) Install FFmpeg if using hardware acceleration
+                </li>
+                <li>
+                  ☐ (Optional) Set up PostgreSQL for production deployment
+                </li>
+              </ul>
+            </div>
 
-            <section class="requirements-section">
-                <h2>🌐 Network Requirements</h2>
+            <div class="checklist-section">
+              <h3>Network Preparation</h3>
+              <ul class="task-list">
+                <li>☐ Assign static IP address (recommended for production)</li>
+                <li>☐ Configure DNS settings if using custom domain</li>
+                <li>
+                  ☐ Set up VLAN for video traffic (optional, high-performance)
+                </li>
+                <li>☐ Test network throughput and latency</li>
+                <li>☐ Configure Quality of Service (QoS) for video streams</li>
+              </ul>
+            </div>
+          </div>
+        </section>
 
-                <div class="network-section">
-                    <h3>Development Environment</h3>
-                    <table class="req-table">
-                        <tr>
-                            <td><strong>Bandwidth</strong></td>
-                            <td>Standard broadband (10+ Mbps)</td>
-                        </tr>
-                        <tr>
-                            <td><strong>Latency</strong></td>
-                            <td>Not critical (&lt;100ms acceptable)</td>
-                        </tr>
-                        <tr>
-                            <td><strong>Connection</strong></td>
-                            <td>WiFi or Ethernet</td>
-                        </tr>
-                        <tr>
-                            <td><strong>Ports Required</strong></td>
-                            <td>8090 (App), 8554 (RTSP), 8888 (MediaMTX API)</td>
-                        </tr>
-                    </table>
-                </div>
+        <section class="performance-estimates">
+          <h2>📊 Performance Estimates</h2>
 
-                <div class="network-section">
-                    <h3>Production Environment</h3>
-                    <table class="req-table">
-                        <tr>
-                            <td><strong>Bandwidth</strong></td>
-                            <td>
-                                <strong>Per Stream:</strong> 4-8 Mbps (720p), 8-12 Mbps (1080p)<br>
-                                <strong>10 Streams:</strong> ~80-120 Mbps<br>
-                                <strong>50 Streams:</strong> ~400-600 Mbps
-                            </td>
-                        </tr>
-                        <tr>
-                            <td><strong>Connection Type</strong></td>
-                            <td>Gigabit Ethernet (1 Gbps) - dedicated NIC recommended</td>
-                        </tr>
-                        <tr>
-                            <td><strong>Network Infrastructure</strong></td>
-                            <td>Managed switch, VLAN support preferred</td>
-                        </tr>
-                        <tr>
-                            <td><strong>Latency</strong></td>
-                            <td>&lt;50ms for optimal performance</td>
-                        </tr>
-                        <tr>
-                            <td><strong>QoS</strong></td>
-                            <td>Quality of Service configuration recommended for video streams</td>
-                        </tr>
-                    </table>
-                </div>
+          <table class="perf-table">
+            <thead>
+              <tr>
+                <th>Configuration</th>
+                <th>Concurrent Streams</th>
+                <th>CPU Usage</th>
+                <th>RAM Usage</th>
+                <th>Network Load</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Development (i5, 8GB)</td>
+                <td>1-5</td>
+                <td>20-40%</td>
+                <td>2-4 GB</td>
+                <td>40-60 Mbps</td>
+              </tr>
+              <tr>
+                <td>Standard (i5, 16GB)</td>
+                <td>10-25</td>
+                <td>40-70%</td>
+                <td>8-12 GB</td>
+                <td>100-300 Mbps</td>
+              </tr>
+              <tr>
+                <td>High-Performance (i9, 64GB)</td>
+                <td>50+</td>
+                <td>60-85%</td>
+                <td>24-48 GB</td>
+                <td>400-600 Mbps</td>
+              </tr>
+            </tbody>
+          </table>
 
-                <div class="network-section">
-                    <h3>Firewall & Port Configuration</h3>
-                    <table class="req-table">
-                        <thead>
-                            <tr>
-                                <th>Port</th>
-                                <th>Protocol</th>
-                                <th>Service</th>
-                                <th>Direction</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td>8090</td>
-                                <td>TCP</td>
-                                <td>Web Application (HTTP)</td>
-                                <td>Inbound</td>
-                            </tr>
-                            <tr>
-                                <td>8554</td>
-                                <td>TCP</td>
-                                <td>RTSP Streaming</td>
-                                <td>Inbound</td>
-                            </tr>
-                            <tr>
-                                <td>8888</td>
-                                <td>TCP</td>
-                                <td>MediaMTX API</td>
-                                <td>Inbound (optional)</td>
-                            </tr>
-                            <tr>
-                                <td>1003</td>
-                                <td>TCP</td>
-                                <td>POS Transaction Output (configurable)</td>
-                                <td>Outbound</td>
-                            </tr>
-                            <tr>
-                                <td>5432</td>
-                                <td>TCP</td>
-                                <td>PostgreSQL (if used)</td>
-                                <td>Outbound</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
+          <div class="note">
+            <strong>Note:</strong> Performance varies based on video resolution,
+            encoding settings, hardware acceleration, and concurrent user
+            connections. These are typical estimates under normal operating
+            conditions.
+          </div>
+        </section>
 
-                <div class="warning-box">
-                    <strong>⚠️ Security Note:</strong> For production deployments, ensure proper firewall 
-                    configuration, use HTTPS/TLS encryption, and implement network segmentation. Never expose 
-                    the application directly to the internet without proper security measures.
-                </div>
-            </section>
-
-            <section class="requirements-section">
-                <h2>📦 Storage Requirements</h2>
-
-                <div class="storage-breakdown">
-                    <h3>Application Components</h3>
-                    <table class="req-table">
-                        <tr>
-                            <td><strong>Application Files</strong></td>
-                            <td>~500 MB</td>
-                        </tr>
-                        <tr>
-                            <td><strong>Python Dependencies</strong></td>
-                            <td>~800 MB</td>
-                        </tr>
-                        <tr>
-                            <td><strong>MediaMTX Server</strong></td>
-                            <td>~50 MB</td>
-                        </tr>
-                        <tr>
-                            <td><strong>Database (SQLite)</strong></td>
-                            <td>~100 MB (grows with usage)</td>
-                        </tr>
-                        <tr>
-                            <td><strong>Log Files</strong></td>
-                            <td>Variable (50-500 MB, rotation enabled)</td>
-                        </tr>
-                        <tr>
-                            <td><strong>Video Staging Area</strong></td>
-                            <td>2-10 GB (per vertical)</td>
-                        </tr>
-                        <tr>
-                            <td><strong>Total Base</strong></td>
-                            <td>~5 GB (development)</td>
-                        </tr>
-                    </table>
-
-                    <h3>Production Recommendations</h3>
-                    <ul>
-                        <li><strong>Standard Deployment:</strong> 50 GB (includes room for logs, cache, videos)</li>
-                        <li><strong>High-Volume Deployment:</strong> 100-200 GB (extended video library, analytics data)</li>
-                        <li><strong>Enterprise (50+ Cameras):</strong> 500 GB - 1 TB (extensive video library, historical data)</li>
-                    </ul>
-
-                    <div class="note">
-                        <strong>Storage Type:</strong> SSD strongly recommended for production. NVMe preferred 
-                        for high-performance deployments due to video streaming I/O demands.
-                    </div>
-                </div>
-            </section>
-
-            <section class="requirements-section">
-                <h2>🖥️ Display & Client Requirements</h2>
-
-                <div class="client-requirements">
-                    <h3>Web Browser Requirements</h3>
-                    <ul>
-                        <li>✅ <strong>Google Chrome</strong> 90+ (Recommended)</li>
-                        <li>✅ <strong>Microsoft Edge</strong> 90+</li>
-                        <li>✅ <strong>Mozilla Firefox</strong> 88+</li>
-                        <li>✅ <strong>Safari</strong> 14+ (macOS/iOS)</li>
-                        <li>❌ Internet Explorer (Not supported)</li>
-                    </ul>
-
-                    <h3>Display Resolution</h3>
-                    <ul>
-                        <li><strong>Minimum:</strong> 1280x720 (HD)</li>
-                        <li><strong>Recommended:</strong> 1920x1080 (Full HD)</li>
-                        <li><strong>Optimal:</strong> 2560x1440 or higher (for multi-stream monitoring)</li>
-                    </ul>
-
-                    <h3>Video Player Support</h3>
-                    <ul>
-                        <li>HTML5 video element</li>
-                        <li>HLS/RTSP stream playback</li>
-                        <li>JavaScript enabled (required)</li>
-                        <li>Cookies enabled (for authentication)</li>
-                    </ul>
-                </div>
-
-                <div class="screenshot-placeholder">
-                    <div class="placeholder-box">
-                        <p>📷 Multi-Stream Display</p>
-                        <small>Add screenshot showing multiple video streams in grid layout</small>
-                    </div>
-                </div>
-            </section>
-
-            <section class="requirements-section">
-                <h2>🔧 Optional Components</h2>
-
-                <div class="optional-components">
-                    <div class="component-card">
-                        <h3>Git (Version Control)</h3>
-                        <p>Required for cloning repository and version tracking</p>
-                        <a href="https://git-scm.com/" target="_blank">Download Git</a>
-                    </div>
-
-                    <div class="component-card">
-                        <h3>Docker (Containerization)</h3>
-                        <p>Alternative deployment method using containers</p>
-                        <a href="https://www.docker.com/" target="_blank">Get Docker</a>
-                    </div>
-
-                    <div class="component-card">
-                        <h3>NVIDIA Drivers (GPU Acceleration)</h3>
-                        <p>Required for NVENC hardware video encoding</p>
-                        <a href="https://www.nvidia.com/drivers" target="_blank">NVIDIA Drivers</a>
-                    </div>
-
-                    <div class="component-card">
-                        <h3>VLC Media Player (Testing)</h3>
-                        <p>Useful for testing RTSP streams independently</p>
-                        <a href="https://www.videolan.org/vlc/" target="_blank">Download VLC</a>
-                    </div>
-                </div>
-            </section>
-
-            <section class="requirements-section">
-                <h2>📋 Pre-Installation Checklist</h2>
-
-                <div class="checklist">
-                    <div class="checklist-section">
-                        <h3>Before Installation</h3>
-                        <ul class="task-list">
-                            <li>☐ Verify operating system version and architecture (64-bit)</li>
-                            <li>☐ Confirm hardware meets minimum requirements for your use case</li>
-                            <li>☐ Install Python 3.11+ and verify installation (<code>python --version</code>)</li>
-                            <li>☐ Download MediaMTX server for your platform</li>
-                            <li>☐ Configure firewall rules for required ports</li>
-                            <li>☐ Allocate sufficient storage space</li>
-                            <li>☐ Ensure network connectivity and bandwidth</li>
-                            <li>☐ (Optional) Install FFmpeg if using hardware acceleration</li>
-                            <li>☐ (Optional) Set up PostgreSQL for production deployment</li>
-                        </ul>
-                    </div>
-
-                    <div class="checklist-section">
-                        <h3>Network Preparation</h3>
-                        <ul class="task-list">
-                            <li>☐ Assign static IP address (recommended for production)</li>
-                            <li>☐ Configure DNS settings if using custom domain</li>
-                            <li>☐ Set up VLAN for video traffic (optional, high-performance)</li>
-                            <li>☐ Test network throughput and latency</li>
-                            <li>☐ Configure Quality of Service (QoS) for video streams</li>
-                        </ul>
-                    </div>
-                </div>
-            </section>
-
-            <section class="performance-estimates">
-                <h2>📊 Performance Estimates</h2>
-
-                <table class="perf-table">
-                    <thead>
-                        <tr>
-                            <th>Configuration</th>
-                            <th>Concurrent Streams</th>
-                            <th>CPU Usage</th>
-                            <th>RAM Usage</th>
-                            <th>Network Load</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td>Development (i5, 8GB)</td>
-                            <td>1-5</td>
-                            <td>20-40%</td>
-                            <td>2-4 GB</td>
-                            <td>40-60 Mbps</td>
-                        </tr>
-                        <tr>
-                            <td>Standard (i5, 16GB)</td>
-                            <td>10-25</td>
-                            <td>40-70%</td>
-                            <td>8-12 GB</td>
-                            <td>100-300 Mbps</td>
-                        </tr>
-                        <tr>
-                            <td>High-Performance (i9, 64GB)</td>
-                            <td>50+</td>
-                            <td>60-85%</td>
-                            <td>24-48 GB</td>
-                            <td>400-600 Mbps</td>
-                        </tr>
-                    </tbody>
-                </table>
-
-                <div class="note">
-                    <strong>Note:</strong> Performance varies based on video resolution, encoding settings, 
-                    hardware acceleration, and concurrent user connections. These are typical estimates 
-                    under normal operating conditions.
-                </div>
-            </section>
-
-            <footer>
-                <p>Last Updated: November 2025 | <a href="index.html">Back to Home</a></p>
-            </footer>
-        </main>
+        <footer>
+          <p>
+            Last Updated: November 2025 | <a href="index.html">Back to Home</a>
+          </p>
+        </footer>
+      </main>
     </div>
-</body>
+  </body>
 </html>
-

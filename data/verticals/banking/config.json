@@ -20,9 +20,7 @@
           "video_file": "Analytic Teller Overview-Banking_5-6.mp4",
           "transaction_mode": "ai_sync",
           "ai_metadata_file": "Analytic_Teller_Overview-Banking_5_6.metadata.json",
-          "metadata_path": "Analytic_Teller_Overview-Banking_5_6.metadata.json",
-          "destination_host": "10.51.63.85",
-          "destination_port": 1003
+          "metadata_path": "Analytic_Teller_Overview-Banking_5_6.metadata.json"
         },
         {
           "terminal_id": "FNB001_Teller2",
@@ -36,9 +34,7 @@
           "video_file": "Analytic Teller Overview-Banking_5-6.mp4",
           "transaction_mode": "ai_sync",
           "ai_metadata_file": "Analytic_Teller_Overview-Banking_5_6-teller-2.metadata.json",
-          "metadata_path": "Analytic_Teller_Overview-Banking_5_6-teller-2.metadata.json",
-          "destination_host": "10.51.63.85",
-          "destination_port": 1003
+          "metadata_path": "Analytic_Teller_Overview-Banking_5_6-teller-2.metadata.json"
         },
         {
           "terminal_id": "FNB001_ATM1",
@@ -52,9 +48,7 @@
           "video_file": "Analytic Teller Overview-Banking_5-6.mp4",
           "transaction_mode": "ai_sync",
           "ai_metadata_file": "ATM-metadata.json",
-          "metadata_path": "ATM-metadata.json",
-          "destination_host": "10.51.63.85",
-          "destination_port": 1003
+          "metadata_path": "ATM-metadata.json"
         }
       ],
       "timezone": "America/New_York",
@@ -77,9 +71,7 @@
           "video_file": "Analytic Teller Overview-Banking_5-6.mp4",
           "transaction_mode": "ai_sync",
           "ai_metadata_file": "Analytic_Teller_Overview-Banking_5_6-teller-4.metadata.json",
-          "metadata_path": "Analytic_Teller_Overview-Banking_5_6-teller-4.metadata.json",
-          "destination_host": "10.51.63.85",
-          "destination_port": 1004
+          "metadata_path": "Analytic_Teller_Overview-Banking_5_6-teller-4.metadata.json"
         },
         {
           "terminal_id": "FNB002_Teller2",
@@ -93,9 +85,7 @@
           "video_file": "Analytic Teller Overview-Banking_5-6.mp4",
           "transaction_mode": "ai_sync",
           "ai_metadata_file": "Analytic_Teller_Overview-Banking_5_6-teller-5.metadata.json",
-          "metadata_path": "Analytic_Teller_Overview-Banking_5_6-teller-5.metadata.json",
-          "destination_host": "10.51.63.85",
-          "destination_port": 1004
+          "metadata_path": "Analytic_Teller_Overview-Banking_5_6-teller-5.metadata.json"
         },
         {
           "terminal_id": "FNB002_ATM1",
@@ -109,9 +99,7 @@
           "video_file": "Analytic Teller Overview-Banking_5-6.mp4",
           "transaction_mode": "ai_sync",
           "ai_metadata_file": "Analytic_Teller_Overview-Banking_5_6.metadata.json",
-          "metadata_path": "Analytic_Teller_Overview-Banking_5_6.metadata.json",
-          "destination_host": "10.51.63.85",
-          "destination_port": 1003
+          "metadata_path": "Analytic_Teller_Overview-Banking_5_6.metadata.json"
         }
       ],
       "timezone": "America/New_York",
@@ -182,7 +170,7 @@
   "transaction_control": {
     "enabled": true,
     "destination": {
-      "host": "10.51.63.85",
+      "host": "192.168.1.72",
       "port": 1003,
       "protocol": "TCP",
       "format": "TEXT",
@@ -273,7 +261,7 @@
       }
     }
   },
-  "target_host": "10.51.63.85",
+  "target_host": "192.168.1.72",
   "target_port": 1003,
   "target_proto": "TCP",
   "message_format": "TEXT",

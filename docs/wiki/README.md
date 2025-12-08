@@ -20,6 +20,55 @@ Welcome to the POS-Sim-UI Internal Wiki! This comprehensive documentation covers
 - **[API Reference](API_REFERENCE.md)** - Full REST API documentation with examples and best practices
 - **[Development Guide](DEVELOPMENT.md)** - Developer onboarding, coding standards, testing, and deployment
 
+### 🆕 Recent Updates (v2.0.3 - December 2025)
+
+- **[Quick Reference Guide v2.0.3](QUICK_REFERENCE_v2.0.3.md)** - Fast access guide to all new features
+
+  - What's new summary
+  - API endpoint quick reference
+  - Fixed issues at a glance
+  - Performance metrics
+  - Testing checklist
+
+- **[Recent Updates & Changes](RECENT_UPDATES.md)** - Comprehensive documentation of all v2.0.3 changes
+
+  - Critical bug fixes (server freeze, performance)
+  - New video upload feature
+  - API endpoint additions
+  - UI/UX improvements
+  - Performance metrics and benchmarks
+  - Dependencies and deployment notes
+
+- **[Architecture Diagrams](ARCHITECTURE_DIAGRAMS.md)** - Visual architecture documentation
+
+  - Logging system evolution (3 phases)
+  - Thread-safe rotation mechanism
+  - Handler caching system
+  - Video upload flow diagrams
+  - API request flow visualization
+  - System shutdown sequence
+  - Route conflict resolution
+  - Performance comparison charts
+
+- **[Visual Troubleshooting Guide](VISUAL_TROUBLESHOOTING.md)** - Step-by-step problem solving
+
+  - Server freeze diagnosis and solutions
+  - Performance problem identification
+  - Upload failure debugging
+  - API 404 error resolution
+  - Logging issue fixes
+  - Service status problems
+  - Quick reference decision tree
+
+- **[Feature Showcase: Video Upload](FEATURE_SHOWCASE_VIDEO_UPLOAD.md)** - Complete video upload feature guide
+  - User interface walkthrough
+  - Step-by-step user workflow
+  - Technical implementation details
+  - Validation rules and security
+  - Code examples (JavaScript, Python, cURL)
+  - Performance optimization tips
+  - Best practices
+
 ### Additional Pages (Stubs - Need Content)
 
 - **[Authentication](authentication.html)** - User authentication and security details

@@ -319,28 +319,30 @@ async def update_vertical(vertical_type: str, payload: Dict[str, Any]):
 
 @router.patch("/{vertical_type}/destination", dependencies=[Depends(PermissionChecker("edit_vertical"))])
 async def update_vertical_destination(vertical_type: str, payload: Dict[str, Any]):
-    """Update transaction destination (IP and port) for a vertical"""
+    """Update transaction destination IP address for a vertical"""
     try:
         # Load existing config
         config = vertical_manager.load_vertical_config(vertical_type)
         if not config:
             raise HTTPException(404, f"Vertical {vertical_type} not found")
         
-        # Extract new values
+        # Extract new IP address
         target_host = payload.get("target_host")
-        target_port = payload.get("target_port")
         
-        if not target_host or not target_port:
-            raise HTTPException(400, "Both target_host and target_port are required")
+        if not target_host:
+            raise HTTPException(400, "target_host is required")
+        
+        # Preserve existing port if not provided
+        existing_port = config.target_port if hasattr(config, 'target_port') else 1003
         
         # Prepare update with transaction_control structure
         update_data = {
             "target_host": target_host,
-            "target_port": int(target_port),
+            "target_port": existing_port,
             "transaction_control": {
                 "destination": {
                     "host": target_host,
-                    "port": int(target_port),
+                    "port": existing_port,
                     "protocol": "TCP",
                     "format": "TEXT",
                     "endpoint": "/api/transactions"
@@ -354,16 +356,60 @@ async def update_vertical_destination(vertical_type: str, payload: Dict[str, Any
             raise HTTPException(400, f"Failed to update destination for {vertical_type}")
         
         return {
-            "message": "Destination updated successfully",
+            "message": "Destination IP address updated successfully",
             "vertical_type": vertical_type,
             "target_host": target_host,
-            "target_port": target_port
+            "target_port": existing_port
         }
     except HTTPException:
         raise
     except Exception as e:
         logger.error(f"Error updating vertical destination: {e}")
         raise HTTPException(500, f"Failed to update destination for {vertical_type}")
+
+@router.post("/{vertical_type}/clear-terminal-destinations", dependencies=[Depends(PermissionChecker("edit_vertical"))])
+async def clear_terminal_destinations(vertical_type: str):
+    """Clear terminal-specific destination overrides so they inherit global settings"""
+    try:
+        # Load existing config as dict to manipulate it
+        config_path = Path(f"data/verticals/{vertical_type}/config.json")
+        if not config_path.exists():
+            raise HTTPException(404, f"Vertical {vertical_type} not found")
+        
+        with open(config_path, 'r', encoding='utf-8') as f:
+            config_data = json.load(f)
+        
+        # Clear destination_host and destination_port from all terminals
+        cleared_count = 0
+        for site in config_data.get("sites", []):
+            for terminal in site.get("terminals", []):
+                # Check if terminal has override fields (not just default values)
+                if "destination_host" in terminal or "destination_port" in terminal:
+                    # Remove the fields entirely so they inherit from global
+                    terminal.pop("destination_host", None)
+                    terminal.pop("destination_port", None)
+                    cleared_count += 1
+        
+        # Save the updated config
+        if cleared_count > 0:
+            with open(config_path, 'w', encoding='utf-8') as f:
+                json.dump(config_data, f, indent=2)
+            
+            # Clear cache so next load gets fresh data
+            if vertical_type in vertical_manager._config_cache:
+                del vertical_manager._config_cache[vertical_type]
+        
+        logger.info(f"Cleared destination overrides from {cleared_count} terminals in {vertical_type}")
+        return {
+            "message": f"Cleared {cleared_count} terminal destination overrides",
+            "vertical_type": vertical_type,
+            "cleared_count": cleared_count
+        }
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error clearing terminal destinations: {e}")
+        raise HTTPException(500, f"Failed to clear terminal destinations for {vertical_type}")
 
 @router.get("/{vertical_type}/terminals", dependencies=[Depends(PermissionChecker("view_vertical"))])
 async def get_vertical_terminals(vertical_type: str):

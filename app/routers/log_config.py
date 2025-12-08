@@ -33,6 +33,45 @@ async def get_log_stats() -> Dict:
         raise HTTPException(500, f"Failed to get log stats: {e}")
 
 
+@router.get("/statistics")
+async def get_log_statistics() -> Dict:
+    """Get detailed log statistics for dashboard - counts log entries per category"""
+    try:
+        from pathlib import Path
+        
+        logs_dir = Path("Logs")
+        categories = {}
+        
+        # Count files in each log category directory
+        log_categories = [
+            "AI Logs", "Analytics Logs", "API Logs", "Debug Logs",
+            "Error Logs", "RTSP Logs", "System Logs", "Transaction Logs", "Video Logs"
+        ]
+        
+        for category in log_categories:
+            category_path = logs_dir / category
+            if category_path.exists() and category_path.is_dir():
+                # Count log files (not directories)
+                log_files = [f for f in category_path.iterdir() if f.is_file() and f.suffix == '.log']
+                categories[category] = {
+                    "count": len(log_files),
+                    "path": str(category_path)
+                }
+            else:
+                categories[category] = {
+                    "count": 0,
+                    "path": str(category_path)
+                }
+        
+        return {
+            "success": True,
+            "categories": categories,
+            "total_categories": len(categories)
+        }
+    except Exception as e:
+        raise HTTPException(500, f"Failed to get log statistics: {e}")
+
+
 @router.post("/level")
 async def set_log_level(update: LogLevelUpdate):
     """Set global log level (basic or enhanced)"""

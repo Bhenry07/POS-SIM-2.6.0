@@ -1,319 +1,372 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Authentication & Security - POS-Sim-UI Wiki</title>
-    <link rel="stylesheet" href="styles.css">
-</head>
-<body>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
     <div class="container">
-        <nav class="sidebar">
-            <div class="logo">
-                <h1>🏪 POS-Sim-UI</h1>
-                <p class="version">Version 2.0.0</p>
+      <nav class="sidebar">
+        <div class="logo">
+          <h1>🏪 POS-Sim-UI</h1>
+          <p class="version">Version 2.0.4</p>
+        </div>
+        <ul class="nav-menu">
+          <li><a href="index.html">🏠 Overview</a></li>
+          <li><a href="technology.html">💻 Technology Stack</a></li>
+          <li><a href="requirements.html">⚙️ System Requirements</a></li>
+          <li><a href="architecture.html">🏗️ Architecture</a></li>
+          <li><a href="features.html">✨ Features</a></li>
+          <li><a href="deployment.html">🚀 Deployment</a></li>
+          <li>
+            <a href="authentication.html" class="active">🔐 Authentication</a>
+          </li>
+          <li><a href="verticals.html">🏢 Multi-Vertical Support</a></li>
+          <li><a href="rtsp.html">📹 RTSP Streaming</a></li>
+          <li><a href="api.html">📡 API Reference</a></li>
+          <li><a href="troubleshooting.html">🔧 Troubleshooting</a></li>
+        </ul>
+      </nav>
+
+      <main class="content">
+        <header>
+          <h1>🔐 Authentication & Security</h1>
+          <p class="subtitle">User Management and Access Control</p>
+        </header>
+
+        <section class="intro-section">
+          <p>
+            POS-Sim-UI implements a comprehensive security model with JWT-based
+            authentication, role-based access control (RBAC), and profile-based
+            permissions. This ensures secure access to sensitive POS simulation
+            data and features.
+          </p>
+        </section>
+
+        <section class="auth-section">
+          <h2>🔑 Authentication System</h2>
+
+          <div class="auth-overview">
+            <p>
+              The application uses JSON Web Tokens (JWT) for stateless
+              authentication with httpOnly cookies for enhanced security against
+              XSS attacks.
+            </p>
+
+            <div class="auth-flow">
+              <h3>Authentication Flow</h3>
+              <ol>
+                <li>
+                  User submits credentials (email/username and password) via
+                  login form
+                </li>
+                <li>
+                  Server validates credentials against database (bcrypt password
+                  hash)
+                </li>
+                <li>
+                  On success, server generates JWT token containing user ID and
+                  permissions
+                </li>
+                <li>
+                  Token is sent to client in httpOnly cookie (not accessible to
+                  JavaScript)
+                </li>
+                <li>
+                  Client automatically includes token in subsequent requests
+                </li>
+                <li>
+                  Server validates token on each request and extracts user
+                  context
+                </li>
+                <li>
+                  Token expires after configured duration (default: 24 hours)
+                </li>
+              </ol>
             </div>
-            <ul class="nav-menu">
-                <li><a href="index.html">🏠 Overview</a></li>
-                <li><a href="technology.html">💻 Technology Stack</a></li>
-                <li><a href="requirements.html">⚙️ System Requirements</a></li>
-                <li><a href="architecture.html">🏗️ Architecture</a></li>
-                <li><a href="features.html">✨ Features</a></li>
-                <li><a href="deployment.html">🚀 Deployment</a></li>
-                <li><a href="authentication.html" class="active">🔐 Authentication</a></li>
-                <li><a href="verticals.html">🏢 Multi-Vertical Support</a></li>
-                <li><a href="rtsp.html">📹 RTSP Streaming</a></li>
-                <li><a href="api.html">📡 API Reference</a></li>
-                <li><a href="troubleshooting.html">🔧 Troubleshooting</a></li>
+
+            <div class="screenshot-placeholder">
+              <div class="placeholder-box">
+                <p>📷 Login Screen</p>
+                <small>Add screenshot of login page</small>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="auth-section">
+          <h2>👤 User Management</h2>
+
+          <div class="user-mgmt">
+            <h3>Default User</h3>
+            <table class="req-table">
+              <tr>
+                <td><strong>Username</strong></td>
+                <td>admin</td>
+              </tr>
+              <tr>
+                <td><strong>Password</strong></td>
+                <td>admin123</td>
+              </tr>
+              <tr>
+                <td><strong>Profile</strong></td>
+                <td>Administrator (full access)</td>
+              </tr>
+            </table>
+
+            <div class="warning-box">
+              <strong>⚠️ Security Warning:</strong> Change the default admin
+              password immediately after installation, especially in production
+              environments!
+            </div>
+
+            <h3>User Properties</h3>
+            <ul>
+              <li><strong>Email:</strong> Unique email address for login</li>
+              <li><strong>Username:</strong> Display name</li>
+              <li>
+                <strong>Password:</strong> Hashed using bcrypt (cost factor 12)
+              </li>
+              <li>
+                <strong>Profile:</strong> Assigned profile determining
+                permissions
+              </li>
+              <li><strong>Status:</strong> Active/Inactive</li>
+              <li>
+                <strong>Last Login:</strong> Timestamp of last successful
+                authentication
+              </li>
             </ul>
-        </nav>
 
-        <main class="content">
-            <header>
-                <h1>🔐 Authentication & Security</h1>
-                <p class="subtitle">User Management and Access Control</p>
-            </header>
+            <h3>Creating New Users</h3>
+            <ol>
+              <li>Navigate to Settings → User Management</li>
+              <li>Click "Add New User" button</li>
+              <li>Fill in required fields (email, username, password)</li>
+              <li>Assign a profile (Administrator, Operator, Viewer)</li>
+              <li>Set initial status (Active/Inactive)</li>
+              <li>Save user</li>
+              <li>
+                User receives email with login credentials (if SMTP configured)
+              </li>
+            </ol>
+          </div>
+        </section>
 
-            <section class="intro-section">
-                <p>
-                    POS-Sim-UI implements a comprehensive security model with JWT-based authentication, 
-                    role-based access control (RBAC), and profile-based permissions. This ensures secure 
-                    access to sensitive POS simulation data and features.
-                </p>
-            </section>
+        <section class="auth-section">
+          <h2>🎭 Profiles & Permissions</h2>
 
-            <section class="auth-section">
-                <h2>🔑 Authentication System</h2>
-                
-                <div class="auth-overview">
-                    <p>
-                        The application uses JSON Web Tokens (JWT) for stateless authentication with 
-                        httpOnly cookies for enhanced security against XSS attacks.
-                    </p>
+          <div class="profiles">
+            <p>
+              Profiles define what users can do in the system. Each profile has
+              a set of permissions that control access to features and data.
+            </p>
 
-                    <div class="auth-flow">
-                        <h3>Authentication Flow</h3>
-                        <ol>
-                            <li>User submits credentials (email/username and password) via login form</li>
-                            <li>Server validates credentials against database (bcrypt password hash)</li>
-                            <li>On success, server generates JWT token containing user ID and permissions</li>
-                            <li>Token is sent to client in httpOnly cookie (not accessible to JavaScript)</li>
-                            <li>Client automatically includes token in subsequent requests</li>
-                            <li>Server validates token on each request and extracts user context</li>
-                            <li>Token expires after configured duration (default: 24 hours)</li>
-                        </ol>
-                    </div>
+            <h3>Built-in Profiles</h3>
 
-                    <div class="screenshot-placeholder">
-                        <div class="placeholder-box">
-                            <p>📷 Login Screen</p>
-                            <small>Add screenshot of login page</small>
-                        </div>
-                    </div>
-                </div>
-            </section>
+            <div class="profile-card admin-profile">
+              <h4>👑 Administrator</h4>
+              <p>
+                <strong>Description:</strong> Full system access for system
+                administrators
+              </p>
+              <div class="permissions">
+                <strong>Permissions:</strong>
+                <ul>
+                  <li>✅ User Management (create, edit, delete users)</li>
+                  <li>✅ Profile Management (create, modify profiles)</li>
+                  <li>✅ System Configuration (modify all settings)</li>
+                  <li>✅ Vertical Management (create, configure verticals)</li>
+                  <li>✅ Transaction Control (start, stop, configure)</li>
+                  <li>✅ Video Management (upload, delete, manage streams)</li>
+                  <li>✅ View All Analytics and Reports</li>
+                  <li>✅ Access Audit Logs</li>
+                  <li>✅ System Monitoring and Debug Tools</li>
+                  <li>✅ API Access (full)</li>
+                </ul>
+              </div>
+            </div>
 
-            <section class="auth-section">
-                <h2>👤 User Management</h2>
-                
-                <div class="user-mgmt">
-                    <h3>Default User</h3>
-                    <table class="req-table">
-                        <tr>
-                            <td><strong>Username</strong></td>
-                            <td>admin</td>
-                        </tr>
-                        <tr>
-                            <td><strong>Password</strong></td>
-                            <td>admin123</td>
-                        </tr>
-                        <tr>
-                            <td><strong>Profile</strong></td>
-                            <td>Administrator (full access)</td>
-                        </tr>
-                    </table>
+            <div class="profile-card operator-profile">
+              <h4>⚙️ Operator</h4>
+              <p>
+                <strong>Description:</strong> Day-to-day operations and
+                monitoring
+              </p>
+              <div class="permissions">
+                <strong>Permissions:</strong>
+                <ul>
+                  <li>✅ Transaction Control (start, stop)</li>
+                  <li>✅ Video Streaming Control</li>
+                  <li>✅ View Configuration (read-only)</li>
+                  <li>✅ View Analytics and Reports</li>
+                  <li>✅ Basic System Monitoring</li>
+                  <li>❌ User Management</li>
+                  <li>❌ System Configuration</li>
+                  <li>❌ Vertical Management</li>
+                  <li>❌ Audit Log Access</li>
+                  <li>🔸 API Access (limited)</li>
+                </ul>
+              </div>
+            </div>
 
-                    <div class="warning-box">
-                        <strong>⚠️ Security Warning:</strong> Change the default admin password immediately 
-                        after installation, especially in production environments!
-                    </div>
+            <div class="profile-card viewer-profile">
+              <h4>👁️ Viewer</h4>
+              <p>
+                <strong>Description:</strong> Read-only access for monitoring
+                and observation
+              </p>
+              <div class="permissions">
+                <strong>Permissions:</strong>
+                <ul>
+                  <li>✅ View Video Streams (no control)</li>
+                  <li>✅ View Transaction History</li>
+                  <li>✅ View Analytics Dashboards</li>
+                  <li>✅ View System Status</li>
+                  <li>❌ Transaction Control</li>
+                  <li>❌ Video Management</li>
+                  <li>❌ Configuration Changes</li>
+                  <li>❌ User Management</li>
+                  <li>❌ API Access</li>
+                </ul>
+              </div>
+            </div>
 
-                    <h3>User Properties</h3>
-                    <ul>
-                        <li><strong>Email:</strong> Unique email address for login</li>
-                        <li><strong>Username:</strong> Display name</li>
-                        <li><strong>Password:</strong> Hashed using bcrypt (cost factor 12)</li>
-                        <li><strong>Profile:</strong> Assigned profile determining permissions</li>
-                        <li><strong>Status:</strong> Active/Inactive</li>
-                        <li><strong>Last Login:</strong> Timestamp of last successful authentication</li>
-                    </ul>
+            <div class="screenshot-placeholder">
+              <div class="placeholder-box">
+                <p>📷 Profile Management Screen</p>
+                <small
+                  >Add screenshot showing profile configuration interface</small
+                >
+              </div>
+            </div>
+          </div>
+        </section>
 
-                    <h3>Creating New Users</h3>
-                    <ol>
-                        <li>Navigate to Settings → User Management</li>
-                        <li>Click "Add New User" button</li>
-                        <li>Fill in required fields (email, username, password)</li>
-                        <li>Assign a profile (Administrator, Operator, Viewer)</li>
-                        <li>Set initial status (Active/Inactive)</li>
-                        <li>Save user</li>
-                        <li>User receives email with login credentials (if SMTP configured)</li>
-                    </ol>
-                </div>
-            </section>
+        <section class="auth-section">
+          <h2>🔒 Security Features</h2>
 
-            <section class="auth-section">
-                <h2>🎭 Profiles & Permissions</h2>
-                
-                <div class="profiles">
-                    <p>
-                        Profiles define what users can do in the system. Each profile has a set of permissions 
-                        that control access to features and data.
-                    </p>
+          <div class="security-grid">
+            <div class="security-feature">
+              <h3>Password Security</h3>
+              <ul>
+                <li>Bcrypt hashing algorithm</li>
+                <li>Cost factor: 12 (high security)</li>
+                <li>Passwords never stored in plaintext</li>
+                <li>No password recovery (only reset)</li>
+              </ul>
+            </div>
 
-                    <h3>Built-in Profiles</h3>
+            <div class="security-feature">
+              <h3>Token Security</h3>
+              <ul>
+                <li>JWT tokens signed with SECRET_KEY</li>
+                <li>HttpOnly cookies prevent XSS theft</li>
+                <li>Automatic expiration (24 hours default)</li>
+                <li>Token refresh mechanism</li>
+              </ul>
+            </div>
 
-                    <div class="profile-card admin-profile">
-                        <h4>👑 Administrator</h4>
-                        <p><strong>Description:</strong> Full system access for system administrators</p>
-                        <div class="permissions">
-                            <strong>Permissions:</strong>
-                            <ul>
-                                <li>✅ User Management (create, edit, delete users)</li>
-                                <li>✅ Profile Management (create, modify profiles)</li>
-                                <li>✅ System Configuration (modify all settings)</li>
-                                <li>✅ Vertical Management (create, configure verticals)</li>
-                                <li>✅ Transaction Control (start, stop, configure)</li>
-                                <li>✅ Video Management (upload, delete, manage streams)</li>
-                                <li>✅ View All Analytics and Reports</li>
-                                <li>✅ Access Audit Logs</li>
-                                <li>✅ System Monitoring and Debug Tools</li>
-                                <li>✅ API Access (full)</li>
-                            </ul>
-                        </div>
-                    </div>
+            <div class="security-feature">
+              <h3>Session Management</h3>
+              <ul>
+                <li>Automatic logout on token expiration</li>
+                <li>Manual logout clears all tokens</li>
+                <li>Last login tracking</li>
+                <li>Concurrent session support</li>
+              </ul>
+            </div>
 
-                    <div class="profile-card operator-profile">
-                        <h4>⚙️ Operator</h4>
-                        <p><strong>Description:</strong> Day-to-day operations and monitoring</p>
-                        <div class="permissions">
-                            <strong>Permissions:</strong>
-                            <ul>
-                                <li>✅ Transaction Control (start, stop)</li>
-                                <li>✅ Video Streaming Control</li>
-                                <li>✅ View Configuration (read-only)</li>
-                                <li>✅ View Analytics and Reports</li>
-                                <li>✅ Basic System Monitoring</li>
-                                <li>❌ User Management</li>
-                                <li>❌ System Configuration</li>
-                                <li>❌ Vertical Management</li>
-                                <li>❌ Audit Log Access</li>
-                                <li>🔸 API Access (limited)</li>
-                            </ul>
-                        </div>
-                    </div>
+            <div class="security-feature">
+              <h3>Audit Logging</h3>
+              <ul>
+                <li>All user actions logged</li>
+                <li>Login/logout events tracked</li>
+                <li>Configuration changes recorded</li>
+                <li>Failed login attempts monitored</li>
+              </ul>
+            </div>
+          </div>
+        </section>
 
-                    <div class="profile-card viewer-profile">
-                        <h4>👁️ Viewer</h4>
-                        <p><strong>Description:</strong> Read-only access for monitoring and observation</p>
-                        <div class="permissions">
-                            <strong>Permissions:</strong>
-                            <ul>
-                                <li>✅ View Video Streams (no control)</li>
-                                <li>✅ View Transaction History</li>
-                                <li>✅ View Analytics Dashboards</li>
-                                <li>✅ View System Status</li>
-                                <li>❌ Transaction Control</li>
-                                <li>❌ Video Management</li>
-                                <li>❌ Configuration Changes</li>
-                                <li>❌ User Management</li>
-                                <li>❌ API Access</li>
-                            </ul>
-                        </div>
-                    </div>
+        <section class="auth-section">
+          <h2>⚙️ Development Mode</h2>
 
-                    <div class="screenshot-placeholder">
-                        <div class="placeholder-box">
-                            <p>📷 Profile Management Screen</p>
-                            <small>Add screenshot showing profile configuration interface</small>
-                        </div>
-                    </div>
-                </div>
-            </section>
+          <div class="dev-mode">
+            <div class="warning-box">
+              <strong>⚠️ Development Only:</strong> Never enable dev mode in
+              production environments!
+            </div>
 
-            <section class="auth-section">
-                <h2>🔒 Security Features</h2>
-                
-                <div class="security-grid">
-                    <div class="security-feature">
-                        <h3>Password Security</h3>
-                        <ul>
-                            <li>Bcrypt hashing algorithm</li>
-                            <li>Cost factor: 12 (high security)</li>
-                            <li>Passwords never stored in plaintext</li>
-                            <li>No password recovery (only reset)</li>
-                        </ul>
-                    </div>
+            <p>
+              Development mode bypasses authentication for easier testing and
+              development. Enable by setting <code>DEV_MODE=true</code> in your
+              <code>.env</code> file.
+            </p>
 
-                    <div class="security-feature">
-                        <h3>Token Security</h3>
-                        <ul>
-                            <li>JWT tokens signed with SECRET_KEY</li>
-                            <li>HttpOnly cookies prevent XSS theft</li>
-                            <li>Automatic expiration (24 hours default)</li>
-                            <li>Token refresh mechanism</li>
-                        </ul>
-                    </div>
-
-                    <div class="security-feature">
-                        <h3>Session Management</h3>
-                        <ul>
-                            <li>Automatic logout on token expiration</li>
-                            <li>Manual logout clears all tokens</li>
-                            <li>Last login tracking</li>
-                            <li>Concurrent session support</li>
-                        </ul>
-                    </div>
-
-                    <div class="security-feature">
-                        <h3>Audit Logging</h3>
-                        <ul>
-                            <li>All user actions logged</li>
-                            <li>Login/logout events tracked</li>
-                            <li>Configuration changes recorded</li>
-                            <li>Failed login attempts monitored</li>
-                        </ul>
-                    </div>
-                </div>
-            </section>
-
-            <section class="auth-section">
-                <h2>⚙️ Development Mode</h2>
-                
-                <div class="dev-mode">
-                    <div class="warning-box">
-                        <strong>⚠️ Development Only:</strong> Never enable dev mode in production environments!
-                    </div>
-
-                    <p>
-                        Development mode bypasses authentication for easier testing and development. 
-                        Enable by setting <code>DEV_MODE=true</code> in your <code>.env</code> file.
-                    </p>
-
-                    <h3>Dev Mode Configuration</h3>
-                    <div class="code-block">
-                        <pre><code># .env file
+            <h3>Dev Mode Configuration</h3>
+            <div class="code-block">
+              <pre><code># .env file
 DEV_MODE=true
 DEV_USER_EMAIL=admin@example.com  # User to auto-login as</code></pre>
-                    </div>
+            </div>
 
-                    <h3>Dev Mode Behavior</h3>
-                    <ul>
-                        <li>Authentication checks bypassed (except logout)</li>
-                        <li>Automatically logged in as specified user</li>
-                        <li>All permissions granted</li>
-                        <li>Useful for testing and development</li>
-                        <li>Banner shown in UI indicating dev mode</li>
-                    </ul>
-                </div>
-            </section>
+            <h3>Dev Mode Behavior</h3>
+            <ul>
+              <li>Authentication checks bypassed (except logout)</li>
+              <li>Automatically logged in as specified user</li>
+              <li>All permissions granted</li>
+              <li>Useful for testing and development</li>
+              <li>Banner shown in UI indicating dev mode</li>
+            </ul>
+          </div>
+        </section>
 
-            <section class="auth-section">
-                <h2>🔐 Best Practices</h2>
-                
-                <div class="best-practices">
-                    <h3>For Administrators</h3>
-                    <ul class="task-list">
-                        <li>☐ Change default admin password immediately</li>
-                        <li>☐ Use strong, unique passwords (12+ characters)</li>
-                        <li>☐ Generate strong SECRET_KEY: <code>python -c "import secrets; print(secrets.token_urlsafe(32))"</code></li>
-                        <li>☐ Disable DEV_MODE in production</li>
-                        <li>☐ Review user permissions regularly</li>
-                        <li>☐ Monitor audit logs for suspicious activity</li>
-                        <li>☐ Remove inactive users</li>
-                        <li>☐ Keep application updated with security patches</li>
-                        <li>☐ Use HTTPS in production</li>
-                        <li>☐ Implement network segmentation</li>
-                    </ul>
+        <section class="auth-section">
+          <h2>🔐 Best Practices</h2>
 
-                    <h3>For Users</h3>
-                    <ul class="task-list">
-                        <li>☐ Use strong, unique passwords</li>
-                        <li>☐ Never share login credentials</li>
-                        <li>☐ Log out when finished</li>
-                        <li>☐ Report suspicious activity</li>
-                        <li>☐ Keep browser updated</li>
-                        <li>☐ Use secure networks (avoid public WiFi)</li>
-                    </ul>
-                </div>
-            </section>
+          <div class="best-practices">
+            <h3>For Administrators</h3>
+            <ul class="task-list">
+              <li>☐ Change default admin password immediately</li>
+              <li>☐ Use strong, unique passwords (12+ characters)</li>
+              <li>
+                ☐ Generate strong SECRET_KEY:
+                <code
+                  >python -c "import secrets;
+                  print(secrets.token_urlsafe(32))"</code
+                >
+              </li>
+              <li>☐ Disable DEV_MODE in production</li>
+              <li>☐ Review user permissions regularly</li>
+              <li>☐ Monitor audit logs for suspicious activity</li>
+              <li>☐ Remove inactive users</li>
+              <li>☐ Keep application updated with security patches</li>
+              <li>☐ Use HTTPS in production</li>
+              <li>☐ Implement network segmentation</li>
+            </ul>
 
-            <section class="auth-section">
-                <h2>🔧 Configuration</h2>
-                
-                <div class="config-section">
-                    <h3>Environment Variables</h3>
-                    <div class="code-block">
-                        <pre><code># .env configuration
+            <h3>For Users</h3>
+            <ul class="task-list">
+              <li>☐ Use strong, unique passwords</li>
+              <li>☐ Never share login credentials</li>
+              <li>☐ Log out when finished</li>
+              <li>☐ Report suspicious activity</li>
+              <li>☐ Keep browser updated</li>
+              <li>☐ Use secure networks (avoid public WiFi)</li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="auth-section">
+          <h2>🔧 Configuration</h2>
+
+          <div class="config-section">
+            <h3>Environment Variables</h3>
+            <div class="code-block">
+              <pre><code># .env configuration
 SECRET_KEY=your-secure-random-string-here
 DEV_MODE=false
 DEV_USER_EMAIL=admin@example.com
@@ -327,166 +380,170 @@ JWT_REFRESH_DAYS=30
 MIN_PASSWORD_LENGTH=8
 REQUIRE_SPECIAL_CHAR=true
 REQUIRE_NUMBER=true</code></pre>
-                    </div>
+            </div>
 
-                    <h3>Database Tables</h3>
-                    <p>User authentication data is stored in these tables:</p>
-                    <ul>
-                        <li><code>users</code> - User accounts and credentials</li>
-                        <li><code>profiles</code> - Permission profiles</li>
-                        <li><code>permissions</code> - Individual permissions</li>
-                        <li><code>profile_permissions</code> - Profile-permission mappings</li>
-                        <li><code>audit_logs</code> - User activity audit trail</li>
-                    </ul>
-                </div>
-            </section>
+            <h3>Database Tables</h3>
+            <p>User authentication data is stored in these tables:</p>
+            <ul>
+              <li><code>users</code> - User accounts and credentials</li>
+              <li><code>profiles</code> - Permission profiles</li>
+              <li><code>permissions</code> - Individual permissions</li>
+              <li>
+                <code>profile_permissions</code> - Profile-permission mappings
+              </li>
+              <li><code>audit_logs</code> - User activity audit trail</li>
+            </ul>
+          </div>
+        </section>
 
-            <section class="auth-section">
-                <h2>🐛 Troubleshooting</h2>
-                
-                <div class="troubleshooting">
-                    <div class="issue-card">
-                        <h4>Cannot Login</h4>
-                        <ul>
-                            <li>Verify credentials are correct</li>
-                            <li>Check if user is active</li>
-                            <li>Ensure SECRET_KEY is set</li>
-                            <li>Check browser allows cookies</li>
-                            <li>Review logs for authentication errors</li>
-                        </ul>
-                    </div>
+        <section class="auth-section">
+          <h2>🐛 Troubleshooting</h2>
 
-                    <div class="issue-card">
-                        <h4>Session Expires Immediately</h4>
-                        <ul>
-                            <li>Check SECRET_KEY hasn't changed</li>
-                            <li>Verify system time is correct</li>
-                            <li>Clear browser cookies</li>
-                            <li>Check JWT_EXPIRE_MINUTES setting</li>
-                        </ul>
-                    </div>
+          <div class="troubleshooting">
+            <div class="issue-card">
+              <h4>Cannot Login</h4>
+              <ul>
+                <li>Verify credentials are correct</li>
+                <li>Check if user is active</li>
+                <li>Ensure SECRET_KEY is set</li>
+                <li>Check browser allows cookies</li>
+                <li>Review logs for authentication errors</li>
+              </ul>
+            </div>
 
-                    <div class="issue-card">
-                        <h4>Unauthorized Access Errors</h4>
-                        <ul>
-                            <li>Verify user has required permissions</li>
-                            <li>Check profile assignments</li>
-                            <li>Review permission configuration</li>
-                            <li>Clear token and re-login</li>
-                        </ul>
-                    </div>
-                </div>
-            </section>
+            <div class="issue-card">
+              <h4>Session Expires Immediately</h4>
+              <ul>
+                <li>Check SECRET_KEY hasn't changed</li>
+                <li>Verify system time is correct</li>
+                <li>Clear browser cookies</li>
+                <li>Check JWT_EXPIRE_MINUTES setting</li>
+              </ul>
+            </div>
 
-            <footer>
-                <p>Last Updated: November 2025 | <a href="index.html">Back to Home</a></p>
-            </footer>
-        </main>
+            <div class="issue-card">
+              <h4>Unauthorized Access Errors</h4>
+              <ul>
+                <li>Verify user has required permissions</li>
+                <li>Check profile assignments</li>
+                <li>Review permission configuration</li>
+                <li>Clear token and re-login</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <footer>
+          <p>
+            Last Updated: November 2025 | <a href="index.html">Back to Home</a>
+          </p>
+        </footer>
+      </main>
     </div>
 
     <style>
-        .auth-flow ol {
-            background-color: white;
-            border-left: 4px solid var(--primary-color);
-            padding: 25px 25px 25px 45px;
-            border-radius: 8px;
-            box-shadow: var(--shadow);
-            margin: 20px 0;
-        }
+      .auth-flow ol {
+        background-color: white;
+        border-left: 4px solid var(--primary-color);
+        padding: 25px 25px 25px 45px;
+        border-radius: 8px;
+        box-shadow: var(--shadow);
+        margin: 20px 0;
+      }
 
-        .auth-flow li {
-            margin-bottom: 12px;
-            line-height: 1.6;
-        }
+      .auth-flow li {
+        margin-bottom: 12px;
+        line-height: 1.6;
+      }
 
-        .profile-card {
-            background-color: white;
-            border: 2px solid var(--border-color);
-            border-left: 5px solid;
-            border-radius: 10px;
-            padding: 25px;
-            margin: 20px 0;
-            box-shadow: var(--shadow);
-        }
+      .profile-card {
+        background-color: white;
+        border: 2px solid var(--border-color);
+        border-left: 5px solid;
+        border-radius: 10px;
+        padding: 25px;
+        margin: 20px 0;
+        box-shadow: var(--shadow);
+      }
 
-        .admin-profile {
-            border-left-color: #e91e63;
-        }
+      .admin-profile {
+        border-left-color: #e91e63;
+      }
 
-        .operator-profile {
-            border-left-color: #2196F3;
-        }
+      .operator-profile {
+        border-left-color: #2196f3;
+      }
 
-        .viewer-profile {
-            border-left-color: #4CAF50;
-        }
+      .viewer-profile {
+        border-left-color: #4caf50;
+      }
 
-        .profile-card h4 {
-            color: var(--primary-color);
-            margin-bottom: 10px;
-            font-size: 22px;
-        }
+      .profile-card h4 {
+        color: var(--primary-color);
+        margin-bottom: 10px;
+        font-size: 22px;
+      }
 
-        .permissions {
-            margin-top: 15px;
-        }
+      .permissions {
+        margin-top: 15px;
+      }
 
-        .permissions ul {
-            margin-top: 10px;
-        }
+      .permissions ul {
+        margin-top: 10px;
+      }
 
-        .permissions li {
-            padding: 5px 0;
-        }
+      .permissions li {
+        padding: 5px 0;
+      }
 
-        .security-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 20px;
-            margin: 20px 0;
-        }
+      .security-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 20px;
+        margin: 20px 0;
+      }
 
-        .security-feature {
-            background-color: white;
-            border: 1px solid var(--border-color);
-            border-radius: 10px;
-            padding: 20px;
-            box-shadow: var(--shadow);
-        }
+      .security-feature {
+        background-color: white;
+        border: 1px solid var(--border-color);
+        border-radius: 10px;
+        padding: 20px;
+        box-shadow: var(--shadow);
+      }
 
-        .security-feature h3 {
-            color: var(--primary-color);
-            margin-bottom: 15px;
-        }
+      .security-feature h3 {
+        color: var(--primary-color);
+        margin-bottom: 15px;
+      }
 
-        .code-block {
-            background-color: #f5f5f5;
-            border: 1px solid #ddd;
-            border-radius: 8px;
-            padding: 20px;
-            margin: 15px 0;
-            overflow-x: auto;
-        }
+      .code-block {
+        background-color: #f5f5f5;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        padding: 20px;
+        margin: 15px 0;
+        overflow-x: auto;
+      }
 
-        .code-block pre {
-            margin: 0;
-            font-family: 'Courier New', monospace;
-            font-size: 14px;
-            line-height: 1.6;
-        }
+      .code-block pre {
+        margin: 0;
+        font-family: "Courier New", monospace;
+        font-size: 14px;
+        line-height: 1.6;
+      }
 
-        .issue-card {
-            background-color: #fff3cd;
-            border-left: 4px solid var(--warning-color);
-            border-radius: 8px;
-            padding: 20px;
-            margin: 15px 0;
-        }
+      .issue-card {
+        background-color: #fff3cd;
+        border-left: 4px solid var(--warning-color);
+        border-radius: 8px;
+        padding: 20px;
+        margin: 15px 0;
+      }
 
-        .issue-card h4 {
-            color: #856404;
-            margin-bottom: 10px;
-        }
+      .issue-card h4 {
+        color: #856404;
+        margin-bottom: 10px;
+      }
     </style>
-</body>
+  </body>
 </html>

@@ -197,9 +197,6 @@ block page_styles %}
 {% endblock %} {% block content %}
 <div class="container-fluid">
   <div class="settings-container">
-    <!-- Alert Messages -->
-    <div id="alertContainer"></div>
-
     <!-- SMTP Settings Card -->
     <div class="settings-card">
       <h3><i class="bi bi-server"></i> SMTP Server Configuration</h3>
@@ -583,7 +580,7 @@ block page_styles %}
       }
     } catch (error) {
       console.error("Error loading settings:", error);
-      showAlert("Failed to load settings", "error");
+      showToast("Failed to load settings", "error");
     }
   }
 
@@ -630,14 +627,14 @@ block page_styles %}
       });
 
       if (response.ok) {
-        showAlert("Settings saved successfully!", "success");
+        showToast("Settings saved successfully!", "success");
       } else {
         const error = await response.json();
         throw new Error(error.detail || "Failed to save settings");
       }
     } catch (error) {
       console.error("Error saving settings:", error);
-      showAlert(`Failed to save settings: ${error.message}`, "error");
+      showToast(`Failed to save settings: ${error.message}`, "error");
     }
   }
 
@@ -645,7 +642,7 @@ block page_styles %}
     const testEmail = document.getElementById("smtp-test-email").value;
 
     if (!testEmail) {
-      showAlert("Please enter a test recipient email address", "error");
+      showToast("Please enter a test recipient email address", "error");
       return;
     }
 
@@ -668,14 +665,17 @@ block page_styles %}
           smtp_password: document.getElementById("smtp-password").value,
           smtp_from_email: document.getElementById("smtp-from-email").value,
           smtp_from_name: document.getElementById("smtp-from-name").value,
+          additional_recipients: document.getElementById(
+            "additional-recipients"
+          ).value,
         }),
       });
 
       const result = await response.json();
 
       if (response.ok) {
-        showAlert(
-          `Test email sent successfully to ${testEmail}! Check your inbox.`,
+        showToast(
+          result.message || `Test email sent successfully! Check your inbox.`,
           "success"
         );
       } else {
@@ -683,7 +683,7 @@ block page_styles %}
       }
     } catch (error) {
       console.error("Error testing SMTP:", error);
-      showAlert(
+      showToast(
         `Test failed: ${error.message}. Please check your SMTP settings.`,
         "error"
       );
@@ -693,29 +693,7 @@ block page_styles %}
     }
   }
 
-  function showAlert(message, type) {
-    const alertContainer = document.getElementById("alertContainer");
-    const iconClass =
-      type === "success"
-        ? "bi-check-circle-fill"
-        : "bi-exclamation-triangle-fill";
-
-    const alert = document.createElement("div");
-    alert.className = `alert alert-${type}`;
-    alert.innerHTML = `
-      <i class="bi ${iconClass}"></i>
-      <span>${message}</span>
-    `;
-
-    alertContainer.innerHTML = "";
-    alertContainer.appendChild(alert);
-
-    // Auto-remove after 5 seconds
-    setTimeout(() => {
-      alert.style.opacity = "0";
-      alert.style.transition = "opacity 0.3s ease";
-      setTimeout(() => alert.remove(), 300);
-    }, 5000);
-  }
+  // Use global toast notification system from base.html
+  // showToast is already defined globally, no need to redefine
 </script>
 {% endblock %}

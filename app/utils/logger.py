@@ -1,5 +1,7 @@
 import logging
 import os
+import atexit
+import threading
 from pathlib import Path
 from logging.handlers import RotatingFileHandler
 from .settings import settings
@@ -70,6 +72,29 @@ def _ensure_log_directory(category: str) -> Path:
     log_dir.mkdir(parents=True, exist_ok=True)
     return log_dir
 
+class ThreadSafeRotatingFileHandler(RotatingFileHandler):
+    """
+    Thread-safe rotating file handler with explicit rotation locking.
+    Prevents deadlock during concurrent rotation attempts.
+    """
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self._rotation_lock = threading.Lock()
+    
+    def emit(self, record):
+        """
+        Emit a record with thread-safe rotation.
+        """
+        try:
+            if self.shouldRollover(record):
+                with self._rotation_lock:
+                    # Double-check after acquiring lock
+                    if self.shouldRollover(record):
+                        self.doRollover()
+            super().emit(record)
+        except Exception:
+            self.handleError(record)
+
 class DebugStatsHandler(logging.Handler):
     """
     Custom logging handler that tracks warning and error counts for debug stats
@@ -96,6 +121,23 @@ class DebugStatsHandler(logging.Handler):
         except Exception:
             # Silently ignore errors in stats collection to avoid breaking logging
             pass
+
+# Global file handlers cache (direct handlers, no queue)
+_file_handlers = {}  # (category, logger_name) -> ThreadSafeRotatingFileHandler
+_handlers_lock = threading.Lock()
+
+def _shutdown_handlers():
+    """Close all file handlers on exit"""
+    with _handlers_lock:
+        for handler in _file_handlers.values():
+            try:
+                handler.close()
+            except Exception:
+                pass
+        _file_handlers.clear()
+
+# Register cleanup on exit
+atexit.register(_shutdown_handlers)
 
 def get_logger(name: str, log_to_file: bool = None) -> logging.Logger:
     """
@@ -139,16 +181,26 @@ def get_logger(name: str, log_to_file: bool = None) -> logging.Logger:
             safe_name = name.replace(".", "_").replace("/", "_").replace("\\", "_")
             log_file = log_dir / f"{safe_name}.log"
             
-            # Rotating file handler (10MB per file, keep 5 backups)
-            file_handler = RotatingFileHandler(
-                log_file,
-                maxBytes=10 * 1024 * 1024,  # 10MB
-                backupCount=5,
-                encoding='utf-8'
-            )
-            file_handler.setFormatter(logging.Formatter(
-                "[%(asctime)s] %(levelname)s %(name)s: %(message)s"
-            ))
+            # Create or reuse thread-safe file handler
+            handler_key = (category, name)
+            with _handlers_lock:
+                if handler_key not in _file_handlers:
+                    # Create thread-safe rotating file handler (direct, no queue)
+                    file_handler = ThreadSafeRotatingFileHandler(
+                        log_file,
+                        maxBytes=10 * 1024 * 1024,  # 10MB
+                        backupCount=5,
+                        encoding='utf-8',
+                        delay=True  # Delay file opening until first emit
+                    )
+                    file_handler.setFormatter(logging.Formatter(
+                        "[%(asctime)s] %(levelname)s %(name)s: %(message)s"
+                    ))
+                    _file_handlers[handler_key] = file_handler
+                else:
+                    file_handler = _file_handlers[handler_key]
+            
+            # Add file handler directly to logger (thread-safe via rotation lock)
             logger.addHandler(file_handler)
         
         # Debug stats handler (only add once)

@@ -1,0 +1,734 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Video Analytics - AI Detection System</title>
+    <link href="/node_modules/video.js/dist/video-js.css" rel="stylesheet" />
+    <link rel="stylesheet" href="styles-march-horizon.css?v=1" />
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <h1>🎥 Video Analytics System</h1>
+        <p>AI-Powered Object Detection & Analytics</p>
+      </header>
+
+      <div class="main-content">
+        <!-- Left Sidebar - Controls -->
+        <aside class="sidebar">
+          <div class="upload-section">
+            <h3>📁 Upload Video</h3>
+            <input type="file" id="videoUpload" accept="video/*" class="file-input" />
+            <button id="uploadBtn" class="btn btn-primary">Upload</button>
+            <p class="upload-note">Maximum file size: 5GB</p>
+            <div id="uploadProgress" class="progress-bar hidden">
+              <div class="progress-fill"></div>
+            </div>
+          </div>
+
+          <div class="videos-list">
+            <h3>📹 Recent Videos</h3>
+            <div id="videosList"></div>
+          </div>
+
+          <div class="frame-extraction">
+            <h3>🎬 Frame Extraction Tool</h3>
+            <p class="section-note">Extract frames for training data</p>
+
+            <div class="extraction-controls">
+              <div class="extraction-setting-card">
+                <div class="setting-header">
+                  <span class="setting-icon">⚡</span>
+                  <label class="setting-label"
+                    >Extraction Rate:
+                    <span id="extractionFpsValue" class="setting-value">0.5</span> fps</label
+                  >
+                </div>
+                <input
+                  type="range"
+                  id="extractionFps"
+                  min="0.1"
+                  max="5"
+                  step="0.1"
+                  value="0.5"
+                  class="extraction-slider"
+                />
+                <p class="control-hint">
+                  📏 <span id="extractionHint">1 frame every 2 seconds</span>
+                </p>
+              </div>
+
+              <div class="extraction-setting-card">
+                <div class="setting-header">
+                  <span class="setting-icon">🎨</span>
+                  <label class="setting-label"
+                    >Image Quality:
+                    <span id="extractionQualityValue" class="setting-value">95</span>%</label
+                  >
+                </div>
+                <input
+                  type="range"
+                  id="extractionQuality"
+                  min="50"
+                  max="100"
+                  step="5"
+                  value="95"
+                  class="extraction-slider"
+                />
+                <p class="control-hint">💎 Higher quality = larger file sizes</p>
+              </div>
+
+              <div class="extraction-options">
+                <div class="option-card">
+                  <label class="checkbox-label-enhanced">
+                    <input type="checkbox" id="skipSimilarFrames" />
+                    <span class="checkbox-custom"></span>
+                    <div class="option-info">
+                      <span class="option-title">🔄 Skip Similar Frames</span>
+                      <span class="option-description"
+                        >Skip frames that are 98.5%+ identical (good for static scenes)</span
+                      >
+                    </div>
+                  </label>
+                </div>
+
+                <div class="option-card">
+                  <label class="checkbox-label-enhanced">
+                    <input type="checkbox" id="autoOrganize" checked />
+                    <span class="checkbox-custom"></span>
+                    <div class="option-info">
+                      <span class="option-title">📁 Auto-Organize by Time Period</span>
+                      <span class="option-description"
+                        >Group frames by morning, midday, afternoon, evening, night</span
+                      >
+                    </div>
+                  </label>
+                </div>
+              </div>
+
+              <div class="extraction-buttons">
+                <button id="extractFramesBtn" class="btn btn-primary" disabled>
+                  🎬 Extract Frames
+                </button>
+                <button id="previewFramesBtn" class="btn btn-secondary" disabled>👁️ Preview</button>
+              </div>
+
+              <div id="extractionProgress" class="extraction-progress hidden">
+                <div class="progress-info">
+                  <span id="extractionStatus">Extracting...</span>
+                  <span id="extractionCount">0 / 0</span>
+                </div>
+                <div class="progress-bar">
+                  <div class="progress-fill" id="extractionProgressFill"></div>
+                </div>
+              </div>
+
+              <div id="extractionStats" class="extraction-stats hidden">
+                <h4>Extraction Complete!</h4>
+                <p>Frames Extracted: <strong id="statsExtracted">0</strong></p>
+                <p>Frames Skipped: <strong id="statsSkipped">0</strong></p>
+                <p>Duration: <strong id="statsDuration">0s</strong></p>
+                <div class="export-buttons">
+                  <button id="exportAllFrames" class="btn btn-small">💾 Download All Frames</button>
+                  <button id="exportManifest" class="btn btn-small">📋 Download Manifest</button>
+                  <button id="viewFrames" class="btn btn-small">👁️ View Frames</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Auto-Labeling & Training Section -->
+          <div class="auto-labeling-section" id="labelingSection" style="display: block">
+            <h3>🎯 Label Training Data</h3>
+            <p class="section-note">Auto-label frames and refine for model training</p>
+
+            <!-- Class Setup -->
+            <div class="class-setup-card">
+              <h4>📋 Banking Classes</h4>
+              <div class="classes-display">
+                <div class="class-badge">👔 bank-teller</div>
+                <div class="class-badge">🏦 teller-station</div>
+                <div class="class-badge">🧑‍💼 customer-at-teller</div>
+                <div class="class-badge">💳 customer-at-atm</div>
+                <div class="class-badge">🏧 atm-machine</div>
+              </div>
+            </div>
+
+            <!-- Auto-Label Controls -->
+            <div class="auto-label-controls">
+              <button id="autoLabelAllBtn" class="btn btn-primary">⚡ Auto-Label All Frames</button>
+              <button id="reviewLabelsBtn" class="btn btn-secondary">👀 Review Labels</button>
+              <button id="exportDatasetBtn" class="btn btn-success">📦 Export Dataset</button>
+            </div>
+
+            <!-- Progress -->
+            <div id="autoLabelProgress" class="extraction-progress hidden">
+              <div class="progress-info">
+                <span id="autoLabelStatus">Processing...</span>
+                <span id="autoLabelCount">0 / 0</span>
+              </div>
+              <div class="progress-bar">
+                <div class="progress-fill" id="autoLabelProgressBar"></div>
+              </div>
+            </div>
+
+            <!-- Stats -->
+            <div id="autoLabelStats" class="labeling-stats-grid hidden">
+              <div class="stat-card-small">
+                <div class="stat-label-small">Total Frames</div>
+                <div class="stat-value-small" id="statTotalFrames">0</div>
+              </div>
+              <div class="stat-card-small">
+                <div class="stat-label-small">Labeled</div>
+                <div class="stat-value-small" id="statLabeledFrames">0</div>
+              </div>
+              <div class="stat-card-small">
+                <div class="stat-label-small">Auto</div>
+                <div class="stat-value-small" id="statAutoLabels">0</div>
+              </div>
+              <div class="stat-card-small">
+                <div class="stat-label-small">Manual</div>
+                <div class="stat-value-small" id="statManualLabels">0</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="detection-config">
+            <h3>⚙️ Detection Settings</h3>
+
+            <div class="model-selector">
+              <label>🤖 Detection Model:</label>
+              <select id="modelSelector" class="model-select">
+                <option value="coco-ssd">COCO-SSD (Generic)</option>
+                <option value="yolov8-custom">YOLOv8 (Custom Banking Model)</option>
+              </select>
+              <div id="modelStatus" class="model-status">Loading...</div>
+            </div>
+
+            <label class="checkbox-label">
+              <input type="checkbox" id="detectPeople" checked />
+              <span>👤 Detect People</span>
+            </label>
+
+            <label class="checkbox-label">
+              <input type="checkbox" id="detectVehicles" checked />
+              <span>🚗 Detect Vehicles</span>
+            </label>
+
+            <label class="checkbox-label">
+              <input type="checkbox" id="detectAnimals" />
+              <span>🐕 Detect Animals</span>
+            </label>
+
+            <label class="checkbox-label">
+              <input type="checkbox" id="detectSports" />
+              <span>⚽ Detect Sports Equipment</span>
+            </label>
+
+            <label class="checkbox-label">
+              <input type="checkbox" id="detectFurniture" />
+              <span>🪑 Detect Furniture</span>
+            </label>
+
+            <label class="checkbox-label">
+              <input type="checkbox" id="detectPaymentSystems" />
+              <span>💳 Detect POS/ATM Systems</span>
+            </label>
+
+            <label class="checkbox-label">
+              <input type="checkbox" id="detectObjects" checked />
+              <span>📦 Detect Objects</span>
+            </label>
+
+            <div class="slider-control">
+              <label>General Confidence: <span id="confidenceValue">50</span>%</label>
+              <input type="range" id="confidenceThreshold" min="0" max="100" value="50" />
+              <small class="help-text">Confidence for vehicles, objects, etc.</small>
+            </div>
+
+            <div class="slider-control">
+              <label
+                >👤 Person Detection Sensitivity: <span id="personConfidenceValue">20</span>%</label
+              >
+              <input type="range" id="personConfidenceThreshold" min="15" max="80" value="20" />
+              <small class="help-text">🎯 Lower = Detect more people (even partial/occluded)</small>
+            </div>
+
+            <div class="slider-control">
+              <label>Detection FPS: <span id="fpsValue">10</span></label>
+              <input type="range" id="detectionFPS" min="1" max="30" value="10" />
+              <small class="help-text">⚡ Higher = Smoother tracking, Lower = More thorough</small>
+            </div>
+
+            <!-- Performance Optimization Section -->
+            <div class="performance-section">
+              <h4>⚡ Performance Settings</h4>
+              <p class="section-note">Optimize speed vs accuracy</p>
+
+              <label class="checkbox-label">
+                <input type="checkbox" id="enableNMS" checked />
+                <span>✨ Reduce Duplicate Detections (NMS)</span>
+              </label>
+              <small class="help-text"
+                >Removes overlapping person detections for cleaner results</small
+              >
+
+              <div class="slider-control">
+                <label>Max Detections per Frame: <span id="maxDetectionsValue">20</span></label>
+                <input type="range" id="maxDetections" min="10" max="100" value="20" step="10" />
+                <small class="help-text"
+                  >⚡ Higher = More people detected (slower performance)</small
+                >
+              </div>
+
+              <label class="checkbox-label">
+                <input type="checkbox" id="highlightPeople" checked />
+                <span>🎯 Enhanced Person Highlighting</span>
+              </label>
+              <small class="help-text"
+                >Makes person detections more visible with shadows & confidence bars</small
+              >
+
+              <!-- 🧪 TESTING MODE TOGGLE -->
+              <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #e0e0e0">
+                <button id="toggleDebugPanel" class="btn btn-secondary" style="width: 100%">
+                  🧪 Show Testing Monitor
+                </button>
+                <small class="help-text" style="display: block; margin-top: 5px">
+                  View detailed detection statistics and debug information
+                </small>
+              </div>
+            </div>
+
+            <div class="profile-controls">
+              <h4>📋 Detection Profiles</h4>
+              <select id="profileSelect" class="profile-select">
+                <option value="">-- Select Profile --</option>
+                <option value="traffic">🚦 Traffic Monitoring</option>
+                <option value="wildlife">🦁 Wildlife Detection</option>
+                <option value="indoor">🏠 Indoor Surveillance</option>
+                <option value="sports">⚽ Sports Analysis</option>
+                <option value="custom">💾 Custom Profiles...</option>
+              </select>
+              <div class="profile-buttons">
+                <button id="saveProfile" class="btn btn-small">💾 Save</button>
+                <button id="loadProfile" class="btn btn-small">📂 Load</button>
+                <button id="deleteProfile" class="btn btn-small">🗑️ Delete</button>
+              </div>
+            </div>
+
+            <button id="startAnalysis" class="btn btn-success" disabled>▶ Start Analysis</button>
+            <button id="stopAnalysis" class="btn btn-danger hidden">⏹ Stop Analysis</button>
+            <button id="exportData" class="btn btn-secondary" disabled>💾 Export Data</button>
+
+            <!-- Playback Speed Control -->
+            <div class="form-group" style="margin-top: 15px">
+              <label for="playbackSpeed">⚡ Analysis Playback Speed:</label>
+              <select id="playbackSpeed" class="form-control">
+                <option value="0.25">0.25x (Slow)</option>
+                <option value="0.5">0.5x</option>
+                <option value="1" selected>1x (Normal)</option>
+                <option value="1.5">1.5x</option>
+                <option value="2">2x (Fast)</option>
+                <option value="4">4x (Very Fast)</option>
+                <option value="8">8x (Ultra Fast)</option>
+                <option value="16">16x (Maximum)</option>
+              </select>
+              <small class="help-text">🚀 Speed up video processing for bulk analysis</small>
+            </div>
+          </div>
+
+          <!-- Batch Processing Section -->
+          <div class="batch-processing-section">
+            <h3>📦 Batch Processing</h3>
+            <p class="section-note">Process multiple videos automatically</p>
+
+            <div class="form-group">
+              <label for="batchVideos">Select Multiple Videos:</label>
+              <input type="file" id="batchVideos" accept="video/*" multiple class="form-control" />
+              <small class="help-text">Select multiple video files to process</small>
+            </div>
+
+            <div class="batch-options">
+              <label class="checkbox-label">
+                <input type="checkbox" id="autoPOSExport" />
+                <span>📊 Auto-export POS data for each video</span>
+              </label>
+              <label class="checkbox-label">
+                <input type="checkbox" id="autoCSVExport" />
+                <span>💾 Auto-export CSV data for each video</span>
+              </label>
+            </div>
+
+            <button id="startBatchProcessing" class="btn btn-primary" disabled>
+              🚀 Start Batch Processing
+            </button>
+            <button id="stopBatchProcessing" class="btn btn-danger hidden">⏹ Stop Batch</button>
+
+            <div id="batchProgress" class="batch-progress hidden">
+              <div class="progress-bar">
+                <div id="batchProgressBar" class="progress-fill"></div>
+              </div>
+              <p id="batchStatus">
+                Processing: <strong id="batchCurrent">0</strong> /
+                <strong id="batchTotal">0</strong>
+              </p>
+              <p id="batchCurrentFile"></p>
+            </div>
+          </div>
+
+          <!-- POS Simulator Export Section -->
+          <div class="pos-export-section">
+            <h3>📊 Export for POS Simulator</h3>
+            <p class="pos-description">
+              Generate transaction cues from person detections for POS integration
+            </p>
+
+            <div class="pos-export-controls">
+              <div class="form-group">
+                <label for="verticalType">Vertical Type:</label>
+                <select id="verticalType" class="form-control">
+                  <option value="banking">🏦 Banking (10s separation)</option>
+                  <option value="retail" selected>🛍️ Retail (5s separation)</option>
+                  <option value="qsr">🍔 QSR / Fast Food (3s separation)</option>
+                </select>
+                <small class="help-text">Controls transaction type and timing</small>
+              </div>
+
+              <div class="form-group">
+                <label for="minSeparation">Min Separation (seconds):</label>
+                <input
+                  type="number"
+                  id="minSeparation"
+                  class="form-control"
+                  min="1"
+                  max="60"
+                  value="5"
+                  step="1"
+                />
+                <small class="help-text">Minimum time between transactions</small>
+              </div>
+
+              <div class="form-group">
+                <label for="minPeople">Min People Required:</label>
+                <input
+                  type="number"
+                  id="minPeople"
+                  class="form-control"
+                  min="1"
+                  max="10"
+                  value="1"
+                  step="1"
+                />
+                <small class="help-text">Minimum people detected to trigger transaction</small>
+              </div>
+
+              <button id="btnDownloadPOS" class="btn btn-primary btn-pos-export" disabled>
+                📥 Download for POS Simulator
+              </button>
+
+              <div id="posExportStatus" class="export-status"></div>
+            </div>
+
+            <div class="pos-export-preview" id="posPreview" style="display: none">
+              <h4>Preview</h4>
+              <div class="preview-stats">
+                <span class="stat">
+                  <strong>Transaction Cues:</strong>
+                  <span id="previewCueCount">0</span>
+                </span>
+                <span class="stat">
+                  <strong>Video Duration:</strong>
+                  <span id="previewDuration">0</span>s
+                </span>
+                <span class="stat">
+                  <strong>Avg Separation:</strong>
+                  <span id="previewAvgSeparation">0</span>s
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div class="roi-controls">
+            <h3>🎯 Regions of Interest (ROI)</h3>
+
+            <div class="roi-mode">
+              <label class="checkbox-label">
+                <input type="checkbox" id="drawingMode" />
+                <span>✏️ Drawing Mode</span>
+              </label>
+            </div>
+
+            <div class="roi-shape-select">
+              <label>Shape Type:</label>
+              <select id="shapeType" class="shape-select">
+                <option value="rectangle">📐 Rectangle</option>
+                <option value="polygon">⬡ Polygon</option>
+              </select>
+            </div>
+
+            <div class="roi-buttons">
+              <button id="completePolygon" class="btn btn-small" disabled>
+                ✓ Complete Polygon
+              </button>
+              <button id="clearZones" class="btn btn-small">🗑️ Clear All Zones</button>
+            </div>
+
+            <div class="zones-list">
+              <h4>Active Zones</h4>
+              <div id="zonesList" class="zones-list-content">
+                <p class="empty-message">
+                  No zones defined. Enable drawing mode and draw on the video.
+                </p>
+              </div>
+            </div>
+
+            <div class="zone-actions">
+              <button id="exportZones" class="btn btn-small" disabled>📤 Export Zones</button>
+              <button id="importZones" class="btn btn-small">📥 Import Zones</button>
+            </div>
+          </div>
+
+          <div class="heatmap-controls">
+            <h3>🔥 Heat Map</h3>
+
+            <div class="heatmap-toggle">
+              <label class="checkbox-label">
+                <input type="checkbox" id="heatmapEnabled" />
+                <span>Show Heat Map</span>
+              </label>
+            </div>
+
+            <div class="heatmap-settings">
+              <div class="slider-control">
+                <label for="heatmapIntensity">Intensity:</label>
+                <input type="range" id="heatmapIntensity" min="0" max="200" value="100" step="10" />
+                <span id="intensityValue">1.0</span>
+              </div>
+
+              <div class="slider-control">
+                <label for="heatmapOpacity">Opacity:</label>
+                <input type="range" id="heatmapOpacity" min="0" max="100" value="50" step="5" />
+                <span id="opacityValue">50%</span>
+              </div>
+
+              <div class="color-scheme-select">
+                <label for="heatmapColorScheme">Color Scheme:</label>
+                <select id="heatmapColorScheme" class="color-scheme">
+                  <option value="hot">🔥 Hot</option>
+                  <option value="cool">❄️ Cool</option>
+                  <option value="rainbow">🌈 Rainbow</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="heatmap-actions">
+              <button id="clearHeatmap" class="btn btn-small">🗑️ Clear</button>
+              <button id="exportHeatmap" class="btn btn-small" disabled>📷 Export</button>
+            </div>
+          </div>
+
+          <div class="model-status">
+            <h3>🤖 Model Status</h3>
+            <div id="modelStatus" class="status-indicator">
+              <span class="status-dot loading"></span>
+              <span class="status-text">Loading AI Model...</span>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Main Video Area -->
+        <main class="video-section">
+          <div class="video-container">
+            <div id="videoPlaceholder" class="video-placeholder">
+              <div class="placeholder-content">
+                <div class="placeholder-icon">🎬</div>
+                <h3>No Video Loaded</h3>
+                <p>Upload a video or select one from "Recent Videos" to begin analysis</p>
+              </div>
+            </div>
+            <video
+              id="videoPlayer"
+              class="video-js vjs-default-skin vjs-big-play-centered"
+              controls
+              preload="auto"
+              width="960"
+              height="540"
+              style="display: none"
+            ></video>
+            <canvas id="heatmapCanvas"></canvas>
+            <canvas id="detectionCanvas"></canvas>
+          </div>
+
+          <div class="analytics-section">
+            <div class="stats-grid">
+              <div class="stat-card">
+                <div class="stat-icon">👤</div>
+                <div class="stat-content">
+                  <div class="stat-value" id="peopleCount">0</div>
+                  <div class="stat-label">People Detected</div>
+                </div>
+              </div>
+
+              <div class="stat-card">
+                <div class="stat-icon">🚗</div>
+                <div class="stat-content">
+                  <div class="stat-value" id="vehicleCount">0</div>
+                  <div class="stat-label">Vehicles Detected</div>
+                </div>
+              </div>
+
+              <div class="stat-card">
+                <div class="stat-icon">🐕</div>
+                <div class="stat-content">
+                  <div class="stat-value" id="animalCount">0</div>
+                  <div class="stat-label">Animals Detected</div>
+                </div>
+              </div>
+
+              <div class="stat-card">
+                <div class="stat-icon">⚽</div>
+                <div class="stat-content">
+                  <div class="stat-value" id="sportsCount">0</div>
+                  <div class="stat-label">Sports Equipment</div>
+                </div>
+              </div>
+
+              <div class="stat-card">
+                <div class="stat-icon">🪑</div>
+                <div class="stat-content">
+                  <div class="stat-value" id="furnitureCount">0</div>
+                  <div class="stat-label">Furniture Detected</div>
+                </div>
+              </div>
+
+              <div class="stat-card">
+                <div class="stat-icon">�</div>
+                <div class="stat-content">
+                  <div class="stat-value" id="paymentSystemCount">0</div>
+                  <div class="stat-label">POS/ATM Detected</div>
+                </div>
+              </div>
+
+              <div class="stat-card">
+                <div class="stat-icon">�📦</div>
+                <div class="stat-content">
+                  <div class="stat-value" id="objectCount">0</div>
+                  <div class="stat-label">Total Objects</div>
+                </div>
+              </div>
+
+              <div class="stat-card">
+                <div class="stat-icon">⚡</div>
+                <div class="stat-content">
+                  <div class="stat-value" id="processingFPS">0</div>
+                  <div class="stat-label">Processing FPS</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="chart-container">
+              <h3>📊 Detection Timeline</h3>
+              <canvas id="timelineChart"></canvas>
+            </div>
+
+            <div class="detections-log">
+              <h3>📋 Detection Log</h3>
+              <div id="detectionLog" class="log-content"></div>
+            </div>
+
+            <!-- 🧪 TESTING DEBUG PANEL -->
+            <div class="debug-panel" id="debugPanel" style="display: none">
+              <h3>🧪 Testing & Debug Monitor</h3>
+
+              <div class="debug-controls">
+                <label class="checkbox-label">
+                  <input type="checkbox" id="debugModeToggle" />
+                  <span>Enable Debug Logging</span>
+                </label>
+                <small style="display: block; margin-top: 5px; color: #666">
+                  Shows detailed detection analysis in browser console
+                </small>
+              </div>
+
+              <div class="debug-stats">
+                <h4>📊 Live Detection Stats</h4>
+                <div class="debug-stat-grid">
+                  <div class="debug-stat-item">
+                    <span class="debug-label">Frame #:</span>
+                    <span id="debugFrameCount" class="debug-value">0</span>
+                  </div>
+                  <div class="debug-stat-item">
+                    <span class="debug-label">Raw Detections:</span>
+                    <span id="debugRawCount" class="debug-value">0</span>
+                  </div>
+                  <div class="debug-stat-item">
+                    <span class="debug-label">Filtered Detections:</span>
+                    <span id="debugFilteredCount" class="debug-value">0</span>
+                  </div>
+                  <div class="debug-stat-item">
+                    <span class="debug-label">People Detected:</span>
+                    <span id="debugPeopleCount" class="debug-value">0</span>
+                  </div>
+                  <div class="debug-stat-item">
+                    <span class="debug-label">People Rejected:</span>
+                    <span id="debugRejectedCount" class="debug-value">0</span>
+                  </div>
+                  <div class="debug-stat-item">
+                    <span class="debug-label">Avg Person Confidence:</span>
+                    <span id="debugAvgConfidence" class="debug-value">0%</span>
+                  </div>
+                  <div class="debug-stat-item">
+                    <span class="debug-label">Current Threshold:</span>
+                    <span id="debugThreshold" class="debug-value">20%</span>
+                  </div>
+                  <div class="debug-stat-item">
+                    <span class="debug-label">NMS Active:</span>
+                    <span id="debugNMS" class="debug-value">Yes (0.3)</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="debug-history">
+                <h4>📝 Recent Detection History</h4>
+                <div id="debugHistory" class="debug-log"></div>
+                <button id="clearDebugHistory" class="btn btn-secondary" style="margin-top: 10px">
+                  Clear History
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Labeling Interface Container -->
+          <div id="labelingInterfaceContainer" style="display: none; margin-top: 20px"></div>
+        </main>
+      </div>
+    </div>
+
+    <script src="/node_modules/@tensorflow/tfjs/dist/tf.min.js"></script>
+    <script src="/node_modules/@tensorflow-models/coco-ssd/dist/coco-ssd.min.js"></script>
+    <script src="/node_modules/video.js/dist/video.min.js"></script>
+    <script src="/node_modules/chart.js/dist/chart.umd.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.17.0/dist/ort.min.js"></script>
+
+    <!-- Load modules -->
+    <script src="modules/error-handler.js"></script>
+    <script src="modules/profile-manager.js"></script>
+    <script src="modules/roi-manager.js"></script>
+    <script src="modules/heat-map.js"></script>
+    <script src="modules/frame-extractor.js"></script>
+    <script src="modules/auto-labeling-engine.js"></script>
+    <script src="modules/labeling-interface.js"></script>
+    <script src="modules/yolov8-engine.js"></script>
+    <script src="modules/detection-engine.js"></script>
+    <script src="modules/chart-manager.js"></script>
+    <script src="modules/data-exporter.js"></script>
+    <script src="modules/ui-controller.js"></script>
+    <script src="modules/pos-metadata-converter.js"></script>
+
+    <!-- Load main application (use app-refactored.js for new modular version) -->
+    <script src="app-refactored.js"></script>
+  </body>
+</html>

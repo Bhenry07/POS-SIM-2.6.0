@@ -1,0 +1,1315 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>POS-Sim-UI Design System Showcase</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* ===== MARCH HORIZON DESIGN SYSTEM ===== */
+      :root {
+        --masitee-blue: #0067ab;
+        --cello-navy: #283762;
+        --charcoal-grey: #36393b;
+        --cyan: #00aeef;
+        --persian-green: #1f9987;
+        --amber: #ffc40c;
+        --red-orange: #dd1c1a;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI",
+          sans-serif;
+        background: #0a0e27;
+        color: #ffffff;
+        overflow-x: hidden;
+      }
+
+      body::before {
+        content: "";
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: radial-gradient(
+            circle at 20% 50%,
+            rgba(0, 103, 171, 0.2),
+            transparent 50%
+          ),
+          radial-gradient(
+            circle at 80% 80%,
+            rgba(40, 55, 98, 0.3),
+            transparent 50%
+          ),
+          radial-gradient(
+            circle at 40% 20%,
+            rgba(31, 153, 135, 0.2),
+            transparent 50%
+          );
+        animation: gradientPulse 15s ease infinite;
+        pointer-events: none;
+        z-index: 0;
+      }
+
+      @keyframes gradientPulse {
+        0%,
+        100% {
+          opacity: 1;
+          transform: scale(1);
+        }
+        50% {
+          opacity: 0.8;
+          transform: scale(1.1);
+        }
+      }
+
+      .container {
+        position: relative;
+        z-index: 1;
+        max-width: 1400px;
+        padding: 2rem;
+      }
+
+      .hero {
+        text-align: center;
+        padding: 4rem 0 3rem;
+        margin-bottom: 3rem;
+      }
+
+      .hero h1 {
+        font-size: 3.5rem;
+        font-weight: 800;
+        background: linear-gradient(
+          135deg,
+          var(--masitee-blue),
+          var(--cyan),
+          var(--persian-green)
+        );
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 1rem;
+      }
+
+      .hero p {
+        font-size: 1.25rem;
+        color: rgba(255, 255, 255, 0.8);
+        max-width: 800px;
+        margin: 0 auto;
+      }
+
+      .section {
+        margin-bottom: 4rem;
+      }
+
+      .section-title {
+        font-size: 2rem;
+        font-weight: 700;
+        margin-bottom: 1.5rem;
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+      }
+
+      .section-title i {
+        color: var(--cyan);
+      }
+
+      .card {
+        background: rgba(255, 255, 255, 0.03);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 20px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      .card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 16px 48px rgba(0, 0, 0, 0.4);
+        border-color: rgba(0, 103, 171, 0.4);
+      }
+
+      .card h3 {
+        font-size: 1.5rem;
+        font-weight: 600;
+        margin-bottom: 1rem;
+        color: #ffffff;
+      }
+
+      /* Color Swatches */
+      .color-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 1rem;
+      }
+
+      .color-swatch {
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        transition: transform 0.3s ease;
+      }
+
+      .color-swatch:hover {
+        transform: translateY(-4px);
+      }
+
+      .color-preview {
+        height: 120px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .color-info {
+        background: rgba(255, 255, 255, 0.05);
+        padding: 1rem;
+        text-align: center;
+      }
+
+      .color-name {
+        font-weight: 600;
+        font-size: 0.95rem;
+        margin-bottom: 0.25rem;
+      }
+
+      .color-code {
+        font-family: "Courier New", monospace;
+        font-size: 0.85rem;
+        color: rgba(255, 255, 255, 0.7);
+      }
+
+      /* Button Showcase */
+      .button-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        align-items: center;
+      }
+
+      .btn {
+        background: linear-gradient(
+          135deg,
+          var(--masitee-blue) 0%,
+          var(--cyan) 50%,
+          var(--persian-green) 100%
+        );
+        background-size: 200% 100%;
+        background-position: 0% 0%;
+        color: #ffffff;
+        border: none;
+        border-radius: 12px;
+        font-weight: 600;
+        padding: 0.75rem 1.75rem;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 0 4px 20px rgba(0, 103, 171, 0.4),
+          inset 0 -2px 4px rgba(0, 0, 0, 0.2);
+      }
+
+      .btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 28px rgba(0, 103, 171, 0.5);
+        background-position: 100% 0%;
+      }
+
+      .btn-success {
+        background: linear-gradient(
+          135deg,
+          #56ab2f 0%,
+          #a8e063 50%,
+          #7dd956 100%
+        );
+        box-shadow: 0 4px 20px rgba(86, 171, 47, 0.4),
+          inset 0 -2px 4px rgba(0, 0, 0, 0.2);
+      }
+
+      .btn-success:hover {
+        box-shadow: 0 8px 28px rgba(86, 171, 47, 0.5);
+      }
+
+      .btn-danger {
+        background: linear-gradient(
+          135deg,
+          #eb3349 0%,
+          #f45c43 50%,
+          #ff6b6b 100%
+        );
+        box-shadow: 0 4px 20px rgba(235, 51, 73, 0.4),
+          inset 0 -2px 4px rgba(0, 0, 0, 0.2);
+      }
+
+      .btn-danger:hover {
+        box-shadow: 0 8px 28px rgba(235, 51, 73, 0.5);
+      }
+
+      .btn-warning {
+        background: linear-gradient(
+          135deg,
+          #f2994a 0%,
+          #f2c94c 50%,
+          #ffd93d 100%
+        );
+        color: #1a2a3a;
+        box-shadow: 0 4px 20px rgba(242, 153, 74, 0.4),
+          inset 0 -2px 4px rgba(0, 0, 0, 0.2);
+      }
+
+      .btn-warning:hover {
+        color: #1a2a3a;
+        box-shadow: 0 8px 28px rgba(242, 153, 74, 0.5);
+      }
+
+      .btn-info {
+        background: linear-gradient(
+          135deg,
+          #1fa2ff 0%,
+          #12d8fa 50%,
+          #a6ffff 100%
+        );
+        box-shadow: 0 4px 20px rgba(31, 162, 255, 0.4),
+          inset 0 -2px 4px rgba(0, 0, 0, 0.2);
+      }
+
+      .btn-info:hover {
+        box-shadow: 0 8px 28px rgba(31, 162, 255, 0.5);
+      }
+
+      .btn-secondary {
+        background: linear-gradient(
+          135deg,
+          #3a3a3a 0%,
+          #5a5a5a 50%,
+          #787878 100%
+        );
+        box-shadow: 0 4px 20px rgba(58, 58, 58, 0.4),
+          inset 0 -2px 4px rgba(0, 0, 0, 0.2);
+      }
+
+      .btn-secondary:hover {
+        box-shadow: 0 8px 28px rgba(58, 58, 58, 0.5);
+      }
+
+      .btn-sm {
+        padding: 0.5rem 1.25rem;
+        font-size: 0.875rem;
+      }
+
+      .btn-xs {
+        padding: 0.35rem 0.75rem;
+        font-size: 0.75rem;
+        border-radius: 8px;
+      }
+
+      /* Typography Showcase */
+      .typography-sample {
+        margin-bottom: 1.5rem;
+      }
+
+      .font-weights {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+      }
+
+      .weight-sample {
+        background: rgba(255, 255, 255, 0.05);
+        padding: 1rem;
+        border-radius: 8px;
+        text-align: center;
+      }
+
+      .weight-label {
+        font-size: 0.75rem;
+        color: rgba(255, 255, 255, 0.6);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-bottom: 0.5rem;
+      }
+
+      /* Toast Demo */
+      .toast-demo {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+      }
+
+      .toast-example {
+        background: rgba(15, 23, 42, 0.95);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 12px;
+        padding: 1rem 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+        flex: 1;
+        min-width: 300px;
+      }
+
+      .toast-icon {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.25rem;
+        flex-shrink: 0;
+      }
+
+      .toast-success .toast-icon {
+        background: linear-gradient(135deg, #56ab2f 0%, #a8e063 100%);
+      }
+
+      .toast-error .toast-icon {
+        background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
+      }
+
+      .toast-warning .toast-icon {
+        background: linear-gradient(135deg, #f2994a 0%, #f2c94c 100%);
+        color: #1a2a3a;
+      }
+
+      .toast-info .toast-icon {
+        background: linear-gradient(135deg, #1fa2ff 0%, #12d8fa 100%);
+      }
+
+      .toast-content {
+        flex: 1;
+      }
+
+      .toast-title {
+        font-weight: 600;
+        font-size: 1rem;
+        margin-bottom: 0.25rem;
+      }
+
+      .toast-message {
+        font-size: 0.875rem;
+        color: rgba(255, 255, 255, 0.9);
+      }
+
+      /* Form Demo */
+      .form-demo {
+        max-width: 600px;
+      }
+
+      .form-control {
+        background: #ffffff !important;
+        border: 2px solid #e2e8f0 !important;
+        border-radius: 12px !important;
+        color: #1e293b !important;
+        padding: 0.875rem 1.25rem !important;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1) !important;
+        font-size: 0.95rem !important;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1) !important;
+      }
+
+      .form-control::placeholder {
+        color: #64748b !important;
+      }
+
+      .form-control:focus {
+        border-color: #0067ab !important;
+        box-shadow: 0 0 0 4px rgba(0, 103, 171, 0.1),
+          0 1px 3px rgba(0, 0, 0, 0.1), 0 4px 12px rgba(0, 103, 171, 0.2) !important;
+        transform: translateY(-1px);
+      }
+
+      .form-label {
+        color: rgba(255, 255, 255, 0.9);
+        font-weight: 500;
+        margin-bottom: 0.5rem;
+      }
+
+      /* Code Block */
+      .code-block {
+        background: rgba(0, 0, 0, 0.3);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 8px;
+        padding: 1rem;
+        overflow-x: auto;
+        font-family: "Courier New", monospace;
+        font-size: 0.875rem;
+        color: #a8e063;
+        margin-top: 0.5rem;
+      }
+
+      /* Shadow Examples */
+      .shadow-examples {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.5rem;
+      }
+
+      .shadow-box {
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 12px;
+        padding: 2rem;
+        text-align: center;
+      }
+
+      .shadow-light {
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+      }
+
+      .shadow-medium {
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+      }
+
+      .shadow-heavy {
+        box-shadow: 0 16px 48px rgba(0, 0, 0, 0.4),
+          0 0 0 1px rgba(0, 103, 171, 0.3);
+      }
+
+      /* Gradient Showcase */
+      .gradient-box {
+        height: 100px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 600;
+        margin-bottom: 1rem;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      }
+
+      .theme-toggle {
+        position: fixed;
+        top: 2rem;
+        right: 2rem;
+        z-index: 1000;
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 50px;
+        padding: 0.75rem 1.5rem;
+        color: #ffffff;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+
+      .theme-toggle:hover {
+        background: rgba(255, 255, 255, 0.2);
+        transform: translateY(-2px);
+      }
+
+      /* Light Theme */
+      body.light-theme {
+        background: #f5f7fa;
+        color: #2c3e50;
+      }
+
+      body.light-theme::before {
+        display: none;
+      }
+
+      body.light-theme .card {
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+      }
+
+      body.light-theme .section-title,
+      body.light-theme .card h3 {
+        color: #2c3e50;
+      }
+
+      body.light-theme .hero h1 {
+        background: linear-gradient(
+          135deg,
+          var(--masitee-blue),
+          var(--cyan),
+          var(--persian-green)
+        );
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+
+      body.light-theme .hero p {
+        color: #6b7280;
+      }
+
+      body.light-theme .color-code {
+        color: #6b7280;
+      }
+
+      body.light-theme .form-label {
+        color: #374151;
+      }
+
+      body.light-theme .code-block {
+        background: #f8f9fa;
+        border-color: #e5e7eb;
+        color: #0067ab;
+      }
+
+      @media (max-width: 768px) {
+        .hero h1 {
+          font-size: 2.5rem;
+        }
+
+        .color-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .button-grid {
+          flex-direction: column;
+          align-items: stretch;
+        }
+
+        .btn {
+          width: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <button class="theme-toggle" onclick="toggleTheme()">
+      <i class="bi bi-moon-stars-fill"></i> Toggle Theme
+    </button>
+
+    <div class="container">
+      <div class="hero">
+        <h1><i class="bi bi-palette-fill"></i> Design System</h1>
+        <p>
+          POS-Sim-UI Design System Showcase - March Networks Brand Guidelines
+        </p>
+      </div>
+
+      <!-- Brand Colors -->
+      <section class="section">
+        <h2 class="section-title">
+          <i class="bi bi-droplet-fill"></i>
+          Brand Color Palette
+        </h2>
+        <div class="card">
+          <h3>March Networks Primary Colors</h3>
+          <div class="color-grid">
+            <div class="color-swatch">
+              <div class="color-preview" style="background: #0067ab">
+                <span style="color: white; font-weight: 700">Aa</span>
+              </div>
+              <div class="color-info">
+                <div class="color-name">Masitee Blue</div>
+                <div class="color-code">#0067AB</div>
+              </div>
+            </div>
+            <div class="color-swatch">
+              <div class="color-preview" style="background: #283762">
+                <span style="color: white; font-weight: 700">Aa</span>
+              </div>
+              <div class="color-info">
+                <div class="color-name">Cello Navy</div>
+                <div class="color-code">#283762</div>
+              </div>
+            </div>
+            <div class="color-swatch">
+              <div class="color-preview" style="background: #36393b">
+                <span style="color: white; font-weight: 700">Aa</span>
+              </div>
+              <div class="color-info">
+                <div class="color-name">Charcoal Grey</div>
+                <div class="color-code">#36393B</div>
+              </div>
+            </div>
+            <div class="color-swatch">
+              <div class="color-preview" style="background: #00aeef">
+                <span style="color: white; font-weight: 700">Aa</span>
+              </div>
+              <div class="color-info">
+                <div class="color-name">Cyan</div>
+                <div class="color-code">#00AEEF</div>
+              </div>
+            </div>
+            <div class="color-swatch">
+              <div class="color-preview" style="background: #1f9987">
+                <span style="color: white; font-weight: 700">Aa</span>
+              </div>
+              <div class="color-info">
+                <div class="color-name">Persian Green</div>
+                <div class="color-code">#1F9987</div>
+              </div>
+            </div>
+            <div class="color-swatch">
+              <div class="color-preview" style="background: #ffc40c">
+                <span style="color: #1a2a3a; font-weight: 700">Aa</span>
+              </div>
+              <div class="color-info">
+                <div class="color-name">Amber</div>
+                <div class="color-code">#FFC40C</div>
+              </div>
+            </div>
+            <div class="color-swatch">
+              <div class="color-preview" style="background: #dd1c1a">
+                <span style="color: white; font-weight: 700">Aa</span>
+              </div>
+              <div class="color-info">
+                <div class="color-name">Red Orange</div>
+                <div class="color-code">#DD1C1A</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Semantic Colors</h3>
+          <div class="color-grid">
+            <div class="color-swatch">
+              <div
+                class="color-preview"
+                style="
+                  background: linear-gradient(
+                    135deg,
+                    #56ab2f 0%,
+                    #a8e063 50%,
+                    #7dd956 100%
+                  );
+                "
+              >
+                <span style="color: white; font-weight: 700">Success</span>
+              </div>
+              <div class="color-info">
+                <div class="color-name">Success Green</div>
+                <div class="color-code">Gradient</div>
+              </div>
+            </div>
+            <div class="color-swatch">
+              <div
+                class="color-preview"
+                style="
+                  background: linear-gradient(
+                    135deg,
+                    #eb3349 0%,
+                    #f45c43 50%,
+                    #ff6b6b 100%
+                  );
+                "
+              >
+                <span style="color: white; font-weight: 700">Danger</span>
+              </div>
+              <div class="color-info">
+                <div class="color-name">Danger Red</div>
+                <div class="color-code">Gradient</div>
+              </div>
+            </div>
+            <div class="color-swatch">
+              <div
+                class="color-preview"
+                style="
+                  background: linear-gradient(
+                    135deg,
+                    #f2994a 0%,
+                    #f2c94c 50%,
+                    #ffd93d 100%
+                  );
+                "
+              >
+                <span style="color: #1a2a3a; font-weight: 700">Warning</span>
+              </div>
+              <div class="color-info">
+                <div class="color-name">Warning Yellow</div>
+                <div class="color-code">Gradient</div>
+              </div>
+            </div>
+            <div class="color-swatch">
+              <div
+                class="color-preview"
+                style="
+                  background: linear-gradient(
+                    135deg,
+                    #1fa2ff 0%,
+                    #12d8fa 50%,
+                    #a6ffff 100%
+                  );
+                "
+              >
+                <span style="color: white; font-weight: 700">Info</span>
+              </div>
+              <div class="color-info">
+                <div class="color-name">Info Blue</div>
+                <div class="color-code">Gradient</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Typography -->
+      <section class="section">
+        <h2 class="section-title">
+          <i class="bi bi-type"></i>
+          Typography
+        </h2>
+        <div class="card">
+          <h3>Font Family: Inter</h3>
+          <div class="typography-sample">
+            <h1 style="margin-bottom: 0.5rem">
+              Heading 1 - The Quick Brown Fox
+            </h1>
+            <h2 style="margin-bottom: 0.5rem">
+              Heading 2 - The Quick Brown Fox
+            </h2>
+            <h3 style="margin-bottom: 0.5rem">
+              Heading 3 - The Quick Brown Fox
+            </h3>
+            <h4 style="margin-bottom: 0.5rem">
+              Heading 4 - The Quick Brown Fox
+            </h4>
+            <h5 style="margin-bottom: 0.5rem">
+              Heading 5 - The Quick Brown Fox
+            </h5>
+            <h6 style="margin-bottom: 0.5rem">
+              Heading 6 - The Quick Brown Fox
+            </h6>
+            <p>
+              Body text - The quick brown fox jumps over the lazy dog. Pack my
+              box with five dozen liquor jugs.
+            </p>
+            <p style="font-size: 0.875rem">
+              Small text - The quick brown fox jumps over the lazy dog.
+            </p>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Font Weights</h3>
+          <div class="font-weights">
+            <div class="weight-sample">
+              <div class="weight-label">Light (300)</div>
+              <div style="font-weight: 300; font-size: 1.5rem">Aa Bb Cc</div>
+            </div>
+            <div class="weight-sample">
+              <div class="weight-label">Regular (400)</div>
+              <div style="font-weight: 400; font-size: 1.5rem">Aa Bb Cc</div>
+            </div>
+            <div class="weight-sample">
+              <div class="weight-label">Medium (500)</div>
+              <div style="font-weight: 500; font-size: 1.5rem">Aa Bb Cc</div>
+            </div>
+            <div class="weight-sample">
+              <div class="weight-label">Semibold (600)</div>
+              <div style="font-weight: 600; font-size: 1.5rem">Aa Bb Cc</div>
+            </div>
+            <div class="weight-sample">
+              <div class="weight-label">Bold (700)</div>
+              <div style="font-weight: 700; font-size: 1.5rem">Aa Bb Cc</div>
+            </div>
+            <div class="weight-sample">
+              <div class="weight-label">Extra Bold (800)</div>
+              <div style="font-weight: 800; font-size: 1.5rem">Aa Bb Cc</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Buttons -->
+      <section class="section">
+        <h2 class="section-title">
+          <i class="bi bi-cursor-fill"></i>
+          Buttons
+        </h2>
+        <div class="card">
+          <h3>Button Variants</h3>
+          <div class="button-grid">
+            <button class="btn">Primary Button</button>
+            <button class="btn btn-success">Success Button</button>
+            <button class="btn btn-danger">Danger Button</button>
+            <button class="btn btn-warning">Warning Button</button>
+            <button class="btn btn-info">Info Button</button>
+            <button class="btn btn-secondary">Secondary Button</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Button Sizes</h3>
+          <div class="button-grid">
+            <button class="btn">Default Size</button>
+            <button class="btn btn-sm">Small Button</button>
+            <button class="btn btn-xs">Extra Small</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Button States</h3>
+          <div class="button-grid">
+            <button class="btn">Normal State</button>
+            <button class="btn" disabled>Disabled State</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Toast Notifications -->
+      <section class="section">
+        <h2 class="section-title">
+          <i class="bi bi-bell-fill"></i>
+          Toast Notifications
+        </h2>
+        <div class="card">
+          <h3>Toast Variants</h3>
+          <div class="toast-demo">
+            <div class="toast-example toast-success">
+              <div class="toast-icon">
+                <i class="bi bi-check-circle-fill"></i>
+              </div>
+              <div class="toast-content">
+                <div class="toast-title">Success</div>
+                <div class="toast-message">
+                  Operation completed successfully!
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="toast-demo" style="margin-top: 1rem">
+            <div class="toast-example toast-error">
+              <div class="toast-icon">
+                <i class="bi bi-exclamation-triangle-fill"></i>
+              </div>
+              <div class="toast-content">
+                <div class="toast-title">Error</div>
+                <div class="toast-message">
+                  Something went wrong. Please try again.
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="toast-demo" style="margin-top: 1rem">
+            <div class="toast-example toast-warning">
+              <div class="toast-icon">
+                <i class="bi bi-exclamation-triangle-fill"></i>
+              </div>
+              <div class="toast-content">
+                <div class="toast-title">Warning</div>
+                <div class="toast-message">
+                  Please review your input before proceeding.
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="toast-demo" style="margin-top: 1rem">
+            <div class="toast-example toast-info">
+              <div class="toast-icon">
+                <i class="bi bi-info-circle-fill"></i>
+              </div>
+              <div class="toast-content">
+                <div class="toast-title">Info</div>
+                <div class="toast-message">
+                  New updates are available for download.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Forms -->
+      <section class="section">
+        <h2 class="section-title">
+          <i class="bi bi-input-cursor-text"></i>
+          Form Elements
+        </h2>
+        <div class="card">
+          <h3>Input Fields</h3>
+          <div class="form-demo">
+            <div class="mb-3">
+              <label class="form-label">Text Input</label>
+              <input
+                type="text"
+                class="form-control"
+                placeholder="Enter text here..."
+              />
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Email Input</label>
+              <input
+                type="email"
+                class="form-control"
+                placeholder="user@example.com"
+              />
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Textarea</label>
+              <textarea
+                class="form-control"
+                rows="3"
+                placeholder="Enter your message..."
+              ></textarea>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Select Dropdown</label>
+              <select class="form-control">
+                <option>Option 1</option>
+                <option>Option 2</option>
+                <option>Option 3</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Gradients -->
+      <section class="section">
+        <h2 class="section-title">
+          <i class="bi bi-gradient"></i>
+          Gradients
+        </h2>
+        <div class="card">
+          <h3>Brand Gradients</h3>
+          <div
+            class="gradient-box"
+            style="
+              background: linear-gradient(
+                135deg,
+                #0067ab 0%,
+                #00aeef 50%,
+                #1f9987 100%
+              );
+            "
+          >
+            Primary Brand Gradient
+          </div>
+          <div class="code-block">
+            background: linear-gradient(135deg, #0067AB 0%, #00AEEF 50%, #1F9987
+            100%);
+          </div>
+
+          <div
+            class="gradient-box"
+            style="
+              background: linear-gradient(
+                135deg,
+                #56ab2f 0%,
+                #a8e063 50%,
+                #7dd956 100%
+              );
+            "
+          >
+            Success Gradient
+          </div>
+          <div class="code-block">
+            background: linear-gradient(135deg, #56ab2f 0%, #a8e063 50%, #7dd956
+            100%);
+          </div>
+
+          <div
+            class="gradient-box"
+            style="
+              background: linear-gradient(
+                135deg,
+                #eb3349 0%,
+                #f45c43 50%,
+                #ff6b6b 100%
+              );
+            "
+          >
+            Danger Gradient
+          </div>
+          <div class="code-block">
+            background: linear-gradient(135deg, #eb3349 0%, #f45c43 50%, #ff6b6b
+            100%);
+          </div>
+        </div>
+      </section>
+
+      <!-- Shadows -->
+      <section class="section">
+        <h2 class="section-title">
+          <i class="bi bi-layers-fill"></i>
+          Box Shadows
+        </h2>
+        <div class="card">
+          <h3>Shadow Hierarchy</h3>
+          <div class="shadow-examples">
+            <div class="shadow-box shadow-light">
+              <strong>Light</strong>
+              <div class="code-block" style="margin-top: 1rem">
+                0 1px 3px rgba(0, 0, 0, 0.1)
+              </div>
+            </div>
+            <div class="shadow-box shadow-medium">
+              <strong>Medium</strong>
+              <div class="code-block" style="margin-top: 1rem">
+                0 8px 32px rgba(0, 0, 0, 0.3)
+              </div>
+            </div>
+            <div class="shadow-box shadow-heavy">
+              <strong>Heavy</strong>
+              <div class="code-block" style="margin-top: 1rem">
+                0 16px 48px rgba(0, 0, 0, 0.4)
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Spacing -->
+      <section class="section">
+        <h2 class="section-title">
+          <i class="bi bi-rulers"></i>
+          Spacing Scale
+        </h2>
+        <div class="card">
+          <h3>Padding & Margin Scale</h3>
+          <div style="display: grid; gap: 0.5rem">
+            <div
+              style="
+                background: rgba(0, 103, 171, 0.2);
+                padding: 0.35rem;
+                border-radius: 4px;
+              "
+            >
+              <strong>xs:</strong> 0.35rem (5.6px)
+            </div>
+            <div
+              style="
+                background: rgba(0, 103, 171, 0.2);
+                padding: 0.5rem;
+                border-radius: 4px;
+              "
+            >
+              <strong>sm:</strong> 0.5rem (8px)
+            </div>
+            <div
+              style="
+                background: rgba(0, 103, 171, 0.2);
+                padding: 0.75rem;
+                border-radius: 4px;
+              "
+            >
+              <strong>md:</strong> 0.75rem (12px)
+            </div>
+            <div
+              style="
+                background: rgba(0, 103, 171, 0.2);
+                padding: 1rem;
+                border-radius: 4px;
+              "
+            >
+              <strong>lg:</strong> 1rem (16px)
+            </div>
+            <div
+              style="
+                background: rgba(0, 103, 171, 0.2);
+                padding: 1.25rem;
+                border-radius: 4px;
+              "
+            >
+              <strong>xl:</strong> 1.25rem (20px)
+            </div>
+            <div
+              style="
+                background: rgba(0, 103, 171, 0.2);
+                padding: 1.5rem;
+                border-radius: 4px;
+              "
+            >
+              <strong>2xl:</strong> 1.5rem (24px)
+            </div>
+            <div
+              style="
+                background: rgba(0, 103, 171, 0.2);
+                padding: 1.75rem;
+                border-radius: 4px;
+              "
+            >
+              <strong>3xl:</strong> 1.75rem (28px)
+            </div>
+            <div
+              style="
+                background: rgba(0, 103, 171, 0.2);
+                padding: 2rem;
+                border-radius: 4px;
+              "
+            >
+              <strong>4xl:</strong> 2rem (32px)
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Border Radius</h3>
+          <div
+            style="
+              display: grid;
+              grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+              gap: 1rem;
+              text-align: center;
+            "
+          >
+            <div>
+              <div
+                style="
+                  background: rgba(0, 103, 171, 0.3);
+                  padding: 2rem;
+                  border-radius: 8px;
+                  margin-bottom: 0.5rem;
+                "
+              >
+                8px
+              </div>
+              <small>Small</small>
+            </div>
+            <div>
+              <div
+                style="
+                  background: rgba(0, 103, 171, 0.3);
+                  padding: 2rem;
+                  border-radius: 12px;
+                  margin-bottom: 0.5rem;
+                "
+              >
+                12px
+              </div>
+              <small>Medium</small>
+            </div>
+            <div>
+              <div
+                style="
+                  background: rgba(0, 103, 171, 0.3);
+                  padding: 2rem;
+                  border-radius: 20px;
+                  margin-bottom: 0.5rem;
+                "
+              >
+                20px
+              </div>
+              <small>Large</small>
+            </div>
+            <div>
+              <div
+                style="
+                  background: rgba(0, 103, 171, 0.3);
+                  width: 80px;
+                  height: 80px;
+                  border-radius: 50%;
+                  margin: 0 auto 0.5rem;
+                  display: flex;
+                  align-items: center;
+                  justify-content: center;
+                "
+              >
+                50%
+              </div>
+              <small>Circle</small>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Icons -->
+      <section class="section">
+        <h2 class="section-title">
+          <i class="bi bi-emoji-smile-fill"></i>
+          Icons
+        </h2>
+        <div class="card">
+          <h3>Bootstrap Icons v1.11.1</h3>
+          <div
+            style="
+              display: grid;
+              grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+              gap: 1.5rem;
+              text-align: center;
+            "
+          >
+            <div>
+              <i
+                class="bi bi-check-circle-fill"
+                style="font-size: 2rem; color: var(--cyan)"
+              ></i>
+              <div style="margin-top: 0.5rem; font-size: 0.75rem">
+                check-circle
+              </div>
+            </div>
+            <div>
+              <i
+                class="bi bi-exclamation-triangle-fill"
+                style="font-size: 2rem; color: var(--amber)"
+              ></i>
+              <div style="margin-top: 0.5rem; font-size: 0.75rem">warning</div>
+            </div>
+            <div>
+              <i
+                class="bi bi-info-circle-fill"
+                style="font-size: 2rem; color: var(--cyan)"
+              ></i>
+              <div style="margin-top: 0.5rem; font-size: 0.75rem">info</div>
+            </div>
+            <div>
+              <i
+                class="bi bi-gear-fill"
+                style="font-size: 2rem; color: var(--persian-green)"
+              ></i>
+              <div style="margin-top: 0.5rem; font-size: 0.75rem">settings</div>
+            </div>
+            <div>
+              <i
+                class="bi bi-box-seam"
+                style="font-size: 2rem; color: var(--masitee-blue)"
+              ></i>
+              <div style="margin-top: 0.5rem; font-size: 0.75rem">box</div>
+            </div>
+            <div>
+              <i
+                class="bi bi-bell-fill"
+                style="font-size: 2rem; color: var(--amber)"
+              ></i>
+              <div style="margin-top: 0.5rem; font-size: 0.75rem">bell</div>
+            </div>
+            <div>
+              <i
+                class="bi bi-person-fill"
+                style="font-size: 2rem; color: var(--masitee-blue)"
+              ></i>
+              <div style="margin-top: 0.5rem; font-size: 0.75rem">person</div>
+            </div>
+            <div>
+              <i
+                class="bi bi-unlock-fill"
+                style="font-size: 2rem; color: var(--red-orange)"
+              ></i>
+              <div style="margin-top: 0.5rem; font-size: 0.75rem">unlock</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div style="text-align: center; padding: 3rem 0; opacity: 0.7">
+        <p>POS-Sim-UI Design System v1.0 • March Networks • December 2025</p>
+      </div>
+    </div>
+
+    <script>
+      function toggleTheme() {
+        document.body.classList.toggle("light-theme");
+        const icon = document.querySelector(".theme-toggle i");
+        if (document.body.classList.contains("light-theme")) {
+          icon.className = "bi bi-sun-fill";
+        } else {
+          icon.className = "bi bi-moon-stars-fill";
+        }
+      }
+    </script>
+  </body>
+</html>

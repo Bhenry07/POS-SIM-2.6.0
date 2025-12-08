@@ -37,6 +37,8 @@ from app.routers import health as health_router
 from app.routers import log_config as log_config_router
 from app.routers import service_control as service_control_router
 from app.routers import reports as reports_router
+from app.routers import recorder_config as recorder_config_router
+from app.routers import video_analytics as video_analytics_router
 from app.routes import replay_routes
 
 # ---------------- Jinja ----------------
@@ -79,28 +81,6 @@ app = FastAPI(title="POS-Sim-UI")
 # ---------------- Authentication Middleware ----------------
 from fastapi.responses import RedirectResponse
 from starlette.middleware.base import BaseHTTPMiddleware
-import time
-
-class PerformanceMonitoringMiddleware(BaseHTTPMiddleware):
-    """
-    Middleware to monitor request performance and log slow requests
-    Helps identify blocking operations that could cause event loop issues
-    """
-    async def dispatch(self, request: Request, call_next):
-        start_time = time.time()
-        response = await call_next(request)
-        process_time = time.time() - start_time
-        
-        # Log slow requests (over 2 seconds)
-        if process_time > 2.0:
-            logger.warning(
-                f"Slow request detected: {request.method} {request.url.path} "
-                f"took {process_time:.2f}s"
-            )
-        
-        # Add performance header
-        response.headers["X-Process-Time"] = str(process_time)
-        return response
 
 class AuthenticationMiddleware(BaseHTTPMiddleware):
     """
@@ -174,16 +154,12 @@ class AuthenticationMiddleware(BaseHTTPMiddleware):
         response = await call_next(request)
         return response
 
-# Add middleware in correct order (last added = first executed)
-# Add debug statistics middleware
-from app.services.debug.middleware import DebugStatsMiddleware
-app.add_middleware(DebugStatsMiddleware)
-
 # Add authentication middleware
 app.add_middleware(AuthenticationMiddleware)
 
-# Add performance monitoring middleware (executes first)
-app.add_middleware(PerformanceMonitoringMiddleware)
+# Add debug statistics middleware
+from app.services.debug.middleware import DebugStatsMiddleware
+app.add_middleware(DebugStatsMiddleware)
 
 # static
 app.mount("/static", StaticFiles(directory=os.path.join(get_app_base_path(), "app/static")), name="static")
@@ -223,6 +199,10 @@ app.include_router(system_router.router)
 app.include_router(health_router.router)
 app.include_router(log_config_router.router)
 app.include_router(service_control_router.router)
+app.include_router(recorder_config_router.router)
+
+# Video analytics router (AI-powered object detection system)
+app.include_router(video_analytics_router.router)
 
 # Video synchronization router
 from app.routers import video_sync as video_sync_router
@@ -818,7 +798,7 @@ async def on_startup():
 
 @app.on_event("shutdown")
 async def on_shutdown():
-    import asyncio
+    print("[SHUTDOWN] Initiating graceful shutdown...")
     
     # Stop file watchdog
     try:
@@ -836,26 +816,23 @@ async def on_shutdown():
     except Exception as e:
         print(f"[SHUTDOWN] Failed to stop health monitor: {e}")
     
-    # Cancel all running background tasks
+    # Stop scheduler
     try:
-        tasks = [t for t in asyncio.all_tasks() if t is not asyncio.current_task()]
-        if tasks:
-            print(f"[SHUTDOWN] Cancelling {len(tasks)} background tasks...")
-            for task in tasks:
-                task.cancel()
-            # Wait for tasks to complete cancellation
-            await asyncio.gather(*tasks, return_exceptions=True)
-            print("[SHUTDOWN] Background tasks cancelled")
-    except Exception as e:
-        print(f"[SHUTDOWN] Error cancelling tasks: {e}")
-    
-    # Shutdown the scheduler
-    try:
-        scheduler.shutdown(wait=False)
+        from app.services.automation.scheduler import scheduler
+        scheduler.shutdown()
         print("[SHUTDOWN] Scheduler stopped")
     except Exception as e:
         print(f"[SHUTDOWN] Failed to stop scheduler: {e}")
     
+    # Close all logging handlers properly
+    try:
+        import logging
+        logging.shutdown()
+        print("[SHUTDOWN] Logging handlers closed")
+    except Exception as e:
+        print(f"[SHUTDOWN] Failed to close logging: {e}")
+    
     # Close database connections
     await close_db()
     print("[SHUTDOWN] Database connections closed")
+    print("[SHUTDOWN] Graceful shutdown complete")

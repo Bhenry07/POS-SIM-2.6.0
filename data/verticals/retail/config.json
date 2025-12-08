@@ -20,9 +20,7 @@
           "video_file": "WEN0267-POS 1 & 2-WEN0267-20250911.080818-20250911.080911.mp4",
           "metadata_path": "131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037.json",
           "ai_metadata_file": "131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037.json",
-          "transaction_mode": "random",
-          "destination_host": "10.51.63.85",
-          "destination_port": 1007
+          "transaction_mode": "random"
         },
         {
           "terminal_id": "FL001_Register2",
@@ -36,9 +34,7 @@
           "video_file": "WEN0267-POS 1 & 2-WEN0267-20250911.080818-20250911.080911.mp4",
           "metadata_path": "131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037.json",
           "ai_metadata_file": "131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037.json",
-          "transaction_mode": "random",
-          "destination_host": "10.51.63.85",
-          "destination_port": 1007
+          "transaction_mode": "random"
         }
       ],
       "timezone": "America/New_York",
@@ -61,9 +57,7 @@
           "video_file": "WEN0267-POS 1 & 2-WEN0267-20250911.080818-20250911.080911.mp4",
           "metadata_path": "131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037.json",
           "ai_metadata_file": "131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037.json",
-          "transaction_mode": "random",
-          "destination_host": "10.51.63.85",
-          "destination_port": 1008
+          "transaction_mode": "random"
         },
         {
           "terminal_id": "FL002_Register2",
@@ -77,9 +71,7 @@
           "video_file": "WEN0267-POS 1 & 2-WEN0267-20250911.080818-20250911.080911.mp4",
           "metadata_path": "131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037.json",
           "ai_metadata_file": "131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037.json",
-          "transaction_mode": "random",
-          "destination_host": "10.51.63.85",
-          "destination_port": 1008
+          "transaction_mode": "random"
         }
       ],
       "timezone": "America/New_York",
@@ -102,9 +94,7 @@
           "video_file": "WEN0267-POS 1 & 2-WEN0267-20250911.080818-20250911.080911.mp4",
           "metadata_path": "131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037.json",
           "ai_metadata_file": "131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037.json",
-          "transaction_mode": "random",
-          "destination_host": "10.51.63.85",
-          "destination_port": 1009
+          "transaction_mode": "random"
         },
         {
           "terminal_id": "FL003_Register2",
@@ -118,9 +108,7 @@
           "video_file": "WEN0267-POS 1 & 2-WEN0267-20250911.080818-20250911.080911.mp4",
           "metadata_path": "131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037.json",
           "ai_metadata_file": "131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037.json",
-          "transaction_mode": "random",
-          "destination_host": "10.51.63.85",
-          "destination_port": 1009
+          "transaction_mode": "random"
         }
       ],
       "timezone": "America/New_York",
@@ -241,7 +229,7 @@
   "transaction_control": {
     "enabled": true,
     "destination": {
-      "host": "10.51.63.85",
+      "host": "192.168.1.72",
       "port": 1005,
       "protocol": "TCP",
       "format": "TEXT",
@@ -443,7 +431,7 @@
       }
     }
   },
-  "target_host": "10.51.63.85",
+  "target_host": "192.168.1.72",
   "target_port": 1005,
   "target_proto": "TCP",
   "message_format": "TEXT",

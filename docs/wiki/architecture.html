@@ -1,110 +1,119 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Architecture - POS-Sim-UI Wiki</title>
-    <link rel="stylesheet" href="styles.css">
-</head>
-<body>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
     <div class="container">
-        <nav class="sidebar">
-            <div class="logo">
-                <h1>🏪 POS-Sim-UI</h1>
-                <p class="version">Version 2.0.0</p>
+      <nav class="sidebar">
+        <div class="logo">
+          <h1>🏪 POS-Sim-UI</h1>
+          <p class="version">Version 2.0.4</p>
+        </div>
+        <ul class="nav-menu">
+          <li><a href="index.html">🏠 Overview</a></li>
+          <li><a href="technology.html">💻 Technology Stack</a></li>
+          <li><a href="requirements.html">⚙️ System Requirements</a></li>
+          <li>
+            <a href="architecture.html" class="active">🏗️ Architecture</a>
+          </li>
+          <li><a href="features.html">✨ Features</a></li>
+          <li><a href="deployment.html">🚀 Deployment</a></li>
+          <li><a href="authentication.html">🔐 Authentication</a></li>
+          <li><a href="verticals.html">🏢 Multi-Vertical Support</a></li>
+          <li><a href="rtsp.html">📹 RTSP Streaming</a></li>
+          <li><a href="api.html">📡 API Reference</a></li>
+          <li><a href="troubleshooting.html">🔧 Troubleshooting</a></li>
+        </ul>
+      </nav>
+
+      <main class="content">
+        <header>
+          <h1>🏗️ System Architecture</h1>
+          <p class="subtitle">Application Structure and Design Patterns</p>
+        </header>
+
+        <section class="intro-section">
+          <p>
+            POS-Sim-UI follows a modern three-tier architecture with clear
+            separation of concerns. The application is built using FastAPI with
+            an async-first approach, providing high performance and scalability
+            for concurrent video streaming and transaction processing.
+          </p>
+        </section>
+
+        <section class="arch-section">
+          <h2>🎯 Architecture Overview</h2>
+
+          <div class="screenshot-placeholder">
+            <div class="placeholder-box">
+              <p>📷 Architecture Diagram</p>
+              <small
+                >Add high-level architecture diagram showing all components and
+                their interactions</small
+              >
             </div>
-            <ul class="nav-menu">
-                <li><a href="index.html">🏠 Overview</a></li>
-                <li><a href="technology.html">💻 Technology Stack</a></li>
-                <li><a href="requirements.html">⚙️ System Requirements</a></li>
-                <li><a href="architecture.html" class="active">🏗️ Architecture</a></li>
-                <li><a href="features.html">✨ Features</a></li>
-                <li><a href="deployment.html">🚀 Deployment</a></li>
-                <li><a href="authentication.html">🔐 Authentication</a></li>
-                <li><a href="verticals.html">🏢 Multi-Vertical Support</a></li>
-                <li><a href="rtsp.html">📹 RTSP Streaming</a></li>
-                <li><a href="api.html">📡 API Reference</a></li>
-                <li><a href="troubleshooting.html">🔧 Troubleshooting</a></li>
-            </ul>
-        </nav>
+          </div>
 
-        <main class="content">
-            <header>
-                <h1>🏗️ System Architecture</h1>
-                <p class="subtitle">Application Structure and Design Patterns</p>
-            </header>
+          <div class="arch-layers">
+            <div class="layer-card">
+              <h3>Presentation Layer</h3>
+              <span class="badge">Frontend</span>
+              <p>
+                Jinja2 server-side templates with Bootstrap 5 and custom March
+                Horizon design system. Handles UI rendering, user interactions,
+                and client-side JavaScript for dynamic features.
+              </p>
+              <ul>
+                <li>HTML templates with Jinja2</li>
+                <li>Bootstrap 5 + Custom CSS</li>
+                <li>Vanilla JavaScript (AJAX)</li>
+                <li>Real-time video players</li>
+              </ul>
+            </div>
 
-            <section class="intro-section">
-                <p>
-                    POS-Sim-UI follows a modern three-tier architecture with clear separation of concerns. 
-                    The application is built using FastAPI with an async-first approach, providing high 
-                    performance and scalability for concurrent video streaming and transaction processing.
-                </p>
-            </section>
+            <div class="layer-card highlight">
+              <h3>Application Layer</h3>
+              <span class="badge">Backend API</span>
+              <p>
+                FastAPI REST API with async request handling, dependency
+                injection, and automatic API documentation. Implements business
+                logic, authentication, and data processing.
+              </p>
+              <ul>
+                <li>FastAPI routers and endpoints</li>
+                <li>Business logic services</li>
+                <li>JWT authentication middleware</li>
+                <li>Background task scheduling</li>
+              </ul>
+            </div>
 
-            <section class="arch-section">
-                <h2>🎯 Architecture Overview</h2>
-                
-                <div class="screenshot-placeholder">
-                    <div class="placeholder-box">
-                        <p>📷 Architecture Diagram</p>
-                        <small>Add high-level architecture diagram showing all components and their interactions</small>
-                    </div>
-                </div>
+            <div class="layer-card">
+              <h3>Data Layer</h3>
+              <span class="badge">Persistence</span>
+              <p>
+                SQLAlchemy ORM with async support for database operations.
+                Alembic migrations for schema versioning. Supports SQLite (dev)
+                and PostgreSQL (prod).
+              </p>
+              <ul>
+                <li>SQLAlchemy models</li>
+                <li>Alembic migrations</li>
+                <li>Database repositories</li>
+                <li>File-based configuration</li>
+              </ul>
+            </div>
+          </div>
+        </section>
 
-                <div class="arch-layers">
-                    <div class="layer-card">
-                        <h3>Presentation Layer</h3>
-                        <span class="badge">Frontend</span>
-                        <p>
-                            Jinja2 server-side templates with Bootstrap 5 and custom March Horizon design system. 
-                            Handles UI rendering, user interactions, and client-side JavaScript for dynamic features.
-                        </p>
-                        <ul>
-                            <li>HTML templates with Jinja2</li>
-                            <li>Bootstrap 5 + Custom CSS</li>
-                            <li>Vanilla JavaScript (AJAX)</li>
-                            <li>Real-time video players</li>
-                        </ul>
-                    </div>
+        <section class="arch-section">
+          <h2>📁 Project Structure</h2>
 
-                    <div class="layer-card highlight">
-                        <h3>Application Layer</h3>
-                        <span class="badge">Backend API</span>
-                        <p>
-                            FastAPI REST API with async request handling, dependency injection, and automatic 
-                            API documentation. Implements business logic, authentication, and data processing.
-                        </p>
-                        <ul>
-                            <li>FastAPI routers and endpoints</li>
-                            <li>Business logic services</li>
-                            <li>JWT authentication middleware</li>
-                            <li>Background task scheduling</li>
-                        </ul>
-                    </div>
-
-                    <div class="layer-card">
-                        <h3>Data Layer</h3>
-                        <span class="badge">Persistence</span>
-                        <p>
-                            SQLAlchemy ORM with async support for database operations. Alembic migrations for 
-                            schema versioning. Supports SQLite (dev) and PostgreSQL (prod).
-                        </p>
-                        <ul>
-                            <li>SQLAlchemy models</li>
-                            <li>Alembic migrations</li>
-                            <li>Database repositories</li>
-                            <li>File-based configuration</li>
-                        </ul>
-                    </div>
-                </div>
-            </section>
-
-            <section class="arch-section">
-                <h2>📁 Project Structure</h2>
-                
-                <div class="code-example">
-                    <pre><code>pos-sim-ui/
+          <div class="code-example">
+            <pre><code>pos-sim-ui/
 ├── app/                          # Main application directory
 │   ├── main.py                  # FastAPI application entry point
 │   ├── models/                  # SQLAlchemy database models
@@ -150,457 +159,513 @@
 ├── tests/                       # Test suite
 ├── docs/                        # Documentation
 └── requirements.txt             # Python dependencies</code></pre>
-                </div>
-            </section>
+          </div>
+        </section>
 
-            <section class="arch-section">
-                <h2>🔄 Request Flow</h2>
-                
-                <div class="flow-steps">
-                    <div class="flow-step">
-                        <div class="step-number">1</div>
-                        <div class="step-content">
-                            <h3>Client Request</h3>
-                            <p>User initiates action via browser (click, form submission, API call)</p>
-                        </div>
-                    </div>
-                    <div class="flow-step">
-                        <div class="step-number">2</div>
-                        <div class="step-content">
-                            <h3>Authentication Middleware</h3>
-                            <p>Validates JWT token, checks permissions, injects user context</p>
-                        </div>
-                    </div>
-                    <div class="flow-step">
-                        <div class="step-number">3</div>
-                        <div class="step-content">
-                            <h3>Route Handler</h3>
-                            <p>FastAPI router processes request, validates input with Pydantic schemas</p>
-                        </div>
-                    </div>
-                    <div class="flow-step">
-                        <div class="step-number">4</div>
-                        <div class="step-content">
-                            <h3>Business Logic</h3>
-                            <p>Service layer executes business logic, coordinates operations</p>
-                        </div>
-                    </div>
-                    <div class="flow-step">
-                        <div class="step-number">5</div>
-                        <div class="step-content">
-                            <h3>Data Access</h3>
-                            <p>Repository layer queries database via SQLAlchemy ORM</p>
-                        </div>
-                    </div>
-                    <div class="flow-step">
-                        <div class="step-number">6</div>
-                        <div class="step-content">
-                            <h3>Response</h3>
-                            <p>Result serialized (JSON/HTML), sent back through middleware chain</p>
-                        </div>
-                    </div>
-                </div>
+        <section class="arch-section">
+          <h2>🔄 Request Flow</h2>
 
-                <div class="screenshot-placeholder">
-                    <div class="placeholder-box">
-                        <p>📷 Sequence Diagram</p>
-                        <small>Add sequence diagram showing request/response flow through layers</small>
-                    </div>
-                </div>
-            </section>
+          <div class="flow-steps">
+            <div class="flow-step">
+              <div class="step-number">1</div>
+              <div class="step-content">
+                <h3>Client Request</h3>
+                <p>
+                  User initiates action via browser (click, form submission, API
+                  call)
+                </p>
+              </div>
+            </div>
+            <div class="flow-step">
+              <div class="step-number">2</div>
+              <div class="step-content">
+                <h3>Authentication Middleware</h3>
+                <p>
+                  Validates JWT token, checks permissions, injects user context
+                </p>
+              </div>
+            </div>
+            <div class="flow-step">
+              <div class="step-number">3</div>
+              <div class="step-content">
+                <h3>Route Handler</h3>
+                <p>
+                  FastAPI router processes request, validates input with
+                  Pydantic schemas
+                </p>
+              </div>
+            </div>
+            <div class="flow-step">
+              <div class="step-number">4</div>
+              <div class="step-content">
+                <h3>Business Logic</h3>
+                <p>
+                  Service layer executes business logic, coordinates operations
+                </p>
+              </div>
+            </div>
+            <div class="flow-step">
+              <div class="step-number">5</div>
+              <div class="step-content">
+                <h3>Data Access</h3>
+                <p>Repository layer queries database via SQLAlchemy ORM</p>
+              </div>
+            </div>
+            <div class="flow-step">
+              <div class="step-number">6</div>
+              <div class="step-content">
+                <h3>Response</h3>
+                <p>
+                  Result serialized (JSON/HTML), sent back through middleware
+                  chain
+                </p>
+              </div>
+            </div>
+          </div>
 
-            <section class="arch-section">
-                <h2>🎬 Video Streaming Architecture</h2>
-                
-                <div class="video-arch">
-                    <p>
-                        The video streaming system uses MediaMTX as an RTSP server with FFmpeg for video 
-                        encoding and transcoding. Supports hardware acceleration and multiple concurrent streams.
-                    </p>
+          <div class="screenshot-placeholder">
+            <div class="placeholder-box">
+              <p>📷 Sequence Diagram</p>
+              <small
+                >Add sequence diagram showing request/response flow through
+                layers</small
+              >
+            </div>
+          </div>
+        </section>
 
-                    <div class="component-grid">
-                        <div class="component-card">
-                            <h3>Video Source</h3>
-                            <p>Pre-recorded MP4 video files stored in <code>data/verticals/[vertical]/videos/</code></p>
-                        </div>
-                        <div class="component-card">
-                            <h3>FFmpeg Encoding</h3>
-                            <p>Transcodes video to RTSP-compatible format with optional hardware acceleration (NVENC, QSV)</p>
-                        </div>
-                        <div class="component-card">
-                            <h3>MediaMTX Server</h3>
-                            <p>RTSP server broadcasting streams on port 8554, manages multiple streams and clients</p>
-                        </div>
-                        <div class="component-card">
-                            <h3>Client Player</h3>
-                            <p>Browser-based video player (HTML5 video + HLS.js) or native RTSP client (VLC)</p>
-                        </div>
-                    </div>
+        <section class="arch-section">
+          <h2>🎬 Video Streaming Architecture</h2>
 
-                    <div class="note">
-                        <strong>Performance Note:</strong> Each active RTSP stream consumes CPU/GPU resources 
-                        for encoding. Hardware acceleration is critical for 20+ concurrent streams.
-                    </div>
-                </div>
-            </section>
+          <div class="video-arch">
+            <p>
+              The video streaming system uses MediaMTX as an RTSP server with
+              FFmpeg for video encoding and transcoding. Supports hardware
+              acceleration and multiple concurrent streams.
+            </p>
 
-            <section class="arch-section">
-                <h2>🔐 Security Architecture</h2>
-                
-                <div class="security-layers">
-                    <div class="security-item">
-                        <h3>Authentication</h3>
-                        <ul>
-                            <li>JWT tokens with httpOnly cookies</li>
-                            <li>Bcrypt password hashing (cost factor 12)</li>
-                            <li>Token expiration and refresh mechanism</li>
-                            <li>Dev mode bypass for testing</li>
-                        </ul>
-                    </div>
+            <div class="component-grid">
+              <div class="component-card">
+                <h3>Video Source</h3>
+                <p>
+                  Pre-recorded MP4 video files stored in
+                  <code>data/verticals/[vertical]/videos/</code>
+                </p>
+              </div>
+              <div class="component-card">
+                <h3>FFmpeg Encoding</h3>
+                <p>
+                  Transcodes video to RTSP-compatible format with optional
+                  hardware acceleration (NVENC, QSV)
+                </p>
+              </div>
+              <div class="component-card">
+                <h3>MediaMTX Server</h3>
+                <p>
+                  RTSP server broadcasting streams on port 8554, manages
+                  multiple streams and clients
+                </p>
+              </div>
+              <div class="component-card">
+                <h3>Client Player</h3>
+                <p>
+                  Browser-based video player (HTML5 video + HLS.js) or native
+                  RTSP client (VLC)
+                </p>
+              </div>
+            </div>
 
-                    <div class="security-item">
-                        <h3>Authorization</h3>
-                        <ul>
-                            <li>Role-based access control (RBAC)</li>
-                            <li>Profile-based permissions system</li>
-                            <li>Vertical-specific access restrictions</li>
-                            <li>Endpoint-level permission checks</li>
-                        </ul>
-                    </div>
+            <div class="note">
+              <strong>Performance Note:</strong> Each active RTSP stream
+              consumes CPU/GPU resources for encoding. Hardware acceleration is
+              critical for 20+ concurrent streams.
+            </div>
+          </div>
+        </section>
 
-                    <div class="security-item">
-                        <h3>Data Protection</h3>
-                        <ul>
-                            <li>SQL injection prevention via ORM</li>
-                            <li>XSS protection in templates</li>
-                            <li>CSRF token validation</li>
-                            <li>Secure configuration management</li>
-                        </ul>
-                    </div>
+        <section class="arch-section">
+          <h2>🔐 Security Architecture</h2>
 
-                    <div class="security-item">
-                        <h3>Audit & Logging</h3>
-                        <ul>
-                            <li>User action audit trails</li>
-                            <li>Transaction logging</li>
-                            <li>System event logging</li>
-                            <li>Security event monitoring</li>
-                        </ul>
-                    </div>
-                </div>
-            </section>
+          <div class="security-layers">
+            <div class="security-item">
+              <h3>Authentication</h3>
+              <ul>
+                <li>JWT tokens with httpOnly cookies</li>
+                <li>Bcrypt password hashing (cost factor 12)</li>
+                <li>Token expiration and refresh mechanism</li>
+                <li>Dev mode bypass for testing</li>
+              </ul>
+            </div>
 
-            <section class="arch-section">
-                <h2>📊 Data Flow</h2>
-                
-                <div class="dataflow-section">
-                    <h3>Transaction Generation Flow</h3>
-                    <ol>
-                        <li>User configures transaction parameters (rate, terminal, catalog items)</li>
-                        <li>APScheduler creates background job with specified TPS rate</li>
-                        <li>Transaction service generates transaction data from catalog</li>
-                        <li>Transaction formatter converts to target protocol (TEXT, JSON, XML)</li>
-                        <li>Network service sends to configured destination (TCP/UDP)</li>
-                        <li>Transaction logged to database and audit trail</li>
-                        <li>History service updates UI with real-time transaction count</li>
-                    </ol>
+            <div class="security-item">
+              <h3>Authorization</h3>
+              <ul>
+                <li>Role-based access control (RBAC)</li>
+                <li>Profile-based permissions system</li>
+                <li>Vertical-specific access restrictions</li>
+                <li>Endpoint-level permission checks</li>
+              </ul>
+            </div>
 
-                    <div class="screenshot-placeholder">
-                        <div class="placeholder-box">
-                            <p>📷 Data Flow Diagram</p>
-                            <small>Add diagram showing transaction data flow from generation to delivery</small>
-                        </div>
-                    </div>
-                </div>
-            </section>
+            <div class="security-item">
+              <h3>Data Protection</h3>
+              <ul>
+                <li>SQL injection prevention via ORM</li>
+                <li>XSS protection in templates</li>
+                <li>CSRF token validation</li>
+                <li>Secure configuration management</li>
+              </ul>
+            </div>
 
-            <section class="arch-section">
-                <h2>⚙️ Configuration Management</h2>
-                
-                <div class="config-info">
-                    <p>
-                        Configuration is managed through a combination of JSON files, environment variables, 
-                        and database records. This hybrid approach provides flexibility for different deployment scenarios.
-                    </p>
+            <div class="security-item">
+              <h3>Audit & Logging</h3>
+              <ul>
+                <li>User action audit trails</li>
+                <li>Transaction logging</li>
+                <li>System event logging</li>
+                <li>Security event monitoring</li>
+              </ul>
+            </div>
+          </div>
+        </section>
 
-                    <table class="req-table">
-                        <thead>
-                            <tr>
-                                <th>Configuration Type</th>
-                                <th>Storage Method</th>
-                                <th>Use Case</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td>Application Settings</td>
-                                <td><code>.env</code> file + environment variables</td>
-                                <td>Secret keys, database URLs, deployment settings</td>
-                            </tr>
-                            <tr>
-                                <td>Global Config</td>
-                                <td><code>data/config.json</code></td>
-                                <td>Host, port, protocol, terminal definitions</td>
-                            </tr>
-                            <tr>
-                                <td>Vertical Config</td>
-                                <td><code>data/verticals/[name]/config.json</code></td>
-                                <td>Vertical-specific settings, terminals, operators</td>
-                            </tr>
-                            <tr>
-                                <td>Catalog Data</td>
-                                <td><code>data/verticals/[name]/catalog.json</code></td>
-                                <td>Product catalogs for transaction generation</td>
-                            </tr>
-                            <tr>
-                                <td>User Settings</td>
-                                <td>Database (SQLite/PostgreSQL)</td>
-                                <td>User profiles, preferences, permissions</td>
-                            </tr>
-                            <tr>
-                                <td>RTSP Settings</td>
-                                <td><code>data/rtsp_settings.json</code></td>
-                                <td>Video stream configurations, presets</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </section>
+        <section class="arch-section">
+          <h2>📊 Data Flow</h2>
 
-            <section class="arch-section">
-                <h2>🔄 Background Tasks</h2>
-                
-                <div class="tasks-info">
-                    <p>
-                        The application uses APScheduler for managing background tasks including transaction 
-                        generation, video processing, system monitoring, and scheduled maintenance.
-                    </p>
+          <div class="dataflow-section">
+            <h3>Transaction Generation Flow</h3>
+            <ol>
+              <li>
+                User configures transaction parameters (rate, terminal, catalog
+                items)
+              </li>
+              <li>
+                APScheduler creates background job with specified TPS rate
+              </li>
+              <li>
+                Transaction service generates transaction data from catalog
+              </li>
+              <li>
+                Transaction formatter converts to target protocol (TEXT, JSON,
+                XML)
+              </li>
+              <li>Network service sends to configured destination (TCP/UDP)</li>
+              <li>Transaction logged to database and audit trail</li>
+              <li>
+                History service updates UI with real-time transaction count
+              </li>
+            </ol>
 
-                    <div class="task-grid">
-                        <div class="task-card">
-                            <h3>Transaction Generator</h3>
-                            <p>
-                                Interval-based job that generates POS transactions at configured TPS rate. 
-                                Runs continuously when streaming is active.
-                            </p>
-                        </div>
+            <div class="screenshot-placeholder">
+              <div class="placeholder-box">
+                <p>📷 Data Flow Diagram</p>
+                <small
+                  >Add diagram showing transaction data flow from generation to
+                  delivery</small
+                >
+              </div>
+            </div>
+          </div>
+        </section>
 
-                        <div class="task-card">
-                            <h3>Video Watchdog</h3>
-                            <p>
-                                Monitors video directory for new files, automatically generates metadata, 
-                                and updates video catalog.
-                            </p>
-                        </div>
+        <section class="arch-section">
+          <h2>⚙️ Configuration Management</h2>
 
-                        <div class="task-card">
-                            <h3>System Monitor</h3>
-                            <p>
-                                Collects system metrics (CPU, RAM, disk, network) every 5 seconds for 
-                                health monitoring dashboard.
-                            </p>
-                        </div>
+          <div class="config-info">
+            <p>
+              Configuration is managed through a combination of JSON files,
+              environment variables, and database records. This hybrid approach
+              provides flexibility for different deployment scenarios.
+            </p>
 
-                        <div class="task-card">
-                            <h3>Log Rotation</h3>
-                            <p>
-                                Daily job that rotates log files, archives old logs, and cleans up 
-                                based on retention policy.
-                            </p>
-                        </div>
+            <table class="req-table">
+              <thead>
+                <tr>
+                  <th>Configuration Type</th>
+                  <th>Storage Method</th>
+                  <th>Use Case</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Application Settings</td>
+                  <td><code>.env</code> file + environment variables</td>
+                  <td>Secret keys, database URLs, deployment settings</td>
+                </tr>
+                <tr>
+                  <td>Global Config</td>
+                  <td><code>data/config.json</code></td>
+                  <td>Host, port, protocol, terminal definitions</td>
+                </tr>
+                <tr>
+                  <td>Vertical Config</td>
+                  <td><code>data/verticals/[name]/config.json</code></td>
+                  <td>Vertical-specific settings, terminals, operators</td>
+                </tr>
+                <tr>
+                  <td>Catalog Data</td>
+                  <td><code>data/verticals/[name]/catalog.json</code></td>
+                  <td>Product catalogs for transaction generation</td>
+                </tr>
+                <tr>
+                  <td>User Settings</td>
+                  <td>Database (SQLite/PostgreSQL)</td>
+                  <td>User profiles, preferences, permissions</td>
+                </tr>
+                <tr>
+                  <td>RTSP Settings</td>
+                  <td><code>data/rtsp_settings.json</code></td>
+                  <td>Video stream configurations, presets</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
 
-                        <div class="task-card">
-                            <h3>Analytics Processor</h3>
-                            <p>
-                                Processes video analytics data, correlates with transactions, 
-                                generates reports and insights.
-                            </p>
-                        </div>
+        <section class="arch-section">
+          <h2>🔄 Background Tasks</h2>
 
-                        <div class="task-card">
-                            <h3>Audit Cleanup</h3>
-                            <p>
-                                Weekly job that archives old audit records and maintains database 
-                                size within configured limits.
-                            </p>
-                        </div>
-                    </div>
-                </div>
-            </section>
+          <div class="tasks-info">
+            <p>
+              The application uses APScheduler for managing background tasks
+              including transaction generation, video processing, system
+              monitoring, and scheduled maintenance.
+            </p>
 
-            <section class="arch-section">
-                <h2>🌐 API Design</h2>
-                
-                <div class="api-design">
-                    <p>
-                        The API follows RESTful principles with consistent endpoint naming, HTTP methods, 
-                        and response formats. All endpoints are documented via OpenAPI/Swagger.
-                    </p>
+            <div class="task-grid">
+              <div class="task-card">
+                <h3>Transaction Generator</h3>
+                <p>
+                  Interval-based job that generates POS transactions at
+                  configured TPS rate. Runs continuously when streaming is
+                  active.
+                </p>
+              </div>
 
-                    <h3>Endpoint Categories</h3>
-                    <ul>
-                        <li><code>/api/auth/*</code> - Authentication and user management</li>
-                        <li><code>/api/transactions/*</code> - Transaction generation and history</li>
-                        <li><code>/api/rtsp/*</code> - Video streaming control</li>
-                        <li><code>/api/verticals/*</code> - Vertical configuration</li>
-                        <li><code>/api/analytics/*</code> - Analytics and reporting</li>
-                        <li><code>/api/system/*</code> - System health and monitoring</li>
-                        <li><code>/api/config/*</code> - Configuration management</li>
-                    </ul>
+              <div class="task-card">
+                <h3>Video Watchdog</h3>
+                <p>
+                  Monitors video directory for new files, automatically
+                  generates metadata, and updates video catalog.
+                </p>
+              </div>
 
-                    <div class="note">
-                        <strong>API Documentation:</strong> Interactive API docs available at 
-                        <code>/docs</code> (Swagger UI) and <code>/redoc</code> (ReDoc)
-                    </div>
-                </div>
-            </section>
+              <div class="task-card">
+                <h3>System Monitor</h3>
+                <p>
+                  Collects system metrics (CPU, RAM, disk, network) every 5
+                  seconds for health monitoring dashboard.
+                </p>
+              </div>
 
-            <footer>
-                <p>Last Updated: November 2025 | <a href="index.html">Back to Home</a></p>
-            </footer>
-        </main>
+              <div class="task-card">
+                <h3>Log Rotation</h3>
+                <p>
+                  Daily job that rotates log files, archives old logs, and
+                  cleans up based on retention policy.
+                </p>
+              </div>
+
+              <div class="task-card">
+                <h3>Analytics Processor</h3>
+                <p>
+                  Processes video analytics data, correlates with transactions,
+                  generates reports and insights.
+                </p>
+              </div>
+
+              <div class="task-card">
+                <h3>Audit Cleanup</h3>
+                <p>
+                  Weekly job that archives old audit records and maintains
+                  database size within configured limits.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="arch-section">
+          <h2>🌐 API Design</h2>
+
+          <div class="api-design">
+            <p>
+              The API follows RESTful principles with consistent endpoint
+              naming, HTTP methods, and response formats. All endpoints are
+              documented via OpenAPI/Swagger.
+            </p>
+
+            <h3>Endpoint Categories</h3>
+            <ul>
+              <li>
+                <code>/api/auth/*</code> - Authentication and user management
+              </li>
+              <li>
+                <code>/api/transactions/*</code> - Transaction generation and
+                history
+              </li>
+              <li><code>/api/rtsp/*</code> - Video streaming control</li>
+              <li><code>/api/verticals/*</code> - Vertical configuration</li>
+              <li><code>/api/analytics/*</code> - Analytics and reporting</li>
+              <li><code>/api/system/*</code> - System health and monitoring</li>
+              <li><code>/api/config/*</code> - Configuration management</li>
+            </ul>
+
+            <div class="note">
+              <strong>API Documentation:</strong> Interactive API docs available
+              at <code>/docs</code> (Swagger UI) and <code>/redoc</code> (ReDoc)
+            </div>
+          </div>
+        </section>
+
+        <footer>
+          <p>
+            Last Updated: November 2025 | <a href="index.html">Back to Home</a>
+          </p>
+        </footer>
+      </main>
     </div>
 
     <style>
-        .arch-layers {
-            display: grid;
-            gap: 20px;
-            margin: 30px 0;
-        }
+      .arch-layers {
+        display: grid;
+        gap: 20px;
+        margin: 30px 0;
+      }
 
-        .layer-card {
-            background-color: white;
-            border: 2px solid var(--border-color);
-            border-radius: 12px;
-            padding: 25px;
-            box-shadow: var(--shadow);
-        }
+      .layer-card {
+        background-color: white;
+        border: 2px solid var(--border-color);
+        border-radius: 12px;
+        padding: 25px;
+        box-shadow: var(--shadow);
+      }
 
-        .component-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 20px;
-            margin: 20px 0;
-        }
+      .component-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 20px;
+        margin: 20px 0;
+      }
 
-        .component-card {
-            background-color: white;
-            border: 1px solid var(--border-color);
-            border-radius: 8px;
-            padding: 20px;
-            box-shadow: var(--shadow);
-        }
+      .component-card {
+        background-color: white;
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        padding: 20px;
+        box-shadow: var(--shadow);
+      }
 
-        .component-card h3 {
-            color: var(--primary-color);
-            margin-bottom: 10px;
-        }
+      .component-card h3 {
+        color: var(--primary-color);
+        margin-bottom: 10px;
+      }
 
-        .security-layers {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 20px;
-            margin: 20px 0;
-        }
+      .security-layers {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 20px;
+        margin: 20px 0;
+      }
 
-        .security-item {
-            background-color: white;
-            border-left: 4px solid var(--primary-color);
-            padding: 20px;
-            border-radius: 8px;
-            box-shadow: var(--shadow);
-        }
+      .security-item {
+        background-color: white;
+        border-left: 4px solid var(--primary-color);
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: var(--shadow);
+      }
 
-        .security-item h3 {
-            color: var(--primary-color);
-            margin-bottom: 15px;
-        }
+      .security-item h3 {
+        color: var(--primary-color);
+        margin-bottom: 15px;
+      }
 
-        .task-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 20px;
-            margin: 20px 0;
-        }
+      .task-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 20px;
+        margin: 20px 0;
+      }
 
-        .task-card {
-            background-color: white;
-            border: 1px solid var(--border-color);
-            border-radius: 10px;
-            padding: 20px;
-            box-shadow: var(--shadow);
-        }
+      .task-card {
+        background-color: white;
+        border: 1px solid var(--border-color);
+        border-radius: 10px;
+        padding: 20px;
+        box-shadow: var(--shadow);
+      }
 
-        .task-card h3 {
-            color: var(--primary-color);
-            margin-bottom: 10px;
-        }
+      .task-card h3 {
+        color: var(--primary-color);
+        margin-bottom: 10px;
+      }
 
-        .code-example {
-            background-color: #f5f5f5;
-            border: 1px solid #ddd;
-            border-radius: 8px;
-            padding: 20px;
-            overflow-x: auto;
-            margin: 20px 0;
-        }
+      .code-example {
+        background-color: #f5f5f5;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        padding: 20px;
+        overflow-x: auto;
+        margin: 20px 0;
+      }
 
-        .code-example pre {
-            margin: 0;
-            font-family: 'Courier New', monospace;
-            font-size: 13px;
-            line-height: 1.6;
-        }
+      .code-example pre {
+        margin: 0;
+        font-family: "Courier New", monospace;
+        font-size: 13px;
+        line-height: 1.6;
+      }
 
-        .flow-steps {
-            display: grid;
-            gap: 15px;
-            margin: 30px 0;
-        }
+      .flow-steps {
+        display: grid;
+        gap: 15px;
+        margin: 30px 0;
+      }
 
-        .flow-step {
-            display: flex;
-            align-items: center;
-            gap: 20px;
-            padding: 20px;
-            background-color: white;
-            border: 1px solid var(--border-color);
-            border-radius: 10px;
-            box-shadow: var(--shadow);
-        }
+      .flow-step {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        padding: 20px;
+        background-color: white;
+        border: 1px solid var(--border-color);
+        border-radius: 10px;
+        box-shadow: var(--shadow);
+      }
 
-        .dataflow-section ol {
-            background-color: white;
-            border-left: 4px solid var(--primary-color);
-            padding: 25px 25px 25px 45px;
-            border-radius: 8px;
-            box-shadow: var(--shadow);
-            margin: 20px 0;
-        }
+      .dataflow-section ol {
+        background-color: white;
+        border-left: 4px solid var(--primary-color);
+        padding: 25px 25px 25px 45px;
+        border-radius: 8px;
+        box-shadow: var(--shadow);
+        margin: 20px 0;
+      }
 
-        .dataflow-section li {
-            margin-bottom: 12px;
-            font-size: 15px;
-            line-height: 1.6;
-        }
+      .dataflow-section li {
+        margin-bottom: 12px;
+        font-size: 15px;
+        line-height: 1.6;
+      }
 
-        .api-design ul {
-            background-color: white;
-            border: 1px solid var(--border-color);
-            padding: 25px;
-            border-radius: 8px;
-            box-shadow: var(--shadow);
-            margin: 20px 0;
-        }
+      .api-design ul {
+        background-color: white;
+        border: 1px solid var(--border-color);
+        padding: 25px;
+        border-radius: 8px;
+        box-shadow: var(--shadow);
+        margin: 20px 0;
+      }
 
-        .api-design li {
-            padding: 10px 0;
-            border-bottom: 1px solid var(--border-color);
-        }
+      .api-design li {
+        padding: 10px 0;
+        border-bottom: 1px solid var(--border-color);
+      }
 
-        .api-design li:last-child {
-            border-bottom: none;
-        }
+      .api-design li:last-child {
+        border-bottom: none;
+      }
     </style>
-</body>
+  </body>
 </html>

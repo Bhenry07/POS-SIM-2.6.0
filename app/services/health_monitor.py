@@ -533,7 +533,12 @@ class HealthMonitor:
             """
     
     async def _send_email(self, msg: MIMEMultipart, recipients: str):
-        """Send email using configured SMTP settings."""
+        """Send email using configured SMTP settings.
+        
+        Args:
+            msg: The email message to send
+            recipients: Comma-separated string of recipient email addresses
+        """
         loop = asyncio.get_running_loop()
         
         def _send_sync():
@@ -543,6 +548,7 @@ class HealthMonitor:
                 smtp_use_tls = self.config.get("smtp_use_tls", True)
                 smtp_username = self.config.get("smtp_username")
                 smtp_password = self.config.get("smtp_password")
+                smtp_from = self.config.get("smtp_from_email")
                 
                 if smtp_use_tls:
                     server = smtplib.SMTP(smtp_server, smtp_port)
@@ -553,7 +559,11 @@ class HealthMonitor:
                 if smtp_username and smtp_password:
                     server.login(smtp_username, smtp_password)
                 
-                server.send_message(msg)
+                # Parse recipients string into list for sendmail
+                recipient_list = [email.strip() for email in recipients.split(",") if email.strip()]
+                
+                # Use sendmail with explicit recipient list instead of send_message
+                server.sendmail(smtp_from, recipient_list, msg.as_string())
                 server.quit()
                 return True
             except Exception as e:

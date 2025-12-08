@@ -208,5 +208,89 @@
     "price": 75.0,
     "description": "Annual fee for large safe deposit box",
     "category": "safe_deposit"
+  },
+  {
+    "sku": "GIFT-010",
+    "name": "Gift Card $10",
+    "price": 10.0,
+    "description": "$10 Gift Card",
+    "category": "gift_cards"
+  },
+  {
+    "sku": "GIFT-025",
+    "name": "Gift Card $25",
+    "price": 25.0,
+    "description": "$25 Gift Card",
+    "category": "gift_cards"
+  },
+  {
+    "sku": "GIFT-050",
+    "name": "Gift Card $50",
+    "price": 50.0,
+    "description": "$50 Gift Card",
+    "category": "gift_cards"
+  },
+  {
+    "sku": "GIFT-075",
+    "name": "Gift Card $75",
+    "price": 75.0,
+    "description": "$75 Gift Card",
+    "category": "gift_cards"
+  },
+  {
+    "sku": "GIFT-100",
+    "name": "Gift Card $100",
+    "price": 100.0,
+    "description": "$100 Gift Card",
+    "category": "gift_cards"
+  },
+  {
+    "sku": "DISC-10PCT",
+    "name": "10% Discount",
+    "price": 0.0,
+    "description": "10% off entire purchase",
+    "category": "discounts"
+  },
+  {
+    "sku": "DISC-15PCT",
+    "name": "15% Discount",
+    "price": 0.0,
+    "description": "15% off entire purchase",
+    "category": "discounts"
+  },
+  {
+    "sku": "DISC-20PCT",
+    "name": "20% Discount",
+    "price": 0.0,
+    "description": "20% off entire purchase",
+    "category": "discounts"
+  },
+  {
+    "sku": "DISC-25PCT",
+    "name": "25% Discount",
+    "price": 0.0,
+    "description": "25% off entire purchase",
+    "category": "discounts"
+  },
+  {
+    "sku": "DISC-3OFF",
+    "name": "$3 Off",
+    "price": 3.0,
+    "description": "$3 off entire purchase",
+    "category": "discounts"
+  },
+  {
+    "sku": "DISC-5OFF",
+    "name": "$5 Off",
+    "price": 5.0,
+    "description": "$5 off entire purchase",
+    "category": "discounts"
+  },
+  {
+    "sku": "DISC-10OFF",
+    "name": "$10 Off",
+    "price": 10.0,
+    "description": "$10 off entire purchase",
+    "category": "discounts"
   }
 ]

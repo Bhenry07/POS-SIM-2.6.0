@@ -279,3 +279,72 @@
 [2025-12-01 12:16:01,238] INFO error_handler: Structured error GENERIC401: Not authenticated
 [2025-12-01 12:16:01,242] INFO error_handler: Structured error GENERIC401: Not authenticated
 [2025-12-01 12:16:01,245] INFO error_handler: Structured error GENERIC401: Not authenticated
+[2025-12-03 21:50:18,597] ERROR error_handler: Structured error GENERIC500: invalid predicate
+[2025-12-03 21:51:28,391] ERROR error_handler: Structured error GENERIC500: invalid predicate
+[2025-12-03 22:11:24,769] ERROR error_handler: Structured error GENERIC500: invalid predicate
+[2025-12-03 22:11:50,632] ERROR error_handler: Structured error GENERIC500: invalid predicate
+[2025-12-03 22:12:13,124] ERROR error_handler: Structured error GENERIC500: invalid predicate
+[2025-12-03 22:18:38,439] ERROR error_handler: Structured error GENERIC500: Error: invalid predicate
+[2025-12-03 23:27:19,078] ERROR error_handler: Structured error GENERIC500: 400: No XML file uploaded. Please upload an XML file first.
+[2025-12-05 12:21:59,879] INFO debug_stats: Server started fresh - Total historical: 49301 transactions
+[2025-12-05 12:21:59,883] WARNING debug_middleware: Slow request: GET /api/rtsp/streams took 2.24s
+[2025-12-05 12:22:02,629] WARNING debug_middleware: Slow request: GET / took 2.59s
+[2025-12-05 12:22:07,243] WARNING debug_middleware: Slow request: GET /dashboard took 4.61s
+[2025-12-05 12:22:07,254] WARNING debug_middleware: Slow request: GET /api/services/status took 2.34s
+[2025-12-05 12:22:09,980] WARNING debug_middleware: Slow request: GET /api/services/file-watchdog/status took 2.73s
+[2025-12-05 12:22:09,996] WARNING debug_middleware: Slow request: GET /api/verticals/active took 10.10s
+[2025-12-05 12:22:12,434] WARNING debug_middleware: Slow request: GET /api/services/status took 2.44s
+[2025-12-05 12:22:12,440] WARNING debug_middleware: Slow request: GET /api/rtsp/streams took 2.45s
+[2025-12-05 12:22:17,387] WARNING debug_middleware: Slow request: GET /api/verticals took 2.49s
+[2025-12-05 12:22:17,391] WARNING debug_middleware: Slow request: GET /api/system/resources took 2.49s
+[2025-12-05 12:22:19,934] WARNING debug_middleware: Slow request: GET /api/rtsp/streams took 5.04s
+[2025-12-05 12:22:22,739] WARNING debug_middleware: Slow request: GET /api/debug/recent-transactions took 2.80s
+[2025-12-05 12:22:22,745] WARNING debug_middleware: Slow request: GET /api/auth/me took 12.77s
+[2025-12-05 12:22:25,391] WARNING debug_middleware: Slow request: GET /api/services/status took 2.64s
+[2025-12-05 12:22:30,407] WARNING debug_middleware: Slow request: GET /api/system/resources took 2.53s
+[2025-12-05 12:22:30,414] WARNING debug_middleware: Slow request: GET /multi-vertical took 5.03s
+[2025-12-05 12:22:33,099] WARNING debug_middleware: Slow request: GET /api/debug/recent-transactions took 2.69s
+[2025-12-05 12:22:33,113] WARNING debug_middleware: Slow request: GET /api/services/file-watchdog/status took 2.69s
+[2025-12-05 12:22:36,106] WARNING debug_middleware: Slow request: GET /api/verticals took 2.97s
+[2025-12-05 12:22:36,110] WARNING debug_middleware: Slow request: GET /api/auth/me took 5.71s
+[2025-12-05 12:22:39,021] WARNING debug_middleware: Slow request: GET /api/services/file-watchdog/status took 2.91s
+[2025-12-05 12:22:39,026] WARNING debug_middleware: Slow request: GET /api/verticals/active took 5.93s
+[2025-12-05 12:22:39,035] WARNING debug_middleware: Slow request: GET /api/auth/me took 5.91s
+[2025-12-05 12:22:45,882] WARNING debug_middleware: Slow request: GET /api/services/status took 2.75s
+[2025-12-05 12:22:48,646] WARNING debug_middleware: Slow request: GET /api/log-config/statistics took 2.76s
+[2025-12-05 12:22:48,680] WARNING debug_middleware: Slow request: GET /api/verticals/active took 2.79s
+[2025-12-05 12:22:55,785] WARNING debug_middleware: Slow request: GET /api/system/resources took 2.65s
+[2025-12-05 12:22:58,621] WARNING debug_middleware: Slow request: GET /api/debug/recent-transactions took 2.79s
+[2025-12-05 12:22:58,627] WARNING debug_middleware: Slow request: GET /api/services/status took 2.77s
+[2025-12-05 12:23:01,460] WARNING debug_middleware: Slow request: GET /api/verticals/qsr/streams/status took 2.84s
+[2025-12-05 12:23:01,465] WARNING debug_middleware: Slow request: GET /api/verticals/banking/streams/status took 2.83s
+[2025-12-05 12:23:04,336] WARNING debug_middleware: Slow request: GET /api/services/status took 2.86s
+[2025-12-05 12:23:08,263] WARNING debug_middleware: Slow request: GET /api/verticals/qsr/streams/status took 3.91s
+[2025-12-05 12:23:08,264] WARNING debug_middleware: Slow request: GET /api/services/status took 3.90s
+[2025-12-05 12:23:11,592] WARNING debug_middleware: Slow request: GET /api/services/status took 3.32s
+[2025-12-05 12:23:11,606] WARNING debug_middleware: Slow request: GET /api/verticals/qsr/streams/status took 3.34s
+[2025-12-05 12:24:00,777] WARNING debug_middleware: Slow request: GET /api/rtsp/streams took 3.63s
+[2025-12-05 12:24:04,284] WARNING debug_middleware: Slow request: GET /api/services/status took 3.51s
+[2025-12-05 12:24:04,285] WARNING debug_middleware: Slow request: GET /api/verticals/banking/streams/status took 3.52s
+[2025-12-05 12:24:07,744] WARNING debug_middleware: Slow request: GET /api/verticals took 3.47s
+[2025-12-05 12:24:07,764] WARNING debug_middleware: Slow request: GET /api/debug/recent-issues took 3.47s
+[2025-12-05 12:24:07,765] WARNING debug_middleware: Slow request: GET /api/verticals/retail/streams/status took 3.48s
+[2025-12-05 12:24:11,172] WARNING debug_middleware: Slow request: GET /api/system/resources took 3.42s
+[2025-12-05 12:24:14,627] WARNING debug_middleware: Slow request: GET /api/services/status took 3.44s
+[2025-12-05 12:24:18,055] WARNING debug_middleware: Slow request: GET /api/services/file-watchdog/status took 3.43s
+[2025-12-05 12:24:18,079] WARNING debug_middleware: Slow request: GET /api/verticals/active took 10.32s
+[2025-12-05 12:25:03,807] WARNING debug_middleware: Slow request: GET /api/services/file-watchdog/status took 3.30s
+[2025-12-05 12:25:03,821] WARNING debug_middleware: Slow request: GET /api/debug/recent-transactions took 3.30s
+[2025-12-05 12:25:07,266] WARNING debug_middleware: Slow request: GET /api/log-config/statistics took 3.45s
+[2025-12-05 12:25:07,273] WARNING debug_middleware: Slow request: GET /api/rtsp/streams took 6.75s
+[2025-12-05 12:25:07,281] WARNING debug_middleware: Slow request: GET /api/verticals/retail/streams/status took 3.46s
+[2025-12-05 12:25:10,446] WARNING debug_middleware: Slow request: GET /api/services/status took 3.16s
+[2025-12-05 12:25:14,547] WARNING debug_middleware: Slow request: GET /api/services/status took 4.09s
+[2025-12-05 12:25:18,607] WARNING debug_middleware: Slow request: GET /api/verticals/active took 14.79s
+[2025-12-05 12:26:08,365] WARNING debug_middleware: Slow request: GET /api/services/file-watchdog/status took 4.28s
+[2025-12-05 12:26:08,377] WARNING debug_middleware: Slow request: GET /api/log-config/statistics took 4.28s
+[2025-12-05 12:26:08,397] WARNING debug_middleware: Slow request: GET /api/verticals/banking/streams/status took 4.30s
+[2025-12-05 12:26:11,915] WARNING debug_middleware: Slow request: GET /api/services/status took 3.52s
+[2025-12-05 12:26:11,918] WARNING debug_middleware: Slow request: GET /api/services/file-watchdog/status took 3.52s
+[2025-12-05 13:36:23,592] ERROR error_handler: Structured error GENERIC500: Failed to update terminal: 'VerticalManager' object has no attribute 'save_vertical_config'
+[2025-12-05 13:47:08,241] ERROR error_handler: Structured error GENERIC500: Failed to update terminal: 'VerticalManager' object has no attribute 'save_vertical_config'

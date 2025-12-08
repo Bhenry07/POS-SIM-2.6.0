@@ -115,17 +115,30 @@ def to_text_sections(txn: Dict[str, Any]) -> list:
         qty   = it.get("qty", 1)
         price = it.get("price", 0.0)
         voided = it.get("void", False)
+        refunded = it.get("refund", False)
         
+        # Per POS Simulator documentation:
+        # VOID items: "* Cameras\t 2 (VOID) $301.82\n"
+        # REFUND items: "* Beauty & Cosmetics 1 (Refund) $16.72\n"
         if voided:
-            item_lines.append(f"* {name}\t {qty} (VOID) ${price:.2f}\n")
+            item_lines.append(f"* {name}\t {qty} (VOID) ${abs(price):.2f}\n")
+            item_lines.append("\n")  # Blank line as separate section
+        elif refunded:
+            item_lines.append(f"* {name} {abs(qty)} (Refund) ${abs(price):.2f}\n")
             item_lines.append("\n")  # Blank line as separate section
         else:
             item_lines.append(f"* {name}\t {qty} ${price:.2f}\n")
             item_lines.append("\n")  # Blank line as separate section
     
     # Add discount as separate line item if present
+    # Per documentation: "* 18.00% Discount: $298.60\n"
     if discount_total is not None and discount_total > 0:
-        item_lines.append(f"* Discount: ${discount_total:.2f}\n")
+        # Check if we have discount code info
+        discount_code = _first(txn, "discountCode", default=None)
+        if discount_code:
+            item_lines.append(f"* Discount ({discount_code}): ${discount_total:.2f}\n")
+        else:
+            item_lines.append(f"* Discount: ${discount_total:.2f}\n")
         item_lines.append("\n")  # Blank line as separate section
 
     # Footer - Transaction Scheme format
@@ -278,21 +291,42 @@ def to_text(txn: Dict[str, Any], line_ts: str = "", **__) -> str:
         default=_first(txn, "externalEndISO")
     ), fallback_epoch_ms=internal_end_ms)
 
-    # Items: always output each item in the items array, using name, qty, price
+    # Items: always output each item in the items array, using name/description, qty/quantity, price/unitPrice
     items: List[Dict[str, Any]] = []
     for it in (txn.get("items") or []):
-        # Accept any item with a name and price
-        if "name" in it and "price" in it:
-            items.append(it)
+        # Accept any item with a name and price (support multiple field names)
+        has_name = "name" in it or "description" in it
+        has_price = "price" in it or "unitPrice" in it or "totalPrice" in it
+        if has_name and has_price:
+            # Normalize field names for consistent access
+            normalized_item = {
+                "name": it.get("name") or it.get("description", "Item"),
+                "qty": it.get("qty") or it.get("quantity", 1),
+                "price": it.get("price") or it.get("unitPrice") or it.get("totalPrice", 0.0),
+                "void": it.get("void", False),
+                "refund": it.get("refund", False)
+            }
+            items.append(normalized_item)
 
-    # Totals: SubTotal, Tax, Total, Discount, Tender (Credit/Cash/etc.) :contentReference[oaicite:3]{index=3}
+    # Totals: SubTotal, Tax, Total, Discount, Tender (Credit/Cash/Gift/etc.)
     # Prefer reading from items[] like the translator does; fall back to top-level numbers.
     subtotal = _num(txn, "subtotal", default=None)
     tax      = _num(txn, "tax", default=None)
     total    = _num(txn, "total", "amount", default=None)
     discount_total = _num(txn, "discount_amount", "discount_total", default=None)
-    tender_label = _first(txn, "payment_label", "tender_label", "extStr1", default="Cash")
-    tender_amount = _num(txn, "payment_amount", "tender_amount", default=None)
+    
+    # Check for gift card payment first (per documentation: "Gift: $165.89")
+    gift_card_amount = _num(txn, "giftCardAmount", default=None)
+    if gift_card_amount and gift_card_amount > 0:
+        tender_label = "Gift"
+        tender_amount = gift_card_amount
+    else:
+        tender_label = _first(txn, "payment_label", "tender_label", "paymentMethod", "extStr1", default="Cash")
+        tender_amount = _num(txn, "payment_amount", "tender_amount", default=None)
+        
+        # Capitalize tender labels for consistency (CASH -> Cash, CREDIT -> Credit, etc.)
+        if tender_label and tender_label.isupper():
+            tender_label = tender_label.capitalize()
     
     # Extract extStr fields for customer data
     ext_str2 = _first(txn, "extStr2", default=None)
@@ -358,23 +392,34 @@ def to_text(txn: Dict[str, Any], line_ts: str = "", **__) -> str:
     # Example from PDF showing separate timestamps for each line:
     #   1634924336.583 * Outerwear\t 1 $10.21\n
     #   1634924336.583 \n
+    # VOID items: "* Cameras\t 2 (VOID) $301.82\n"
+    # REFUND items: "* Beauty & Cosmetics 1 (Refund) $16.72\n"
     item_lines = []
     for it in items:
         name  = it.get("name", "Item")
         qty   = it.get("qty", 1)
         price = it.get("price", 0.0)
         voided = it.get("void", False)
+        refunded = it.get("refund", False)
         
         if voided:
-            item_lines.append(f"* {name}\t {qty} (VOID) ${price:.2f}\n")
+            item_lines.append(f"* {name}\t {qty} (VOID) ${abs(price):.2f}\n")
+            item_lines.append("\n")  # Blank line as separate entry
+        elif refunded:
+            item_lines.append(f"* {name} {abs(qty)} (Refund) ${abs(price):.2f}\n")
             item_lines.append("\n")  # Blank line as separate entry
         else:
             item_lines.append(f"* {name}\t {qty} ${price:.2f}\n")
             item_lines.append("\n")  # Blank line as separate entry
     
     # Discount line (if discount present and > 0)
+    # Per documentation: "* 18.00% Discount: $298.60\n"
     if discount_total and discount_total > 0:
-        item_lines.append(f"* Discount: ${discount_total:.2f}\n")
+        discount_code = _first(txn, "discountCode", default=None)
+        if discount_code:
+            item_lines.append(f"* Discount ({discount_code}): ${discount_total:.2f}\n")
+        else:
+            item_lines.append(f"* Discount: ${discount_total:.2f}\n")
         item_lines.append("\n")  # Blank line as separate entry
 
     # SubTotal line

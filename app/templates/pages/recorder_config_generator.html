@@ -1,0 +1,800 @@
+{% extends "layouts/sidebar_layout.html" %} {% block title %}Recorder Config
+Generator - POS Simulator{% endblock %} {% block page_title %}Recorder Config
+Generator{% endblock %} {% block extra_head %}
+<style>
+  :root {
+    --compact-padding: 0.375rem 0.5rem;
+    --compact-font: 0.75rem;
+    --compact-height: 28px;
+  }
+
+  .config-viewer {
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  }
+
+  body.dark-theme .config-viewer {
+    background: #2a2d35;
+  }
+
+  /* Toolbar */
+  .toolbar {
+    display: flex;
+    gap: 0.5rem;
+    padding: 0.75rem;
+    border-bottom: 1px solid #e5e7eb;
+    flex-wrap: wrap;
+  }
+
+  body.dark-theme .toolbar {
+    border-bottom-color: rgba(255, 255, 255, 0.1);
+  }
+
+  .btn-toolbar {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.5rem 1rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.15s;
+    color: white;
+  }
+
+  .btn-toolbar i {
+    font-size: 0.875rem;
+  }
+
+  .btn-import {
+    background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+  }
+  .btn-upload {
+    background: linear-gradient(135deg, #06b6d4, #0891b2);
+  }
+  .btn-generate {
+    background: linear-gradient(135deg, #10b981, #059669);
+  }
+  .btn-clear {
+    background: linear-gradient(135deg, #ef4444, #dc2626);
+    margin-left: auto;
+  }
+
+  .btn-toolbar:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  }
+
+  /* Collapsible Sections */
+  .content-wrapper {
+    padding: 1rem;
+    max-height: calc(100vh - 180px);
+    overflow-y: auto;
+  }
+
+  .collapsible-section {
+    margin-bottom: 0.5rem;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    overflow: hidden;
+  }
+
+  body.dark-theme .collapsible-section {
+    border-color: rgba(255, 255, 255, 0.1);
+  }
+
+  .section-toggle {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.75rem 1rem;
+    background: #f9fafb;
+    border: none;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .section-toggle:hover {
+    background: #f3f4f6;
+  }
+
+  body.dark-theme .section-toggle {
+    background: rgba(255, 255, 255, 0.03);
+  }
+
+  body.dark-theme .section-toggle:hover {
+    background: rgba(255, 255, 255, 0.05);
+  }
+
+  .section-toggle-left {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .section-toggle i.chevron {
+    font-size: 0.875rem;
+    color: #9ca3af;
+    transition: transform 0.2s;
+  }
+
+  .collapsible-section.collapsed .section-toggle i.chevron {
+    transform: rotate(-90deg);
+  }
+
+  .section-content {
+    padding: 1rem;
+    background: white;
+    display: block;
+  }
+
+  body.dark-theme .section-content {
+    background: #2a2d35;
+  }
+
+  .collapsible-section.collapsed .section-content {
+    display: none;
+  }
+
+  /* Compact Forms */
+  .form-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .form-row.cols-2 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .form-row.cols-3 {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .form-row.cols-4 {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .form-row.cols-5 {
+    grid-template-columns: repeat(5, 1fr);
+  }
+  .form-row.cols-6 {
+    grid-template-columns: repeat(6, 1fr);
+  }
+
+  .form-field {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .form-field label {
+    font-size: 0.6875rem;
+    font-weight: 500;
+    color: #6b7280;
+    margin-bottom: 0.25rem;
+  }
+
+  body.dark-theme .form-field label {
+    color: rgba(255, 255, 255, 0.6);
+  }
+
+  .form-field input,
+  .form-field select {
+    height: var(--compact-height);
+    padding: var(--compact-padding);
+    font-size: var(--compact-font);
+    border: 1px solid #d1d5db;
+    border-radius: 4px;
+    transition: border-color 0.15s;
+  }
+
+  body.dark-theme .form-field input,
+  body.dark-theme .form-field select {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.15);
+    color: rgba(255, 255, 255, 0.9);
+  }
+
+  .form-field input:focus,
+  .form-field select:focus {
+    outline: none;
+    border-color: var(--cyan);
+  }
+
+  .form-field input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+  }
+
+  /* Section Headers */
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.5rem 0;
+    margin-bottom: 0.75rem;
+    border-bottom: 1px solid #e5e7eb;
+  }
+
+  body.dark-theme .section-header {
+    border-bottom-color: rgba(255, 255, 255, 0.1);
+  }
+
+  .section-title {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #374151;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  body.dark-theme .section-title {
+    color: rgba(255, 255, 255, 0.9);
+  }
+
+  .section-title i {
+    color: var(--cyan);
+    font-size: 1rem;
+  }
+
+  /* Item Cards */
+  .item-card {
+    background: #f9fafb;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    padding: 0.75rem;
+    margin-bottom: 0.5rem;
+  }
+
+  body.dark-theme .item-card {
+    background: rgba(255, 255, 255, 0.03);
+    border-color: rgba(255, 255, 255, 0.1);
+  }
+
+  .item-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.5rem;
+  }
+
+  .item-title {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--cyan);
+  }
+
+  .btn-remove {
+    padding: 0.25rem;
+    background: none;
+    border: none;
+    color: #ef4444;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: background 0.15s;
+    font-size: 0.875rem;
+  }
+
+  .btn-remove:hover {
+    background: rgba(239, 68, 68, 0.1);
+  }
+
+  .btn-add-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.375rem 0.75rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    background: linear-gradient(135deg, var(--masitee-blue), var(--cyan));
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .btn-add-item:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 2px 6px rgba(0, 174, 239, 0.3);
+  }
+
+  /* Empty State */
+  .empty-state {
+    text-align: center;
+    padding: 2rem 1rem;
+    color: #9ca3af;
+    font-size: 0.8125rem;
+  }
+
+  .empty-state i {
+    font-size: 2rem;
+    margin-bottom: 0.5rem;
+    opacity: 0.5;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 1.5rem;
+    right: 1.5rem;
+    padding: 0.75rem 1.25rem;
+    background: #10b981;
+    color: white;
+    border-radius: 6px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.8125rem;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 0.3s;
+    z-index: 9999;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .toast.error {
+    background: #ef4444;
+  }
+</style>
+{% endblock %} {% block content %}
+<div class="config-viewer">
+  <!-- Toolbar -->
+  <div class="toolbar">
+    <button
+      class="btn-toolbar btn-upload"
+      onclick="document.getElementById('xmlUpload').click()"
+    >
+      <i class="bi bi-upload"></i>
+      Load XML
+    </button>
+    <input
+      type="file"
+      id="xmlUpload"
+      accept=".xml"
+      style="display: none"
+      onchange="handleFileUpload(event)"
+    />
+    <span
+      id="xmlLoadedStatus"
+      style="
+        display: none;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 1rem;
+        background: rgba(34, 197, 94, 0.1);
+        border: 1px solid rgba(34, 197, 94, 0.3);
+        border-radius: 4px;
+        font-size: 0.75rem;
+        color: #22c55e;
+      "
+    >
+      <i class="bi bi-check-circle-fill"></i>
+      XML Loaded
+    </span>
+    <button class="btn-toolbar btn-import" onclick="importFromApp()">
+      <i class="bi bi-box-arrow-in-down"></i>
+      Import from App
+    </button>
+    <button
+      class="btn-toolbar btn-primary"
+      onclick="saveChanges()"
+      style="background: #22c55e; border-color: #22c55e"
+    >
+      <i class="bi bi-floppy"></i>
+      Save Changes
+    </button>
+    <button class="btn-toolbar btn-generate" onclick="generateConfig()">
+      <i class="bi bi-file-earmark-code"></i>
+      Generate XML
+    </button>
+    <button class="btn-toolbar btn-clear" onclick="clearAll()">
+      <i class="bi bi-trash"></i>
+      Clear
+    </button>
+  </div>
+
+  <!-- Content with Collapsible Sections -->
+  <div class="content-wrapper">
+    <!-- System Section -->
+    <div class="collapsible-section">
+      <button class="section-toggle" onclick="toggleSection(this)">
+        <div class="section-toggle-left">
+          <i class="bi bi-chevron-down chevron"></i>
+          <div class="section-title">
+            <i class="bi bi-gear"></i>
+            System Configuration
+          </div>
+        </div>
+      </button>
+      <div class="section-content">
+        <div class="form-row cols-3">
+          <div class="form-field">
+            <label>Serial</label>
+            <input type="text" id="system-serial" />
+          </div>
+          <div class="form-field">
+            <label>System Name</label>
+            <input type="text" id="system-name" />
+          </div>
+          <div class="form-field">
+            <label>Software Release</label>
+            <input type="text" id="system-release" />
+          </div>
+        </div>
+        <div class="form-row cols-3">
+          <div class="form-field">
+            <label>Execution Mode</label>
+            <select id="system-execmode">
+              <option value="">Select...</option>
+              <option value="record">Record</option>
+              <option value="playback">Playback</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label>Max System Users</label>
+            <input type="number" id="system-maxusers" />
+          </div>
+          <div class="form-field">
+            <label>Max Defined Users</label>
+            <input type="number" id="system-maxdefinedusers" />
+          </div>
+        </div>
+        <div class="form-row cols-3">
+          <div class="form-field">
+            <label>Motion Samples Time</label>
+            <input type="number" id="system-motionsamplestime" />
+          </div>
+          <div class="form-field">
+            <label>Password Min Characters</label>
+            <input type="number" id="system-passwdminchar" />
+          </div>
+          <div class="form-field">
+            <label>Time Jump Threshold</label>
+            <input type="number" id="system-timejumpthreshold" />
+          </div>
+        </div>
+        <div class="form-row cols-4">
+          <div class="form-field">
+            <label>Enable Deep Path 2</label>
+            <input type="checkbox" id="system-enabledeepath2" />
+          </div>
+          <div class="form-field">
+            <label>Disable Local Users</label>
+            <input type="checkbox" id="system-disablelocalusers" />
+          </div>
+          <div class="form-field">
+            <label>Enable HW Critical Alerts</label>
+            <input type="checkbox" id="system-enablehwcriticalalerts" />
+          </div>
+          <div class="form-field">
+            <label>Enable Time Jump Threshold</label>
+            <input type="checkbox" id="system-enabletimejumpthreshold" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Network Section -->
+    <div class="collapsible-section">
+      <button class="section-toggle" onclick="toggleSection(this)">
+        <div class="section-toggle-left">
+          <i class="bi bi-chevron-down chevron"></i>
+          <div class="section-title">
+            <i class="bi bi-wifi"></i>
+            Network Configuration
+          </div>
+        </div>
+      </button>
+      <div class="section-content">
+        <div class="form-row cols-3">
+          <div class="form-field">
+            <label>Video Port</label>
+            <input type="number" id="network-videoport" />
+          </div>
+          <div class="form-field">
+            <label>Public Address</label>
+            <input type="text" id="network-publicaddress" />
+          </div>
+          <div class="form-field">
+            <label>Public Port</label>
+            <input type="number" id="network-publicport" />
+          </div>
+        </div>
+        <div class="form-row cols-3">
+          <div class="form-field">
+            <label>SMTP Server</label>
+            <input type="text" id="network-smtpserver" />
+          </div>
+          <div class="form-field">
+            <label>SMTP Address</label>
+            <input type="text" id="network-smtpaddress" />
+          </div>
+          <div class="form-field">
+            <label>Email User ID</label>
+            <input type="text" id="network-emailuserid" />
+          </div>
+        </div>
+        <div class="form-row cols-4">
+          <div class="form-field">
+            <label>Use DNS</label>
+            <input type="checkbox" id="network-usedns" />
+          </div>
+          <div class="form-field">
+            <label>Use Encrypted Sockets</label>
+            <input type="checkbox" id="network-useencryptedsockets" />
+          </div>
+          <div class="form-field">
+            <label>RTSP Enable</label>
+            <input type="checkbox" id="network-rtspenable" />
+          </div>
+          <div class="form-field">
+            <label>Email Security</label>
+            <select id="network-emailsecurity">
+              <option value="">Select...</option>
+              <option value="none">None</option>
+              <option value="ssl">SSL</option>
+              <option value="tls">TLS</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Time Settings Section -->
+    <div class="collapsible-section">
+      <button class="section-toggle" onclick="toggleSection(this)">
+        <div class="section-toggle-left">
+          <i class="bi bi-chevron-down chevron"></i>
+          <div class="section-title">
+            <i class="bi bi-clock"></i>
+            Time Settings
+          </div>
+        </div>
+      </button>
+      <div class="section-content">
+        <div class="form-row cols-3">
+          <div class="form-field">
+            <label>Timezone</label>
+            <input type="text" id="time-timezone" />
+          </div>
+          <div class="form-field">
+            <label>Time Sync Method</label>
+            <select id="time-syncmethod">
+              <option value="">Select...</option>
+              <option value="ntp">NTP</option>
+              <option value="managementserver">Management Server</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label>NTP Address</label>
+            <input type="text" id="time-ntpaddress" />
+          </div>
+        </div>
+        <div class="form-row cols-3">
+          <div class="form-field">
+            <label>Time Sync Enabled</label>
+            <input type="checkbox" id="time-syncenabled" />
+          </div>
+          <div class="form-field">
+            <label>NTP Server Enabled</label>
+            <input type="checkbox" id="time-ntpenabled" />
+          </div>
+          <div class="form-field">
+            <label>Shutdown Delay (sec)</label>
+            <input type="number" id="time-shutdowndelay" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cameras Section -->
+    <div class="collapsible-section">
+      <button class="section-toggle" onclick="toggleSection(this)">
+        <div class="section-toggle-left">
+          <i class="bi bi-chevron-down chevron"></i>
+          <div class="section-title">
+            <i class="bi bi-camera-video"></i>
+            Cameras
+          </div>
+        </div>
+      </button>
+      <div class="section-content">
+        <div
+          style="
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+            padding: 0.5rem;
+            background: rgba(0, 0, 0, 0.02);
+            border-radius: 6px;
+          "
+        >
+          <label
+            style="
+              font-size: 0.75rem;
+              font-weight: 600;
+              color: #6b7280;
+              margin: 0;
+              white-space: nowrap;
+            "
+          >
+            <i class="bi bi-globe"></i> Global IP:
+          </label>
+          <input
+            type="text"
+            id="globalCameraIp"
+            placeholder="192.168.1.100"
+            style="
+              width: 150px;
+              height: 28px;
+              padding: 0.375rem 0.5rem;
+              font-size: 0.75rem;
+              border: 1px solid #d1d5db;
+              border-radius: 4px;
+            "
+            oninput="updateAllCameraIPs(this.value)"
+          />
+          <button
+            onclick="clearGlobalIP();"
+            style="
+              height: 28px;
+              width: 28px;
+              padding: 0;
+              font-size: 0.875rem;
+              border: none;
+              background: #ef4444;
+              color: white;
+              border-radius: 4px;
+              cursor: pointer;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+            "
+            title="Clear global IP"
+          >
+            <i class="bi bi-x"></i>
+          </button>
+          <button
+            class="btn-add-item"
+            onclick="addCamera();"
+            style="margin-left: auto"
+          >
+            <i class="bi bi-plus"></i> Add Camera
+          </button>
+        </div>
+        <div id="camerasContainer">
+          <div class="empty-state">
+            <i class="bi bi-camera-video"></i>
+            <p>No cameras configured</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Text Insertion Section -->
+    <div class="collapsible-section">
+      <button class="section-toggle" onclick="toggleSection(this)">
+        <div class="section-toggle-left">
+          <i class="bi bi-chevron-down chevron"></i>
+          <div class="section-title">
+            <i class="bi bi-hdd-network"></i>
+            Text Insertion (Data Ports)
+          </div>
+        </div>
+      </button>
+      <div class="section-content">
+        <div
+          style="display: flex; justify-content: flex-end; margin-bottom: 1rem"
+        >
+          <button class="btn-add-item" onclick="addDataPort();">
+            <i class="bi bi-plus"></i> Add Data Port
+          </button>
+        </div>
+        <div id="dataportsContainer">
+          <div class="empty-state">
+            <i class="bi bi-hdd-network"></i>
+            <p>No data ports configured</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Storage Section -->
+    <div class="collapsible-section collapsed">
+      <button class="section-toggle" onclick="toggleSection(this)">
+        <div class="section-toggle-left">
+          <i class="bi bi-chevron-down chevron"></i>
+          <div class="section-title">
+            <i class="bi bi-hdd"></i>
+            Storage Configuration
+          </div>
+        </div>
+      </button>
+      <div class="section-content">
+        <div class="form-row cols-3">
+          <div class="form-field">
+            <label>Auto Disks</label>
+            <input type="checkbox" id="storage-autodisks" />
+          </div>
+          <div class="form-field">
+            <label>Enable Sleep Mode</label>
+            <input type="checkbox" id="storage-enablesleepmode" />
+          </div>
+          <div class="form-field">
+            <label>Sleep Mode Archive %</label>
+            <input type="number" id="storage-sleepmodepercentage" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Regional Settings Section -->
+    <div class="collapsible-section collapsed">
+      <button class="section-toggle" onclick="toggleSection(this)">
+        <div class="section-toggle-left">
+          <i class="bi bi-chevron-down chevron"></i>
+          <div class="section-title">
+            <i class="bi bi-globe"></i>
+            Regional Settings
+          </div>
+        </div>
+      </button>
+      <div class="section-content">
+        <div class="form-row cols-3">
+          <div class="form-field">
+            <label>Automatic Recording</label>
+            <input type="checkbox" id="regional-autorecording" />
+          </div>
+          <div class="form-field">
+            <label>SEPROBAN</label>
+            <input type="checkbox" id="regional-seproban" />
+          </div>
+          <div class="form-field">
+            <label>SIRA</label>
+            <input type="checkbox" id="regional-sira" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Statistics Section -->
+    <div class="collapsible-section collapsed">
+      <button class="section-toggle" onclick="toggleSection(this)">
+        <div class="section-toggle-left">
+          <i class="bi bi-chevron-down chevron"></i>
+          <div class="section-title">
+            <i class="bi bi-graph-up"></i>
+            Statistics
+          </div>
+        </div>
+      </button>
+      <div class="section-content">
+        <div class="form-row cols-2">
+          <div class="form-field">
+            <label>Retention Days</label>
+            <input type="number" id="stats-retentiondays" />
+          </div>
+          <div class="form-field">
+            <label>Sampling Seconds</label>
+            <input type="number" id="stats-samplingsec" />
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script src="/static/js/recorder-config.js"></script>
+{% endblock %}

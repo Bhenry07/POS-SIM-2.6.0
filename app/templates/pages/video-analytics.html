@@ -1,0 +1,977 @@
+{% extends "layouts/sidebar_layout.html" %}
+
+{% block title %}Video Analytics - POS Console{% endblock %}
+
+{% block page_styles %}
+<!-- Video.js -->
+<link href="http://localhost:3051/node_modules/video.js/dist/video-js.css" rel="stylesheet" />
+
+<!-- TensorFlow.js and COCO-SSD -->
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@3.11.0/dist/tf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.2/dist/coco-ssd.min.js"></script>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+
+<style>
+/* Video Analytics - Complete Styling */
+.video-analytics-wrapper {
+  padding: 1.5rem;
+  max-width: 100%;
+}
+
+.page-header {
+  margin-bottom: 1.5rem;
+}
+
+.page-title {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: #111827;
+  margin-bottom: 0.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+body.dark-theme .page-title {
+  color: rgba(255, 255, 255, 0.95);
+}
+
+.page-subtitle {
+  color: #6b7280;
+  font-size: 0.95rem;
+}
+
+body.dark-theme .page-subtitle {
+  color: rgba(255, 255, 255, 0.6);
+}
+
+/* Three Column Layout */
+.analytics-grid {
+  display: grid;
+  grid-template-columns: 320px 1fr 320px;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+@media (max-width: 1600px) {
+  .analytics-grid {
+    grid-template-columns: 280px 1fr 280px;
+    gap: 1rem;
+  }
+}
+
+/* Cards */
+.analytics-card {
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 1.25rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  margin-bottom: 1.5rem;
+}
+
+body.dark-theme .analytics-card {
+  background: #2a2d35;
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid #e5e7eb;
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: #111827;
+}
+
+body.dark-theme .card-header {
+  border-bottom-color: rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.95);
+}
+
+.card-header i {
+  color: var(--masitee-blue);
+  font-size: 1.1rem;
+}
+
+body.dark-theme .card-header i {
+  color: var(--cyan);
+}
+
+/* Video Player Section */
+.video-container {
+  position: relative;
+  background: #000;
+  border-radius: 8px;
+  overflow: hidden;
+  aspect-ratio: 16/9;
+  margin-bottom: 1.5rem;
+}
+
+.video-placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+  color: rgba(255, 255, 255, 0.7);
+  text-align: center;
+  padding: 2rem;
+}
+
+.video-placeholder i {
+  font-size: 4rem;
+  color: var(--cyan);
+  margin-bottom: 1rem;
+  opacity: 0.5;
+}
+
+.video-placeholder h3 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.9);
+  margin-bottom: 0.5rem;
+}
+
+.video-placeholder p {
+  font-size: 0.9rem;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+#videoPlayer {
+  width: 100%;
+  height: 100%;
+}
+
+#detectionCanvas,
+#heatmapCanvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+#detectionCanvas {
+  z-index: 2;
+}
+
+#heatmapCanvas {
+  z-index: 1;
+}
+
+/* Buttons */
+.btn {
+  padding: 0.625rem 1.25rem;
+  border: none;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  justify-content: center;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--cyan), var(--masitee-blue));
+  color: white;
+  box-shadow: 0 2px 8px rgba(0, 174, 239, 0.3);
+}
+
+.btn-primary:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 174, 239, 0.4);
+}
+
+.btn-secondary {
+  background: #6b7280;
+  color: white;
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: #4b5563;
+}
+
+.btn-danger {
+  background: #ef4444;
+  color: white;
+}
+
+.btn-danger:hover:not(:disabled) {
+  background: #dc2626;
+}
+
+.btn-success {
+  background: #10b981;
+  color: white;
+}
+
+.btn-success:hover:not(:disabled) {
+  background: #059669;
+}
+
+.btn-block {
+  width: 100%;
+}
+
+.btn-sm {
+  padding: 0.375rem 0.75rem;
+  font-size: 0.8125rem;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Form Controls */
+.form-group {
+  margin-bottom: 1rem;
+}
+
+.form-label {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 500;
+  margin-bottom: 0.5rem;
+  color: #374151;
+}
+
+body.dark-theme .form-label {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.form-control {
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font-size: 0.875rem;
+  background: white;
+  color: #111827;
+}
+
+body.dark-theme .form-control {
+  background: #1f2937;
+  border-color: rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.form-control:focus {
+  outline: none;
+  border-color: var(--cyan);
+  box-shadow: 0 0 0 3px rgba(0, 174, 239, 0.1);
+}
+
+/* File Input */
+.file-input-wrapper {
+  position: relative;
+  margin-bottom: 1rem;
+}
+
+.file-input {
+  display: none;
+}
+
+.file-input-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  background: #f3f4f6;
+  border: 2px dashed #d1d5db;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #6b7280;
+}
+
+body.dark-theme .file-input-label {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.file-input-label:hover {
+  border-color: var(--cyan);
+  color: var(--cyan);
+}
+
+/* Checkbox */
+.checkbox-group {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.checkbox-group input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+}
+
+.checkbox-group label {
+  font-size: 0.875rem;
+  color: #374151;
+  cursor: pointer;
+}
+
+body.dark-theme .checkbox-group label {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+/* Range Slider */
+.slider-group {
+  margin-bottom: 1rem;
+}
+
+.slider-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+
+.slider-label {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #374151;
+}
+
+body.dark-theme .slider-label {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.slider-value {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--cyan);
+}
+
+input[type="range"] {
+  width: 100%;
+  height: 6px;
+  border-radius: 3px;
+  background: #e5e7eb;
+  outline: none;
+  cursor: pointer;
+}
+
+body.dark-theme input[type="range"] {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--cyan);
+  cursor: pointer;
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--cyan);
+  cursor: pointer;
+  border: none;
+}
+
+/* Model Status */
+.model-status {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  background: #f3f4f6;
+  border-radius: 6px;
+  font-size: 0.875rem;
+  margin-bottom: 1rem;
+}
+
+body.dark-theme .model-status {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #10b981;
+  animation: pulse-dot 2s ease-in-out infinite;
+}
+
+.status-dot.loading {
+  background: #f59e0b;
+}
+
+.status-dot.error {
+  background: #ef4444;
+}
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+.status-text {
+  font-weight: 500;
+  color: #374151;
+}
+
+body.dark-theme .status-text {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+/* Stats Grid */
+.stats-grid {
+  display: grid;
+  gap: 1rem;
+}
+
+.stat-card {
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-left-width: 3px;
+  border-radius: 6px;
+  padding: 1rem;
+  transition: all 0.2s ease;
+}
+
+body.dark-theme .stat-card {
+  background: #2a2d35;
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.stat-card:hover {
+  transform: translateX(3px);
+}
+
+.stat-card.people { border-left-color: var(--cyan); }
+.stat-card.vehicles { border-left-color: var(--persian-green); }
+.stat-card.animals { border-left-color: #10b981; }
+.stat-card.objects { border-left-color: var(--masitee-blue); }
+.stat-card.performance { border-left-color: var(--amber); }
+
+.stat-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.stat-info h4 {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: #6b7280;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 0.25rem;
+}
+
+body.dark-theme .stat-info h4 {
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.stat-info .value {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: #111827;
+  line-height: 1;
+}
+
+body.dark-theme .stat-info .value {
+  color: rgba(255, 255, 255, 0.95);
+}
+
+.stat-icon {
+  font-size: 1.5rem;
+  opacity: 0.5;
+}
+
+.stat-card.people .stat-icon { color: var(--cyan); }
+.stat-card.vehicles .stat-icon { color: var(--persian-green); }
+.stat-card.animals .stat-icon { color: #10b981; }
+.stat-card.objects .stat-icon { color: var(--masitee-blue); }
+.stat-card.performance .stat-icon { color: var(--amber); }
+
+/* Detection Log */
+.detection-log {
+  max-height: 300px;
+  overflow-y: auto;
+  font-size: 0.8125rem;
+}
+
+.log-entry {
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid #e5e7eb;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+body.dark-theme .log-entry {
+  border-bottom-color: rgba(255, 255, 255, 0.05);
+}
+
+.log-entry:last-child {
+  border-bottom: none;
+}
+
+.log-time {
+  font-weight: 500;
+  color: var(--cyan);
+  font-size: 0.75rem;
+}
+
+.log-text {
+  color: #374151;
+}
+
+body.dark-theme .log-text {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+/* Recent Videos List */
+.videos-list {
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+.video-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  margin-bottom: 0.75rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+body.dark-theme .video-item {
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.video-item:hover {
+  border-color: var(--cyan);
+  background: rgba(0, 174, 239, 0.05);
+}
+
+.video-thumbnail {
+  width: 60px;
+  height: 40px;
+  object-fit: cover;
+  border-radius: 4px;
+  background: #f3f4f6;
+}
+
+body.dark-theme .video-thumbnail {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.video-info {
+  flex: 1;
+}
+
+.video-name {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #111827;
+  margin-bottom: 0.25rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+body.dark-theme .video-name {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.video-date {
+  font-size: 0.75rem;
+  color: #6b7280;
+}
+
+body.dark-theme .video-date {
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.video-delete {
+  padding: 0.25rem 0.5rem;
+  background: transparent;
+  border: none;
+  color: #ef4444;
+  cursor: pointer;
+  font-size: 0.875rem;
+  transition: all 0.2s ease;
+}
+
+.video-delete:hover {
+  background: rgba(239, 68, 68, 0.1);
+  border-radius: 4px;
+}
+
+/* Chart Container */
+.chart-wrapper {
+  margin-top: 1.5rem;
+  padding: 1rem;
+  background: #f9fafb;
+  border-radius: 6px;
+}
+
+body.dark-theme .chart-wrapper {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+#timelineChart {
+  max-height: 200px;
+}
+
+/* Progress Bar */
+.progress-bar {
+  width: 100%;
+  height: 6px;
+  background: #e5e7eb;
+  border-radius: 3px;
+  overflow: hidden;
+  margin-top: 0.5rem;
+}
+
+body.dark-theme .progress-bar {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--cyan), var(--masitee-blue));
+  transition: width 0.3s ease;
+  width: 0;
+}
+
+/* Utilities */
+.hidden {
+  display: none !important;
+}
+
+.text-center {
+  text-align: center;
+}
+
+.text-muted {
+  color: #6b7280;
+  font-size: 0.875rem;
+}
+
+body.dark-theme .text-muted {
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.mb-1 { margin-bottom: 0.5rem; }
+.mb-2 { margin-bottom: 1rem; }
+.mb-3 { margin-bottom: 1.5rem; }
+
+.mt-1 { margin-top: 0.5rem; }
+.mt-2 { margin-top: 1rem; }
+.mt-3 { margin-top: 1.5rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="video-analytics-wrapper">
+  <!-- Page Header -->
+  <div class="page-header">
+    <h1 class="page-title">
+      <i class="fas fa-video"></i>
+      Video Analytics
+    </h1>
+    <p class="page-subtitle">AI-powered object detection and video analysis</p>
+  </div>
+
+  <!-- Main Grid Layout -->
+  <div class="analytics-grid">
+    <!-- Left Sidebar - Upload & Controls -->
+    <div class="analytics-sidebar">
+      <!-- Upload Section -->
+      <div class="analytics-card">
+        <div class="card-header">
+          <i class="fas fa-upload"></i>
+          Upload Video
+        </div>
+        <div class="file-input-wrapper">
+          <input type="file" id="videoUpload" accept="video/*" class="file-input" />
+          <label for="videoUpload" class="file-input-label">
+            <i class="fas fa-cloud-upload-alt"></i>
+            Choose Video File
+          </label>
+        </div>
+        <button id="uploadBtn" class="btn btn-primary btn-block">
+          <i class="fas fa-upload"></i>
+          Upload & Analyze
+        </button>
+        <div id="uploadProgress" class="progress-bar hidden">
+          <div class="progress-fill"></div>
+        </div>
+      </div>
+
+      <!-- Detection Settings -->
+      <div class="analytics-card">
+        <div class="card-header">
+          <i class="fas fa-sliders-h"></i>
+          Detection Settings
+        </div>
+        
+        <div class="checkbox-group">
+          <input type="checkbox" id="detectPeople" checked />
+          <label for="detectPeople">
+            <i class="fas fa-user"></i> Detect People
+          </label>
+        </div>
+        
+        <div class="checkbox-group">
+          <input type="checkbox" id="detectVehicles" checked />
+          <label for="detectVehicles">
+            <i class="fas fa-car"></i> Detect Vehicles
+          </label>
+        </div>
+        
+        <div class="checkbox-group">
+          <input type="checkbox" id="detectAnimals" />
+          <label for="detectAnimals">
+            <i class="fas fa-paw"></i> Detect Animals
+          </label>
+        </div>
+        
+        <div class="checkbox-group">
+          <input type="checkbox" id="detectObjects" checked />
+          <label for="detectObjects">
+            <i class="fas fa-box"></i> Other Objects
+          </label>
+        </div>
+
+        <div class="slider-group mt-2">
+          <div class="slider-header">
+            <span class="slider-label">Confidence Threshold</span>
+            <span class="slider-value" id="confidenceValue">50%</span>
+          </div>
+          <input type="range" id="confidenceThreshold" min="10" max="90" value="50" step="5" />
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-header">
+            <span class="slider-label">Detection FPS</span>
+            <span class="slider-value" id="detectionFpsValue">5</span>
+          </div>
+          <input type="range" id="detectionFps" min="1" max="30" value="5" step="1" />
+        </div>
+      </div>
+
+      <!-- Model Status -->
+      <div class="analytics-card">
+        <div class="model-status">
+          <span class="status-dot loading"></span>
+          <span class="status-text">Loading AI Model...</span>
+        </div>
+      </div>
+
+      <!-- Recent Videos -->
+      <div class="analytics-card">
+        <div class="card-header">
+          <i class="fas fa-history"></i>
+          Recent Videos
+        </div>
+        <div class="videos-list" id="videosList">
+          <p class="text-muted text-center">No videos uploaded yet</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Center - Video Player -->
+    <div class="analytics-main">
+      <!-- Video Container -->
+      <div class="video-container">
+        <div id="videoPlaceholder" class="video-placeholder">
+          <i class="fas fa-film"></i>
+          <h3>No Video Loaded</h3>
+          <p>Upload a video or select one from recent videos to begin analysis</p>
+        </div>
+        <video
+          id="videoPlayer"
+          class="video-js vjs-default-skin vjs-big-play-centered"
+          controls
+          preload="auto"
+          style="display: none;"
+        ></video>
+        <canvas id="heatmapCanvas"></canvas>
+        <canvas id="detectionCanvas"></canvas>
+      </div>
+
+      <!-- Detection Controls -->
+      <div class="analytics-card">
+        <div class="card-header">
+          <i class="fas fa-play-circle"></i>
+          Detection Controls
+        </div>
+        <div style="display: flex; gap: 0.75rem;">
+          <button id="startDetectionBtn" class="btn btn-success" disabled>
+            <i class="fas fa-play"></i>
+            Start Detection
+          </button>
+          <button id="stopDetectionBtn" class="btn btn-danger" disabled>
+            <i class="fas fa-stop"></i>
+            Stop
+          </button>
+          <button id="exportDataBtn" class="btn btn-secondary" disabled>
+            <i class="fas fa-download"></i>
+            Export Data
+          </button>
+        </div>
+      </div>
+
+      <!-- Timeline Chart -->
+      <div class="analytics-card">
+        <div class="card-header">
+          <i class="fas fa-chart-line"></i>
+          Detection Timeline
+        </div>
+        <div class="chart-wrapper">
+          <canvas id="timelineChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Detection Log -->
+      <div class="analytics-card">
+        <div class="card-header">
+          <i class="fas fa-clipboard-list"></i>
+          Detection Log
+        </div>
+        <div class="detection-log" id="detectionLog">
+          <p class="text-muted text-center">No detections yet</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Sidebar - Stats -->
+    <div class="analytics-stats">
+      <!-- Stats Grid -->
+      <div class="stats-grid">
+        <div class="stat-card people">
+          <div class="stat-content">
+            <div class="stat-info">
+              <h4>People</h4>
+              <div class="value" id="peopleCount">0</div>
+            </div>
+            <i class="fas fa-user stat-icon"></i>
+          </div>
+        </div>
+
+        <div class="stat-card vehicles">
+          <div class="stat-content">
+            <div class="stat-info">
+              <h4>Vehicles</h4>
+              <div class="value" id="vehicleCount">0</div>
+            </div>
+            <i class="fas fa-car stat-icon"></i>
+          </div>
+        </div>
+
+        <div class="stat-card animals">
+          <div class="stat-content">
+            <div class="stat-info">
+              <h4>Animals</h4>
+              <div class="value" id="animalCount">0</div>
+            </div>
+            <i class="fas fa-paw stat-icon"></i>
+          </div>
+        </div>
+
+        <div class="stat-card objects">
+          <div class="stat-content">
+            <div class="stat-info">
+              <h4>Objects</h4>
+              <div class="value" id="objectCount">0</div>
+            </div>
+            <i class="fas fa-box stat-icon"></i>
+          </div>
+        </div>
+
+        <div class="stat-card performance">
+          <div class="stat-content">
+            <div class="stat-info">
+              <h4>FPS</h4>
+              <div class="value" id="processingFPS">0</div>
+            </div>
+            <i class="fas fa-tachometer-alt stat-icon"></i>
+          </div>
+        </div>
+      </div>
+
+      <!-- Heat Map Controls -->
+      <div class="analytics-card">
+        <div class="card-header">
+          <i class="fas fa-fire"></i>
+          Heat Map
+        </div>
+        
+        <div class="checkbox-group">
+          <input type="checkbox" id="enableHeatmap" />
+          <label for="enableHeatmap">Enable Heat Map</label>
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-header">
+            <span class="slider-label">Intensity</span>
+            <span class="slider-value" id="heatmapIntensityValue">100%</span>
+          </div>
+          <input type="range" id="heatmapIntensity" min="0" max="200" value="100" step="10" />
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-header">
+            <span class="slider-label">Opacity</span>
+            <span class="slider-value" id="heatmapOpacityValue">50%</span>
+          </div>
+          <input type="range" id="heatmapOpacity" min="0" max="100" value="50" step="5" />
+        </div>
+
+        <button id="clearHeatmap" class="btn btn-secondary btn-block btn-sm">
+          <i class="fas fa-eraser"></i>
+          Clear Heat Map
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<!-- Video.js -->
+<script src="http://localhost:3051/node_modules/video.js/dist/video.min.js"></script>
+
+<!-- Video Analytics Module -->
+<script src="/static/js/video-analytics.js"></script>
+
+<script>
+console.log('✅ Video Analytics Page - Template Loaded');
+console.log('Checking for upload button:', document.getElementById('uploadVideoBtn'));
+console.log('Checking for video input:', document.getElementById('videoInput'));
+</script>
+{% endblock %}

@@ -1,452 +1,477 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Technology Stack - POS-Sim-UI Wiki</title>
-    <link rel="stylesheet" href="styles.css">
-</head>
-<body>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
     <div class="container">
-        <nav class="sidebar">
-            <div class="logo">
-                <h1>🏪 POS-Sim-UI</h1>
-                <p class="version">Version 2.0.0</p>
+      <nav class="sidebar">
+        <div class="logo">
+          <h1>🏪 POS-Sim-UI</h1>
+          <p class="version">Version 2.0.4</p>
+        </div>
+        <ul class="nav-menu">
+          <li><a href="index.html">🏠 Overview</a></li>
+          <li>
+            <a href="technology.html" class="active">💻 Technology Stack</a>
+          </li>
+          <li><a href="requirements.html">⚙️ System Requirements</a></li>
+          <li><a href="architecture.html">🏗️ Architecture</a></li>
+          <li><a href="features.html">✨ Features</a></li>
+          <li><a href="deployment.html">🚀 Deployment</a></li>
+          <li><a href="authentication.html">🔐 Authentication</a></li>
+          <li><a href="verticals.html">🏢 Multi-Vertical Support</a></li>
+          <li><a href="rtsp.html">📹 RTSP Streaming</a></li>
+          <li><a href="api.html">📡 API Reference</a></li>
+          <li><a href="troubleshooting.html">🔧 Troubleshooting</a></li>
+        </ul>
+      </nav>
+
+      <main class="content">
+        <header>
+          <h1>💻 Technology Stack</h1>
+          <p class="subtitle">Languages, Frameworks, and Tools</p>
+        </header>
+
+        <section class="tech-overview">
+          <h2>Overview</h2>
+          <p>
+            POS-Sim-UI is built using modern Python web technologies with a
+            focus on performance, scalability, and ease of deployment. The
+            application follows a modular architecture separating concerns
+            between the backend API, frontend presentation, and data persistence
+            layers.
+          </p>
+        </section>
+
+        <section class="tech-section">
+          <h2>🐍 Primary Language</h2>
+          <div class="tech-card highlight">
+            <div class="tech-header">
+              <h3>Python 3.11+</h3>
+              <span class="badge">Primary</span>
             </div>
-            <ul class="nav-menu">
-                <li><a href="index.html">🏠 Overview</a></li>
-                <li><a href="technology.html" class="active">💻 Technology Stack</a></li>
-                <li><a href="requirements.html">⚙️ System Requirements</a></li>
-                <li><a href="architecture.html">🏗️ Architecture</a></li>
-                <li><a href="features.html">✨ Features</a></li>
-                <li><a href="deployment.html">🚀 Deployment</a></li>
-                <li><a href="authentication.html">🔐 Authentication</a></li>
-                <li><a href="verticals.html">🏢 Multi-Vertical Support</a></li>
-                <li><a href="rtsp.html">📹 RTSP Streaming</a></li>
-                <li><a href="api.html">📡 API Reference</a></li>
-                <li><a href="troubleshooting.html">🔧 Troubleshooting</a></li>
+            <p>
+              The entire backend and application logic is written in Python 3.11
+              or higher. Python provides excellent library support for web
+              development, data processing, and system integration.
+            </p>
+            <div class="tech-details">
+              <strong>Why Python?</strong>
+              <ul>
+                <li>Rapid development and prototyping</li>
+                <li>Extensive library ecosystem</li>
+                <li>Strong async/await support for concurrent operations</li>
+                <li>Easy integration with video processing (OpenCV)</li>
+                <li>Cross-platform compatibility</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <section class="tech-section">
+          <h2>🌐 Backend Framework</h2>
+          <div class="tech-grid">
+            <div class="tech-card">
+              <h3>FastAPI 0.104+</h3>
+              <span class="badge">Web Framework</span>
+              <p>
+                Modern, high-performance web framework for building APIs with
+                Python based on standard Python type hints. FastAPI provides
+                automatic API documentation, data validation, and excellent
+                async performance.
+              </p>
+              <div class="tech-features">
+                <strong>Key Features:</strong>
+                <ul>
+                  <li>Automatic OpenAPI/Swagger documentation</li>
+                  <li>Built-in data validation with Pydantic</li>
+                  <li>Native async/await support</li>
+                  <li>High performance (comparable to NodeJS/Go)</li>
+                  <li>Dependency injection system</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="tech-card">
+              <h3>Uvicorn 0.30+</h3>
+              <span class="badge">ASGI Server</span>
+              <p>
+                Lightning-fast ASGI server implementation using uvloop and
+                httptools. Serves as the production-ready web server for the
+                FastAPI application.
+              </p>
+            </div>
+
+            <div class="tech-card">
+              <h3>Starlette 0.38+</h3>
+              <span class="badge">ASGI Toolkit</span>
+              <p>
+                Lightweight ASGI framework/toolkit that powers FastAPI. Provides
+                routing, middleware, sessions, and WebSocket support.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section class="tech-section">
+          <h2>🗄️ Database & ORM</h2>
+          <div class="tech-grid">
+            <div class="tech-card">
+              <h3>SQLAlchemy 2.0+</h3>
+              <span class="badge">ORM</span>
+              <p>
+                Python SQL toolkit and Object-Relational Mapping (ORM) library.
+                Provides a full suite of enterprise-level persistence patterns.
+              </p>
+              <div class="code-example">
+                <strong>Database Support:</strong>
+                <ul>
+                  <li>
+                    <strong>Development:</strong> SQLite (file-based, no setup
+                    required)
+                  </li>
+                  <li>
+                    <strong>Production:</strong> PostgreSQL (recommended for
+                    high-volume deployments)
+                  </li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="tech-card">
+              <h3>Alembic 1.13+</h3>
+              <span class="badge">Migrations</span>
+              <p>
+                Database migration tool for SQLAlchemy. Manages schema versions
+                and provides upgrade/downgrade capabilities for database
+                changes.
+              </p>
+            </div>
+
+            <div class="tech-card">
+              <h3>Aiosqlite 0.20+</h3>
+              <span class="badge">Async SQLite</span>
+              <p>
+                Async wrapper for SQLite database operations, enabling
+                non-blocking database queries in the async FastAPI application.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section class="tech-section">
+          <h2>🔐 Security & Authentication</h2>
+          <div class="tech-grid">
+            <div class="tech-card">
+              <h3>JWT (JSON Web Tokens)</h3>
+              <span class="badge">Authentication</span>
+              <p>
+                Token-based authentication using JSON Web Tokens. Secure,
+                stateless authentication with httpOnly cookies for enhanced
+                security.
+              </p>
+              <div class="tech-features">
+                <strong>Libraries Used:</strong>
+                <ul>
+                  <li><code>python-jose</code> - JWT encoding/decoding</li>
+                  <li><code>passlib</code> - Password hashing</li>
+                  <li>
+                    <code>bcrypt</code> - Secure password hashing algorithm
+                  </li>
+                  <li><code>cryptography</code> - Cryptographic operations</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="tech-card">
+              <h3>Role-Based Access Control</h3>
+              <span class="badge">Authorization</span>
+              <p>
+                Custom RBAC implementation with profiles, permissions, and user
+                management. Supports multiple access levels and
+                vertical-specific permissions.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section class="tech-section">
+          <h2>🎨 Frontend Technologies</h2>
+          <div class="tech-grid">
+            <div class="tech-card">
+              <h3>Jinja2 3.1+</h3>
+              <span class="badge">Template Engine</span>
+              <p>
+                Fast and powerful template engine for Python. Renders
+                server-side HTML templates with dynamic content, template
+                inheritance, and macros.
+              </p>
+            </div>
+
+            <div class="tech-card">
+              <h3>Bootstrap 5</h3>
+              <span class="badge">CSS Framework</span>
+              <p>
+                Popular CSS framework providing responsive grid system,
+                components, and utilities. Extended with custom March Horizon
+                design system.
+              </p>
+            </div>
+
+            <div class="tech-card">
+              <h3>Vanilla JavaScript</h3>
+              <span class="badge">Client-Side</span>
+              <p>
+                Pure JavaScript (ES6+) for client-side interactivity, AJAX
+                requests, and DOM manipulation. No heavy frameworks for optimal
+                performance.
+              </p>
+            </div>
+
+            <div class="tech-card">
+              <h3>Font Awesome</h3>
+              <span class="badge">Icons</span>
+              <p>
+                Comprehensive icon library for UI elements and visual indicators
+                throughout the application.
+              </p>
+            </div>
+
+            <div class="tech-card">
+              <h3>Custom CSS</h3>
+              <span class="badge">Design System</span>
+              <p>
+                March Horizon design system featuring glassmorphic effects,
+                custom scrollbars, and branded color schemes.
+              </p>
+            </div>
+          </div>
+
+          <div class="screenshot-placeholder">
+            <div class="placeholder-box">
+              <p>📷 UI Components Screenshot</p>
+              <small>Add screenshot showing March Horizon design system</small>
+            </div>
+          </div>
+        </section>
+
+        <section class="tech-section">
+          <h2>📹 Video & Streaming</h2>
+          <div class="tech-grid">
+            <div class="tech-card">
+              <h3>MediaMTX</h3>
+              <span class="badge">RTSP Server</span>
+              <p>
+                Ready-to-use and zero-dependency real-time media server and
+                proxy. Handles RTSP streaming for video simulation with support
+                for 50+ concurrent streams.
+              </p>
+              <div class="tech-features">
+                <strong>Capabilities:</strong>
+                <ul>
+                  <li>RTSP/RTSPS protocol support</li>
+                  <li>HLS/LLHLS streaming</li>
+                  <li>WebRTC support</li>
+                  <li>Low latency streaming</li>
+                  <li>Hardware acceleration support</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="tech-card">
+              <h3>OpenCV 4.12+</h3>
+              <span class="badge">Video Processing</span>
+              <p>
+                Open source computer vision library for video processing, frame
+                manipulation, and optional analytics features.
+              </p>
+            </div>
+
+            <div class="tech-card">
+              <h3>FFmpeg</h3>
+              <span class="badge">Video Encoding</span>
+              <p>
+                Powerful multimedia framework for video encoding, decoding, and
+                streaming. Supports hardware acceleration (NVENC, QSV, AMF).
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section class="tech-section">
+          <h2>⏰ Task Scheduling & Background Jobs</h2>
+          <div class="tech-grid">
+            <div class="tech-card">
+              <h3>APScheduler 3.10+</h3>
+              <span class="badge">Scheduler</span>
+              <p>
+                Advanced Python Scheduler for running background tasks,
+                automated workflows, and scheduled transaction generation.
+              </p>
+            </div>
+
+            <div class="tech-card">
+              <h3>Watchdog 6.0+</h3>
+              <span class="badge">File System Monitor</span>
+              <p>
+                Python library for monitoring file system events. Used for
+                automated video processing and metadata generation.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section class="tech-section">
+          <h2>📊 Monitoring & System Tools</h2>
+          <div class="tech-grid">
+            <div class="tech-card">
+              <h3>psutil 5.9+</h3>
+              <span class="badge">System Monitoring</span>
+              <p>
+                Cross-platform library for retrieving information on system
+                utilization (CPU, memory, disk, network) and processes.
+              </p>
+            </div>
+
+            <div class="tech-card">
+              <h3>Pydantic 2.9+</h3>
+              <span class="badge">Data Validation</span>
+              <p>
+                Data validation library using Python type hints. Provides
+                automatic validation, serialization, and documentation of data
+                structures.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section class="tech-section">
+          <h2>🚀 Deployment & Packaging</h2>
+          <div class="tech-grid">
+            <div class="tech-card">
+              <h3>PyInstaller</h3>
+              <span class="badge">Executable Builder</span>
+              <p>
+                Bundles Python application into standalone executables for
+                Windows deployment. Creates single-file or directory-based
+                distributions.
+              </p>
+            </div>
+
+            <div class="tech-card">
+              <h3>Docker</h3>
+              <span class="badge">Containerization</span>
+              <p>
+                Container platform for packaging and deploying the application
+                with all dependencies in isolated environments.
+              </p>
+            </div>
+
+            <div class="tech-card">
+              <h3>GitHub Actions</h3>
+              <span class="badge">CI/CD (Planned)</span>
+              <p>
+                Continuous integration and deployment pipelines for automated
+                testing and release management.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section class="tech-section">
+          <h2>🧪 Testing & Quality</h2>
+          <div class="tech-grid">
+            <div class="tech-card">
+              <h3>Pytest</h3>
+              <span class="badge">Testing Framework</span>
+              <p>
+                Mature full-featured Python testing tool for unit tests,
+                integration tests, and end-to-end testing.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section class="tech-section">
+          <h2>📦 Key Python Dependencies</h2>
+          <div class="dependencies-list">
+            <div class="dep-category">
+              <h3>Core Web</h3>
+              <ul>
+                <li><code>fastapi >= 0.115.0</code></li>
+                <li><code>uvicorn >= 0.30.6</code></li>
+                <li><code>starlette >= 0.38.6</code></li>
+                <li><code>jinja2 >= 3.1.4</code></li>
+              </ul>
+            </div>
+            <div class="dep-category">
+              <h3>Database</h3>
+              <ul>
+                <li><code>sqlalchemy >= 2.0.35</code></li>
+                <li><code>alembic >= 1.13.3</code></li>
+                <li><code>aiosqlite >= 0.20.0</code></li>
+              </ul>
+            </div>
+            <div class="dep-category">
+              <h3>Security</h3>
+              <ul>
+                <li><code>python-jose >= 3.5.0</code></li>
+                <li><code>passlib >= 1.7.4</code></li>
+                <li><code>bcrypt >= 4.3.0</code></li>
+                <li><code>cryptography >= 46.0.2</code></li>
+              </ul>
+            </div>
+            <div class="dep-category">
+              <h3>Utilities</h3>
+              <ul>
+                <li><code>pydantic >= 2.9.2</code></li>
+                <li><code>python-dotenv >= 1.1.1</code></li>
+                <li><code>apscheduler >= 3.10.4</code></li>
+                <li><code>psutil >= 5.9.8</code></li>
+                <li><code>watchdog >= 6.0.0</code></li>
+              </ul>
+            </div>
+            <div class="dep-category">
+              <h3>Video Processing</h3>
+              <ul>
+                <li><code>opencv-python >= 4.12.0</code></li>
+                <li><code>numpy >= 2.2.0</code></li>
+              </ul>
+            </div>
+            <div class="dep-category">
+              <h3>HTTP & Async</h3>
+              <ul>
+                <li><code>aiohttp >= 3.10.5</code></li>
+                <li><code>requests >= 2.32.5</code></li>
+                <li><code>websockets >= 15.0.1</code></li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <section class="tech-section">
+          <h2>🌐 Supported Browsers</h2>
+          <div class="browser-support">
+            <ul>
+              <li>✅ Google Chrome (recommended) - version 90+</li>
+              <li>✅ Microsoft Edge - version 90+</li>
+              <li>✅ Mozilla Firefox - version 88+</li>
+              <li>✅ Safari - version 14+</li>
+              <li>⚠️ Internet Explorer - Not supported</li>
             </ul>
-        </nav>
+          </div>
+        </section>
 
-        <main class="content">
-            <header>
-                <h1>💻 Technology Stack</h1>
-                <p class="subtitle">Languages, Frameworks, and Tools</p>
-            </header>
-
-            <section class="tech-overview">
-                <h2>Overview</h2>
-                <p>
-                    POS-Sim-UI is built using modern Python web technologies with a focus on performance, 
-                    scalability, and ease of deployment. The application follows a modular architecture 
-                    separating concerns between the backend API, frontend presentation, and data persistence layers.
-                </p>
-            </section>
-
-            <section class="tech-section">
-                <h2>🐍 Primary Language</h2>
-                <div class="tech-card highlight">
-                    <div class="tech-header">
-                        <h3>Python 3.11+</h3>
-                        <span class="badge">Primary</span>
-                    </div>
-                    <p>
-                        The entire backend and application logic is written in Python 3.11 or higher. 
-                        Python provides excellent library support for web development, data processing, 
-                        and system integration.
-                    </p>
-                    <div class="tech-details">
-                        <strong>Why Python?</strong>
-                        <ul>
-                            <li>Rapid development and prototyping</li>
-                            <li>Extensive library ecosystem</li>
-                            <li>Strong async/await support for concurrent operations</li>
-                            <li>Easy integration with video processing (OpenCV)</li>
-                            <li>Cross-platform compatibility</li>
-                        </ul>
-                    </div>
-                </div>
-            </section>
-
-            <section class="tech-section">
-                <h2>🌐 Backend Framework</h2>
-                <div class="tech-grid">
-                    <div class="tech-card">
-                        <h3>FastAPI 0.104+</h3>
-                        <span class="badge">Web Framework</span>
-                        <p>
-                            Modern, high-performance web framework for building APIs with Python based on standard 
-                            Python type hints. FastAPI provides automatic API documentation, data validation, and 
-                            excellent async performance.
-                        </p>
-                        <div class="tech-features">
-                            <strong>Key Features:</strong>
-                            <ul>
-                                <li>Automatic OpenAPI/Swagger documentation</li>
-                                <li>Built-in data validation with Pydantic</li>
-                                <li>Native async/await support</li>
-                                <li>High performance (comparable to NodeJS/Go)</li>
-                                <li>Dependency injection system</li>
-                            </ul>
-                        </div>
-                    </div>
-
-                    <div class="tech-card">
-                        <h3>Uvicorn 0.30+</h3>
-                        <span class="badge">ASGI Server</span>
-                        <p>
-                            Lightning-fast ASGI server implementation using uvloop and httptools. Serves as the 
-                            production-ready web server for the FastAPI application.
-                        </p>
-                    </div>
-
-                    <div class="tech-card">
-                        <h3>Starlette 0.38+</h3>
-                        <span class="badge">ASGI Toolkit</span>
-                        <p>
-                            Lightweight ASGI framework/toolkit that powers FastAPI. Provides routing, middleware, 
-                            sessions, and WebSocket support.
-                        </p>
-                    </div>
-                </div>
-            </section>
-
-            <section class="tech-section">
-                <h2>🗄️ Database & ORM</h2>
-                <div class="tech-grid">
-                    <div class="tech-card">
-                        <h3>SQLAlchemy 2.0+</h3>
-                        <span class="badge">ORM</span>
-                        <p>
-                            Python SQL toolkit and Object-Relational Mapping (ORM) library. Provides a full 
-                            suite of enterprise-level persistence patterns.
-                        </p>
-                        <div class="code-example">
-                            <strong>Database Support:</strong>
-                            <ul>
-                                <li><strong>Development:</strong> SQLite (file-based, no setup required)</li>
-                                <li><strong>Production:</strong> PostgreSQL (recommended for high-volume deployments)</li>
-                            </ul>
-                        </div>
-                    </div>
-
-                    <div class="tech-card">
-                        <h3>Alembic 1.13+</h3>
-                        <span class="badge">Migrations</span>
-                        <p>
-                            Database migration tool for SQLAlchemy. Manages schema versions and provides 
-                            upgrade/downgrade capabilities for database changes.
-                        </p>
-                    </div>
-
-                    <div class="tech-card">
-                        <h3>Aiosqlite 0.20+</h3>
-                        <span class="badge">Async SQLite</span>
-                        <p>
-                            Async wrapper for SQLite database operations, enabling non-blocking database 
-                            queries in the async FastAPI application.
-                        </p>
-                    </div>
-                </div>
-            </section>
-
-            <section class="tech-section">
-                <h2>🔐 Security & Authentication</h2>
-                <div class="tech-grid">
-                    <div class="tech-card">
-                        <h3>JWT (JSON Web Tokens)</h3>
-                        <span class="badge">Authentication</span>
-                        <p>
-                            Token-based authentication using JSON Web Tokens. Secure, stateless authentication 
-                            with httpOnly cookies for enhanced security.
-                        </p>
-                        <div class="tech-features">
-                            <strong>Libraries Used:</strong>
-                            <ul>
-                                <li><code>python-jose</code> - JWT encoding/decoding</li>
-                                <li><code>passlib</code> - Password hashing</li>
-                                <li><code>bcrypt</code> - Secure password hashing algorithm</li>
-                                <li><code>cryptography</code> - Cryptographic operations</li>
-                            </ul>
-                        </div>
-                    </div>
-
-                    <div class="tech-card">
-                        <h3>Role-Based Access Control</h3>
-                        <span class="badge">Authorization</span>
-                        <p>
-                            Custom RBAC implementation with profiles, permissions, and user management. 
-                            Supports multiple access levels and vertical-specific permissions.
-                        </p>
-                    </div>
-                </div>
-            </section>
-
-            <section class="tech-section">
-                <h2>🎨 Frontend Technologies</h2>
-                <div class="tech-grid">
-                    <div class="tech-card">
-                        <h3>Jinja2 3.1+</h3>
-                        <span class="badge">Template Engine</span>
-                        <p>
-                            Fast and powerful template engine for Python. Renders server-side HTML templates 
-                            with dynamic content, template inheritance, and macros.
-                        </p>
-                    </div>
-
-                    <div class="tech-card">
-                        <h3>Bootstrap 5</h3>
-                        <span class="badge">CSS Framework</span>
-                        <p>
-                            Popular CSS framework providing responsive grid system, components, and utilities. 
-                            Extended with custom March Horizon design system.
-                        </p>
-                    </div>
-
-                    <div class="tech-card">
-                        <h3>Vanilla JavaScript</h3>
-                        <span class="badge">Client-Side</span>
-                        <p>
-                            Pure JavaScript (ES6+) for client-side interactivity, AJAX requests, and DOM 
-                            manipulation. No heavy frameworks for optimal performance.
-                        </p>
-                    </div>
-
-                    <div class="tech-card">
-                        <h3>Font Awesome</h3>
-                        <span class="badge">Icons</span>
-                        <p>
-                            Comprehensive icon library for UI elements and visual indicators throughout 
-                            the application.
-                        </p>
-                    </div>
-
-                    <div class="tech-card">
-                        <h3>Custom CSS</h3>
-                        <span class="badge">Design System</span>
-                        <p>
-                            March Horizon design system featuring glassmorphic effects, custom scrollbars, 
-                            and branded color schemes.
-                        </p>
-                    </div>
-                </div>
-
-                <div class="screenshot-placeholder">
-                    <div class="placeholder-box">
-                        <p>📷 UI Components Screenshot</p>
-                        <small>Add screenshot showing March Horizon design system</small>
-                    </div>
-                </div>
-            </section>
-
-            <section class="tech-section">
-                <h2>📹 Video & Streaming</h2>
-                <div class="tech-grid">
-                    <div class="tech-card">
-                        <h3>MediaMTX</h3>
-                        <span class="badge">RTSP Server</span>
-                        <p>
-                            Ready-to-use and zero-dependency real-time media server and proxy. Handles RTSP 
-                            streaming for video simulation with support for 50+ concurrent streams.
-                        </p>
-                        <div class="tech-features">
-                            <strong>Capabilities:</strong>
-                            <ul>
-                                <li>RTSP/RTSPS protocol support</li>
-                                <li>HLS/LLHLS streaming</li>
-                                <li>WebRTC support</li>
-                                <li>Low latency streaming</li>
-                                <li>Hardware acceleration support</li>
-                            </ul>
-                        </div>
-                    </div>
-
-                    <div class="tech-card">
-                        <h3>OpenCV 4.12+</h3>
-                        <span class="badge">Video Processing</span>
-                        <p>
-                            Open source computer vision library for video processing, frame manipulation, 
-                            and optional analytics features.
-                        </p>
-                    </div>
-
-                    <div class="tech-card">
-                        <h3>FFmpeg</h3>
-                        <span class="badge">Video Encoding</span>
-                        <p>
-                            Powerful multimedia framework for video encoding, decoding, and streaming. 
-                            Supports hardware acceleration (NVENC, QSV, AMF).
-                        </p>
-                    </div>
-                </div>
-            </section>
-
-            <section class="tech-section">
-                <h2>⏰ Task Scheduling & Background Jobs</h2>
-                <div class="tech-grid">
-                    <div class="tech-card">
-                        <h3>APScheduler 3.10+</h3>
-                        <span class="badge">Scheduler</span>
-                        <p>
-                            Advanced Python Scheduler for running background tasks, automated workflows, 
-                            and scheduled transaction generation.
-                        </p>
-                    </div>
-
-                    <div class="tech-card">
-                        <h3>Watchdog 6.0+</h3>
-                        <span class="badge">File System Monitor</span>
-                        <p>
-                            Python library for monitoring file system events. Used for automated video 
-                            processing and metadata generation.
-                        </p>
-                    </div>
-                </div>
-            </section>
-
-            <section class="tech-section">
-                <h2>📊 Monitoring & System Tools</h2>
-                <div class="tech-grid">
-                    <div class="tech-card">
-                        <h3>psutil 5.9+</h3>
-                        <span class="badge">System Monitoring</span>
-                        <p>
-                            Cross-platform library for retrieving information on system utilization (CPU, 
-                            memory, disk, network) and processes.
-                        </p>
-                    </div>
-
-                    <div class="tech-card">
-                        <h3>Pydantic 2.9+</h3>
-                        <span class="badge">Data Validation</span>
-                        <p>
-                            Data validation library using Python type hints. Provides automatic validation, 
-                            serialization, and documentation of data structures.
-                        </p>
-                    </div>
-                </div>
-            </section>
-
-            <section class="tech-section">
-                <h2>🚀 Deployment & Packaging</h2>
-                <div class="tech-grid">
-                    <div class="tech-card">
-                        <h3>PyInstaller</h3>
-                        <span class="badge">Executable Builder</span>
-                        <p>
-                            Bundles Python application into standalone executables for Windows deployment. 
-                            Creates single-file or directory-based distributions.
-                        </p>
-                    </div>
-
-                    <div class="tech-card">
-                        <h3>Docker</h3>
-                        <span class="badge">Containerization</span>
-                        <p>
-                            Container platform for packaging and deploying the application with all 
-                            dependencies in isolated environments.
-                        </p>
-                    </div>
-
-                    <div class="tech-card">
-                        <h3>GitHub Actions</h3>
-                        <span class="badge">CI/CD (Planned)</span>
-                        <p>
-                            Continuous integration and deployment pipelines for automated testing and 
-                            release management.
-                        </p>
-                    </div>
-                </div>
-            </section>
-
-            <section class="tech-section">
-                <h2>🧪 Testing & Quality</h2>
-                <div class="tech-grid">
-                    <div class="tech-card">
-                        <h3>Pytest</h3>
-                        <span class="badge">Testing Framework</span>
-                        <p>
-                            Mature full-featured Python testing tool for unit tests, integration tests, 
-                            and end-to-end testing.
-                        </p>
-                    </div>
-                </div>
-            </section>
-
-            <section class="tech-section">
-                <h2>📦 Key Python Dependencies</h2>
-                <div class="dependencies-list">
-                    <div class="dep-category">
-                        <h3>Core Web</h3>
-                        <ul>
-                            <li><code>fastapi >= 0.115.0</code></li>
-                            <li><code>uvicorn >= 0.30.6</code></li>
-                            <li><code>starlette >= 0.38.6</code></li>
-                            <li><code>jinja2 >= 3.1.4</code></li>
-                        </ul>
-                    </div>
-                    <div class="dep-category">
-                        <h3>Database</h3>
-                        <ul>
-                            <li><code>sqlalchemy >= 2.0.35</code></li>
-                            <li><code>alembic >= 1.13.3</code></li>
-                            <li><code>aiosqlite >= 0.20.0</code></li>
-                        </ul>
-                    </div>
-                    <div class="dep-category">
-                        <h3>Security</h3>
-                        <ul>
-                            <li><code>python-jose >= 3.5.0</code></li>
-                            <li><code>passlib >= 1.7.4</code></li>
-                            <li><code>bcrypt >= 4.3.0</code></li>
-                            <li><code>cryptography >= 46.0.2</code></li>
-                        </ul>
-                    </div>
-                    <div class="dep-category">
-                        <h3>Utilities</h3>
-                        <ul>
-                            <li><code>pydantic >= 2.9.2</code></li>
-                            <li><code>python-dotenv >= 1.1.1</code></li>
-                            <li><code>apscheduler >= 3.10.4</code></li>
-                            <li><code>psutil >= 5.9.8</code></li>
-                            <li><code>watchdog >= 6.0.0</code></li>
-                        </ul>
-                    </div>
-                    <div class="dep-category">
-                        <h3>Video Processing</h3>
-                        <ul>
-                            <li><code>opencv-python >= 4.12.0</code></li>
-                            <li><code>numpy >= 2.2.0</code></li>
-                        </ul>
-                    </div>
-                    <div class="dep-category">
-                        <h3>HTTP & Async</h3>
-                        <ul>
-                            <li><code>aiohttp >= 3.10.5</code></li>
-                            <li><code>requests >= 2.32.5</code></li>
-                            <li><code>websockets >= 15.0.1</code></li>
-                        </ul>
-                    </div>
-                </div>
-            </section>
-
-            <section class="tech-section">
-                <h2>🌐 Supported Browsers</h2>
-                <div class="browser-support">
-                    <ul>
-                        <li>✅ Google Chrome (recommended) - version 90+</li>
-                        <li>✅ Microsoft Edge - version 90+</li>
-                        <li>✅ Mozilla Firefox - version 88+</li>
-                        <li>✅ Safari - version 14+</li>
-                        <li>⚠️ Internet Explorer - Not supported</li>
-                    </ul>
-                </div>
-            </section>
-
-            <footer>
-                <p>Last Updated: November 2025 | <a href="index.html">Back to Home</a></p>
-            </footer>
-        </main>
+        <footer>
+          <p>
+            Last Updated: November 2025 | <a href="index.html">Back to Home</a>
+          </p>
+        </footer>
+      </main>
     </div>
-</body>
+  </body>
 </html>
