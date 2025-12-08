@@ -12,15 +12,41 @@ async def get_health_status() -> Dict[str, Any]:
     """Get current health monitoring status"""
     try:
         from app.services.health_monitor import health_monitor
+        from app.utils.database import engine
         import time
+        import asyncio
         
         # Calculate time since last heartbeat
         time_since_heartbeat = None
         if health_monitor.last_heartbeat_time:
             time_since_heartbeat = int(time.time() - health_monitor.last_heartbeat_time)
         
+        # Get connection pool status
+        pool_status = {
+            "pool_size": engine.pool.size(),
+            "checked_in": engine.pool.checkedin(),
+            "checked_out": engine.pool.checkedout(),
+            "overflow": engine.pool.overflow(),
+            "total_connections": engine.pool.size() + engine.pool.overflow()
+        }
+        
+        # Get asyncio task count
+        all_tasks = asyncio.all_tasks()
+        task_count = len(all_tasks)
+        
         return {
             "monitoring_active": health_monitor.monitoring,
+            "connection_pool": pool_status,
+            "asyncio_tasks": {
+                "total_tasks": task_count,
+                "tasks": [
+                    {
+                        "name": t.get_name(),
+                        "done": t.done(),
+                        "cancelled": t.cancelled()
+                    } for t in list(all_tasks)[:20]  # Limit to first 20 tasks
+                ]
+            },
             "heartbeat": {
                 "last_heartbeat_time": health_monitor.last_heartbeat_time,
                 "time_since_heartbeat_seconds": time_since_heartbeat,

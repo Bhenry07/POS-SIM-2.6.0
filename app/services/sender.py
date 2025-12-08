@@ -51,36 +51,59 @@ async def send_udp(host: str, port: int, payload: bytes) -> Tuple[bool, int]:
         return False, 0
 
 async def send_tcp(host: str, port: int, payload: bytes) -> Tuple[bool, int]:
+    writer = None
     try:
         t0 = time.monotonic_ns()
-        reader, writer = await asyncio.open_connection(host, port)
+        # Add connection timeout to prevent hanging
+        reader, writer = await asyncio.wait_for(
+            asyncio.open_connection(host, port),
+            timeout=10.0  # 10 second connection timeout
+        )
         writer.write(payload)
-        await writer.drain()
+        await asyncio.wait_for(writer.drain(), timeout=5.0)  # 5 second write timeout
         sent = len(payload)
         writer.close()
         try:
-            await writer.wait_closed()
+            await asyncio.wait_for(writer.wait_closed(), timeout=2.0)
+        except asyncio.TimeoutError:
+            log.warning(f"TCP connection close timeout for {host}:{port}")
         except Exception:
             pass
         dur_ms = (time.monotonic_ns() - t0) / 1e6
         log.debug(f"TCP send -> {host}:{port} bytes={sent} dur_ms={dur_ms:.2f}")
         return True, sent
+    except asyncio.TimeoutError:
+        log.error(f"TCP send timeout to {host}:{port}")
+        return False, 0
     except Exception as e:
         log.error(f"TCP send error to {host}:{port}: {e}", exc_info=True)
         return False, 0
+    finally:
+        # Ensure connection is closed even on error
+        if writer and not writer.is_closing():
+            try:
+                writer.close()
+                await asyncio.wait_for(writer.wait_closed(), timeout=1.0)
+            except Exception:
+                pass
 
 async def send_tcp_sections(host: str, port: int, sections: List[bytes]) -> Tuple[bool, int]:
     """Open one TCP connection and write all sections sequentially with small delays.
     Per POSSimulator specification, each section (header, items, footer) should be sent
     separately with timing to simulate real register scanning behavior.
     Returns (ok, total_bytes_sent)."""
+    writer = None
     try:
         t0 = time.monotonic_ns()
-        reader, writer = await asyncio.open_connection(host, port)
+        # Add connection timeout
+        reader, writer = await asyncio.wait_for(
+            asyncio.open_connection(host, port),
+            timeout=10.0
+        )
         total_sent = 0
         for i, chunk in enumerate(sections):
             writer.write(chunk)
-            await writer.drain()
+            await asyncio.wait_for(writer.drain(), timeout=5.0)
             total_sent += len(chunk)
             # Add tiny delay between sections to match POSSimulator timing expectations
             # Header and first few items send quickly, then small gaps simulate scanning
@@ -92,15 +115,28 @@ async def send_tcp_sections(host: str, port: int, sections: List[bytes]) -> Tupl
                 await asyncio.sleep(0.001)
         writer.close()
         try:
-            await writer.wait_closed()
+            await asyncio.wait_for(writer.wait_closed(), timeout=2.0)
+        except asyncio.TimeoutError:
+            log.warning(f"TCP multi-send connection close timeout for {host}:{port}")
         except Exception:
             pass
         dur_ms = (time.monotonic_ns() - t0) / 1e6
         log.debug(f"TCP multi-send -> {host}:{port} sections={len(sections)} bytes={total_sent} dur_ms={dur_ms:.2f}")
         return True, total_sent
+    except asyncio.TimeoutError:
+        log.error(f"TCP multi-send timeout to {host}:{port}")
+        return False, 0
     except Exception as e:
         log.error(f"TCP multi-send error to {host}:{port}: {e}", exc_info=True)
         return False, 0
+    finally:
+        # Ensure connection is closed even on error
+        if writer and not writer.is_closing():
+            try:
+                writer.close()
+                await asyncio.wait_for(writer.wait_closed(), timeout=1.0)
+            except Exception:
+                pass
 
 def _save_text_message(
     txn: Dict[str, Any],

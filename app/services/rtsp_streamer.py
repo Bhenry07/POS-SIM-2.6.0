@@ -110,13 +110,14 @@ class RTSPStreamManager:
         # Use provided URL as-is - can be localhost or machine IP
         publish_url = url
         
-        # Use simple copy mode like old version - no re-encoding
+        # Stream copy - no re-encoding, keeps original quality
         ffmpeg_cmd = [
             str(FFMPEG_PATH),
             '-re',
             '-stream_loop', '-1',
             '-i', str(video_path),
-            '-c', 'copy',  # Stream copy - no re-encoding
+            '-c:v', 'copy',  # Copy video stream without re-encoding
+            '-an',  # Disable audio
             '-f', 'rtsp',
             '-rtsp_transport', 'tcp',
             publish_url

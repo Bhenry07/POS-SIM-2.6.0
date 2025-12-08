@@ -101,7 +101,7 @@ def signal_handler(signum, frame):
     sys.exit(0)
 
 def start_server():
-    """Start the FastAPI server"""
+    """Start the FastAPI server with production-ready settings"""
     global server
     import uvicorn
     
@@ -115,7 +115,15 @@ def start_server():
             host=host,
             port=port,
             log_level="info",
-            reload=False
+            reload=False,
+            # Connection management settings
+            timeout_keep_alive=30,  # Close idle connections after 30 seconds
+            timeout_graceful_shutdown=10,  # Wait 10s for graceful shutdown
+            limit_concurrency=100,  # Limit concurrent connections to prevent exhaustion
+            limit_max_requests=10000,  # Restart worker after 10k requests to prevent memory leaks
+            backlog=2048,  # Socket backlog size
+            # HTTP settings
+            h11_max_incomplete_event_size=16384,  # Limit incomplete event size
         ))
         server.run()
     except Exception as e:

@@ -168,7 +168,7 @@
   "employee_discount_percent": 15,
   "supports_loyalty": true,
   "automation_settings": {
-    "transaction_frequency_seconds": 30,
+    "transaction_frequency_seconds": 600,
     "video_file": "131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037.mp4",
     "fallback_video": "BK12355-POS-1-BK12355-20250911.100112-20250911.100205.mp4",
     "min_items_per_transaction": 1,
@@ -248,7 +248,7 @@
       "endpoint": "/api/transactions"
     },
     "frequency": {
-      "base_seconds": 30,
+      "base_seconds": 600,
       "peak_multiplier": 1.8,
       "randomization": 0.2
     },
@@ -271,48 +271,48 @@
         "enabled": true,
         "frequency_override": null,
         "schedule": {
-          "start_time": "09:00",
-          "end_time": "17:00"
+          "start_time": "00:00",
+          "end_time": "23:59"
         }
       },
       "Register2": {
         "enabled": true,
         "frequency_override": null,
         "schedule": {
-          "start_time": "09:00",
-          "end_time": "17:00"
+          "start_time": "00:00",
+          "end_time": "23:59"
         }
       },
       "Register3": {
         "enabled": true,
         "frequency_override": null,
         "schedule": {
-          "start_time": "09:00",
-          "end_time": "17:00"
+          "start_time": "00:00",
+          "end_time": "23:59"
         }
       },
       "Register4": {
         "enabled": true,
         "frequency_override": null,
         "schedule": {
-          "start_time": "09:00",
-          "end_time": "17:00"
+          "start_time": "00:00",
+          "end_time": "23:59"
         }
       },
       "Register5": {
         "enabled": true,
         "frequency_override": null,
         "schedule": {
-          "start_time": "09:00",
-          "end_time": "17:00"
+          "start_time": "00:00",
+          "end_time": "23:59"
         }
       },
       "Register6": {
         "enabled": true,
         "frequency_override": null,
         "schedule": {
-          "start_time": "09:00",
-          "end_time": "17:00"
+          "start_time": "00:00",
+          "end_time": "23:59"
         }
       }
     }

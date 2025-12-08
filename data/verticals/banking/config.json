@@ -106,10 +106,12 @@
           "operator_id": "ATM002",
           "operator_name": "ATM 2",
           "terminal_type": "ATM",
-          "video_file": "Walk-Up ATM-Banking_CEC_GH-20150221.160447-20150221.180137-1.mp4",
+          "video_file": "Analytic Teller Overview-Banking_5-6.mp4",
           "transaction_mode": "ai_sync",
           "ai_metadata_file": "Analytic_Teller_Overview-Banking_5_6.metadata.json",
-          "metadata_path": "Analytic_Teller_Overview-Banking_5_6.metadata.json"
+          "metadata_path": "Analytic_Teller_Overview-Banking_5_6.metadata.json",
+          "destination_host": "10.51.63.85",
+          "destination_port": 1003
         }
       ],
       "timezone": "America/New_York",
@@ -160,7 +162,7 @@
   "employee_discount_percent": 0,
   "supports_loyalty": false,
   "automation_settings": {
-    "transaction_frequency_seconds": 30,
+    "transaction_frequency_seconds": 600,
     "video_file": "Break Room-Banking_CEC_GH-20150222.085422-20150222.090307.mp4",
     "fallback_video": "UE5 TEST CAM-mn-at2438a220-20250824.142748-20250824.143407.mp4",
     "min_items_per_transaction": 1,
@@ -187,7 +189,7 @@
       "endpoint": "/api/transactions"
     },
     "frequency": {
-      "base_seconds": 30,
+      "base_seconds": 600,
       "peak_multiplier": 1.8,
       "randomization": 0.2
     },
@@ -210,48 +212,48 @@
         "enabled": true,
         "frequency_override": null,
         "schedule": {
-          "start_time": "09:00",
-          "end_time": "17:00"
+          "start_time": "00:00",
+          "end_time": "23:59"
         }
       },
       "FNB001_Teller2": {
         "enabled": true,
         "frequency_override": null,
         "schedule": {
-          "start_time": "09:00",
-          "end_time": "17:00"
+          "start_time": "00:00",
+          "end_time": "23:59"
         }
       },
       "FNB001_ATM1": {
         "enabled": true,
         "frequency_override": 300,
         "schedule": {
-          "start_time": "09:00",
-          "end_time": "17:00"
+          "start_time": "00:00",
+          "end_time": "23:59"
         }
       },
       "FNB002_Teller1": {
         "enabled": true,
         "frequency_override": null,
         "schedule": {
-          "start_time": "09:00",
-          "end_time": "17:00"
+          "start_time": "00:00",
+          "end_time": "23:59"
         }
       },
       "FNB002_Teller2": {
         "enabled": true,
         "frequency_override": null,
         "schedule": {
-          "start_time": "09:00",
-          "end_time": "17:00"
+          "start_time": "00:00",
+          "end_time": "23:59"
         }
       },
       "FNB002_ATM1": {
         "enabled": true,
         "frequency_override": 300,
         "schedule": {
-          "start_time": "09:00",
-          "end_time": "17:00"
+          "start_time": "00:00",
+          "end_time": "23:59"
         }
       }
     },
