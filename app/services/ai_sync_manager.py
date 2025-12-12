@@ -88,6 +88,7 @@ class AISyncManager:
             log.info(f"  Target: {protocol}://{target_host}:{target_port}")
             
             player = AISyncTransactionPlayer(metadata_path)
+            await player.initialize()  # Load metadata asynchronously
             self.active_players[terminal_id] = player
             
             # Get metadata summary for status

@@ -39,9 +39,11 @@ async def upload_transaction_file(file: UploadFile = File(...)):
         # Save file
         file_path = os.path.join(UPLOAD_FOLDER, file.filename)
         
-        with open(file_path, 'wb') as f:
-            content = await file.read()
-            f.write(content)
+        content = await file.read()
+        
+        # Write in thread pool to avoid blocking
+        import asyncio
+        await asyncio.to_thread(lambda: open(file_path, 'wb').write(content))
         
         print(f"📁 File saved: {file_path}")
         
@@ -181,8 +183,13 @@ async def read_video_metadata(path: str):
         if not file_path.exists():
             raise HTTPException(status_code=404, detail='Metadata file not found')
         
-        with open(file_path, 'r') as f:
-            metadata = json.load(f)
+        # Read file in thread pool to avoid blocking
+        import asyncio
+        def read_json():
+            with open(file_path, 'r') as f:
+                return json.load(f)
+        
+        metadata = await asyncio.to_thread(read_json)
         
         return metadata
     except FileNotFoundError:
@@ -210,8 +217,12 @@ async def check_video_metadata(path: str):
 
         # Try reading a small portion: duration is useful for UI. If JSON invalid, still report exists.
         try:
-            with open(file_path, 'r') as f:
-                data = json.load(f)
+            import asyncio
+            def read_json():
+                with open(file_path, 'r') as f:
+                    return json.load(f)
+            
+            data = await asyncio.to_thread(read_json)
             dur = data.get('duration') if isinstance(data, dict) else None
             return {
                 "exists": True,

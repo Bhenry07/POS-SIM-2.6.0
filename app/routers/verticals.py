@@ -17,6 +17,7 @@ from app.utils.error_codes import ErrorCodes
 from pathlib import Path
 import os
 import json
+import httpx
 
 router = APIRouter(prefix="/api/verticals", tags=["verticals"])
 logger = get_enhanced_logger("verticals_api")
@@ -1612,7 +1613,6 @@ async def update_advanced_config(vertical_type: str, advanced_config: Dict[str, 
 async def test_webhook(vertical_type: str, webhook_config: Dict[str, Any]):
     """Test webhook configuration"""
     try:
-        import requests
         import time
         
         webhook_url = webhook_config.get("webhook_url")
@@ -1640,14 +1640,18 @@ async def test_webhook(vertical_type: str, webhook_config: Dict[str, Any]):
         elif auth_type == "api_key" and auth_config.get("api_key"):
             headers["X-API-Key"] = auth_config["api_key"]
         
-        # Make the request
+        # Make the async request using httpx
         timeout = webhook_config.get("timeout_seconds", 30)
         
-        if auth_type == "basic_auth" and auth_config.get("basic_username"):
-            auth = (auth_config["basic_username"], auth_config.get("basic_password", ""))
-            response = requests.post(webhook_url, json=test_payload, headers=headers, timeout=timeout, auth=auth)
-        else:
-            response = requests.post(webhook_url, json=test_payload, headers=headers, timeout=timeout)
+        async with httpx.AsyncClient(timeout=httpx.Timeout(timeout)) as client:
+            if auth_type == "basic_auth" and auth_config.get("basic_username"):
+                auth = httpx.BasicAuth(
+                    username=auth_config["basic_username"],
+                    password=auth_config.get("basic_password", "")
+                )
+                response = await client.post(webhook_url, json=test_payload, headers=headers, auth=auth)
+            else:
+                response = await client.post(webhook_url, json=test_payload, headers=headers)
         
         # Check response
         success = 200 <= response.status_code < 300
@@ -1659,12 +1663,12 @@ async def test_webhook(vertical_type: str, webhook_config: Dict[str, Any]):
             "message": "Webhook test successful" if success else f"Webhook test failed with status {response.status_code}"
         }
         
-    except requests.exceptions.Timeout:
+    except httpx.TimeoutException:
         return {
             "success": False,
             "message": "Webhook test failed: Request timed out"
         }
-    except requests.exceptions.ConnectionError:
+    except httpx.ConnectError:
         return {
             "success": False,
             "message": "Webhook test failed: Could not connect to the webhook URL"

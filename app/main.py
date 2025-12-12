@@ -564,10 +564,15 @@ async def upload_video_for_analysis(video_file: UploadFile = File(...)):
         
         file_path = staging_dir / video_file.filename
         
-        # Save the uploaded file
-        with open(file_path, "wb") as buffer:
-            content = await video_file.read()
-            buffer.write(content)
+        # Save the uploaded file (async to avoid blocking)
+        content = await video_file.read()
+        
+        # Run file write in thread pool to avoid blocking event loop
+        def write_file():
+            with open(file_path, "wb") as buffer:
+                buffer.write(content)
+        
+        await asyncio.to_thread(write_file)
         
         return {
             "success": True,

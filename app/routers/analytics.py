@@ -724,8 +724,13 @@ async def get_video_metadata(video_file_id: int, db: AsyncSession = Depends(get_
         if video_file.metadata_file_path:
             metadata_path = Path(video_file.metadata_file_path)
             if metadata_path.exists():
-                with open(metadata_path, 'r', encoding='utf-8') as f:
-                    metadata = json.load(f)
+                # Read in thread pool to avoid blocking
+                import asyncio
+                def read_metadata():
+                    with open(metadata_path, 'r', encoding='utf-8') as f:
+                        return json.load(f)
+                
+                metadata = await asyncio.to_thread(read_metadata)
                 log.info(f"Loaded metadata from database path: {metadata_path}")
         
         # Method 2: Search in analytics_output/metadata directory
@@ -742,8 +747,13 @@ async def get_video_metadata(video_file_id: int, db: AsyncSession = Depends(get_
                 
                 for meta_file in metadata_files:
                     try:
-                        with open(meta_file, 'r', encoding='utf-8') as f:
-                            meta_data = json.load(f)
+                        # Read in thread pool to avoid blocking
+                        import asyncio
+                        def read_meta():
+                            with open(meta_file, 'r', encoding='utf-8') as f:
+                                return json.load(f)
+                        
+                        meta_data = await asyncio.to_thread(read_meta)
                         
                         # Check if this metadata belongs to our video
                         if meta_data.get("video_file", {}).get("id") == video_file_id:

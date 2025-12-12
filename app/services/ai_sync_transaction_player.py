@@ -38,6 +38,7 @@ class AISyncTransactionPlayer:
         self.fps: float = 0.0
         self.vertical_type: str = ""
         self.terminal_id: str = ""
+        self.metadata_loaded: bool = False
         
         # Playback state
         self.is_playing = False
@@ -45,18 +46,26 @@ class AISyncTransactionPlayer:
         self.current_transaction_index = 0
         self.playback_start_time: float = 0.0
         self.video_loop_count = 0
-        
-        # Load metadata
-        self._load_metadata()
     
-    def _load_metadata(self):
-        """Load and parse JSON metadata file"""
+    async def initialize(self):
+        """Async initialization - must be called after __init__"""
+        if not self.metadata_loaded:
+            await self._load_metadata()
+            self.metadata_loaded = True
+    
+    async def _load_metadata(self):
+        """Load and parse JSON metadata file (async to avoid blocking)"""
         try:
             if not self.metadata_path.exists():
                 raise FileNotFoundError(f"Metadata file not found: {self.metadata_path}")
             
-            with open(self.metadata_path, 'r', encoding='utf-8') as f:
-                self.metadata = json.load(f)
+            # Run blocking file I/O in thread pool
+            def read_metadata():
+                with open(self.metadata_path, 'r', encoding='utf-8') as f:
+                    return json.load(f)
+            
+            import asyncio
+            self.metadata = await asyncio.to_thread(read_metadata)
             
             # Extract key information
             video_info = self.metadata.get("video_file", {})
@@ -399,9 +408,10 @@ class AISyncPlayerManager:
     def __init__(self):
         self.players: Dict[str, AISyncTransactionPlayer] = {}
     
-    def create_player(self, terminal_id: str, metadata_path: str) -> AISyncTransactionPlayer:
-        """Create or get a player for a terminal"""
+    async def create_player(self, terminal_id: str, metadata_path: str) -> AISyncTransactionPlayer:
+        """Create or get a player for a terminal (async)"""
         player = AISyncTransactionPlayer(metadata_path)
+        await player.initialize()  # Load metadata asynchronously
         self.players[terminal_id] = player
         log.info(f"Created AI-Sync player for terminal {terminal_id}")
         return player

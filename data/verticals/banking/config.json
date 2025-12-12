@@ -170,7 +170,7 @@
   "transaction_control": {
     "enabled": true,
     "destination": {
-      "host": "192.168.1.72",
+      "host": "10.51.63.85",
       "port": 1003,
       "protocol": "TCP",
       "format": "TEXT",
@@ -261,10 +261,14 @@
       }
     }
   },
-  "target_host": "192.168.1.72",
+  "target_host": "10.51.63.85",
   "target_port": 1003,
   "target_proto": "TCP",
   "message_format": "TEXT",
   "line_timestamp": "EPOCH",
-  "void_refund_rate": 0
+  "void_refund_rate": 0,
+  "site_port_mapping": {
+    "FNB001": 1003,
+    "FNB002": 1004
+  }
 }

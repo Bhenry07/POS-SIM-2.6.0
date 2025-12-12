@@ -1893,8 +1893,8 @@ block page_title %}Multi-Vertical Management{% endblock %} {% block top_actions
       const config = configData.config;
 
       // Get current destination settings
-      const targetHost = config.target_host || "192.168.1.72";
-      const targetPort = config.target_port || 1003;
+      const targetHost = config.transaction_control?.destination?.host || config.target_host || "10.51.63.85";
+      const targetPort = config.transaction_control?.destination?.port || config.target_port || 1003;
 
       // Create modal
       const modal = document.createElement("div");
@@ -2306,9 +2306,12 @@ block page_title %}Multi-Vertical Management{% endblock %} {% block top_actions
       "";
     const currentMode = terminal.transaction_mode || "random";
     
+    // Determine site_id from terminal_id (e.g., "FL001_Register1" -> "FL001")
+    const siteId = terminalId.split('_')[0];
+    
     // Use global destination as fallback if terminal doesn't have specific overrides
-    const globalTargetHost = globalConfig?.target_host || "192.168.1.53";
-    const globalTargetPort = globalConfig?.target_port || 1003;
+    const globalTargetHost = globalConfig?.transaction_control?.destination?.host || globalConfig?.target_host || "10.51.63.85";
+    const globalTargetPort = globalConfig?.site_port_mapping?.[siteId] || globalConfig?.transaction_control?.destination?.port || globalConfig?.target_port || 1003;
     const destinationHost = terminal.destination_host || globalTargetHost;
     const destinationPort = terminal.destination_port || globalTargetPort;
 

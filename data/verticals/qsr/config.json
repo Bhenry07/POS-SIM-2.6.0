@@ -17,10 +17,12 @@
           "operator_id": "001",
           "operator_name": "John Smith",
           "terminal_type": "Register",
-          "video_file": "BK12355-POS-1-BK12355-20250911.100112-20250911.100205.mp4",
+          "video_file": "Analytic Teller Overview-Banking_5-6.mp4",
           "metadata_path": "131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037-t.json",
           "ai_metadata_file": "131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037-t.json",
-          "transaction_mode": "random"
+          "transaction_mode": "random",
+          "destination_host": "10.51.63.85",
+          "destination_port": 1005
         },
         {
           "terminal_id": "FB001_Register2",
@@ -31,10 +33,12 @@
           "operator_id": "002",
           "operator_name": "Jane Doe",
           "terminal_type": "Register",
-          "video_file": "BK12355-POS-1-BK12355-20250911.100112-20250911.100205.mp4",
+          "video_file": "Analytic Teller Overview-Banking_5-6.mp4",
           "metadata_path": "131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037-t.json",
           "ai_metadata_file": "131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037-t.json",
-          "transaction_mode": "random"
+          "transaction_mode": "random",
+          "destination_host": "10.51.63.85",
+          "destination_port": 1005
         }
       ],
       "timezone": "America/New_York",
@@ -54,10 +58,12 @@
           "operator_id": "003",
           "operator_name": "Mike Johnson",
           "terminal_type": "Register",
-          "video_file": "BK12355-POS-1-BK12355-20250911.100112-20250911.100205.mp4",
+          "video_file": "Analytic Teller Overview-Banking_5-6.mp4",
           "metadata_path": "131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037-t.json",
           "ai_metadata_file": "131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037-t.json",
-          "transaction_mode": "random"
+          "transaction_mode": "random",
+          "destination_host": "10.51.63.85",
+          "destination_port": 1006
         },
         {
           "terminal_id": "FB002_Register2",
@@ -68,10 +74,12 @@
           "operator_id": "004",
           "operator_name": "Sarah Wilson",
           "terminal_type": "Register",
-          "video_file": "BK12355-POS-1-BK12355-20250911.100112-20250911.100205.mp4",
+          "video_file": "Analytic Teller Overview-Banking_5-6.mp4",
           "metadata_path": "131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037-t.json",
           "ai_metadata_file": "131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037-t.json",
-          "transaction_mode": "random"
+          "transaction_mode": "random",
+          "destination_host": "10.51.63.85",
+          "destination_port": 1006
         }
       ],
       "timezone": "America/New_York",
@@ -130,7 +138,7 @@
     ],
     "peak_frequency_multiplier": 1
   },
-  "void_refund_rate": 10,
+  "void_refund_rate": 0.1,
   "qsr_transaction_types": {
     "dine_in": {
       "enabled": true,
@@ -162,7 +170,7 @@
   "transaction_control": {
     "enabled": true,
     "destination": {
-      "host": "192.168.1.72",
+      "host": "10.51.63.85",
       "port": 1003,
       "protocol": "TCP",
       "format": "TEXT",
@@ -222,7 +230,7 @@
       }
     }
   },
-  "target_host": "192.168.1.72",
+  "target_host": "10.51.63.85",
   "target_port": 1003,
   "target_proto": "TCP",
   "message_format": "TEXT",
@@ -252,7 +260,11 @@
   "enabled": true,
   "transaction_mode": "random",
   "destination_ip": "10.51.63.85",
-  "destination_port": 1004,
+  "destination_port": 1005,
+  "site_port_mapping": {
+    "FB001": 1005,
+    "FB002": 1006
+  },
   "protocol": "TCP",
   "endpoint_path": "/api/transactions",
   "default_frequency": 0.08333333333333333,

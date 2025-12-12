@@ -52,9 +52,9 @@ class TerminalConfig(BaseModel):
     ai_metadata_file: Optional[str] = None
     # Preferred metadata path (takes priority over ai_metadata_file)
     metadata_path: Optional[str] = None
-    # Transaction destination settings
-    destination_host: str = "192.168.1.53"
-    destination_port: int = 1003
+    # Transaction destination settings (optional terminal-specific overrides)
+    destination_host: Optional[str] = None
+    destination_port: Optional[int] = None
 
 class SiteConfig(BaseModel):
     site_id: str

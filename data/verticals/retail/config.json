@@ -229,7 +229,7 @@
   "transaction_control": {
     "enabled": true,
     "destination": {
-      "host": "192.168.1.72",
+      "host": "10.51.63.85",
       "port": 1005,
       "protocol": "TCP",
       "format": "TEXT",
@@ -431,9 +431,14 @@
       }
     }
   },
-  "target_host": "192.168.1.72",
-  "target_port": 1005,
+  "target_host": "10.51.63.85",
+  "target_port": 1007,
   "target_proto": "TCP",
   "message_format": "TEXT",
-  "line_timestamp": "EPOCH"
+  "line_timestamp": "EPOCH",
+  "site_port_mapping": {
+    "FL001": 1007,
+    "FL002": 1008,
+    "FL003": 1009
+  }
 }
