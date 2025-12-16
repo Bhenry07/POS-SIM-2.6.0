@@ -58,10 +58,17 @@ app/bin/
 # Archive directory (unused code preserved locally)
 archive/
 
-# Database and sensitive data files
-data/pos_sim.db*
+# Database and sensitive data files (local only)
+data/pos_sim.db
 data/debug_stats.json
 data/config.json
+
+# Production/seed files (safe to commit)
+!data/pos_sim.seed.db
+!data/config.production.json
+!data/debug_stats.production.json
+!data/config.json.template
+!data/debug_stats.json.template
 
 # Logs directory - exclude all log files
 Logs/

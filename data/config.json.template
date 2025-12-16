@@ -1,0 +1,40 @@
+{
+  "target_host": "localhost",
+  "target_port": 1003,
+  "protocol": "TCP",
+  "message_format": "TEXT",
+  "rate_tps": 5,
+  "line_timestamp": "EPOCH",
+  "history_retention": 5000,
+  "site_id": "1",
+  "terminal_id": "POSDataTest",
+  "operator": "883",
+  "operator_name": "DefaultOperator",
+  "profile_name": "",
+  "target_proto": "TCP",
+  "translator_compat": false,
+  "terminals": [
+    {
+      "terminal_id": "Terminal1",
+      "site_id": "105",
+      "operator": "600",
+      "operator_name": "Operator1"
+    },
+    {
+      "terminal_id": "Terminal2",
+      "site_id": "105",
+      "operator": "601",
+      "operator_name": "Operator2"
+    }
+  ],
+  "audit_enabled": true,
+  "save_text_messages": false,
+  "dev_mode": false,
+  "smtp_server": "smtp.gmail.com",
+  "smtp_port": 587,
+  "smtp_use_tls": true,
+  "smtp_username": "",
+  "smtp_password": "",
+  "smtp_from_email": "",
+  "alert_emails": []
+}

@@ -51,6 +51,17 @@ source venv/bin/activate
 # Install dependencies
 pip install -r requirements.txt
 
+# Run first-time setup (IMPORTANT!)
+python setup.py
+
+# This will:
+# - Create database tables
+# - Copy configuration templates
+# - Create required directories
+
+# Install dependencies
+pip install -r requirements.txt
+
 # Initialize database
 alembic upgrade head
 python scripts/init_db.py

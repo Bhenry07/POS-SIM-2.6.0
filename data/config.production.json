@@ -1,0 +1,61 @@
+{
+  "target_host": "localhost",
+  "target_port": 1003,
+  "protocol": "TCP",
+  "message_format": "TEXT",
+  "rate_tps": 5,
+  "line_timestamp": "EPOCH",
+  "history_retention": 5000,
+  "site_id": "1",
+  "terminal_id": "POSDataTest",
+  "operator": "883",
+  "operator_name": "DefaultOperator",
+  "profile_name": "",
+  "target_proto": "TCP",
+  "translator_compat": false,
+  "terminals": [
+    {
+      "terminal_id": "Terminal1",
+      "site_id": "105",
+      "operator": "600",
+      "operator_name": "Operator1"
+    },
+    {
+      "terminal_id": "Terminal2",
+      "site_id": "105",
+      "operator": "601",
+      "operator_name": "Operator2"
+    },
+    {
+      "terminal_id": "Register3",
+      "site_id": "105",
+      "operator": "602",
+      "operator_name": "Operator3"
+    },
+    {
+      "terminal_id": "Register4",
+      "site_id": "105",
+      "operator": "603",
+      "operator_name": "Operator4"
+    }
+  ],
+  "audit_enabled": true,
+  "save_text_messages": false,
+  "dev_mode": false,
+  "smtp_server": "smtp.gmail.com",
+  "smtp_port": 587,
+  "smtp_use_tls": true,
+  "smtp_username": "",
+  "smtp_password": "",
+  "smtp_from_email": "",
+  "smtp_from_name": "POS Simulator",
+  "smtp_test_email": "",
+  "additional_recipients": "",
+  "alert_stream_stopped": true,
+  "alert_transaction_stopped": true,
+  "alert_feed_error": true,
+  "alert_terminal_offline": true,
+  "alert_analysis_complete": false,
+  "alert_high_transaction_volume": false,
+  "alert_disk_space_low": true
+}
