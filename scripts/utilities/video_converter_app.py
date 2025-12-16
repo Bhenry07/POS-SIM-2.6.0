@@ -438,12 +438,20 @@ class VideoConverterApp:
     
     def _find_ffmpeg(self) -> str:
         """Try to find FFmpeg in common locations"""
-        # Check user's Downloads folder first
-        downloads_ffmpeg = Path(r"C:\Users\brand\Downloads\ffmpeg-2025-12-10-git-4f947880bd-full_build\ffmpeg-2025-12-10-git-4f947880bd-full_build\bin\ffmpeg.exe")
-        if downloads_ffmpeg.exists():
-            return str(downloads_ffmpeg.absolute())
+        # Determine base directory (2 levels up from scripts/utilities)
+        base_dir = Path(__file__).parent.parent.parent
         
-        # Check current directory
+        # Check app/services/bin/RTSP Helpers (primary location)
+        app_ffmpeg = base_dir / "app" / "services" / "bin" / "RTSP Helpers" / "ffmpeg.exe"
+        if app_ffmpeg.exists():
+            return str(app_ffmpeg.absolute())
+        
+        # Check mediamtx folder
+        mediamtx_ffmpeg = base_dir / "mediamtx" / "ffmpeg.exe"
+        if mediamtx_ffmpeg.exists():
+            return str(mediamtx_ffmpeg.absolute())
+        
+        # Check current directory (when run from root)
         local_ffmpeg = Path("mediamtx/ffmpeg.exe")
         if local_ffmpeg.exists():
             return str(local_ffmpeg.absolute())
@@ -460,12 +468,20 @@ class VideoConverterApp:
     
     def _find_ffprobe(self) -> str:
         """Try to find FFprobe in common locations"""
-        # Check user's Downloads folder first
-        downloads_ffprobe = Path(r"C:\Users\brand\Downloads\ffmpeg-2025-12-10-git-4f947880bd-full_build\ffmpeg-2025-12-10-git-4f947880bd-full_build\bin\ffprobe.exe")
-        if downloads_ffprobe.exists():
-            return str(downloads_ffprobe.absolute())
+        # Determine base directory (2 levels up from scripts/utilities)
+        base_dir = Path(__file__).parent.parent.parent
         
-        # Check current directory
+        # Check app/services/bin/RTSP Helpers (primary location)
+        app_ffprobe = base_dir / "app" / "services" / "bin" / "RTSP Helpers" / "ffprobe.exe"
+        if app_ffprobe.exists():
+            return str(app_ffprobe.absolute())
+        
+        # Check mediamtx folder
+        mediamtx_ffprobe = base_dir / "mediamtx" / "ffprobe.exe"
+        if mediamtx_ffprobe.exists():
+            return str(mediamtx_ffprobe.absolute())
+        
+        # Check current directory (when run from root)
         local_ffprobe = Path("mediamtx/ffprobe.exe")
         if local_ffprobe.exists():
             return str(local_ffprobe.absolute())
