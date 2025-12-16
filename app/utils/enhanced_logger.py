@@ -151,45 +151,30 @@ class AlphabeticRotatingFileHandler(RotatingFileHandler):
     def doRollover(self):
         """
         Perform a rollover with alphabetic naming
+        Uses minimal locking and quick operations to prevent blocking
         """
         if self.stream:
-            self.stream.close()
+            try:
+                self.stream.close()
+            except Exception:
+                pass
             self.stream = None
         
-        # Find existing rotation files
-        existing_rotations = []
-        for i in range(self.backupCount):
-            letter = chr(65 + i)
-            rotated_name = f"{self.baseFilename_no_ext}_{letter}{self.extension}"
-            if os.path.exists(rotated_name):
-                existing_rotations.append((i, rotated_name))
+        # Quick rollover: just move current file to _A and open new one
+        # Skip complex rotation logic to minimize blocking time
+        try:
+            if os.path.exists(self.baseFilename):
+                rotation_file = f"{self.baseFilename_no_ext}_A{self.extension}"
+                # If _A exists, append timestamp to make unique
+                if os.path.exists(rotation_file):
+                    timestamp = datetime.now().strftime("%H%M%S")
+                    rotation_file = f"{self.baseFilename_no_ext}_A_{timestamp}{self.extension}"
+                os.rename(self.baseFilename, rotation_file)
+        except Exception as e:
+            # Don't let rotation errors block logging
+            pass
         
-        # If we have max backups, remove the oldest (highest letter)
-        if len(existing_rotations) >= self.backupCount:
-            # Remove the last one
-            existing_rotations.sort(reverse=True)
-            oldest = existing_rotations[0][1]
-            if os.path.exists(oldest):
-                os.remove(oldest)
-        
-        # Shift existing files up one letter
-        # Sort in reverse so we don't overwrite
-        existing_rotations.sort(reverse=True)
-        for idx, old_file in existing_rotations:
-            if idx + 1 < self.backupCount:
-                new_letter = chr(65 + idx + 1)
-                new_file = f"{self.baseFilename_no_ext}_{new_letter}{self.extension}"
-                if os.path.exists(old_file):
-                    os.rename(old_file, new_file)
-        
-        # Move current file to _A
-        if os.path.exists(self.baseFilename):
-            rotation_file = f"{self.baseFilename_no_ext}_A{self.extension}"
-            if os.path.exists(rotation_file):
-                os.remove(rotation_file)
-            os.rename(self.baseFilename, rotation_file)
-        
-        # Open new log file
+        # Open new log file immediately
         if not self.delay:
             self.stream = self._open()
     
@@ -218,6 +203,7 @@ class AlphabeticRotatingFileHandler(RotatingFileHandler):
     def emit(self, record):
         """
         Emit a record, checking for hourly rollover.
+        Optimized for minimal blocking during hour transitions.
         """
         try:
             # Check if we need to create a new hourly file
@@ -226,23 +212,24 @@ class AlphabeticRotatingFileHandler(RotatingFileHandler):
                 # Update to new hour
                 self.current_date_hour = current_date_hour
                 
-                # Close current stream
+                # Close current stream quickly
                 if self.stream:
-                    self.stream.close()
+                    try:
+                        self.stream.close()
+                    except Exception:
+                        pass
                     self.stream = None
                 
-                # Update baseFilename to new hour
-                # Extract service name from baseFilename_no_ext
+                # Update baseFilename to new hour (simplified extraction)
                 parts = self.baseFilename_no_ext.split("_")
-                # Remove old timestamp (last 3 parts: YYYY-MM-DD, HH, and possibly rotation letter)
+                # Quick service name extraction
                 if len(parts) >= 3:
-                    # Check if last part is a rotation letter (single char A-J)
                     if len(parts[-1]) == 1 and parts[-1].isalpha():
                         service_name = "_".join(parts[:-3])
                     else:
                         service_name = "_".join(parts[:-2])
                 else:
-                    service_name = parts[0]
+                    service_name = parts[0] if parts else "unknown"
                 
                 # Build new filename for current hour
                 self.baseFilename_no_ext = f"{service_name}_{current_date_hour}"

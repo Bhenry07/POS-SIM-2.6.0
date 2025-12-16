@@ -183,7 +183,7 @@ class TransactionReplayManager:
         self.parsers: Dict[str, TransactionParser] = {}
         self.active_sessions: Dict[str, TransactionReplaySession] = {}
         
-        print("📁 Transaction Replay Manager initialized")
+        print("Transaction Replay Manager initialized")
         
     def upload_file(self, file_path: str, original_filename: str) -> Dict[str, Any]:
         """Upload and analyze transaction file"""

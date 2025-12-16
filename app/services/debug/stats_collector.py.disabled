@@ -99,7 +99,7 @@ class DebugStatsCollector:
             self._total_errors = 0
     
     def _save_stats(self):
-        """Persist statistics to disk"""
+        """Persist statistics to disk asynchronously (non-blocking)"""
         try:
             data = {
                 'last_reset_date': str(self._last_reset_date),
@@ -113,22 +113,36 @@ class DebugStatsCollector:
                 'last_updated': datetime.now().isoformat()
             }
             
-            with open(self.stats_file, 'w') as f:
+            # Write to temp file first, then atomic rename to prevent corruption
+            temp_file = self.stats_file.with_suffix('.tmp')
+            with open(temp_file, 'w') as f:
                 json.dump(data, f, indent=2)
+            
+            # Atomic rename (safer in case of interruption)
+            temp_file.replace(self.stats_file)
         except Exception as e:
             logger.error(f"Failed to save debug stats: {e}")
     
     def _check_daily_reset(self):
         """Check if we need to reset daily counters for a new day"""
+        # Quick check without lock first (optimization to avoid lock contention)
         current_date = datetime.now().date()
-        if current_date != self._last_reset_date:
-            with self._stats_lock:
+        if current_date == self._last_reset_date:
+            return  # No reset needed, exit immediately
+        
+        # Date changed, acquire lock and reset (double-check pattern)
+        with self._stats_lock:
+            # Double-check after acquiring lock (another thread may have reset already)
+            current_date = datetime.now().date()
+            if current_date != self._last_reset_date:
+                old_date = self._last_reset_date
                 self._daily_requests = 0
                 self._daily_warnings = 0
                 self._daily_errors = 0
                 self._last_reset_date = current_date
-                logger.info("Reset daily debug stats for new day")
-                self._save_stats()
+                logger.warning(f"MIDNIGHT RESET: Daily stats reset from {old_date} to {current_date}")
+                # Save asynchronously in background thread to avoid blocking
+                threading.Thread(target=self._save_stats, daemon=True).start()
     
     def increment_request(self):
         """Increment request counter (kept for compatibility, but not used for transaction counting)"""
@@ -142,9 +156,10 @@ class DebugStatsCollector:
             self._daily_requests += 1  # We reuse the requests field for transactions
             self._total_requests += 1
             
-            # Save stats every 10 transactions to avoid too much I/O
-            if self._daily_requests % 10 == 0:
-                self._save_stats()
+            # Save stats every 100 transactions (reduced I/O frequency)
+            # Use background thread to avoid blocking transactions
+            if self._daily_requests % 100 == 0:
+                threading.Thread(target=self._save_stats, daemon=True).start()
     
     def increment_warning(self, message: str = None, source: str = None):
         """Increment warning counter and store recent warning"""

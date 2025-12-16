@@ -11,12 +11,12 @@ Write-Host "Navigate to: http://localhost:8090/services" -ForegroundColor Yellow
 Write-Host ""
 
 # Detect and activate virtual environment
-if (Test-Path "venv\Scripts\activate.ps1") {
-    Write-Host "[✓] Found virtual environment: venv" -ForegroundColor Green
-    $pythonExe = "venv\Scripts\python.exe"
-} elseif (Test-Path ".venv\Scripts\activate.ps1") {
+if (Test-Path ".venv\Scripts\activate.ps1") {
     Write-Host "[✓] Found virtual environment: .venv" -ForegroundColor Green
     $pythonExe = ".venv\Scripts\python.exe"
+} elseif (Test-Path "venv\Scripts\activate.ps1") {
+    Write-Host "[✓] Found virtual environment: venv (deprecated)" -ForegroundColor Yellow
+    $pythonExe = "venv\Scripts\python.exe"
 } else {
     Write-Host "[!] No virtual environment found, using system Python" -ForegroundColor Yellow
     $pythonExe = "python"

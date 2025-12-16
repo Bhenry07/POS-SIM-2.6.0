@@ -17,7 +17,8 @@ try:
     YOLO_AVAILABLE = True
 except ImportError:
     YOLO_AVAILABLE = False
-    print("⚠️  Ultralytics YOLO not available - enhanced detection disabled")
+    # Use ASCII-safe message to avoid Windows console encoding issues
+    print("WARNING: Ultralytics YOLO not available - enhanced detection disabled")
 
 from app.utils.enhanced_logger import get_enhanced_logger
 

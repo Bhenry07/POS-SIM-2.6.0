@@ -17,11 +17,11 @@
           "operator_id": "001",
           "operator_name": "John Smith",
           "terminal_type": "Register",
-          "video_file": "Analytic Teller Overview-Banking_5-6.mp4",
+          "video_file": "QSR_Edited.mov",
           "metadata_path": "131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037-t.json",
           "ai_metadata_file": "131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037-t.json",
           "transaction_mode": "random",
-          "destination_host": "10.51.63.85",
+          "destination_host": "192.168.1.72",
           "destination_port": 1005
         },
         {
@@ -33,11 +33,11 @@
           "operator_id": "002",
           "operator_name": "Jane Doe",
           "terminal_type": "Register",
-          "video_file": "Analytic Teller Overview-Banking_5-6.mp4",
+          "video_file": "QSR_Edited.mov",
           "metadata_path": "131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037-t.json",
           "ai_metadata_file": "131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037-t.json",
           "transaction_mode": "random",
-          "destination_host": "10.51.63.85",
+          "destination_host": "192.168.1.72",
           "destination_port": 1005
         }
       ],
@@ -58,11 +58,11 @@
           "operator_id": "003",
           "operator_name": "Mike Johnson",
           "terminal_type": "Register",
-          "video_file": "Analytic Teller Overview-Banking_5-6.mp4",
+          "video_file": "QSR_Edited.mov",
           "metadata_path": "131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037-t.json",
           "ai_metadata_file": "131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037-t.json",
           "transaction_mode": "random",
-          "destination_host": "10.51.63.85",
+          "destination_host": "192.168.1.72",
           "destination_port": 1006
         },
         {
@@ -74,11 +74,11 @@
           "operator_id": "004",
           "operator_name": "Sarah Wilson",
           "terminal_type": "Register",
-          "video_file": "Analytic Teller Overview-Banking_5-6.mp4",
+          "video_file": "QSR_Edited.mov",
           "metadata_path": "131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037-t.json",
           "ai_metadata_file": "131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037-t.json",
           "transaction_mode": "random",
-          "destination_host": "10.51.63.85",
+          "destination_host": "192.168.1.72",
           "destination_port": 1006
         }
       ],
@@ -170,7 +170,7 @@
   "transaction_control": {
     "enabled": true,
     "destination": {
-      "host": "10.51.63.85",
+      "host": "192.168.1.72",
       "port": 1003,
       "protocol": "TCP",
       "format": "TEXT",
@@ -230,7 +230,7 @@
       }
     }
   },
-  "target_host": "10.51.63.85",
+  "target_host": "192.168.1.72",
   "target_port": 1003,
   "target_proto": "TCP",
   "message_format": "TEXT",

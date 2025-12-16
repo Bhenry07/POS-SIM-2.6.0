@@ -7,7 +7,7 @@ Write-Host "================================" -ForegroundColor Cyan
 Write-Host ""
 
 # Check if virtual environment exists
-$venvPath = ".\venv\Scripts\python.exe"
+$venvPath = ".\.venv\Scripts\python.exe"
 if (-not (Test-Path $venvPath)) {
     Write-Host "ERROR: Virtual environment not found at $venvPath" -ForegroundColor Red
     Write-Host "Please run setup first." -ForegroundColor Red

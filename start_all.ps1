@@ -134,14 +134,14 @@ if (`$null -eq `$env:VIRTUAL_ENV) {
 }
 
 Write-Host 'Starting FastAPI application...' -ForegroundColor Cyan
-python -m uvicorn app.main:app --host 0.0.0.0 --port 8090 --reload
+& '$PSScriptRoot\.venv\Scripts\python.exe' -m uvicorn app.main:app --host 0.0.0.0 --port 8090 --reload
 
 Write-Host ''
 Write-Host 'Waiting for server to start...' -ForegroundColor Gray
 Start-Sleep -Seconds 3
 
 Write-Host 'Detecting hardware and applying optimal RTSP preset...' -ForegroundColor Yellow
-`$applyOutput = python check_rtsp_hardware.py --apply 2>&1 | Out-String
+`$applyOutput = & '$PSScriptRoot\.venv\Scripts\python.exe' check_rtsp_hardware.py --apply 2>&1 | Out-String
 if (`$LASTEXITCODE -eq 0) {
     Write-Host 'RTSP preset applied successfully!' -ForegroundColor Green
     

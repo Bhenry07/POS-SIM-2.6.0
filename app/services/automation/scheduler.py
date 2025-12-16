@@ -11,7 +11,26 @@ class AutomationScheduler:
             job = self.scheduler.add_job(func, trigger, id=task_id, replace_existing=True)
             self.jobs[task_id] = job.id
     def __init__(self):
-        self.scheduler = BackgroundScheduler()
+        # Configure scheduler to prevent midnight blocking
+        # misfire_grace_time=None: Don't try to catch up on missed jobs at all
+        # coalesce=True: Combine multiple missed runs into one  
+        # max_instances=1: Only one instance of each job at a time
+        from apscheduler.executors.pool import ThreadPoolExecutor
+        import logging
+        
+        # Enable APScheduler logging to diagnose midnight issues
+        logging.getLogger('apscheduler').setLevel(logging.WARNING)
+        
+        self.scheduler = BackgroundScheduler(
+            executors={
+                'default': ThreadPoolExecutor(max_workers=3)  # Limit concurrent jobs
+            },
+            job_defaults={
+                'misfire_grace_time': None,  # Don't catch up on missed jobs
+                'coalesce': True,
+                'max_instances': 1
+            }
+        )
         self.lock = threading.Lock()
         self.jobs: Dict[str, str] = {}  # task_id -> job_id
 

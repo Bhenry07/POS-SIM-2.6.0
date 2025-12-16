@@ -40,7 +40,7 @@ SCRIPT_DIR = Path(__file__).parent
 PROJECT_ROOT = SCRIPT_DIR.parent
 LOG_FILE = PROJECT_ROOT / "Logs" / "watchdog.log"
 ALERT_FILE = PROJECT_ROOT / "server_freeze_detected.flag"
-VENV_PYTHON = PROJECT_ROOT / "venv" / "Scripts" / "python.exe"
+VENV_PYTHON = PROJECT_ROOT / ".venv" / "Scripts" / "python.exe"
 
 # Ensure log directory exists
 LOG_FILE.parent.mkdir(parents=True, exist_ok=True)
@@ -129,11 +129,103 @@ def kill_server_process():
         log("No server process found to kill", "WARNING")
         return True  # Not an error if already dead
 
+def save_active_streams():
+    """Save currently active RTSP streams before restart"""
+    try:
+        response = requests.get("http://localhost:8090/api/rtsp/streams", timeout=5)
+        if response.status_code == 200:
+            streams = response.json()
+            if streams:
+                stream_file = PROJECT_ROOT / "data" / "active_streams_backup.json"
+                stream_file.parent.mkdir(parents=True, exist_ok=True)
+                
+                import json
+                with open(stream_file, 'w') as f:
+                    json.dump(streams, f, indent=2)
+                
+                log(f"Saved {len(streams)} active RTSP streams to backup", "INFO")
+                return True
+    except Exception as e:
+        log(f"Could not save active streams: {e}", "WARNING")
+    return False
+
+def restore_active_streams():
+    """Restore RTSP streams that were running before crash"""
+    try:
+        stream_file = PROJECT_ROOT / "data" / "active_streams_backup.json"
+        if not stream_file.exists():
+            log("No stream backup found to restore", "INFO")
+            return True
+        
+        import json
+        with open(stream_file, 'r') as f:
+            streams = json.load(f)
+        
+        if not streams:
+            log("No streams to restore", "INFO")
+            return True
+        
+        log(f"Attempting to restore {len(streams)} RTSP streams...", "INFO")
+        
+        restored = 0
+        failed = 0
+        
+        for stream in streams:
+            try:
+                url = stream.get('url')
+                video = stream.get('video')
+                
+                if not url or not video:
+                    continue
+                
+                # Start the stream
+                response = requests.post(
+                    "http://localhost:8090/api/rtsp/start",
+                    json={"video": video, "url": url},
+                    timeout=10
+                )
+                
+                if response.status_code == 200:
+                    result = response.json()
+                    if result.get('status') in ['started', 'already_running']:
+                        restored += 1
+                        log(f"Restored stream: {url} -> {video}", "INFO")
+                    else:
+                        failed += 1
+                        log(f"Failed to restore stream {url}: {result}", "WARNING")
+                else:
+                    failed += 1
+                    log(f"Failed to restore stream {url}: HTTP {response.status_code}", "WARNING")
+                
+                # Small delay between stream starts
+                time.sleep(0.5)
+                
+            except Exception as e:
+                failed += 1
+                log(f"Error restoring stream {stream.get('url')}: {e}", "ERROR")
+        
+        log(f"Stream restoration complete: {restored} restored, {failed} failed", "INFO")
+        
+        # Remove backup file after restoration attempt
+        try:
+            stream_file.unlink()
+        except Exception as e:
+            log(f"Could not remove backup file: {e}", "WARNING")
+        
+        return True
+        
+    except Exception as e:
+        log(f"Error during stream restoration: {e}", "ERROR")
+        return False
+
 def restart_server():
     """Restart the server"""
     log("="*60, "INFO")
     log("RESTARTING SERVER DUE TO FREEZE DETECTION", "WARNING")
     log("="*60, "INFO")
+    
+    # Save active RTSP streams before killing server
+    save_active_streams()
     
     # Create alert flag file
     try:
@@ -156,14 +248,13 @@ def restart_server():
         # Change to project directory
         os.chdir(PROJECT_ROOT)
         
-        # Build restart command
+        # Build restart command (no --reload to avoid file watcher issues)
         cmd = [
             str(VENV_PYTHON),
             "-m", "uvicorn",
             "app.main:app",
             "--host", "0.0.0.0",
-            "--port", str(SERVER_PORT),
-            "--reload"
+            "--port", str(SERVER_PORT)
         ]
         
         log(f"Starting server with command: {' '.join(cmd)}", "INFO")
@@ -184,14 +275,19 @@ def restart_server():
         
         # Verify server is responding
         if check_server_health():
-            log("✅ Server restart successful and responding to requests", "INFO")
+            log("Server restart successful and responding to requests", "INFO")
+            
+            # Restore RTSP streams that were running before crash
+            log("Restoring RTSP streams...", "INFO")
+            restore_active_streams()
+            
             return True
         else:
-            log("⚠️ Server restarted but not yet responding (may need more time)", "WARNING")
+            log("Server restarted but not yet responding (may need more time)", "WARNING")
             return True
             
     except Exception as e:
-        log(f"❌ Failed to restart server: {e}", "ERROR")
+        log(f"Failed to restart server: {e}", "ERROR")
         return False
 
 def main():

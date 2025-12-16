@@ -34,8 +34,8 @@ psutil>=5.9.8
 watchdog>=6.0.0
 
 # Computer Vision (Optional - for analytics features)
-opencv-python>=4.12.0.88
-numpy>=2.2.0
+# opencv-python>=4.12.0.88  # Use opencv-python-headless instead
+# numpy>=2.2.0  # Installed via opencv-python-headless dependency
 
 # Async HTTP
 aiohttp>=3.10.5

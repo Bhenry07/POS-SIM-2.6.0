@@ -17,10 +17,12 @@
           "operator_id": "101",
           "operator_name": "Ashley Chen",
           "terminal_type": "Register",
-          "video_file": "WEN0267-POS 1 & 2-WEN0267-20250911.080818-20250911.080911.mp4",
+          "video_file": "Wen0267_Retail_Edit.mov",
           "metadata_path": "131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037.json",
           "ai_metadata_file": "131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037.json",
-          "transaction_mode": "random"
+          "transaction_mode": "random",
+          "destination_host": "192.168.1.72",
+          "destination_port": 1007
         },
         {
           "terminal_id": "FL001_Register2",
@@ -31,10 +33,12 @@
           "operator_id": "102",
           "operator_name": "Marcus Johnson",
           "terminal_type": "Register",
-          "video_file": "WEN0267-POS 1 & 2-WEN0267-20250911.080818-20250911.080911.mp4",
+          "video_file": "Wen0267_Retail_Edit.mov",
           "metadata_path": "131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037.json",
           "ai_metadata_file": "131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037.json",
-          "transaction_mode": "random"
+          "transaction_mode": "random",
+          "destination_host": "192.168.1.72",
+          "destination_port": 1007
         }
       ],
       "timezone": "America/New_York",
@@ -54,10 +58,12 @@
           "operator_id": "201",
           "operator_name": "Jennifer Lopez",
           "terminal_type": "Register",
-          "video_file": "WEN0267-POS 1 & 2-WEN0267-20250911.080818-20250911.080911.mp4",
+          "video_file": "Wen0267_Retail_Edit.mov",
           "metadata_path": "131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037.json",
           "ai_metadata_file": "131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037.json",
-          "transaction_mode": "random"
+          "transaction_mode": "random",
+          "destination_host": "192.168.1.72",
+          "destination_port": 1008
         },
         {
           "terminal_id": "FL002_Register2",
@@ -68,10 +74,12 @@
           "operator_id": "202",
           "operator_name": "David Kim",
           "terminal_type": "Register",
-          "video_file": "WEN0267-POS 1 & 2-WEN0267-20250911.080818-20250911.080911.mp4",
+          "video_file": "Wen0267_Retail_Edit.mov",
           "metadata_path": "131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037.json",
           "ai_metadata_file": "131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037.json",
-          "transaction_mode": "random"
+          "transaction_mode": "random",
+          "destination_host": "192.168.1.72",
+          "destination_port": 1008
         }
       ],
       "timezone": "America/New_York",
@@ -91,10 +99,12 @@
           "operator_id": "301",
           "operator_name": "Sofia Rodriguez",
           "terminal_type": "Register",
-          "video_file": "WEN0267-POS 1 & 2-WEN0267-20250911.080818-20250911.080911.mp4",
+          "video_file": "Wen0267_Retail_Edit.mov",
           "metadata_path": "131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037.json",
           "ai_metadata_file": "131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037.json",
-          "transaction_mode": "random"
+          "transaction_mode": "random",
+          "destination_host": "192.168.1.72",
+          "destination_port": 1009
         },
         {
           "terminal_id": "FL003_Register2",
@@ -105,10 +115,12 @@
           "operator_id": "302",
           "operator_name": "Tyler Brown",
           "terminal_type": "Register",
-          "video_file": "WEN0267-POS 1 & 2-WEN0267-20250911.080818-20250911.080911.mp4",
+          "video_file": "Wen0267_Retail_Edit.mov",
           "metadata_path": "131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037.json",
           "ai_metadata_file": "131 - Register 1-131-Upgrade Only TnB-20250905.091928-20250905.092037.json",
-          "transaction_mode": "random"
+          "transaction_mode": "random",
+          "destination_host": "192.168.1.72",
+          "destination_port": 1009
         }
       ],
       "timezone": "America/New_York",
@@ -229,8 +241,8 @@
   "transaction_control": {
     "enabled": true,
     "destination": {
-      "host": "10.51.63.85",
-      "port": 1005,
+      "host": "192.168.1.72",
+      "port": 1007,
       "protocol": "TCP",
       "format": "TEXT",
       "endpoint": "/api/transactions"
@@ -431,7 +443,7 @@
       }
     }
   },
-  "target_host": "10.51.63.85",
+  "target_host": "192.168.1.72",
   "target_port": 1007,
   "target_proto": "TCP",
   "message_format": "TEXT",

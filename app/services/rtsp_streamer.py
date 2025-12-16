@@ -107,21 +107,73 @@ class RTSPStreamManager:
         if not os.path.isfile(video_path):
             return {'status': 'video_not_found', 'video': video}
         
+        # Detect video codec to apply appropriate filters
+        import subprocess
+        try:
+            probe_cmd = [
+                str(FFPROBE_PATH),
+                '-v', 'error',
+                '-select_streams', 'v:0',
+                '-show_entries', 'stream=codec_name',
+                '-of', 'default=noprint_wrappers=1:nokey=1',
+                str(video_path)
+            ]
+            result = subprocess.run(probe_cmd, capture_output=True, text=True, timeout=10, creationflags=subprocess.CREATE_NO_WINDOW)
+            video_codec = result.stdout.strip().lower()
+        except:
+            video_codec = 'unknown'
+        
         # Use provided URL as-is - can be localhost or machine IP
         publish_url = url
         
-        # Stream copy - no re-encoding, keeps original quality
+        # Stream copy with network optimization - no re-encoding, optimized for smooth streaming
         ffmpeg_cmd = [
             str(FFMPEG_PATH),
-            '-re',
-            '-stream_loop', '-1',
+            # Input optimization - enhanced for looping
+            '-fflags', '+genpts+igndts+discardcorrupt',  # Generate PTS, ignore DTS, discard corrupt packets
+            '-analyzeduration', '5000000',  # 5 seconds to analyze input
+            '-probesize', '10000000',  # 10MB probe size (better GOP detection)
+            '-avoid_negative_ts', 'make_zero',  # Fix negative timestamps at loop point
+            '-re',  # Read input at native frame rate
+            '-stream_loop', '-1',  # Loop indefinitely
             '-i', str(video_path),
-            '-c:v', 'copy',  # Copy video stream without re-encoding
-            '-an',  # Disable audio
-            '-f', 'rtsp',
-            '-rtsp_transport', 'tcp',
-            publish_url
+            
+            # Video codec (stream copy with codec-specific filters)
+            '-c:v', 'copy',
         ]
+        
+        # Add H.264-specific bitstream filter only for H.264
+        if video_codec == 'h264':
+            ffmpeg_cmd.extend(['-bsf:v', 'h264_mp4toannexb'])
+        
+        # Continue with common flags
+        ffmpeg_cmd.extend([
+            '-copyts',  # Copy timestamps
+            '-start_at_zero',  # Start timestamps at zero
+            '-vsync', 'cfr',  # Constant frame rate output
+            
+            # Audio handling (copy if exists, don't fail if missing)
+            '-c:a', 'copy',
+            '-ignore_unknown',  # Don't fail on unknown streams
+            
+            # RTSP output optimization
+            '-f', 'rtsp',
+            '-rtsp_transport', 'tcp',  # TCP is more reliable than UDP
+            '-tcp_nodelay', '1',  # Disable Nagle's algorithm for lower latency
+            '-max_delay', '500000',  # Max 500ms muxing delay
+            '-max_interleave_delta', '0',  # Minimize interleaving delay
+            
+            # Network buffering
+            '-buffer_size', '2097152',  # 2MB buffer for network smoothing
+            '-pkt_size', '1316',  # Optimal packet size for most networks (MTU - headers)
+            
+            # Flags for smooth streaming
+            '-flags', 'low_delay',  # Low latency mode
+            '-fflags', 'nobuffer',  # Reduce internal buffering
+            '-strict', '-2',  # Allow experimental features if needed
+            
+            publish_url
+        ])
         
         # Debug: Print the command (outside lock)
         print(f"\n{'='*80}")

@@ -35,6 +35,10 @@ class HealthMonitor:
         # Alert state tracking
         self.heartbeat_alert_sent = False
         
+        # Midnight crossing detection
+        self.last_check_date = datetime.now().date()
+        self.midnight_check_task: Optional[asyncio.Task] = None
+        
         # Legacy transaction/stream tracking (kept for compatibility)
         self.last_transaction_time: Optional[float] = None
         self.last_stream_check_time: Optional[float] = None
@@ -127,11 +131,12 @@ class HealthMonitor:
         # Initialize heartbeat immediately
         self.update_application_heartbeat()
         
-        # Start both monitoring and heartbeat tasks
+        # Start monitoring, heartbeat, and midnight check tasks
         self.monitor_task = asyncio.create_task(self._monitor_loop())
         self.heartbeat_task = asyncio.create_task(self._heartbeat_loop())
+        self.midnight_check_task = asyncio.create_task(self._midnight_check_loop())
         
-        log.info(f"Health monitoring started (heartbeat interval: {self.heartbeat_interval}s, timeout: {self.heartbeat_timeout}s)")
+        log.info(f"Health monitoring started (heartbeat interval: {self.heartbeat_interval}s, timeout: {self.heartbeat_timeout}s, midnight checks enabled)")
     
     async def stop_monitoring(self):
         """Stop the health monitoring background task."""
@@ -145,6 +150,14 @@ class HealthMonitor:
             self.heartbeat_task.cancel()
             try:
                 await self.heartbeat_task
+            except asyncio.CancelledError:
+                pass
+        
+        # Cancel midnight check task
+        if self.midnight_check_task:
+            self.midnight_check_task.cancel()
+            try:
+                await self.midnight_check_task
             except asyncio.CancelledError:
                 pass
         
@@ -572,6 +585,74 @@ class HealthMonitor:
         
         # Run in thread pool to avoid blocking
         await loop.run_in_executor(None, _send_sync)
+    
+    async def _midnight_check_loop(self):
+        """Monitor for midnight crossing and verify system health."""
+        log.info("Midnight health check loop started")
+        
+        # Import midnight diagnostic logger
+        try:
+            from app.utils.midnight_logger import log_midnight_event, log_system_state
+        except:
+            log_midnight_event = lambda *args, **kwargs: None
+            log_system_state = lambda *args: None
+        
+        while self.monitoring:
+            try:
+                await asyncio.sleep(30)  # Check every 30 seconds
+                
+                current_date = datetime.now().date()
+                current_hour = datetime.now().hour
+                current_minute = datetime.now().minute
+                
+                # Extra vigilance around midnight (23:45 to 00:15)
+                if (current_hour == 23 and current_minute >= 45) or (current_hour == 0 and current_minute <= 15):
+                    log_midnight_event('HEALTH_CHECK', f'Midnight watchdog active at {current_hour}:{current_minute:02d}')
+                    log_system_state('health_monitor')
+                
+                # Detect midnight crossing
+                if current_date != self.last_check_date:
+                    log.warning(f"========== MIDNIGHT CROSSING DETECTED: {self.last_check_date} -> {current_date} ==========")
+                    log_midnight_event('DATE_CHANGE', f'Date changed from {self.last_check_date} to {current_date}')
+                    
+                    self.last_check_date = current_date
+                    log_midnight_event('DATE_UPDATED', 'last_check_date updated')
+                    
+                    # Force heartbeat update to verify system is responsive
+                    try:
+                        log_midnight_event('HEARTBEAT_START', 'Updating heartbeat...')
+                        self.update_application_heartbeat()
+                        log.warning("Midnight: Heartbeat updated successfully")
+                        log_midnight_event('HEARTBEAT_SUCCESS', 'Heartbeat update completed')
+                    except Exception as e:
+                        log.error(f"Midnight: Failed to update heartbeat: {e}", exc_info=True)
+                        log_midnight_event('HEARTBEAT_FAILED', f'Heartbeat update failed: {str(e)}')
+                    
+                    # Log system status at midnight
+                    log_system_state('after_midnight_transition')
+                    log.warning("========== MIDNIGHT TRANSITION COMPLETE: System still responsive ==========")
+                    log_midnight_event('MIDNIGHT_COMPLETE', 'Midnight transition completed successfully')
+                
+                # Pre-midnight monitoring
+                if current_hour == 23 and current_minute >= 45:
+                    log.debug("Pre-midnight health monitoring active")
+                    
+                # Post-midnight monitoring
+                elif current_hour == 0 and current_minute <= 15:
+                    log.debug("Post-midnight health monitoring active")
+                    # Force heartbeat to ensure responsiveness
+                    try:
+                        self.update_application_heartbeat()
+                        log_midnight_event('POST_MIDNIGHT_HEARTBEAT', 'Post-midnight heartbeat check OK')
+                    except Exception as e:
+                        log_midnight_event('POST_MIDNIGHT_HEARTBEAT_FAILED', f'Failed: {str(e)}')
+                    
+            except asyncio.CancelledError:
+                break
+            except Exception as e:
+                log.error(f"Error in midnight check loop: {e}", exc_info=True)
+                log_midnight_event('ERROR', f'Midnight check loop error: {str(e)}')
+                await asyncio.sleep(60)  # Back off on error
 
 # Global health monitor instance
 health_monitor = HealthMonitor()
